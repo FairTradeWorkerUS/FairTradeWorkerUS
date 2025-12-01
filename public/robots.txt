@@ -1,0 +1,20 @@
+# SCALE: Robots.txt for SEO and crawler control
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /_spark/
+Disallow: /admin/
+Disallow: /admin/*
+
+# Sitemap
+Sitemap: https://fairtradeworker.com/sitemap.xml
+
+# Crawl-delay for aggressive crawlers
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10
+
+User-agent: DotBot
+Crawl-delay: 10
