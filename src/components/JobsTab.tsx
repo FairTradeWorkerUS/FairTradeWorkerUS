@@ -227,14 +227,6 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     }
   };
 
-  // Get job size category helper
-  const getJobSize = (cost: { min: number; max: number }) => {
-    if (cost.max >= 50000) return 'extra-large';
-    if (cost.max >= 20000) return 'large';
-    if (cost.max >= 10000) return 'medium';
-    return 'small';
-  };
-
   // Filter jobs
   const filteredJobs = jobs.filter(job => {
     const matchesSearch = searchTerm === '' || 
