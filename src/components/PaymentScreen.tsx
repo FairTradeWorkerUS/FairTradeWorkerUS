@@ -167,8 +167,7 @@ export function PaymentScreen({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <div className="glass-card">
-            <Card className="p-6 border-0 bg-transparent">
+          <Card style={{ backgroundColor: 'var(--card)' }} className="p-6">
               <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
                 <Lightning className="w-6 h-6 text-primary" weight="fill" />
                 Payment Plan
@@ -188,11 +187,12 @@ export function PaymentScreen({
                     transition={{ duration: 0.11, ease: [0.32, 0, 0.67, 0] }}
                   >
                     <Card
-                      className={`p-5 cursor-pointer transition-all duration-110 ${
-                        isSelected
-                          ? 'ring-2 ring-primary bg-primary/5 shadow-lg'
-                          : 'hover:shadow-md border-2'
-                      }`}
+                      style={{ 
+                        backgroundColor: isSelected ? 'var(--card)' : 'var(--card)',
+                        border: isSelected ? '2px solid #008bf8' : '1px solid rgba(226, 232, 240, 0.3)',
+                        cursor: 'pointer'
+                      }}
+                      className="p-5 transition-all duration-110 hover:shadow-md"
                       onClick={() => setSelectedOption(option.id)}
                     >
                       <div className="space-y-3">
@@ -239,8 +239,7 @@ export function PaymentScreen({
           </Card>
           </div>
 
-          <div className="glass-card">
-            <Card className="p-6 border-0 bg-transparent">
+          <Card style={{ backgroundColor: 'var(--card)' }} className="p-6">
               <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
                 <Wallet className="w-6 h-6 text-primary" weight="fill" />
                 Payment Method
@@ -425,8 +424,7 @@ export function PaymentScreen({
           </Card>
           </div>
 
-          <div className="glass-card">
-            <Card className="p-6 border-0 bg-transparent">
+          <Card style={{ backgroundColor: 'var(--card)' }} className="p-6">
               <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
                 <Shield className="w-6 h-6 text-primary" weight="fill" />
                 Warranty Protection

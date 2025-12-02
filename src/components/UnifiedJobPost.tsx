@@ -445,7 +445,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
             </TabsContent>
 
             <TabsContent value="video" className="mt-0">
-                <Card className="glass-card border-0 bg-transparent">
+                <Card style={{ backgroundColor: 'var(--card)' }}>
                   <CardContent className="p-8 text-center">
                     <VideoCamera className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
                     <h3 className="text-xl font-bold mb-2">Video Walkthrough</h3>
@@ -458,7 +458,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
             </TabsContent>
 
             <TabsContent value="text" className="mt-0">
-                <Card className="glass-card border-0 bg-transparent">
+                <Card style={{ backgroundColor: 'var(--card)' }}>
                   <CardContent className="p-8">
                     <p className="text-sm text-muted-foreground">
                       Describe your project in detail below
@@ -467,7 +467,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                 </Card>
             </TabsContent>
 
-            <Card className="glass-card border-0 bg-transparent">
+            <Card style={{ backgroundColor: 'var(--card)' }}>
                 <CardHeader>
                   <h3 className="text-xl font-bold">Job Details</h3>
                 </CardHeader>
