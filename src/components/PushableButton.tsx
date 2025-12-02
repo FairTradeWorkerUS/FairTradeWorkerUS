@@ -79,7 +79,7 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
         animate={{
           y: disabled ? 2 : (isPressed ? 1 : 2),
         }}
-        transition={{ duration: isPressed ? 0.034 : 0.25 }}
+        transition={{ duration: isPressed ? 0.1 : 0.3, ease: [0.4, 0, 0.2, 1] }}
       />
 
       {/* Edge */}
@@ -98,7 +98,7 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
         animate={{
           y: disabled ? -4 : (isPressed ? -2 : -4),
         }}
-        transition={{ duration: isPressed ? 0.034 : 0.25 }}
+        transition={{ duration: isPressed ? 0.1 : 0.3, ease: [0.4, 0, 0.2, 1] }}
       >
         {typeof children === 'string' ? (
           <span 

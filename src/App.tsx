@@ -373,7 +373,7 @@ function App() {
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", damping: 30, stiffness: 300, mass: 0.8 }}
-        className="sticky top-0 z-[1000] border-b border-border/50 transition-all duration-300 ease-in-out"
+        className="sticky top-0 z-[1000] border-b border-border/50 transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
         style={{
           backgroundColor: 'transparent',
           boxShadow: 'none',
@@ -381,7 +381,7 @@ function App() {
       >
         <div className="w-full px-4 md:px-6">
           <div 
-            className={`flex items-center py-2 max-w-[1800px] mx-auto gap-2 md:gap-4 transition-all duration-300 ease-in-out ${isScrolled ? 'h-16' : 'h-14 md:h-16'}`}
+            className={`flex items-center py-2 max-w-[1800px] mx-auto gap-2 md:gap-4 transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] ${isScrolled ? 'h-16' : 'h-14 md:h-16'}`}
           >
             {/* Mobile Layout: Logo on left, Hamburger + Post a Job on right */}
             {isMobile ? (
@@ -440,7 +440,7 @@ function App() {
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
-                          transition={{ duration: 0.3 }}
+                          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                           className="fixed inset-0 z-[1999]"
                           style={{ 
                             backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -463,7 +463,7 @@ function App() {
                           initial={{ x: '100%' }}
                           animate={{ x: 0 }}
                           exit={{ x: '100%' }}
-                          transition={{ duration: 0.3, ease: 'easeInOut' }}
+                          transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                           className="fixed top-0 right-0 w-full h-screen bg-background z-[2000] overflow-y-auto"
                           style={{ 
                             touchAction: 'pan-y',
@@ -753,7 +753,7 @@ function App() {
                   <motion.div
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.96 }}
-                    transition={{ duration: 0.1, ease: [0.32, 0, 0.67, 0] }}
+                    transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
                   >
                   <PushableButton
                     size="sm"
@@ -780,7 +780,7 @@ function App() {
                   <motion.div
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.96 }}
-                    transition={{ duration: 0.1, ease: [0.32, 0, 0.67, 0] }}
+                    transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
                   >
                   <PushableButton
                     size="sm"
@@ -907,13 +907,13 @@ function App() {
                   <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
                 </PushableButton>
 
-              <PushableButton 
-                size="sm"
+                <PushableButton 
+                  size="sm"
                 color={activeTab === 'notifications' ? '#008bf8' : (isDark ? '#1a1a1a' : '#f3f4f6')}
                 className="button-interactive relative !p-0"
-                style={{ width: '32px', height: '32px', minWidth: '32px' }}
-                onClick={() => handleNavClick('notifications')}
-              >
+                style={{ width: '33px', height: '33px', minWidth: '33px' }}
+                  onClick={() => handleNavClick('notifications')}
+                >
                 <div className="flex items-center justify-center w-full h-full relative" style={{ padding: 0 }}>
                   <BellRinging 
                     className="w-5 h-5" 
@@ -926,13 +926,13 @@ function App() {
                   />
                   <span className="absolute top-0 right-0 w-2 h-2 rounded-full z-20" style={{ backgroundColor: '#ef4444' }} />
                 </div>
-              </PushableButton>
+                </PushableButton>
 
               {currentUser?.role === 'admin' && (
                 <motion.div 
                   whileHover={{ scale: 1.02 }} 
                   whileTap={{ scale: 0.96 }}
-                  transition={{ duration: 0.11, ease: [0.32, 0, 0.67, 0] }}
+                  transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
                 >
                   <PushableButton
                     size="sm"
@@ -958,7 +958,7 @@ function App() {
                 }}
                 color={activeTab === 'payment' ? '#008bf8' : (isDark ? '#1a1a1a' : '#f3f4f6')}
                 className="button-interactive !p-0"
-                style={{ width: '32px', height: '32px', minWidth: '32px' }}
+                style={{ width: '33px', height: '33px', minWidth: '33px' }}
                 title="Make a Payment"
               >
                 <div className="flex items-center justify-center w-full h-full" style={{ padding: 0 }}>
@@ -972,7 +972,7 @@ function App() {
                     weight={activeTab === 'payment' ? 'fill' : 'bold'}
                   />
                 </div>
-              </PushableButton>
+                </PushableButton>
 
               <ThemeToggle />
 
@@ -982,7 +982,7 @@ function App() {
                     <motion.div 
                       whileHover={{ scale: 1.02 }} 
                       whileTap={{ scale: 0.96 }}
-                      transition={{ duration: 0.1, ease: [0.32, 0, 0.67, 0] }}
+                      transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
                     >
                       <PushableButton
                         size="sm"
@@ -1087,7 +1087,7 @@ function App() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
             >
               {showProfile && <UserProfile user={currentUser} />}
               {showJobPost && (
@@ -1210,7 +1210,7 @@ function App() {
                                   
                                   <ScrollAnimatedSection staggerDelay={0}>
                                     <motion.div 
-                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
                                       style={{ backgroundColor: 'var(--card)' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
@@ -1238,7 +1238,7 @@ function App() {
                                   
                                   <ScrollAnimatedSection staggerDelay={0.15}>
                                     <motion.div 
-                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
                                       style={{ backgroundColor: 'var(--card)' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
@@ -1266,7 +1266,7 @@ function App() {
                                   
                                   <ScrollAnimatedSection staggerDelay={0.3}>
                                     <motion.div 
-                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
                                       style={{ backgroundColor: 'var(--card)' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
@@ -1356,7 +1356,7 @@ function App() {
                                           flexDirection: 'column',
                                           minHeight: '220px',
                                           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                                          transition: 'all 0.2s ease-in-out',
+                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                           cursor: 'pointer'
                                         }}
                                         whileHover={{
@@ -1433,7 +1433,7 @@ function App() {
                                           flexDirection: 'column',
                                           minHeight: '220px',
                                           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                                          transition: 'all 0.2s ease-in-out',
+                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                           cursor: 'pointer'
                                         }}
                                         whileHover={{
@@ -1505,7 +1505,7 @@ function App() {
                                           flexDirection: 'column',
                                           minHeight: '220px',
                                           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                                          transition: 'all 0.2s ease-in-out',
+                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                           cursor: 'pointer'
                                         }}
                                         whileHover={{
@@ -1625,7 +1625,7 @@ function App() {
                                           alignItems: 'center',
                                           textAlign: 'center',
                                           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                                          transition: 'all 0.2s ease-in-out',
+                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                           cursor: 'pointer'
                                         }}
                                         whileHover={{
@@ -1713,7 +1713,7 @@ function App() {
                                             fontSize: '14px',
                                             fontWeight: 500,
                                             marginTop: 'auto',
-                                            transition: 'all 0.2s ease',
+                                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                             cursor: 'pointer',
                                             width: '100%'
                                           }}
@@ -1742,7 +1742,7 @@ function App() {
                                           alignItems: 'center',
                                           textAlign: 'center',
                                           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                                          transition: 'all 0.2s ease-in-out',
+                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                           cursor: 'pointer'
                                         }}
                                         whileHover={{
@@ -1821,7 +1821,7 @@ function App() {
                                             fontSize: '14px',
                                             fontWeight: 500,
                                             marginTop: 'auto',
-                                            transition: 'all 0.2s ease',
+                                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                             cursor: 'pointer',
                                             width: '100%'
                                           }}
@@ -1850,7 +1850,7 @@ function App() {
                                           alignItems: 'center',
                                           textAlign: 'center',
                                           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                                          transition: 'all 0.2s ease-in-out',
+                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                           cursor: 'pointer'
                                         }}
                                         whileHover={{
@@ -1929,7 +1929,7 @@ function App() {
                                             fontSize: '14px',
                                             fontWeight: 500,
                                             marginTop: 'auto',
-                                            transition: 'all 0.2s ease',
+                                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                             cursor: 'pointer',
                                             width: '100%'
                                           }}
@@ -1958,7 +1958,7 @@ function App() {
                                           alignItems: 'center',
                                           textAlign: 'center',
                                           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                                          transition: 'all 0.2s ease-in-out',
+                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                           cursor: 'pointer'
                                         }}
                                         whileHover={{
@@ -2037,7 +2037,7 @@ function App() {
                                             fontSize: '14px',
                                             fontWeight: 500,
                                             marginTop: 'auto',
-                                            transition: 'all 0.2s ease',
+                                            transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
                                             cursor: 'pointer',
                                             width: '100%'
                                           }}

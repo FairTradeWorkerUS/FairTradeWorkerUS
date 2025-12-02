@@ -150,7 +150,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.3 }}
+                  transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                   className="w-full"
                 >
                   {/* Single horizontal row with full width */}
@@ -163,18 +163,18 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                             key={category.id}
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.05, duration: 0.3 }}
+                            transition={{ delay: index * 0.05, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                             whileHover={{ scale: 1.05, y: -8 }}
                             whileTap={{ scale: 0.95 }}
                             className="flex-shrink-0 w-[280px] md:w-[320px]"
                           >
                             <Card
-                              className="h-full min-h-[280px] p-5 md:p-6 cursor-pointer border-2 hover:border-primary transition-all duration-300 shadow-lg hover:shadow-xl group"
+                              className="h-full min-h-[280px] p-5 md:p-6 cursor-pointer border-2 hover:border-primary transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] shadow-lg hover:shadow-xl group"
                               style={{ backgroundColor: 'var(--card)' }}
                               onClick={() => handleCategorySelect(category)}
                             >
                               <div className="flex flex-col items-center text-center space-y-3 h-full">
-                              <div className="p-1 rounded-md bg-primary/10 group-hover:bg-primary/20 transition-all duration-300 group-hover:scale-110 flex-shrink-0 service-category-icon">
+                              <div className="p-1 rounded-md bg-primary/10 group-hover:bg-primary/20 transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-110 flex-shrink-0 service-category-icon">
                                 <Icon 
                                   size={12} 
                                   className="text-primary" 
@@ -209,7 +209,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.3 }}
+                  transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                   className="space-y-4"
                 >
                   <div className="flex items-center gap-4 mb-8 p-5 rounded-xl border" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)' }}>
@@ -234,7 +234,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                       whileTap={{ scale: 0.98 }}
                     >
                       <Card
-                        className="p-5 md:p-6 cursor-pointer border-2 hover:border-primary transition-all duration-300 shadow-sm hover:shadow-md group"
+                        className="p-5 md:p-6 cursor-pointer border-2 hover:border-primary transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] shadow-sm hover:shadow-md group"
                         style={{ backgroundColor: 'var(--card)' }}
                         onClick={() => handleSubcategorySelect(subcategory)}
                       >
@@ -285,7 +285,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
-                  transition={{ duration: 0.3 }}
+                  transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                   className="space-y-5"
                 >
                   <div className="mb-8 p-5 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20">
