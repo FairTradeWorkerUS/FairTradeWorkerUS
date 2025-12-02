@@ -212,9 +212,9 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Stats Grid */}
+        {/* Stats Grid - Matching Contractor Dashboard Style */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="p-6">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
               <Briefcase className="w-4 h-4" />
               <span>Available Opportunities</span>
@@ -224,7 +224,7 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
             </p>
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
               <CurrencyDollar className="w-4 h-4" />
               <span>Total Earnings</span>
@@ -234,7 +234,7 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
             </p>
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
               <Clock className="w-4 h-4" />
               <span>Hours Worked</span>
@@ -242,7 +242,7 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
             <p className="text-3xl font-bold text-foreground font-mono">{totalHours}</p>
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
               <Star className="w-4 h-4" />
               <span>Avg Rating</span>

@@ -24,6 +24,7 @@ import { SERVICE_CATEGORIES, getCategoryById } from '@/types/service-categories'
 import { SubcontractorFinder } from './SubcontractorFinder';
 import { OwnedCountiesDashboard } from './OwnedCountiesDashboard';
 import { MyJobsTab } from './MyJobsTab';
+import { HireSubcontractors } from './HireSubcontractors';
 
 interface ContractorDashboardProps {
   user?: User;
@@ -434,8 +435,9 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           <EstimateAccuracyTrend contractorId={user.id} />
         </div>
 
+        {/* Stats Grid - Matching Subcontractor Dashboard Style */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="p-6">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
               <Clock className="w-4 h-4" />
               <span>Active Jobs</span>
@@ -443,7 +445,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
             <p className="text-3xl font-bold text-primary font-mono">{activeJobs.length}</p>
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
               <CheckCircle className="w-4 h-4" />
               <span>Completed</span>
@@ -451,7 +453,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
             <p className="text-3xl font-bold text-accent font-mono">{completedJobs.length}</p>
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
               <CurrencyDollar className="w-4 h-4" />
               <span>Available Balance</span>
@@ -461,7 +463,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
             </p>
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
               <CurrencyDollar className="w-4 h-4" />
               <span>Pending</span>
@@ -652,7 +654,13 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           </TabsContent>
 
           <TabsContent value="subcontractors">
-            <SubcontractorFinder contractorId={user?.id} />
+            <div className="space-y-8">
+              <HireSubcontractors user={user} />
+              <div className="border-t pt-8">
+                <h3 className="text-xl font-bold mb-4">Find Subcontractors</h3>
+                <SubcontractorFinder contractorId={user?.id} />
+              </div>
+            </div>
           </TabsContent>
 
           <TabsContent value="territories">

@@ -121,6 +121,8 @@ export interface Job {
   status: JobStatus;
   homeownerId: string;
   contractorId?: string;
+  parentJobId?: string; // For sub-jobs posted by contractors
+  postedByContractor?: boolean; // Indicates this job was posted by a contractor for subcontractors
   address: Address;
   urgency: UrgencyLevel;
   videoUrl?: string;
