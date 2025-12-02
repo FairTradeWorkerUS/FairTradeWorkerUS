@@ -493,6 +493,10 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
               <Users className="w-4 h-4 mr-2" />
               Find Help
             </TabsTrigger>
+            <TabsTrigger value="territories">
+              <MapTrifold className="w-4 h-4 mr-2" />
+              My Territories
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="browse">
