@@ -1333,23 +1333,25 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.98, y: 8 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
+      initial={{ opacity: 0, x: -20, rotateY: -15 }}
+      animate={{ opacity: 1, x: 0, rotateY: 0 }}
       transition={{ 
-        duration: 0.15, 
-        delay: index * 0.008, 
-        ease: [0.16, 1, 0.3, 1], // Ultra-smooth easing for 250fps
+        duration: 0.2, 
+        delay: index * 0.01, 
+        ease: [0.16, 1, 0.3, 1],
         type: 'tween'
       }}
       whileHover={{ 
-        scale: 1.02,
+        scale: 1.03,
+        rotateY: 2,
+        z: 10,
         transition: { 
-          duration: 0.1, 
+          duration: 0.15, 
           ease: [0.16, 1, 0.3, 1],
           type: 'tween'
         }
       }}
-      whileTap={{ scale: 0.98 }}
+      whileTap={{ scale: 0.97, z: 5 }}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
       className="relative aspect-video cursor-pointer overflow-hidden"
@@ -1357,10 +1359,11 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
         border: job.urgency === 'emergency' || job.urgency === 'urgent' ? `2px solid ${getUrgencyBorderColor(job.urgency)}` : 'none',
         boxShadow: 'none',
         borderRadius: '0',
-        willChange: 'transform, opacity', // GPU acceleration
-        transform: 'translateZ(0)', // Force GPU layer
-        backfaceVisibility: 'hidden', // Prevent flicker
-        perspective: '1000px', // 3D context
+        willChange: 'transform, opacity',
+        transform: 'translateZ(0)',
+        backfaceVisibility: 'hidden',
+        perspective: '1000px',
+        transformStyle: 'preserve-3d',
       }}
       onClick={onClick}
     >

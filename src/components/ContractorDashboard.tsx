@@ -23,6 +23,7 @@ import { matchContractorsToJob, isBestMatch } from '@/lib/contractor-matching';
 import { SERVICE_CATEGORIES, getCategoryById } from '@/types/service-categories';
 import { SubcontractorFinder } from './SubcontractorFinder';
 import { OwnedCountiesDashboard } from './OwnedCountiesDashboard';
+import { MyJobsTab } from './MyJobsTab';
 
 interface ContractorDashboardProps {
   user?: User;
@@ -472,8 +473,12 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-5xl grid-cols-8 mb-8">
+          <TabsList className="grid w-full max-w-5xl grid-cols-9 mb-8">
             <TabsTrigger value="browse">Browse Jobs</TabsTrigger>
+            <TabsTrigger value="my-jobs">
+              <Briefcase className="w-4 h-4 mr-2" />
+              My Jobs
+            </TabsTrigger>
             <TabsTrigger value="active">Active ({activeJobs.length})</TabsTrigger>
             <TabsTrigger value="route">
               <Path className="w-4 h-4 mr-2" />
@@ -498,6 +503,10 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
               My Territories
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="my-jobs">
+            <MyJobsTab user={user} />
+          </TabsContent>
 
           <TabsContent value="browse">
             <div className="space-y-6">

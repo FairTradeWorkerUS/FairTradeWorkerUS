@@ -153,52 +153,51 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                   transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                   className="w-full"
                 >
-                  {/* Single horizontal row with full width */}
-                  <div className="w-full overflow-x-auto pb-4 scrollbar-hide">
-                    <div className="flex gap-4 min-w-max">
-                      {SERVICE_CATEGORIES.map((category, index) => {
-                        const Icon = iconMap[category.icon] || House;
-                        return (
-                          <motion.div
-                            key={category.id}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.05, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-                            whileHover={{ scale: 1.05, y: -8 }}
-                            whileTap={{ scale: 0.95 }}
-                            className="flex-shrink-0 w-[280px] md:w-[320px]"
+                  {/* Two-column grid layout */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                    {SERVICE_CATEGORIES.map((category, index) => {
+                      const Icon = iconMap[category.icon] || House;
+                      return (
+                        <motion.div
+                          key={category.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: index * 0.05, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+                          whileHover={{ scale: 1.02, y: -4 }}
+                          whileTap={{ scale: 0.98 }}
+                        >
+                          <Card
+                            className="h-full min-h-[200px] p-6 cursor-pointer border-2 hover:border-primary transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] shadow-lg hover:shadow-xl group"
+                            style={{ backgroundColor: 'var(--card)' }}
+                            onClick={() => handleCategorySelect(category)}
                           >
-                            <Card
-                              className="h-full min-h-[280px] p-5 md:p-6 cursor-pointer border-2 hover:border-primary transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] shadow-lg hover:shadow-xl group"
-                              style={{ backgroundColor: 'var(--card)' }}
-                              onClick={() => handleCategorySelect(category)}
-                            >
-                              <div className="flex flex-col items-center text-center space-y-3 h-full">
-                              <div className="p-1 rounded-md bg-primary/10 group-hover:bg-primary/20 transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-110 flex-shrink-0 service-category-icon">
+                            <div className="flex items-start gap-4 h-full">
+                              <div className="p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-110 flex-shrink-0">
                                 <Icon 
-                                  size={12} 
+                                  size={32} 
                                   className="text-primary" 
                                   weight="duotone"
                                 />
                               </div>
-                                <div className="flex-1 flex flex-col justify-center min-h-0">
-                                  <h3 className="font-bold text-base md:text-lg mb-2 group-hover:text-primary transition-colors">
+                              <div className="flex-1 flex flex-col justify-between min-h-0">
+                                <div>
+                                  <h3 className="font-bold text-lg md:text-xl mb-2 group-hover:text-primary transition-colors">
                                     {category.title}
                                   </h3>
-                                  <p className="text-xs md:text-sm text-muted-foreground leading-relaxed mb-3 line-clamp-2">
+                                  <p className="text-sm text-muted-foreground leading-relaxed mb-3">
                                     {category.description}
                                   </p>
-                                  <div className="flex items-center justify-center gap-2 text-xs md:text-sm font-semibold text-primary/80 group-hover:text-primary transition-colors flex-shrink-0">
-                                    <span>{category.subcategories.length} subcategories</span>
-                                    <CaretRight className="w-3 h-3 md:w-4 md:h-4" />
-                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm font-semibold text-primary/80 group-hover:text-primary transition-colors">
+                                  <span>{category.subcategories.length} subcategories</span>
+                                  <CaretRight className="w-4 h-4" />
                                 </div>
                               </div>
-                            </Card>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
+                            </div>
+                          </Card>
+                        </motion.div>
+                      );
+                    })}
                   </div>
                 </motion.div>
               )}

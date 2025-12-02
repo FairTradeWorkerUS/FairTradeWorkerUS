@@ -910,8 +910,7 @@ function App() {
                 <PushableButton 
                   size="sm"
                 color={activeTab === 'notifications' ? '#008bf8' : (isDark ? '#1a1a1a' : '#f3f4f6')}
-                className="button-interactive relative !p-0"
-                style={{ width: '33px', height: '33px', minWidth: '33px' }}
+                className="button-interactive relative h-8 w-8 !p-0"
                   onClick={() => handleNavClick('notifications')}
                 >
                 <div className="flex items-center justify-center w-full h-full relative" style={{ padding: 0 }}>
@@ -957,8 +956,7 @@ function App() {
                   setShowProfile(false);
                 }}
                 color={activeTab === 'payment' ? '#008bf8' : (isDark ? '#1a1a1a' : '#f3f4f6')}
-                className="button-interactive !p-0"
-                style={{ width: '33px', height: '33px', minWidth: '33px' }}
+                className="button-interactive h-8 w-8 !p-0"
                 title="Make a Payment"
               >
                 <div className="flex items-center justify-center w-full h-full" style={{ padding: 0 }}>

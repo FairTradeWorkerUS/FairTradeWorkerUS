@@ -228,7 +228,7 @@ export function TerritoriesOverview({ onNavigateToDetail }: TerritoriesOverviewP
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold mb-2">Available Territories</h1>
-            <p className="text-sm sm:text-base text-muted-foreground">Priority Access to first Leads in your zip codes</p>
+            <p className="text-sm sm:text-base text-muted-foreground">Priority Access to first Leads in your counties</p>
           </div>
           <div className="flex items-center justify-between sm:justify-end gap-4">
             <div className="flex items-center gap-2">
@@ -320,7 +320,7 @@ export function TerritoriesOverview({ onNavigateToDetail }: TerritoriesOverviewP
                 </SelectContent>
               </Select>
               <Input
-                placeholder="Search zip, city, state..."
+                placeholder="Search county, city, state..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full sm:w-64"
