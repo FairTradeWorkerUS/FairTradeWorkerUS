@@ -124,10 +124,10 @@
   --glass-bg: oklch(0.98 0.001 264 / 0.85);
   --glass-border: oklch(0.88 0.003 264 / 0.25);
   
-  --press-duration: 110ms;
-  --hover-duration: 280ms;
-  --success-duration: 400ms;
-  --map-zoom-duration: 480ms;
+  --press-duration: 200ms;
+  --hover-duration: 400ms;
+  --success-duration: 500ms;
+  --map-zoom-duration: 500ms;
   
   --ease-mechanical: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-lift: cubic-bezier(0.4, 0, 0.2, 1);
