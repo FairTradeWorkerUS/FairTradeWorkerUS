@@ -705,37 +705,76 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
                     </Card>
                   ) : (
                     <div className="space-y-4">
-                      {activeJobs.map((job) => {
-                        const totalAmount = job.estimatedCost?.max || job.actualCost || 0;
-                        const hasSubJobs = totalAmount >= 20000; // Large jobs that would have sub-jobs
-                        if (!hasSubJobs) return null;
-                        return (
-                          <Card key={job.id} style={{ backgroundColor: 'var(--card)' }}>
-                            <CardContent className="p-6">
-                              <div className="flex items-center justify-between">
-                                <div>
-                                  <h4 className="font-bold mb-1">{job.title}</h4>
-                                  <p className="text-sm text-muted-foreground">
-                                    {job.address.city}, {job.address.state}
-                                  </p>
-                                </div>
-                                <PushableButton
-                                  onClick={() => {
-                                    setSelectedJob(job);
-                                    // Could open crew management modal or navigate
-                                  }}
-                                  color="#008bf8"
-                                  size="sm"
-                                >
-                                  Manage Crew
-                                </PushableButton>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        );
-                      })}
-                      {selectedJob && (selectedJob.estimatedCost?.max || selectedJob.actualCost || 0) >= 20000 && (
-                        <CrewManagement user={user} parentJob={selectedJob} />
+                      {selectedJob ? (
+                        <div>
+                          <PushableButton
+                            onClick={() => setSelectedJob(null)}
+                            color="#f3f4f6"
+                            size="sm"
+                            className="mb-4"
+                          >
+                            ← Back to Job List
+                          </PushableButton>
+                          {(selectedJob.estimatedCost?.max || selectedJob.actualCost || 0) >= 20000 ? (
+                            <CrewManagement user={user} parentJob={selectedJob} />
+                          ) : (
+                            <Card style={{ backgroundColor: 'var(--card)' }}>
+                              <CardContent className="p-12 text-center">
+                                <AlertCircle className="w-16 h-16 mx-auto mb-4 text-yellow-500" />
+                                <h4 className="text-lg font-semibold mb-2">No Sub-Jobs Available</h4>
+                                <p className="text-muted-foreground">
+                                  This job doesn't have sub-jobs yet. Create sub-jobs in the "Hire Subcontractors" tab.
+                                </p>
+                              </CardContent>
+                            </Card>
+                          )}
+                        </div>
+                      ) : (
+                        <>
+                          {activeJobs
+                            .filter(job => {
+                              const totalAmount = job.estimatedCost?.max || job.actualCost || 0;
+                              return totalAmount >= 20000; // Large jobs that would have sub-jobs
+                            })
+                            .map((job) => (
+                              <Card key={job.id} style={{ backgroundColor: 'var(--card)' }}>
+                                <CardContent className="p-6">
+                                  <div className="flex items-center justify-between">
+                                    <div>
+                                      <h4 className="font-bold mb-1">{job.title}</h4>
+                                      <p className="text-sm text-muted-foreground">
+                                        {job.address.city}, {job.address.state}
+                                      </p>
+                                      <p className="text-sm text-muted-foreground mt-1">
+                                        Budget: ${(job.estimatedCost?.max || job.actualCost || 0).toLocaleString()}
+                                      </p>
+                                    </div>
+                                    <PushableButton
+                                      onClick={() => setSelectedJob(job)}
+                                      color="#008bf8"
+                                      size="sm"
+                                    >
+                                      Manage Crew
+                                    </PushableButton>
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          {activeJobs.filter(job => {
+                            const totalAmount = job.estimatedCost?.max || job.actualCost || 0;
+                            return totalAmount >= 20000;
+                          }).length === 0 && (
+                            <Card style={{ backgroundColor: 'var(--card)' }}>
+                              <CardContent className="p-12 text-center">
+                                <Briefcase className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                                <h4 className="text-lg font-semibold mb-2">No Large Jobs Found</h4>
+                                <p className="text-muted-foreground mb-4">
+                                  Jobs over $20,000 can have sub-jobs and crew management. Create larger jobs to use this feature.
+                                </p>
+                              </CardContent>
+                            </Card>
+                          )}
+                        </>
                       )}
                     </div>
                   )}
