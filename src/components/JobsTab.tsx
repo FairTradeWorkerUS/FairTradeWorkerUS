@@ -370,7 +370,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                   <PushableButton 
                     size="sm" 
                     onClick={onPostJob} 
-                    color="#008bf8"
+                    color="#0066FF"
                     className="button-interactive min-w-[100px]"
                   >
                     <span className="font-bold" style={{ color: '#ffffff', fontSize: '0.70rem' }}>Post a Job</span>
