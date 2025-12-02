@@ -1198,7 +1198,7 @@ function App() {
                                   
                                   <ScrollAnimatedSection staggerDelay={0}>
                                     <motion.div 
-                                      className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
                                       style={{ backgroundColor: 'var(--card)' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
@@ -1226,7 +1226,7 @@ function App() {
                                   
                                   <ScrollAnimatedSection staggerDelay={0.15}>
                                     <motion.div 
-                                      className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
                                       style={{ backgroundColor: 'var(--card)' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
@@ -1254,7 +1254,7 @@ function App() {
                                   
                                   <ScrollAnimatedSection staggerDelay={0.3}>
                                     <motion.div 
-                                      className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
                                       style={{ backgroundColor: 'var(--card)' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
@@ -1338,7 +1338,7 @@ function App() {
                                         className="testimonial-card"
                                         style={{
                                           background: 'var(--card)',
-                                          border: '1px solid #E5E7EB',
+                                          border: 'none',
                                           borderRadius: '12px',
                                           padding: '32px 24px',
                                           display: 'flex',
@@ -1415,7 +1415,7 @@ function App() {
                                         className="testimonial-card"
                                         style={{
                                           background: 'var(--card)',
-                                          border: '1px solid #E5E7EB',
+                                          border: 'none',
                                           borderRadius: '12px',
                                           padding: '32px 24px',
                                           display: 'flex',
@@ -1487,7 +1487,7 @@ function App() {
                                         className="testimonial-card"
                                         style={{
                                           background: 'var(--card)',
-                                          border: '1px solid #E5E7EB',
+                                          border: 'none',
                                           borderRadius: '12px',
                                           padding: '32px 24px',
                                           display: 'flex',
@@ -1606,7 +1606,7 @@ function App() {
                                       <motion.div
                                         style={{
                                           background: 'var(--card)',
-                                          border: '1px solid #E5E7EB',
+                                          border: 'none',
                                           borderRadius: '12px',
                                           padding: '24px',
                                           display: 'flex',
@@ -1630,7 +1630,7 @@ function App() {
                                             height: '80px',
                                             borderRadius: '50%',
                                             marginBottom: '16px',
-                                            border: '2px solid #E5E7EB',
+                                            border: 'none',
                                             background: '#F3F4F6',
                                             display: 'flex',
                                             alignItems: 'center',
@@ -1723,7 +1723,7 @@ function App() {
                                       <motion.div
                                         style={{
                                           background: 'var(--card)',
-                                          border: '1px solid #E5E7EB',
+                                          border: 'none',
                                           borderRadius: '12px',
                                           padding: '24px',
                                           display: 'flex',
@@ -1746,7 +1746,7 @@ function App() {
                                             height: '80px',
                                             borderRadius: '50%',
                                             marginBottom: '16px',
-                                            border: '2px solid #E5E7EB',
+                                            border: 'none',
                                             background: '#F3F4F6',
                                             display: 'flex',
                                             alignItems: 'center',
@@ -1831,7 +1831,7 @@ function App() {
                                       <motion.div
                                         style={{
                                           background: 'var(--card)',
-                                          border: '1px solid #E5E7EB',
+                                          border: 'none',
                                           borderRadius: '12px',
                                           padding: '24px',
                                           display: 'flex',
@@ -1854,7 +1854,7 @@ function App() {
                                             height: '80px',
                                             borderRadius: '50%',
                                             marginBottom: '16px',
-                                            border: '2px solid #E5E7EB',
+                                            border: 'none',
                                             background: '#F3F4F6',
                                             display: 'flex',
                                             alignItems: 'center',
@@ -1939,7 +1939,7 @@ function App() {
                                       <motion.div
                                         style={{
                                           background: 'var(--card)',
-                                          border: '1px solid #E5E7EB',
+                                          border: 'none',
                                           borderRadius: '12px',
                                           padding: '24px',
                                           display: 'flex',
@@ -1962,7 +1962,7 @@ function App() {
                                             height: '80px',
                                             borderRadius: '50%',
                                             marginBottom: '16px',
-                                            border: '2px solid #E5E7EB',
+                                            border: 'none',
                                             background: '#F3F4F6',
                                             display: 'flex',
                                             alignItems: 'center',

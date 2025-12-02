@@ -180,7 +180,7 @@ export function ServiceCategoriesShowcase({
               <Card 
                 className="border cursor-pointer text-center transition-all duration-300 p-4 md:p-5 hover:shadow-md"
                 style={{
-                  border: '1px solid #e5e7eb',
+                  border: 'none',
                   borderRadius: '12px',
                   boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
                   backgroundColor: isDark ? '#000000' : '#FFFFFF',

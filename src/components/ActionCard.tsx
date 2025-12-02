@@ -37,7 +37,7 @@ export function ActionCard({
         onClick={onPress}
         className={`
           min-h-[180px] p-6 cursor-pointer transition-all duration-300 relative overflow-visible
-          border-2 rounded-[20px]
+          border-0 rounded-[20px]
           ${isHovered
             ? 'border-[#008bf8] shadow-[0_4px_18px_0_rgba(0,0,0,0.25)] dark:shadow-[0_4px_18px_0_rgba(0,0,0,0.5)]'
             : 'border-[#c3c6ce] dark:border-[#444]'
