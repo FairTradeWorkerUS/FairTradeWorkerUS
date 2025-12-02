@@ -383,16 +383,6 @@ function App() {
           <div 
             className={`flex items-center py-2 max-w-[1800px] mx-auto gap-2 md:gap-4 transition-all duration-300 ease-in-out ${isScrolled ? 'h-16' : 'h-14 md:h-16'}`}
           >
-            {/* Trust line in header */}
-            <motion.p 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2, duration: 0.3 }}
-              className="hidden lg:block text-xs font-medium ml-auto mr-4"
-              style={{ color: 'var(--muted-foreground)' }}
-            >
-              Trusted by 3,500+ contractors nationwide
-            </motion.p>
             {/* Mobile Layout: Logo on left, Hamburger + Post a Job on right */}
             {isMobile ? (
               <>

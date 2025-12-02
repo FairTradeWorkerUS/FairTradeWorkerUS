@@ -80,6 +80,16 @@ export function ServiceCategoriesShowcase({
         }}
       >
         <div className="text-center">
+          {/* Trust line */}
+          <motion.p 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="text-sm mb-2 text-black dark:text-muted-foreground font-medium"
+          >
+            Trusted by 3,500+ contractors nationwide
+          </motion.p>
+          
           {/* Main headline */}
           <motion.h2 
             initial={{ opacity: 0, y: 10 }}
