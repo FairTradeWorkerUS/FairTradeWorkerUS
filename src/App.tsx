@@ -897,22 +897,15 @@ function App() {
                 </nav>
 
             <div className="flex items-center gap-2">
-              <motion.div 
-                whileHover={{ scale: 1.02 }} 
-                whileTap={{ scale: 0.96 }}
-                transition={{ duration: 0.11, ease: [0.32, 0, 0.67, 0] }}
+              <PushableButton
+                onClick={() => handleNavClick('messages')}
+                size="sm"
+                color={activeTab === 'messages' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                className="button-interactive min-w-[100px] relative"
               >
-                <PushableButton
-                  onClick={() => handleNavClick('messages')}
-                  size="sm"
-                  color={activeTab === 'messages' ? '#008bf8' : '#f3f4f6'}
-                  className="button-interactive relative"
-                >
-                  <ChatCircle className="w-4 h-4 mr-1.5" style={{ color: isDark ? '#f3f4f6' : '#111827' }} weight={activeTab === 'messages' ? 'fill' : 'regular'} />
-                  <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827' }}>Messages</span>
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
-                </PushableButton>
-              </motion.div>
+                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Messages</span>
+                <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
+              </PushableButton>
 
               <motion.div 
                 whileHover={{ scale: 1.02 }} 
@@ -1053,11 +1046,10 @@ function App() {
                       setLoginModalMode('login');
                       setShowLogin(true);
                     }}
-                    color="#ffffff"
-                    className="button-interactive border-2 border-primary text-foreground"
+                    color={isDark ? '#000000' : '#f3f4f6'}
+                    className="button-interactive min-w-[100px]"
                   >
-                    <SignIn className="w-4 h-4 mr-2" />
-                    Sign In
+                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Sign In</span>
                   </PushableButton>
                   <PushableButton
                     size="sm"
@@ -1066,10 +1058,9 @@ function App() {
                       setShowLogin(true);
                     }}
                     color="#008bf8"
-                    className="button-interactive"
+                    className="button-interactive min-w-[100px]"
                   >
-                    <UserPlus className="w-4 h-4 mr-2" />
-                    Sign Up
+                    <span className="font-bold" style={{ color: '#ffffff', fontSize: '0.70rem' }}>Sign Up</span>
                   </PushableButton>
                 </div>
               )}
