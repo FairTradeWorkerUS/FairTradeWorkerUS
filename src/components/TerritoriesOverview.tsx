@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useKV } from '@github/spark/hooks';
+import { useKV } from '@/hooks/useKV';
 import { 
   Lightning,
   MapTrifold,

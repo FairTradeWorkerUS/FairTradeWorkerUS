@@ -71,9 +71,16 @@ export const kvWrapper = {
     
     if (isAvailable && window.spark?.kv) {
       try {
-        return await window.spark.kv.get<T>(key);
-      } catch (error) {
-        // If Spark KV fails (e.g., 405 error), mark as unavailable and fall back silently
+        const result = await window.spark.kv.get<T>(key);
+        return result;
+      } catch (error: any) {
+        // If Spark KV fails (e.g., 405 error, parse error), mark as unavailable and fall back silently
+        // Check if it's a parse error specifically
+        if (error?.message?.includes('parse') || error?.message?.includes('Parse') || error?.message?.includes('Failed to parse')) {
+          console.warn(`KV parse error for key "${key}", falling back to localStorage:`, error.message);
+        } else {
+          console.warn(`KV error for key "${key}", falling back to localStorage:`, error?.message || error);
+        }
         sparkKVAvailable = false;
         return localStorageGet<T>(key);
       }
@@ -89,8 +96,13 @@ export const kvWrapper = {
       try {
         await window.spark.kv.set(key, value);
         return;
-      } catch (error) {
-        // If Spark KV fails (e.g., 405 error), mark as unavailable and fall back silently
+      } catch (error: any) {
+        // If Spark KV fails (e.g., 405 error, parse error), mark as unavailable and fall back silently
+        if (error?.message?.includes('parse') || error?.message?.includes('Parse') || error?.message?.includes('Failed to parse')) {
+          console.warn(`KV parse error for key "${key}", falling back to localStorage:`, error.message);
+        } else {
+          console.warn(`KV error for key "${key}", falling back to localStorage:`, error?.message || error);
+        }
         sparkKVAvailable = false;
         localStorageSet(key, value);
         return;

@@ -29,5 +29,9 @@
   },
   "include": [
     "src"
+  ],
+  "exclude": [
+    "api",
+    "node_modules"
   ]
 }

@@ -1,7 +1,7 @@
 // Jobs Tab - Full functionality with state-based organization and Post a Job integration
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useKV } from '@github/spark/hooks';
+import { useKV } from '@/hooks/useKV';
 import { 
   MapPin, 
   Clock, 
