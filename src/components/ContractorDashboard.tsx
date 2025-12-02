@@ -749,6 +749,10 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           <TabsContent value="subcontractors">
             <SubcontractorFinder contractorId={user?.id} />
           </TabsContent>
+
+          <TabsContent value="territories">
+            {user && <OwnedCountiesDashboard user={user} />}
+          </TabsContent>
         </Tabs>
       </div>
 
