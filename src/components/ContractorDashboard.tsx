@@ -481,7 +481,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-5xl grid-cols-8 mb-8">
+          <TabsList className="grid w-full max-w-5xl grid-cols-8 mb-8" style={{ backgroundColor: 'var(--card)' }}>
             <TabsTrigger value="my-jobs">
               <Briefcase className="w-4 h-4 mr-2" />
               My Jobs
