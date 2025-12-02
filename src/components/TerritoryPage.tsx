@@ -295,10 +295,27 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
         }
       }
 
+      // Immediately update the UI to show the claim
+      if (data?.territory) {
+        setCounties(prev => {
+          const updated = [...prev];
+          const index = updated.findIndex(c => c.fips === selectedCounty.fips);
+          if (index >= 0) {
+            updated[index] = {
+              ...updated[index],
+              owner_id: currentUser.id,
+              priority_status: data.isFirst300 ? 'first_priority' : 'second_priority',
+              claimed_at: new Date().toISOString()
+            };
+          }
+          return updated;
+        });
+      }
+
       setShowClaimDialog(false);
       setSelectedCounty(null);
       
-      // Reload counties to update status
+      // Reload counties to ensure sync with database
       if (supabase) {
         try {
           const { data: updated } = await supabase
@@ -307,6 +324,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
             .order('county_name');
           if (updated) {
             setCounties(updated);
+            setFilteredCounties(updated);
           }
         } catch (err) {
           console.warn('Failed to reload counties:', err);

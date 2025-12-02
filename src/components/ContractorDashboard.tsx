@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useKV } from '@github/spark/hooks';
-import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users } from '@phosphor-icons/react';
+import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,7 @@ import { AILearningDashboard } from './AILearningDashboard';
 import { matchContractorsToJob, isBestMatch } from '@/lib/contractor-matching';
 import { SERVICE_CATEGORIES, getCategoryById } from '@/types/service-categories';
 import { SubcontractorFinder } from './SubcontractorFinder';
+import { OwnedCountiesDashboard } from './OwnedCountiesDashboard';
 
 interface ContractorDashboardProps {
   user?: User;
