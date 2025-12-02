@@ -312,8 +312,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
 
         <Card className="glass-card p-8 border-0" style={{ backgroundColor: 'var(--card)' }}>
           <div className="text-center space-y-6">
-            <div className="inline-block p-4 rounded-full bg-primary/10">
-              <Bank className="w-16 h-16 text-primary" weight="duotone" />
+            <div className="inline-block p-4 rounded-full" style={{ backgroundColor: 'var(--muted)' }}>
+              <Bank className="w-16 h-16" style={{ color: 'var(--primary)' }} weight="duotone" />
             </div>
             <div>
               <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Investment Opportunities</h3>
@@ -548,8 +548,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
         animate={{ opacity: 1, y: 0 }}
         className="text-center"
       >
-        <div className="inline-block p-4 rounded-full bg-primary/10 mb-4">
-          <Envelope className="w-12 h-12 text-primary" weight="duotone" />
+        <div className="inline-block p-4 rounded-full mb-4" style={{ backgroundColor: 'var(--muted)' }}>
+          <Envelope className="w-12 h-12" style={{ color: 'var(--primary)' }} weight="duotone" />
         </div>
         <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Don't See Your Business?</h2>
         <p style={{ color: 'var(--muted-foreground)' }}>
