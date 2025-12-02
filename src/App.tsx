@@ -383,6 +383,16 @@ function App() {
           <div 
             className={`flex items-center py-2 max-w-[1800px] mx-auto gap-2 md:gap-4 transition-all duration-300 ease-in-out ${isScrolled ? 'h-16' : 'h-14 md:h-16'}`}
           >
+            {/* Trust line in header */}
+            <motion.p 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2, duration: 0.3 }}
+              className="hidden lg:block text-xs font-medium ml-auto mr-4"
+              style={{ color: 'var(--muted-foreground)' }}
+            >
+              Trusted by 3,500+ contractors nationwide
+            </motion.p>
             {/* Mobile Layout: Logo on left, Hamburger + Post a Job on right */}
             {isMobile ? (
               <>
@@ -750,14 +760,20 @@ function App() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <PushableButton
-                    size="sm"
-                    color={activeTab === 'homeowner' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
-                    className="button-interactive min-w-[100px]"
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ duration: 0.1, ease: [0.32, 0, 0.67, 0] }}
                   >
-                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Homeowners</span>
-                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
-                  </PushableButton>
+                    <PushableButton
+                      size="sm"
+                      color={activeTab === 'homeowner' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                      className="button-interactive min-w-[100px]"
+                    >
+                      <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Homeowners</span>
+                      <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
+                    </PushableButton>
+                  </motion.div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="border-2 border-black">
                   <DropdownMenuItem onClick={() => handleNavClick('homeowner', 'profile')}>
@@ -771,14 +787,20 @@ function App() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <PushableButton
-                    size="sm"
-                    color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
-                    className="button-interactive min-w-[100px]"
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={{ duration: 0.1, ease: [0.32, 0, 0.67, 0] }}
                   >
-                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>For Pros</span>
-                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
-                  </PushableButton>
+                    <PushableButton
+                      size="sm"
+                      color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                      className="button-interactive min-w-[100px]"
+                    >
+                      <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>For Pros</span>
+                      <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
+                    </PushableButton>
+                  </motion.div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="border-2 border-black">
                   <DropdownMenuItem onClick={() => handleNavClick('contractors-browse')}>
@@ -968,7 +990,7 @@ function App() {
                     <motion.div 
                       whileHover={{ scale: 1.02 }} 
                       whileTap={{ scale: 0.96 }}
-                      transition={{ duration: 0.11, ease: [0.32, 0, 0.67, 0] }}
+                      transition={{ duration: 0.1, ease: [0.32, 0, 0.67, 0] }}
                     >
                       <PushableButton
                         size="sm"
