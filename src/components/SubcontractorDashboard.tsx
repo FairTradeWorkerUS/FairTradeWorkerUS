@@ -28,6 +28,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SkillsManager } from './SkillsManager';
 import { SubJobsBrowser } from '@/components/SubJobsBrowser';
 import type { User, Job } from '@/lib/types';
 import { toast } from 'sonner';
@@ -556,73 +557,7 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
           </TabsContent>
 
           <TabsContent value="skills">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Wrench className="w-5 h-5" />
-                    Your Skills
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {profile.skills.map((skill, index) => (
-                    <div key={skill} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                          <Wrench className="w-5 h-5 text-primary" />
-                        </div>
-                        <div>
-                          <p className="font-medium">{skill}</p>
-                          <p className="text-xs text-muted-foreground">{5 + index} years experience</p>
-                        </div>
-                      </div>
-                      <Badge variant="outline">Verified</Badge>
-                    </div>
-                  ))}
-                  <Button variant="outline" className="w-full">
-                    Add New Skill
-                  </Button>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Certificate className="w-5 h-5" />
-                    Certifications
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {profile.licenses.map((license, index) => (
-                    <div key={index} className="p-4 border rounded-lg">
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h4 className="font-semibold">{license.type}</h4>
-                          <p className="text-sm text-muted-foreground">License #{license.number}</p>
-                          <p className="text-xs text-muted-foreground mt-1">State: {license.state}</p>
-                        </div>
-                        <div className="text-right">
-                          {license.verified ? (
-                            <Badge variant="default" className="bg-green-500">
-                              <CheckCircle className="w-3 h-3 mr-1" />
-                              Verified
-                            </Badge>
-                          ) : (
-                            <Badge variant="secondary">Pending</Badge>
-                          )}
-                          <p className="text-xs text-muted-foreground mt-2">
-                            Expires: {new Date(license.expiryDate).toLocaleDateString()}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                  <Button variant="outline" className="w-full">
-                    Add Certification
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
+            <SkillsManager user={user} />
           </TabsContent>
         </Tabs>
       </div>
