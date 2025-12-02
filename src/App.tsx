@@ -765,7 +765,7 @@ function App() {
                   </PushableButton>
                   </motion.div>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-2 border-black">
+                <DropdownMenuContent className="border-0" style={{ backgroundColor: 'var(--card)' }}>
                   <DropdownMenuItem onClick={() => handleNavClick('homeowner', 'profile')}>
                     Profile
                   </DropdownMenuItem>
@@ -792,7 +792,7 @@ function App() {
                   </PushableButton>
                   </motion.div>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-2 border-black">
+                <DropdownMenuContent className="border-0" style={{ backgroundColor: 'var(--card)' }}>
                   <DropdownMenuItem onClick={() => handleNavClick('contractors-browse')}>
                     Browse Contractors
                   </DropdownMenuItem>
@@ -885,7 +885,7 @@ function App() {
                     <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
                   </PushableButton>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-2 border-black">
+                <DropdownMenuContent className="border-0" style={{ backgroundColor: 'var(--card)' }}>
                   <DropdownMenuItem onClick={() => handleNavClick('warranty', undefined)}>
                     Coverage
                   </DropdownMenuItem>

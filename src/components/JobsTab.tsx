@@ -194,6 +194,17 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   const [activeTab, setActiveTab] = useState<'all' | 'by-state' | 'urgent' | 'by-size'>('all');
   const [selectedUrgency, setSelectedUrgency] = useState<'all' | 'emergency' | 'urgent' | 'normal'>('all');
   const [selectedSize, setSelectedSize] = useState<'all' | 'small' | 'medium' | 'large' | 'extra-large'>('all');
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const checkDarkMode = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    checkDarkMode();
+    const observer = new MutationObserver(checkDarkMode);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     loadJobs();
@@ -352,13 +363,13 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Jobs Marketplace</h1>
             <p style={{ color: 'var(--muted-foreground)' }}>Find work opportunities in your area</p>
           </div>
-          <div className="flex justify-center mb-6">
+          <div className="flex justify-end mb-6 pr-4">
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <PushableButton size="lg" onClick={onPostJob} color="#008bf8">
+                  <PushableButton size="lg" onClick={onPostJob} color={isDark ? '#000000' : '#f3f4f6'}>
                     <Plus className="w-5 h-5 mr-2" />
-                    Post a Job
+                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Post a Job</span>
                   </PushableButton>
                 </TooltipTrigger>
                 <TooltipContent>
