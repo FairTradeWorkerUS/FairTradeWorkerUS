@@ -1188,7 +1188,7 @@ function App() {
                                 <div 
                                   className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 relative"
                                   style={{ 
-                                    backgroundColor: isDark ? '#1F2937' : '#FFFFFF',
+                                    backgroundColor: isDark ? '#111827' : '#FFFFFF',
                                     padding: '24px',
                                     borderRadius: '12px'
                                   }}
@@ -1199,7 +1199,7 @@ function App() {
                                   <ScrollAnimatedSection staggerDelay={0}>
                                     <motion.div 
                                       className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
-                                      style={{ backgroundColor: isDark ? '#1F2937' : '#FFFFFF' }}
+                                      style={{ backgroundColor: isDark ? '#111827' : '#FFFFFF' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
@@ -1227,7 +1227,7 @@ function App() {
                                   <ScrollAnimatedSection staggerDelay={0.15}>
                                     <motion.div 
                                       className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
-                                      style={{ backgroundColor: isDark ? '#1F2937' : '#FFFFFF' }}
+                                      style={{ backgroundColor: isDark ? '#111827' : '#FFFFFF' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
@@ -1255,7 +1255,7 @@ function App() {
                                   <ScrollAnimatedSection staggerDelay={0.3}>
                                     <motion.div 
                                       className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
-                                      style={{ backgroundColor: isDark ? '#1F2937' : '#FFFFFF' }}
+                                      style={{ backgroundColor: isDark ? '#111827' : '#FFFFFF' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
@@ -1319,7 +1319,7 @@ function App() {
                                           margin: 0
                                         }}
                                       >
-                                        What Homeowners Are Saying
+                                  What Homeowners Are Saying
                                       </h2>
                                     </div>
 
@@ -1333,7 +1333,7 @@ function App() {
                                       }}
                                       className="grid-cols-1 md:grid-cols-3"
                                     >
-                                      {/* Testimonial Card 1 */}
+                                  {/* Testimonial Card 1 */}
                                       <motion.div
                                         className="testimonial-card"
                                         style={{
@@ -1355,10 +1355,10 @@ function App() {
                                       >
                                         {/* Stars Rating */}
                                         <div style={{ display: 'flex', gap: '4px', marginBottom: '16px' }}>
-                                          {[1, 2, 3, 4, 5].map((i) => (
+                                      {[1, 2, 3, 4, 5].map((i) => (
                                             <Star key={i} size={20} weight="fill" color="#F59E0B" />
-                                          ))}
-                                        </div>
+                                      ))}
+                                    </div>
 
                                         {/* Testimonial Text */}
                                         <p 
@@ -1405,12 +1405,12 @@ function App() {
                                             </p>
                                             <p style={{ fontSize: '13px', fontWeight: 400, color: '#9CA3AF', margin: 0 }}>
                                               Seattle, WA
-                                            </p>
-                                          </div>
+                                    </p>
+                                  </div>
                                         </div>
                                       </motion.div>
 
-                                      {/* Testimonial Card 2 */}
+                                  {/* Testimonial Card 2 */}
                                       <motion.div
                                         className="testimonial-card"
                                         style={{
@@ -1431,10 +1431,10 @@ function App() {
                                         }}
                                       >
                                         <div style={{ display: 'flex', gap: '4px', marginBottom: '16px' }}>
-                                          {[1, 2, 3, 4, 5].map((i) => (
+                                      {[1, 2, 3, 4, 5].map((i) => (
                                             <Star key={i} size={20} weight="fill" color="#F59E0B" />
-                                          ))}
-                                        </div>
+                                      ))}
+                                    </div>
                                         <p 
                                           style={{
                                             fontSize: '15px',
@@ -1477,12 +1477,12 @@ function App() {
                                             </p>
                                             <p style={{ fontSize: '13px', fontWeight: 400, color: '#9CA3AF', margin: 0 }}>
                                               Denver, CO
-                                            </p>
-                                          </div>
+                                    </p>
+                                  </div>
                                         </div>
                                       </motion.div>
 
-                                      {/* Testimonial Card 3 */}
+                                  {/* Testimonial Card 3 */}
                                       <motion.div
                                         className="testimonial-card"
                                         style={{
@@ -1503,10 +1503,10 @@ function App() {
                                         }}
                                       >
                                         <div style={{ display: 'flex', gap: '4px', marginBottom: '16px' }}>
-                                          {[1, 2, 3, 4, 5].map((i) => (
+                                      {[1, 2, 3, 4, 5].map((i) => (
                                             <Star key={i} size={20} weight="fill" color="#F59E0B" />
-                                          ))}
-                                        </div>
+                                      ))}
+                                    </div>
                                         <p 
                                           style={{
                                             fontSize: '15px',
@@ -2042,9 +2042,9 @@ function App() {
                                           Contact
                                         </button>
                                       </motion.div>
-                                    </div>
                                   </div>
                                 </div>
+                              </div>
                               </ScrollAnimatedSection>
 
                               {/* Benefits & Stats */}
