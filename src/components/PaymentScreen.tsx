@@ -380,7 +380,7 @@ export function PaymentScreen({
             </Tabs>
           </Card>
 
-          <Card className="glass-card p-6">
+          <Card style={{ backgroundColor: 'var(--card)' }} className="p-6">
             <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
               <House className="w-6 h-6 text-primary" weight="fill" />
               Job Details
@@ -485,8 +485,7 @@ export function PaymentScreen({
         </div>
 
         <div className="space-y-6">
-          <div className="glass-card sticky top-24">
-            <Card className="p-6 border-0 bg-transparent">
+          <Card style={{ backgroundColor: 'var(--card)' }} className="p-6 sticky top-24">
               <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
                 <Receipt className="w-6 h-6 text-primary" weight="fill" />
                 Payment Summary
@@ -647,8 +646,7 @@ export function PaymentScreen({
         </div>
       </div>
 
-      <div className="glass-card">
-        <Card className="p-6 border-0 bg-transparent">
+      <Card style={{ backgroundColor: 'var(--card)' }} className="p-6">
           <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
             <Question className="w-5 h-5 text-primary" weight="fill" />
             Frequently Asked Questions
