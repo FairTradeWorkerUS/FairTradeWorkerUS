@@ -787,6 +787,21 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           <TabsContent value="territories">
             {user && <OwnedCountiesDashboard user={user} />}
           </TabsContent>
+
+          <TabsContent value="test-jobs">
+            <div className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-bold mb-2">Test Job Generator</h2>
+                <p className="text-muted-foreground">
+                  Generate test jobs at different scales to simulate active jobs coming through
+                </p>
+              </div>
+              <TestJobGenerator onJobsCreated={(count) => {
+                toast.success(`Generated ${count} test job${count !== 1 ? 's' : ''}`);
+                loadData(); // Reload jobs
+              }} />
+            </div>
+          </TabsContent>
         </Tabs>
       </div>
 
