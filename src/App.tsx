@@ -1185,13 +1185,21 @@ function App() {
                                   <Brain className="w-5 h-5 md:w-6 md:h-6 text-primary" />
                                   How It Works
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 relative">
+                                <div 
+                                  className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 relative"
+                                  style={{ 
+                                    backgroundColor: isDark ? '#000000' : '#FFFFFF',
+                                    padding: '24px',
+                                    borderRadius: '12px'
+                                  }}
+                                >
                                   {/* Connection line for desktop */}
                                   <div className="hidden md:block absolute top-8 left-0 right-0 h-0.5 bg-border/30" style={{ margin: '0 8%' }} />
                                   
                                   <ScrollAnimatedSection staggerDelay={0}>
                                     <motion.div 
-                                      className="relative bg-white dark:bg-gray-900 border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      style={{ backgroundColor: isDark ? '#000000' : '#FFFFFF' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
@@ -1199,8 +1207,18 @@ function App() {
                                           <span className="text-lg md:text-xl font-bold text-primary">1</span>
                                         </div>
                                         <div className="flex-1">
-                                          <p className="text-sm md:text-base font-semibold mb-1 text-black dark:text-white">Post Your Job</p>
-                                          <p className="text-xs md:text-sm text-muted-foreground">Upload video, photos, or describe your project</p>
+                                          <p 
+                                            className="text-sm md:text-base font-semibold mb-1"
+                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
+                                          >
+                                            Post Your Job
+                                          </p>
+                                          <p 
+                                            className="text-xs md:text-sm"
+                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
+                                          >
+                                            Upload video, photos, or describe your project
+                                          </p>
                                         </div>
                                       </div>
                                     </motion.div>
@@ -1208,7 +1226,8 @@ function App() {
                                   
                                   <ScrollAnimatedSection staggerDelay={0.15}>
                                     <motion.div 
-                                      className="relative bg-white dark:bg-gray-900 border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      style={{ backgroundColor: isDark ? '#000000' : '#FFFFFF' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
@@ -1216,8 +1235,18 @@ function App() {
                                           <span className="text-lg md:text-xl font-bold text-accent">2</span>
                                         </div>
                                         <div className="flex-1">
-                                          <p className="text-sm md:text-base font-semibold mb-1 text-black dark:text-white">Get Matched</p>
-                                          <p className="text-xs md:text-sm text-muted-foreground">AI connects you with verified local contractors</p>
+                                          <p 
+                                            className="text-sm md:text-base font-semibold mb-1"
+                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
+                                          >
+                                            Get Matched
+                                          </p>
+                                          <p 
+                                            className="text-xs md:text-sm"
+                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
+                                          >
+                                            AI connects you with verified local contractors
+                                          </p>
                                         </div>
                                       </div>
                                     </motion.div>
@@ -1225,7 +1254,8 @@ function App() {
                                   
                                   <ScrollAnimatedSection staggerDelay={0.3}>
                                     <motion.div 
-                                      className="relative bg-white dark:bg-gray-900 border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      style={{ backgroundColor: isDark ? '#000000' : '#FFFFFF' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
@@ -1233,8 +1263,18 @@ function App() {
                                           <span className="text-lg md:text-xl font-bold text-secondary">3</span>
                                         </div>
                                         <div className="flex-1">
-                                          <p className="text-sm md:text-base font-semibold mb-1 text-black dark:text-white">Compare & Choose</p>
-                                          <p className="text-xs md:text-sm text-muted-foreground">Review bids, ratings, and select the best fit</p>
+                                          <p 
+                                            className="text-sm md:text-base font-semibold mb-1"
+                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
+                                          >
+                                            Compare & Choose
+                                          </p>
+                                          <p 
+                                            className="text-xs md:text-sm"
+                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
+                                          >
+                                            Review bids, ratings, and select the best fit
+                                          </p>
                                         </div>
                                       </div>
                                     </motion.div>
