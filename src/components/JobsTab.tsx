@@ -1336,13 +1336,18 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
       initial={{ opacity: 0, scale: 0.98, y: 8 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ 
-        duration: 0.25, 
-        delay: index * 0.015, 
-        ease: [0.25, 0.1, 0.25, 1] // Fast, smooth easing
+        duration: 0.15, 
+        delay: index * 0.008, 
+        ease: [0.16, 1, 0.3, 1], // Ultra-smooth easing for 250fps
+        type: 'tween'
       }}
       whileHover={{ 
         scale: 1.02,
-        transition: { duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }
+        transition: { 
+          duration: 0.1, 
+          ease: [0.16, 1, 0.3, 1],
+          type: 'tween'
+        }
       }}
       whileTap={{ scale: 0.98 }}
       onHoverStart={() => setIsHovered(true)}
@@ -1352,7 +1357,10 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
         border: job.urgency === 'emergency' || job.urgency === 'urgent' ? `2px solid ${getUrgencyBorderColor(job.urgency)}` : 'none',
         boxShadow: 'none',
         borderRadius: '0',
-        willChange: 'transform', // Performance optimization
+        willChange: 'transform, opacity', // GPU acceleration
+        transform: 'translateZ(0)', // Force GPU layer
+        backfaceVisibility: 'hidden', // Prevent flicker
+        perspective: '1000px', // 3D context
       }}
       onClick={onClick}
     >
@@ -1365,24 +1373,37 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
             initial={{ scale: 1 }}
             animate={{ scale: isHovered ? 1.08 : 1 }}
             transition={{ 
-              duration: 0.3, 
-              ease: [0.25, 0.1, 0.25, 1],
+              duration: 0.12, 
+              ease: [0.16, 1, 0.3, 1],
               type: 'tween'
             }}
             onLoad={() => setIsLoaded(true)}
             onError={() => setImageError(true)}
-            style={{ willChange: 'transform' }}
+            style={{ 
+              willChange: 'transform',
+              transform: 'translateZ(0)',
+              backfaceVisibility: 'hidden',
+            }}
             loading="lazy"
           />
           
-          {/* Smooth overlay transition */}
+          {/* Ultra-smooth overlay transition */}
           <motion.div 
             className="absolute inset-0 bg-black/20"
             animate={{ opacity: isHovered ? 0 : 1 }}
-            transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={{ 
+              duration: 0.1, 
+              ease: [0.16, 1, 0.3, 1],
+              type: 'tween'
+            }}
+            style={{
+              willChange: 'opacity',
+              transform: 'translateZ(0)',
+              backfaceVisibility: 'hidden',
+            }}
           />
           
-          {/* Play button with micro animation */}
+          {/* Ultra-smooth play button animation */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <motion.div
               initial={{ scale: 0.85, opacity: 0.6 }}
@@ -1391,31 +1412,52 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
                 opacity: isHovered ? 1 : 0.6 
               }}
               transition={{ 
-                duration: 0.2, 
-                ease: [0.25, 0.1, 0.25, 1],
-                type: 'spring',
-                stiffness: 300,
-                damping: 20
+                duration: 0.08, 
+                ease: [0.16, 1, 0.3, 1],
+                type: 'tween'
               }}
               className="w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-sm"
-              style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
+              style={{ 
+                backgroundColor: 'rgba(0, 0, 0, 0.6)',
+                willChange: 'transform, opacity',
+                transform: 'translateZ(0)',
+                backfaceVisibility: 'hidden',
+              }}
             >
               <motion.div
                 animate={{ x: isHovered ? 2 : 0 }}
-                transition={{ duration: 0.2 }}
+                transition={{ 
+                  duration: 0.08, 
+                  ease: [0.16, 1, 0.3, 1],
+                  type: 'tween'
+                }}
+                style={{
+                  willChange: 'transform',
+                  transform: 'translateZ(0)',
+                }}
               >
                 <Play className="w-6 h-6 text-white" weight="fill" />
               </motion.div>
             </motion.div>
           </div>
 
-          {/* Urgency badge with micro animation */}
+          {/* Ultra-fast urgency badge animation */}
           {(job.urgency === 'emergency' || job.urgency === 'urgent') && (
             <motion.div 
               className="absolute top-2 left-2"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: index * 0.02 + 0.1, duration: 0.2 }}
+              transition={{ 
+                delay: index * 0.008 + 0.05, 
+                duration: 0.1,
+                ease: [0.16, 1, 0.3, 1],
+                type: 'tween'
+              }}
+              style={{
+                willChange: 'transform, opacity',
+                transform: 'translateZ(0)',
+                backfaceVisibility: 'hidden',
+              }}
             >
               <Badge 
                 className="text-xs px-2 py-0.5 border-0"
@@ -1429,7 +1471,7 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
             </motion.div>
           )}
 
-          {/* Budget overlay with smooth slide-up */}
+          {/* Ultra-fast budget overlay slide-up */}
           <AnimatePresence>
             {isHovered && (
               <motion.div
@@ -1437,19 +1479,29 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
                 transition={{ 
-                  duration: 0.2, 
-                  ease: [0.25, 0.1, 0.25, 1] 
+                  duration: 0.1, 
+                  ease: [0.16, 1, 0.3, 1],
+                  type: 'tween'
                 }}
                 className="absolute bottom-0 left-0 right-0 p-3"
                 style={{ 
-                  background: 'linear-gradient(to top, rgba(0,0,0,0.85), transparent)'
+                  background: 'linear-gradient(to top, rgba(0,0,0,0.85), transparent)',
+                  willChange: 'transform, opacity',
+                  transform: 'translateZ(0)',
+                  backfaceVisibility: 'hidden',
                 }}
               >
                 <motion.p 
                   className="text-white text-sm font-bold truncate"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 0.05 }}
+                  transition={{ 
+                    delay: 0.02,
+                    duration: 0.08,
+                    ease: [0.16, 1, 0.3, 1],
+                    type: 'tween'
+                  }}
+                  style={{ willChange: 'opacity' }}
                 >
                   {job.title}
                 </motion.p>
@@ -1457,7 +1509,13 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
                   className="text-white/90 text-xs mt-1"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 0.1 }}
+                  transition={{ 
+                    delay: 0.04,
+                    duration: 0.08,
+                    ease: [0.16, 1, 0.3, 1],
+                    type: 'tween'
+                  }}
+                  style={{ willChange: 'opacity' }}
                 >
                   {formatBudget(job.estimatedCost || { min: 0, max: 0 })}
                 </motion.p>
@@ -1466,33 +1524,66 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
           </AnimatePresence>
         </>
       ) : (
-        // Placeholder with gradient background and job info
+        // Placeholder with ultra-fast animations
         <motion.div 
           className="w-full h-full flex flex-col items-center justify-center relative"
           style={{ 
             background: generatePlaceholderGradient(),
+            willChange: 'transform',
+            transform: 'translateZ(0)',
+            backfaceVisibility: 'hidden',
           }}
           animate={{ 
             backgroundPosition: isHovered ? ['0% 0%', '100% 100%'] : '0% 0%'
           }}
-          transition={{ duration: 3, repeat: Infinity, repeatType: 'reverse' }}
+          transition={{ 
+            duration: 3, 
+            repeat: Infinity, 
+            repeatType: 'reverse',
+            ease: 'linear'
+          }}
         >
-          {/* Overlay for better text readability */}
+          {/* Ultra-fast overlay transition */}
           <motion.div 
             className="absolute inset-0 bg-black/30"
             animate={{ opacity: isHovered ? 0.2 : 0.3 }}
-            transition={{ duration: 0.2 }}
+            transition={{ 
+              duration: 0.08,
+              ease: [0.16, 1, 0.3, 1],
+              type: 'tween'
+            }}
+            style={{
+              willChange: 'opacity',
+              transform: 'translateZ(0)',
+            }}
           />
           
-          {/* Content with micro animations */}
+          {/* Content with ultra-smooth animations */}
           <motion.div 
             className="relative z-10 flex flex-col items-center justify-center p-4 text-center"
             animate={{ scale: isHovered ? 1.05 : 1 }}
-            transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+            transition={{ 
+              duration: 0.1, 
+              ease: [0.16, 1, 0.3, 1],
+              type: 'tween'
+            }}
+            style={{
+              willChange: 'transform',
+              transform: 'translateZ(0)',
+              backfaceVisibility: 'hidden',
+            }}
           >
             <motion.div
               animate={{ rotate: isHovered ? 5 : 0 }}
-              transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+              transition={{ 
+                duration: 0.12, 
+                ease: [0.16, 1, 0.3, 1],
+                type: 'tween'
+              }}
+              style={{
+                willChange: 'transform',
+                transform: 'translateZ(0)',
+              }}
             >
               <VideoCamera className="w-10 h-10 mb-2 text-white" weight="duotone" />
             </motion.div>
@@ -1500,7 +1591,13 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
               className="text-white text-sm font-bold mb-1 line-clamp-2"
               initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.02, duration: 0.2 }}
+              transition={{ 
+                delay: index * 0.008, 
+                duration: 0.1,
+                ease: [0.16, 1, 0.3, 1],
+                type: 'tween'
+              }}
+              style={{ willChange: 'transform, opacity' }}
             >
               {job.title}
             </motion.p>
@@ -1508,7 +1605,13 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
               className="text-white/90 text-xs"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: index * 0.02 + 0.1, duration: 0.2 }}
+              transition={{ 
+                delay: index * 0.008 + 0.05, 
+                duration: 0.1,
+                ease: [0.16, 1, 0.3, 1],
+                type: 'tween'
+              }}
+              style={{ willChange: 'opacity' }}
             >
               {formatBudget(job.estimatedCost || { min: 0, max: 0 })}
             </motion.p>
@@ -1517,20 +1620,36 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
                 className="text-white/80 text-xs mt-1"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: index * 0.02 + 0.15, duration: 0.2 }}
+                transition={{ 
+                  delay: index * 0.008 + 0.08, 
+                  duration: 0.1,
+                  ease: [0.16, 1, 0.3, 1],
+                  type: 'tween'
+                }}
+                style={{ willChange: 'opacity' }}
               >
                 {job.address.city}, {job.address.state}
               </motion.p>
             )}
           </motion.div>
 
-          {/* Urgency badge on placeholder */}
+          {/* Ultra-fast urgency badge on placeholder */}
           {(job.urgency === 'emergency' || job.urgency === 'urgent') && (
             <motion.div 
               className="absolute top-2 left-2 z-10"
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: index * 0.02 + 0.2, duration: 0.2 }}
+              transition={{ 
+                delay: index * 0.008 + 0.1, 
+                duration: 0.1,
+                ease: [0.16, 1, 0.3, 1],
+                type: 'tween'
+              }}
+              style={{
+                willChange: 'transform, opacity',
+                transform: 'translateZ(0)',
+                backfaceVisibility: 'hidden',
+              }}
             >
               <Badge 
                 className="text-xs px-2 py-0.5 border-0"
