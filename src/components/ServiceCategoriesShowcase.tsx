@@ -95,7 +95,8 @@ export function ServiceCategoriesShowcase({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="text-2xl md:text-4xl lg:text-5xl font-extrabold text-black dark:text-white mb-3 text-center leading-tight"
+            className="text-2xl md:text-4xl lg:text-5xl font-extrabold mb-3 text-center leading-tight"
+            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
           >
             Get Free Quotes from Local Pros — Zero Platform Fees
           </motion.h2>
