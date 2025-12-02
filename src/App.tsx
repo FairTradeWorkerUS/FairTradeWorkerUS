@@ -755,14 +755,14 @@ function App() {
                     whileTap={{ scale: 0.96 }}
                     transition={{ duration: 0.1, ease: [0.32, 0, 0.67, 0] }}
                   >
-                    <PushableButton
-                      size="sm"
-                      color={activeTab === 'homeowner' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
-                      className="button-interactive min-w-[100px]"
-                    >
-                      <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Homeowners</span>
-                      <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
-                    </PushableButton>
+                  <PushableButton
+                    size="sm"
+                    color={activeTab === 'homeowner' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                    className="button-interactive min-w-[100px]"
+                  >
+                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Homeowners</span>
+                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
+                  </PushableButton>
                   </motion.div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="border-2 border-black">
@@ -782,14 +782,14 @@ function App() {
                     whileTap={{ scale: 0.96 }}
                     transition={{ duration: 0.1, ease: [0.32, 0, 0.67, 0] }}
                   >
-                    <PushableButton
-                      size="sm"
-                      color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
-                      className="button-interactive min-w-[100px]"
-                    >
-                      <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>For Pros</span>
-                      <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
-                    </PushableButton>
+                  <PushableButton
+                    size="sm"
+                    color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                    className="button-interactive min-w-[100px]"
+                  >
+                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>For Pros</span>
+                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
+                  </PushableButton>
                   </motion.div>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="border-2 border-black">
@@ -1301,7 +1301,6 @@ function App() {
                                     background: 'var(--card)',
                                     padding: '80px 24px',
                                     width: '100%',
-                                    borderTop: '1px solid #E5E7EB',
                                     marginTop: '48px'
                                   }}
                                 >

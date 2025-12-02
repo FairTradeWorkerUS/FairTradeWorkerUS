@@ -74,7 +74,7 @@ export function ServiceCategoriesShowcase({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="rounded-2xl border border-gray-200/50 dark:border-gray-700/50 px-4 py-6 md:px-8 md:py-8 shadow-sm"
+        className="rounded-2xl border-0 px-4 py-6 md:px-8 md:py-8 shadow-sm"
         style={{ 
           backgroundColor: isDark ? '#000000' : '#FFFFFF',
         }}
@@ -219,7 +219,7 @@ export function ServiceCategoriesShowcase({
                     </div>
                     {/* Footer line with pros count */}
                     <p 
-                      className="text-xs mt-2 pt-2 border-t border-border/30"
+                      className="text-xs mt-2 pt-2"
                       style={{ color: isDark ? '#FFFFFF' : '#000000' }}
                     >
                       152 pros available
