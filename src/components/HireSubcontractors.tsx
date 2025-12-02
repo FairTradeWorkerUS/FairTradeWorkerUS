@@ -204,21 +204,33 @@ export function HireSubcontractors({ user, parentJob }: HireSubcontractorsProps)
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between mb-6">
         <div>
           <h2 className="text-2xl font-bold mb-2">Hire Subcontractors</h2>
           <p className="text-sm text-muted-foreground">
-            Post sub-jobs for your bigger projects. These will appear on the jobs page for subcontractors to bid on.
+            Break down bigger projects into specialized sub-jobs. Post multiple sub-jobs at once for efficient crew management.
           </p>
         </div>
-        <PushableButton
-          onClick={() => setShowAddForm(!showAddForm)}
-          color="#008bf8"
-          size="md"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          Add Sub-Job
-        </PushableButton>
+        <div className="flex gap-2">
+          <PushableButton
+            onClick={() => setShowAddForm(!showAddForm)}
+            color="#008bf8"
+            size="md"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Sub-Job
+          </PushableButton>
+          {subJobs.length > 0 && (
+            <PushableButton
+              onClick={handlePostJobs}
+              color="#10b981"
+              size="md"
+            >
+              <CheckCircle className="w-4 h-4 mr-2" />
+              Post All ({subJobs.length})
+            </PushableButton>
+          )}
+        </div>
       </div>
 
       {parentJob && (

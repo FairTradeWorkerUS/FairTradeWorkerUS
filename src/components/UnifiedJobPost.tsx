@@ -380,13 +380,13 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
         <div className="grid lg:grid-cols-3 gap-6 mt-6">
           <div className="lg:col-span-2 space-y-6">
             <TabsContent value="photo" className="mt-0">
-                <Card className="glass-card border-0 bg-transparent">
-                  <CardHeader>
-                    <h3 className="text-xl font-bold">Upload Photos</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Add photos of the area or issue that needs work
-                    </p>
-                  </CardHeader>
+            <Card style={{ backgroundColor: 'var(--card)' }}>
+                <CardHeader>
+                  <h3 className="text-xl font-bold">Upload Photos</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Add photos of the area or issue that needs work
+                  </p>
+                </CardHeader>
                 <CardContent>
                   <div
                     className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
@@ -585,7 +585,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
           </div>
 
           <div className="space-y-6">
-            <Card className="glass-card border-0 bg-transparent">
+            <Card style={{ backgroundColor: 'var(--card)' }}>
                 <CardHeader>
                   <h3 className="text-lg font-bold">How it Works</h3>
                 </CardHeader>
@@ -638,7 +638,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
             </Card>
 
             {activeTab === 'photo' && (
-              <Card className="glass-card border-0 bg-transparent">
+              <Card style={{ backgroundColor: 'var(--card)' }}>
                   <CardHeader>
                     <h4 className="font-bold flex items-center gap-2">
                       <Camera className="w-5 h-5" />
@@ -658,7 +658,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
           </div>
         </div>
 
-        <Card className="glass-card border-2 border-primary/20 bg-transparent mt-6">
+        <Card style={{ backgroundColor: 'var(--card)', border: '2px solid rgba(0, 139, 248, 0.2)' }} className="mt-6">
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
@@ -671,9 +671,9 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                   <Button variant="outline" onClick={onCancel}>
                     Cancel
                   </Button>
-                  <Button onClick={handleSubmit} size="lg">
+                  <PushableButton onClick={handleSubmit} size="lg" color="#008bf8">
                     Post Job
-                  </Button>
+                  </PushableButton>
                 </div>
               </div>
             </CardContent>
