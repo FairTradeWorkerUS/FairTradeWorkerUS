@@ -830,23 +830,19 @@ function App() {
                 <div className="flex-1" />
 
                 {/* RIGHT SIDE NAVIGATION */}
-                <nav className="flex items-center gap-1.5 mr-4">
-              <PushableButton
+                <nav className="flex items-center gap-2 md:gap-3 mr-4">
+              <Badge
                 onClick={() => handleNavClick('learning')}
-                size="sm"
-                color={activeTab === 'learning' ? '#008bf8' : '#f3f4f6'}
-                className="button-interactive min-w-[140px]"
+                className="cursor-pointer px-3 py-1.5 text-xs font-semibold bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
               >
-                <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>AI Learning Live</span>
-              </PushableButton>
-              <PushableButton
+                AI Learning Live
+              </Badge>
+              <Badge
                 onClick={() => handleNavClick('first300')}
-                size="sm"
-                color={activeTab === 'first300' ? '#008bf8' : '#f3f4f6'}
-                className="button-interactive min-w-[140px]"
+                className="cursor-pointer px-3 py-1.5 text-xs font-semibold bg-accent/10 text-accent border border-accent/20 hover:bg-accent/20 transition-colors"
               >
-                <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>First 300 Launch</span>
-              </PushableButton>
+                First 300 Launch
+              </Badge>
               <PushableButton
                 onClick={() => handleNavClick('partners')}
                 size="sm"
@@ -1126,9 +1122,13 @@ function App() {
 
                       {/* Top section with Post Job */}
                       <ScrollAnimatedSection>
-                        <div>
+                        <motion.div
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.5 }}
+                        >
                           <Card 
-                            className="glass-card p-4 md:p-5 border-0 bg-transparent hover:bg-transparent cursor-pointer"
+                            className="backdrop-blur-md bg-white/80 dark:bg-gray-900/80 border border-gray-200/50 dark:border-gray-700/50 p-4 md:p-6 shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer"
                             onClick={() => handleCreateJob()}
                           >
                             <div className="flex flex-col gap-4">
@@ -1172,103 +1172,176 @@ function App() {
                                   <span>No platform fees for contractors</span>
                                 </div>
                               </div>
-                              
-                              {/* How It Works Section */}
-                              <div className="border-t border-border/50 pt-5">
-                                <h4 className="text-base md:text-lg font-semibold mb-4 flex items-center gap-2">
+                            </div>
+                          </Card>
+                        </motion.div>
+                      </ScrollAnimatedSection>
+
+                      {/* How It Works Section */}
+                      <ScrollAnimatedSection>
+                        <div className="border-t border-border/50 pt-6">
+                                <h4 className="text-base md:text-lg font-semibold mb-6 flex items-center gap-2">
                                   <Brain className="w-5 h-5 md:w-6 md:h-6 text-primary" />
                                   How It Works
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 relative">
+                                  {/* Connection line for desktop */}
+                                  <div className="hidden md:block absolute top-8 left-0 right-0 h-0.5 bg-border/30" style={{ margin: '0 8%' }} />
+                                  
                                   <ScrollAnimatedSection staggerDelay={0}>
-                                    <div className="flex items-start gap-3">
-                                    <div className="p-2.5 rounded-lg bg-primary/10 flex-shrink-0 mt-0.5">
-                                      <span className="text-base md:text-lg font-bold text-primary">1</span>
-                                    </div>
-                                    <div>
-                                      <p className="text-sm md:text-base font-medium mb-1">Post Your Job</p>
-                                      <p className="text-xs md:text-sm text-muted-foreground">Upload video, photos, or describe your project</p>
-                                    </div>
-                                  </div>
+                                    <motion.div 
+                                      className="relative bg-white dark:bg-gray-900 border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      whileHover={{ y: -2 }}
+                                    >
+                                      <div className="flex flex-col md:flex-row items-start gap-4">
+                                        <div className="p-3 rounded-lg bg-primary/10 flex-shrink-0 shadow-sm">
+                                          <span className="text-lg md:text-xl font-bold text-primary">1</span>
+                                        </div>
+                                        <div className="flex-1">
+                                          <p className="text-sm md:text-base font-semibold mb-1 text-black dark:text-white">Post Your Job</p>
+                                          <p className="text-xs md:text-sm text-muted-foreground">Upload video, photos, or describe your project</p>
+                                        </div>
+                                      </div>
+                                    </motion.div>
                                   </ScrollAnimatedSection>
+                                  
                                   <ScrollAnimatedSection staggerDelay={0.15}>
-                                    <div className="flex items-start gap-3">
-                                      <div className="p-2.5 rounded-lg bg-accent/10 flex-shrink-0 mt-0.5">
-                                        <span className="text-base md:text-lg font-bold text-accent">2</span>
+                                    <motion.div 
+                                      className="relative bg-white dark:bg-gray-900 border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      whileHover={{ y: -2 }}
+                                    >
+                                      <div className="flex flex-col md:flex-row items-start gap-4">
+                                        <div className="p-3 rounded-lg bg-accent/10 flex-shrink-0 shadow-sm">
+                                          <span className="text-lg md:text-xl font-bold text-accent">2</span>
+                                        </div>
+                                        <div className="flex-1">
+                                          <p className="text-sm md:text-base font-semibold mb-1 text-black dark:text-white">Get Matched</p>
+                                          <p className="text-xs md:text-sm text-muted-foreground">AI connects you with verified local contractors</p>
+                                        </div>
                                       </div>
-                                      <div>
-                                        <p className="text-sm md:text-base font-medium mb-1">Get Matched</p>
-                                        <p className="text-xs md:text-sm text-muted-foreground">AI connects you with verified local contractors</p>
-                                      </div>
-                                    </div>
+                                    </motion.div>
                                   </ScrollAnimatedSection>
+                                  
                                   <ScrollAnimatedSection staggerDelay={0.3}>
-                                    <div className="flex items-start gap-3">
-                                    <div className="p-2.5 rounded-lg bg-secondary/10 flex-shrink-0 mt-0.5">
-                                      <span className="text-base md:text-lg font-bold text-secondary">3</span>
-                                    </div>
-                                    <div>
-                                      <p className="text-sm md:text-base font-medium mb-1">Compare & Choose</p>
-                                      <p className="text-xs md:text-sm text-muted-foreground">Review bids, ratings, and select the best fit</p>
-                                    </div>
-                                  </div>
+                                    <motion.div 
+                                      className="relative bg-white dark:bg-gray-900 border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      whileHover={{ y: -2 }}
+                                    >
+                                      <div className="flex flex-col md:flex-row items-start gap-4">
+                                        <div className="p-3 rounded-lg bg-secondary/10 flex-shrink-0 shadow-sm">
+                                          <span className="text-lg md:text-xl font-bold text-secondary">3</span>
+                                        </div>
+                                        <div className="flex-1">
+                                          <p className="text-sm md:text-base font-semibold mb-1 text-black dark:text-white">Compare & Choose</p>
+                                          <p className="text-xs md:text-sm text-muted-foreground">Review bids, ratings, and select the best fit</p>
+                                        </div>
+                                      </div>
+                                    </motion.div>
                                   </ScrollAnimatedSection>
                                 </div>
-                              </div>
+                        </div>
+                      </ScrollAnimatedSection>
 
-                              {/* Testimonials Section */}
+                      {/* Testimonials Section */}
                               <ScrollAnimatedSection>
                                 <div className="border-t border-border/50 pt-6 mt-6">
-                                <h4 className="text-base md:text-lg font-semibold mb-4 text-center">
+                                <h4 className="text-base md:text-lg font-semibold mb-6 text-center">
                                   What Homeowners Are Saying
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
                                   {/* Testimonial Card 1 */}
-                                  <div className="bg-white rounded-lg shadow-sm p-6 w-full text-base mb-4 md:mb-0">
+                                  <motion.div 
+                                    className="bg-white dark:bg-gray-900 rounded-lg border border-border shadow-sm p-6 w-full text-base transition-all duration-300 hover:shadow-md"
+                                    whileHover={{ y: -4 }}
+                                  >
+                                    <div className="flex items-center gap-3 mb-4">
+                                      <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                                        <UserCircle className="w-6 h-6 text-primary" weight="fill" />
+                                      </div>
+                                      <div>
+                                        <p className="text-sm font-semibold text-black dark:text-white">Sarah M.</p>
+                                        <p className="text-xs text-muted-foreground">Austin TX</p>
+                                      </div>
+                                    </div>
                                     <div className="flex gap-1 mb-3">
                                       {[1, 2, 3, 4, 5].map((i) => (
                                         <Star key={i} className="w-4 h-4" weight="fill" style={{ color: '#fbbf24' }} />
                                       ))}
                                     </div>
-                                    <p className="text-sm md:text-base italic text-foreground mb-4">
+                                    <p className="text-sm md:text-base italic text-foreground">
                                       "Got 5 quotes in 24 hours. Way faster than Angi or Thumbtack."
                                     </p>
-                                    <p className="text-sm text-gray-500">
-                                      — Sarah M., Austin TX
-                                    </p>
-                                  </div>
+                                  </motion.div>
 
                                   {/* Testimonial Card 2 */}
-                                  <div className="bg-white rounded-lg shadow-sm p-6 w-full text-base mb-4 md:mb-0">
+                                  <motion.div 
+                                    className="bg-white dark:bg-gray-900 rounded-lg border border-border shadow-sm p-6 w-full text-base transition-all duration-300 hover:shadow-md"
+                                    whileHover={{ y: -4 }}
+                                  >
+                                    <div className="flex items-center gap-3 mb-4">
+                                      <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center flex-shrink-0">
+                                        <UserCircle className="w-6 h-6 text-accent" weight="fill" />
+                                      </div>
+                                      <div>
+                                        <p className="text-sm font-semibold text-black dark:text-white">Marcus T.</p>
+                                        <p className="text-xs text-muted-foreground">Denver CO</p>
+                                      </div>
+                                    </div>
                                     <div className="flex gap-1 mb-3">
                                       {[1, 2, 3, 4, 5].map((i) => (
                                         <Star key={i} className="w-4 h-4" weight="fill" style={{ color: '#fbbf24' }} />
                                       ))}
                                     </div>
-                                    <p className="text-sm md:text-base italic text-foreground mb-4">
+                                    <p className="text-sm md:text-base italic text-foreground">
                                       "Finally, a platform that doesn't charge contractors crazy fees. Better pros signed up."
                                     </p>
-                                    <p className="text-sm text-gray-500">
-                                      — Marcus T., Denver CO
-                                    </p>
-                                  </div>
+                                  </motion.div>
 
                                   {/* Testimonial Card 3 */}
-                                  <div className="bg-white rounded-lg shadow-sm p-6 w-full text-base mb-0">
+                                  <motion.div 
+                                    className="bg-white dark:bg-gray-900 rounded-lg border border-border shadow-sm p-6 w-full text-base transition-all duration-300 hover:shadow-md"
+                                    whileHover={{ y: -4 }}
+                                  >
+                                    <div className="flex items-center gap-3 mb-4">
+                                      <div className="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center flex-shrink-0">
+                                        <UserCircle className="w-6 h-6 text-secondary" weight="fill" />
+                                      </div>
+                                      <div>
+                                        <p className="text-sm font-semibold text-black dark:text-white">Jennifer L.</p>
+                                        <p className="text-xs text-muted-foreground">Phoenix AZ</p>
+                                      </div>
+                                    </div>
                                     <div className="flex gap-1 mb-3">
                                       {[1, 2, 3, 4, 5].map((i) => (
                                         <Star key={i} className="w-4 h-4" weight="fill" style={{ color: '#fbbf24' }} />
                                       ))}
                                     </div>
-                                    <p className="text-sm md:text-base italic text-foreground mb-4">
+                                    <p className="text-sm md:text-base italic text-foreground">
                                       "Posted a video of my leaky roof. Contractor knew exactly what to quote. So easy."
                                     </p>
-                                    <p className="text-sm text-gray-500">
-                                      — Jennifer L., Phoenix AZ
-                                    </p>
-                                  </div>
+                                  </motion.div>
                                 </div>
                               </div>
+                              </ScrollAnimatedSection>
+
+                              {/* As Seen In Section */}
+                              <ScrollAnimatedSection>
+                                <div className="border-t border-border/50 pt-6 mt-6">
+                                  <h4 className="text-base md:text-lg font-semibold mb-4 text-center text-muted-foreground">
+                                    As Seen In
+                                  </h4>
+                                  <div className="flex flex-wrap items-center justify-center gap-6 md:gap-8 py-4">
+                                    {/* Placeholder logo containers */}
+                                    {[1, 2, 3, 4].map((i) => (
+                                      <div 
+                                        key={i}
+                                        className="w-24 h-12 md:w-32 md:h-16 bg-gray-100 dark:bg-gray-800 border border-border rounded-lg flex items-center justify-center opacity-60"
+                                      >
+                                        <span className="text-xs text-muted-foreground">Logo {i}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
                               </ScrollAnimatedSection>
 
                               {/* Benefits & Stats */}
@@ -1304,10 +1377,6 @@ function App() {
                                 </div>
                               </div>
                               </ScrollAnimatedSection>
-                            </div>
-                          </Card>
-                        </div>
-                      </ScrollAnimatedSection>
                       
                       <ScrollAnimatedSection>
                         <h2 className="text-2xl font-bold mb-6">Quick Actions</h2>
