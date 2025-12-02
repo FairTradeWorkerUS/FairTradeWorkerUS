@@ -285,26 +285,26 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
   return (
     <div className="min-h-screen p-4 md:p-8" style={{ backgroundColor: 'var(--background)' }}>
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>
+        {/* Header - Simplified */}
+        <div className="mb-6 text-center">
+          <h1 className="text-2xl md:text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>
             My Jobs
           </h1>
-          <p className="text-muted-foreground">
-            Track your active projects, payment draws, and milestones
+          <p className="text-sm text-muted-foreground">
+            Manage your active projects and track progress
           </p>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        {/* Stats Cards - Simplified */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <Card style={{ backgroundColor: 'var(--card)' }}>
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Active Jobs</p>
-                  <p className="text-2xl font-bold">{filteredJobs.filter(j => j.status !== 'completed').length}</p>
+                  <p className="text-xs text-muted-foreground mb-1">Active</p>
+                  <p className="text-xl font-bold">{jobs.filter(j => j.status !== 'completed').length}</p>
                 </div>
-                <Hammer className="w-8 h-8 text-primary" weight="duotone" />
+                <Hammer className="w-6 h-6 text-primary" weight="duotone" />
               </div>
             </CardContent>
           </Card>
@@ -313,12 +313,12 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Total Revenue</p>
-                  <p className="text-2xl font-bold">
+                  <p className="text-xs text-muted-foreground mb-1">Revenue</p>
+                  <p className="text-xl font-bold">
                     {formatCurrency(jobs.reduce((sum, j) => sum + j.totalPaid, 0))}
                   </p>
                 </div>
-                <CurrencyDollar className="w-8 h-8 text-green-500" weight="duotone" />
+                <CurrencyDollar className="w-6 h-6 text-green-500" weight="duotone" />
               </div>
             </CardContent>
           </Card>
@@ -327,12 +327,12 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Pending Payment</p>
-                  <p className="text-2xl font-bold">
+                  <p className="text-xs text-muted-foreground mb-1">Pending</p>
+                  <p className="text-xl font-bold">
                     {formatCurrency(jobs.reduce((sum, j) => sum + j.remainingBalance, 0))}
                   </p>
                 </div>
-                <Receipt className="w-8 h-8 text-yellow-500" weight="duotone" />
+                <Receipt className="w-6 h-6 text-yellow-500" weight="duotone" />
               </div>
             </CardContent>
           </Card>
@@ -341,14 +341,14 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-muted-foreground mb-1">Avg. Progress</p>
-                  <p className="text-2xl font-bold">
+                  <p className="text-xs text-muted-foreground mb-1">Progress</p>
+                  <p className="text-xl font-bold">
                     {jobs.length > 0 
                       ? Math.round(jobs.reduce((sum, j) => sum + j.progress, 0) / jobs.length)
                       : 0}%
                   </p>
                 </div>
-                <TrendUp className="w-8 h-8 text-blue-500" weight="duotone" />
+                <TrendUp className="w-6 h-6 text-blue-500" weight="duotone" />
               </div>
             </CardContent>
           </Card>
