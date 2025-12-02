@@ -1,11 +1,10 @@
 // 3D Pushable Button Component
 // Animated button with depth effect
 
-import { useState } from 'react';
+import { useState, forwardRef } from 'react';
 import { motion } from 'framer-motion';
 
-interface PushableButtonProps {
-  onClick?: (e?: React.MouseEvent<HTMLButtonElement>) => void;
+interface PushableButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
   color?: string;
   fullWidth?: boolean;
@@ -15,8 +14,7 @@ interface PushableButtonProps {
   type?: 'button' | 'submit';
 }
 
-export function PushableButton({
-  onClick,
+export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>(({
   children,
   color = '#008bf8',
   fullWidth = false,
@@ -24,7 +22,8 @@ export function PushableButton({
   className = '',
   size = 'md',
   type = 'button',
-}: PushableButtonProps) {
+  ...props
+}, ref) => {
   const [isPressed, setIsPressed] = useState(false);
 
   // Generate darker shades for edge and shadow
@@ -57,8 +56,9 @@ export function PushableButton({
 
   return (
     <button
+      ref={ref}
       type={type}
-      onClick={disabled ? undefined : (e) => onClick?.(e)}
+      onClick={disabled ? undefined : props.onClick}
       onMouseDown={() => !disabled && setIsPressed(true)}
       onMouseUp={() => !disabled && setIsPressed(false)}
       onMouseLeave={() => !disabled && setIsPressed(false)}
@@ -70,6 +70,7 @@ export function PushableButton({
         ${className}
       `}
       style={{ background: 'transparent', border: 'none', padding: 0 }}
+      {...props}
     >
       {/* Shadow */}
       <motion.div
@@ -117,4 +118,6 @@ export function PushableButton({
       </motion.div>
     </button>
   );
-}
+});
+
+PushableButton.displayName = 'PushableButton';
