@@ -40,6 +40,12 @@ import {
   Star,
   CheckCircle as CheckCircleIcon,
   X,
+  Quotes,
+  User,
+  TwitterLogo,
+  FacebookLogo,
+  InstagramLogo,
+  LinkedinLogo,
 } from '@phosphor-icons/react';
 // Button import removed - using PushableButton instead
 import { Button } from '@/components/ui/button';
@@ -1238,57 +1244,767 @@ function App() {
 
                               {/* Testimonials Section */}
                               <ScrollAnimatedSection>
-                                <div className="border-t border-border/50 pt-6 mt-6">
-                                <h4 className="text-base md:text-lg font-semibold mb-4 text-center">
-                                  What Homeowners Are Saying
-                                </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                  {/* Testimonial Card 1 */}
-                                  <div className="bg-white rounded-lg shadow-sm p-6 w-full text-base mb-4 md:mb-0">
-                                    <div className="flex gap-1 mb-3">
-                                      {[1, 2, 3, 4, 5].map((i) => (
-                                        <Star key={i} className="w-4 h-4" weight="fill" style={{ color: '#fbbf24' }} />
-                                      ))}
+                                <div 
+                                  style={{ 
+                                    background: '#F9FAFB',
+                                    padding: '80px 24px',
+                                    width: '100%',
+                                    borderTop: '1px solid #E5E7EB',
+                                    marginTop: '48px'
+                                  }}
+                                >
+                                  <div style={{ maxWidth: '1392px', margin: '0 auto' }}>
+                                    {/* Section Header */}
+                                    <div 
+                                      style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '12px',
+                                        marginBottom: '48px',
+                                        textAlign: 'center',
+                                        maxWidth: '800px',
+                                        marginLeft: 'auto',
+                                        marginRight: 'auto',
+                                        justifyContent: 'center'
+                                      }}
+                                    >
+                                      <Quotes size={32} color="#0066FF" weight="duotone" />
+                                      <h2 
+                                        style={{
+                                          fontSize: '32px',
+                                          fontWeight: 700,
+                                          color: '#000000',
+                                          lineHeight: 1.2,
+                                          letterSpacing: '-0.01em',
+                                          margin: 0
+                                        }}
+                                      >
+                                        What Homeowners Are Saying
+                                      </h2>
                                     </div>
-                                    <p className="text-sm md:text-base italic text-foreground mb-4">
-                                      "Got 5 quotes in 24 hours. Way faster than Angi or Thumbtack."
-                                    </p>
-                                    <p className="text-sm text-gray-500">
-                                      — Sarah M., Austin TX
-                                    </p>
-                                  </div>
 
-                                  {/* Testimonial Card 2 */}
-                                  <div className="bg-white rounded-lg shadow-sm p-6 w-full text-base mb-4 md:mb-0">
-                                    <div className="flex gap-1 mb-3">
-                                      {[1, 2, 3, 4, 5].map((i) => (
-                                        <Star key={i} className="w-4 h-4" weight="fill" style={{ color: '#fbbf24' }} />
-                                      ))}
-                                    </div>
-                                    <p className="text-sm md:text-base italic text-foreground mb-4">
-                                      "Finally, a platform that doesn't charge contractors crazy fees. Better pros signed up."
-                                    </p>
-                                    <p className="text-sm text-gray-500">
-                                      — Marcus T., Denver CO
-                                    </p>
-                                  </div>
+                                    {/* Testimonials Grid */}
+                                    <div 
+                                      style={{
+                                        display: 'grid',
+                                        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+                                        gap: '24px',
+                                        width: '100%'
+                                      }}
+                                      className="grid-cols-1 md:grid-cols-3"
+                                    >
+                                      {/* Testimonial Card 1 */}
+                                      <motion.div
+                                        className="testimonial-card"
+                                        style={{
+                                          background: '#FFFFFF',
+                                          border: '1px solid #E5E7EB',
+                                          borderRadius: '12px',
+                                          padding: '32px 24px',
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          minHeight: '220px',
+                                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+                                          transition: 'all 0.2s ease-in-out',
+                                          cursor: 'pointer'
+                                        }}
+                                        whileHover={{
+                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
+                                          y: -2
+                                        }}
+                                      >
+                                        {/* Stars Rating */}
+                                        <div style={{ display: 'flex', gap: '4px', marginBottom: '16px' }}>
+                                          {[1, 2, 3, 4, 5].map((i) => (
+                                            <Star key={i} size={20} weight="fill" color="#F59E0B" />
+                                          ))}
+                                        </div>
 
-                                  {/* Testimonial Card 3 */}
-                                  <div className="bg-white rounded-lg shadow-sm p-6 w-full text-base mb-0">
-                                    <div className="flex gap-1 mb-3">
-                                      {[1, 2, 3, 4, 5].map((i) => (
-                                        <Star key={i} className="w-4 h-4" weight="fill" style={{ color: '#fbbf24' }} />
-                                      ))}
+                                        {/* Testimonial Text */}
+                                        <p 
+                                          style={{
+                                            fontSize: '15px',
+                                            fontWeight: 400,
+                                            color: '#4B5563',
+                                            lineHeight: 1.6,
+                                            marginBottom: '20px',
+                                            flex: 1
+                                          }}
+                                        >
+                                          <span style={{ color: '#9CA3AF' }}>"</span>
+                                          Got 5 quotes in 24 hours. Way faster than Angi or Thumbtack.
+                                          <span style={{ color: '#9CA3AF' }}>"</span>
+                                        </p>
+
+                                        {/* Author Info */}
+                                        <div 
+                                          style={{
+                                            marginTop: 'auto',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '12px'
+                                          }}
+                                        >
+                                          <div 
+                                            style={{
+                                              width: '40px',
+                                              height: '40px',
+                                              borderRadius: '50%',
+                                              background: '#F3F4F6',
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              justifyContent: 'center',
+                                              flexShrink: 0
+                                            }}
+                                          >
+                                            <UserCircle size={24} color="#9CA3AF" weight="duotone" />
+                                          </div>
+                                          <div>
+                                            <p style={{ fontSize: '15px', fontWeight: 600, color: '#000000', margin: 0 }}>
+                                              Sarah M.
+                                            </p>
+                                            <p style={{ fontSize: '13px', fontWeight: 400, color: '#9CA3AF', margin: 0 }}>
+                                              Seattle, WA
+                                            </p>
+                                          </div>
+                                        </div>
+                                      </motion.div>
+
+                                      {/* Testimonial Card 2 */}
+                                      <motion.div
+                                        className="testimonial-card"
+                                        style={{
+                                          background: '#FFFFFF',
+                                          border: '1px solid #E5E7EB',
+                                          borderRadius: '12px',
+                                          padding: '32px 24px',
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          minHeight: '220px',
+                                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+                                          transition: 'all 0.2s ease-in-out',
+                                          cursor: 'pointer'
+                                        }}
+                                        whileHover={{
+                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
+                                          y: -2
+                                        }}
+                                      >
+                                        <div style={{ display: 'flex', gap: '4px', marginBottom: '16px' }}>
+                                          {[1, 2, 3, 4, 5].map((i) => (
+                                            <Star key={i} size={20} weight="fill" color="#F59E0B" />
+                                          ))}
+                                        </div>
+                                        <p 
+                                          style={{
+                                            fontSize: '15px',
+                                            fontWeight: 400,
+                                            color: '#4B5563',
+                                            lineHeight: 1.6,
+                                            marginBottom: '20px',
+                                            flex: 1
+                                          }}
+                                        >
+                                          <span style={{ color: '#9CA3AF' }}>"</span>
+                                          Finally, a platform that doesn't charge contractors crazy fees. Better pros signed up.
+                                          <span style={{ color: '#9CA3AF' }}>"</span>
+                                        </p>
+                                        <div 
+                                          style={{
+                                            marginTop: 'auto',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '12px'
+                                          }}
+                                        >
+                                          <div 
+                                            style={{
+                                              width: '40px',
+                                              height: '40px',
+                                              borderRadius: '50%',
+                                              background: '#F3F4F6',
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              justifyContent: 'center',
+                                              flexShrink: 0
+                                            }}
+                                          >
+                                            <UserCircle size={24} color="#9CA3AF" weight="duotone" />
+                                          </div>
+                                          <div>
+                                            <p style={{ fontSize: '15px', fontWeight: 600, color: '#000000', margin: 0 }}>
+                                              Marcus T.
+                                            </p>
+                                            <p style={{ fontSize: '13px', fontWeight: 400, color: '#9CA3AF', margin: 0 }}>
+                                              Denver, CO
+                                            </p>
+                                          </div>
+                                        </div>
+                                      </motion.div>
+
+                                      {/* Testimonial Card 3 */}
+                                      <motion.div
+                                        className="testimonial-card"
+                                        style={{
+                                          background: '#FFFFFF',
+                                          border: '1px solid #E5E7EB',
+                                          borderRadius: '12px',
+                                          padding: '32px 24px',
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          minHeight: '220px',
+                                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+                                          transition: 'all 0.2s ease-in-out',
+                                          cursor: 'pointer'
+                                        }}
+                                        whileHover={{
+                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
+                                          y: -2
+                                        }}
+                                      >
+                                        <div style={{ display: 'flex', gap: '4px', marginBottom: '16px' }}>
+                                          {[1, 2, 3, 4, 5].map((i) => (
+                                            <Star key={i} size={20} weight="fill" color="#F59E0B" />
+                                          ))}
+                                        </div>
+                                        <p 
+                                          style={{
+                                            fontSize: '15px',
+                                            fontWeight: 400,
+                                            color: '#4B5563',
+                                            lineHeight: 1.6,
+                                            marginBottom: '20px',
+                                            flex: 1
+                                          }}
+                                        >
+                                          <span style={{ color: '#9CA3AF' }}>"</span>
+                                          Posted a video of my leaky roof. Contractor knew exactly what to quote. So easy.
+                                          <span style={{ color: '#9CA3AF' }}>"</span>
+                                        </p>
+                                        <div 
+                                          style={{
+                                            marginTop: 'auto',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '12px'
+                                          }}
+                                        >
+                                          <div 
+                                            style={{
+                                              width: '40px',
+                                              height: '40px',
+                                              borderRadius: '50%',
+                                              background: '#F3F4F6',
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              justifyContent: 'center',
+                                              flexShrink: 0
+                                            }}
+                                          >
+                                            <UserCircle size={24} color="#9CA3AF" weight="duotone" />
+                                          </div>
+                                          <div>
+                                            <p style={{ fontSize: '15px', fontWeight: 600, color: '#000000', margin: 0 }}>
+                                              Jennifer L.
+                                            </p>
+                                            <p style={{ fontSize: '13px', fontWeight: 400, color: '#9CA3AF', margin: 0 }}>
+                                              Phoenix, AZ
+                                            </p>
+                                          </div>
+                                        </div>
+                                      </motion.div>
                                     </div>
-                                    <p className="text-sm md:text-base italic text-foreground mb-4">
-                                      "Posted a video of my leaky roof. Contractor knew exactly what to quote. So easy."
-                                    </p>
-                                    <p className="text-sm text-gray-500">
-                                      — Jennifer L., Phoenix AZ
-                                    </p>
                                   </div>
                                 </div>
-                              </div>
+                              </ScrollAnimatedSection>
+
+                              {/* Featured Pros Section */}
+                              <ScrollAnimatedSection>
+                                <div 
+                                  style={{ 
+                                    background: '#FFFFFF',
+                                    padding: '80px 24px',
+                                    width: '100%'
+                                  }}
+                                >
+                                  <div style={{ maxWidth: '1392px', margin: '0 auto' }}>
+                                    {/* Section Header */}
+                                    <div 
+                                      style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '12px',
+                                        marginBottom: '48px'
+                                      }}
+                                    >
+                                      <User size={32} color="#0066FF" weight="duotone" />
+                                      <h2 
+                                        style={{
+                                          fontSize: '32px',
+                                          fontWeight: 700,
+                                          color: '#000000',
+                                          lineHeight: 1.2,
+                                          letterSpacing: '-0.01em',
+                                          margin: 0
+                                        }}
+                                      >
+                                        Featured Local Pros
+                                      </h2>
+                                    </div>
+
+                                    {/* Pros Grid */}
+                                    <div 
+                                      style={{
+                                        display: 'grid',
+                                        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                                        gap: '16px',
+                                        width: '100%'
+                                      }}
+                                      className="grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+                                    >
+                                      {/* Pro Card 1 */}
+                                      <motion.div
+                                        style={{
+                                          background: '#FFFFFF',
+                                          border: '1px solid #E5E7EB',
+                                          borderRadius: '12px',
+                                          padding: '24px',
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          alignItems: 'center',
+                                          textAlign: 'center',
+                                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+                                          transition: 'all 0.2s ease-in-out',
+                                          cursor: 'pointer'
+                                        }}
+                                        whileHover={{
+                                          background: '#F9FAFB',
+                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
+                                          y: -2
+                                        }}
+                                      >
+                                        {/* Pro Avatar */}
+                                        <div 
+                                          style={{
+                                            width: '80px',
+                                            height: '80px',
+                                            borderRadius: '50%',
+                                            marginBottom: '16px',
+                                            border: '2px solid #E5E7EB',
+                                            background: '#F3F4F6',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            overflow: 'hidden'
+                                          }}
+                                        >
+                                          <User size={48} color="#9CA3AF" weight="duotone" />
+                                        </div>
+
+                                        {/* Pro Name */}
+                                        <p 
+                                          style={{
+                                            fontSize: '18px',
+                                            fontWeight: 600,
+                                            color: '#000000',
+                                            marginBottom: '4px',
+                                            margin: 0
+                                          }}
+                                        >
+                                          Mike Johnson
+                                        </p>
+
+                                        {/* Pro Category */}
+                                        <p 
+                                          style={{
+                                            fontSize: '14px',
+                                            fontWeight: 400,
+                                            color: '#6B7280',
+                                            marginBottom: '12px',
+                                            margin: 0
+                                          }}
+                                        >
+                                          Roofing Specialist
+                                        </p>
+
+                                        {/* Pro Rating */}
+                                        <div 
+                                          style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '4px',
+                                            marginBottom: '12px',
+                                            justifyContent: 'center'
+                                          }}
+                                        >
+                                          {[1, 2, 3, 4, 5].map((i) => (
+                                            <Star key={i} size={16} weight="fill" color="#F59E0B" />
+                                          ))}
+                                          <span 
+                                            style={{
+                                              fontSize: '14px',
+                                              color: '#4B5563',
+                                              marginLeft: '4px'
+                                            }}
+                                          >
+                                            4.9 (128 reviews)
+                                          </span>
+                                        </div>
+
+                                        {/* Contact Button */}
+                                        <button
+                                          style={{
+                                            background: 'transparent',
+                                            color: '#0066FF',
+                                            border: '1px solid #0066FF',
+                                            borderRadius: '8px',
+                                            padding: '8px 16px',
+                                            fontSize: '14px',
+                                            fontWeight: 500,
+                                            marginTop: 'auto',
+                                            transition: 'all 0.2s ease',
+                                            cursor: 'pointer',
+                                            width: '100%'
+                                          }}
+                                          onMouseEnter={(e) => {
+                                            e.currentTarget.style.background = '#0066FF';
+                                            e.currentTarget.style.color = '#FFFFFF';
+                                          }}
+                                          onMouseLeave={(e) => {
+                                            e.currentTarget.style.background = 'transparent';
+                                            e.currentTarget.style.color = '#0066FF';
+                                          }}
+                                        >
+                                          Contact
+                                        </button>
+                                      </motion.div>
+
+                                      {/* Pro Card 2 */}
+                                      <motion.div
+                                        style={{
+                                          background: '#FFFFFF',
+                                          border: '1px solid #E5E7EB',
+                                          borderRadius: '12px',
+                                          padding: '24px',
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          alignItems: 'center',
+                                          textAlign: 'center',
+                                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+                                          transition: 'all 0.2s ease-in-out',
+                                          cursor: 'pointer'
+                                        }}
+                                        whileHover={{
+                                          background: '#F9FAFB',
+                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
+                                          y: -2
+                                        }}
+                                      >
+                                        <div 
+                                          style={{
+                                            width: '80px',
+                                            height: '80px',
+                                            borderRadius: '50%',
+                                            marginBottom: '16px',
+                                            border: '2px solid #E5E7EB',
+                                            background: '#F3F4F6',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            overflow: 'hidden'
+                                          }}
+                                        >
+                                          <User size={48} color="#9CA3AF" weight="duotone" />
+                                        </div>
+                                        <p 
+                                          style={{
+                                            fontSize: '18px',
+                                            fontWeight: 600,
+                                            color: '#000000',
+                                            marginBottom: '4px',
+                                            margin: 0
+                                          }}
+                                        >
+                                          Sarah Chen
+                                        </p>
+                                        <p 
+                                          style={{
+                                            fontSize: '14px',
+                                            fontWeight: 400,
+                                            color: '#6B7280',
+                                            marginBottom: '12px',
+                                            margin: 0
+                                          }}
+                                        >
+                                          HVAC Expert
+                                        </p>
+                                        <div 
+                                          style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '4px',
+                                            marginBottom: '12px',
+                                            justifyContent: 'center'
+                                          }}
+                                        >
+                                          {[1, 2, 3, 4, 5].map((i) => (
+                                            <Star key={i} size={16} weight="fill" color="#F59E0B" />
+                                          ))}
+                                          <span 
+                                            style={{
+                                              fontSize: '14px',
+                                              color: '#4B5563',
+                                              marginLeft: '4px'
+                                            }}
+                                          >
+                                            4.8 (95 reviews)
+                                          </span>
+                                        </div>
+                                        <button
+                                          style={{
+                                            background: 'transparent',
+                                            color: '#0066FF',
+                                            border: '1px solid #0066FF',
+                                            borderRadius: '8px',
+                                            padding: '8px 16px',
+                                            fontSize: '14px',
+                                            fontWeight: 500,
+                                            marginTop: 'auto',
+                                            transition: 'all 0.2s ease',
+                                            cursor: 'pointer',
+                                            width: '100%'
+                                          }}
+                                          onMouseEnter={(e) => {
+                                            e.currentTarget.style.background = '#0066FF';
+                                            e.currentTarget.style.color = '#FFFFFF';
+                                          }}
+                                          onMouseLeave={(e) => {
+                                            e.currentTarget.style.background = 'transparent';
+                                            e.currentTarget.style.color = '#0066FF';
+                                          }}
+                                        >
+                                          Contact
+                                        </button>
+                                      </motion.div>
+
+                                      {/* Pro Card 3 */}
+                                      <motion.div
+                                        style={{
+                                          background: '#FFFFFF',
+                                          border: '1px solid #E5E7EB',
+                                          borderRadius: '12px',
+                                          padding: '24px',
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          alignItems: 'center',
+                                          textAlign: 'center',
+                                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+                                          transition: 'all 0.2s ease-in-out',
+                                          cursor: 'pointer'
+                                        }}
+                                        whileHover={{
+                                          background: '#F9FAFB',
+                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
+                                          y: -2
+                                        }}
+                                      >
+                                        <div 
+                                          style={{
+                                            width: '80px',
+                                            height: '80px',
+                                            borderRadius: '50%',
+                                            marginBottom: '16px',
+                                            border: '2px solid #E5E7EB',
+                                            background: '#F3F4F6',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            overflow: 'hidden'
+                                          }}
+                                        >
+                                          <User size={48} color="#9CA3AF" weight="duotone" />
+                                        </div>
+                                        <p 
+                                          style={{
+                                            fontSize: '18px',
+                                            fontWeight: 600,
+                                            color: '#000000',
+                                            marginBottom: '4px',
+                                            margin: 0
+                                          }}
+                                        >
+                                          David Martinez
+                                        </p>
+                                        <p 
+                                          style={{
+                                            fontSize: '14px',
+                                            fontWeight: 400,
+                                            color: '#6B7280',
+                                            marginBottom: '12px',
+                                            margin: 0
+                                          }}
+                                        >
+                                          Plumbing Pro
+                                        </p>
+                                        <div 
+                                          style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '4px',
+                                            marginBottom: '12px',
+                                            justifyContent: 'center'
+                                          }}
+                                        >
+                                          {[1, 2, 3, 4, 5].map((i) => (
+                                            <Star key={i} size={16} weight="fill" color="#F59E0B" />
+                                          ))}
+                                          <span 
+                                            style={{
+                                              fontSize: '14px',
+                                              color: '#4B5563',
+                                              marginLeft: '4px'
+                                            }}
+                                          >
+                                            5.0 (203 reviews)
+                                          </span>
+                                        </div>
+                                        <button
+                                          style={{
+                                            background: 'transparent',
+                                            color: '#0066FF',
+                                            border: '1px solid #0066FF',
+                                            borderRadius: '8px',
+                                            padding: '8px 16px',
+                                            fontSize: '14px',
+                                            fontWeight: 500,
+                                            marginTop: 'auto',
+                                            transition: 'all 0.2s ease',
+                                            cursor: 'pointer',
+                                            width: '100%'
+                                          }}
+                                          onMouseEnter={(e) => {
+                                            e.currentTarget.style.background = '#0066FF';
+                                            e.currentTarget.style.color = '#FFFFFF';
+                                          }}
+                                          onMouseLeave={(e) => {
+                                            e.currentTarget.style.background = 'transparent';
+                                            e.currentTarget.style.color = '#0066FF';
+                                          }}
+                                        >
+                                          Contact
+                                        </button>
+                                      </motion.div>
+
+                                      {/* Pro Card 4 */}
+                                      <motion.div
+                                        style={{
+                                          background: '#FFFFFF',
+                                          border: '1px solid #E5E7EB',
+                                          borderRadius: '12px',
+                                          padding: '24px',
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          alignItems: 'center',
+                                          textAlign: 'center',
+                                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
+                                          transition: 'all 0.2s ease-in-out',
+                                          cursor: 'pointer'
+                                        }}
+                                        whileHover={{
+                                          background: '#F9FAFB',
+                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
+                                          y: -2
+                                        }}
+                                      >
+                                        <div 
+                                          style={{
+                                            width: '80px',
+                                            height: '80px',
+                                            borderRadius: '50%',
+                                            marginBottom: '16px',
+                                            border: '2px solid #E5E7EB',
+                                            background: '#F3F4F6',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            overflow: 'hidden'
+                                          }}
+                                        >
+                                          <User size={48} color="#9CA3AF" weight="duotone" />
+                                        </div>
+                                        <p 
+                                          style={{
+                                            fontSize: '18px',
+                                            fontWeight: 600,
+                                            color: '#000000',
+                                            marginBottom: '4px',
+                                            margin: 0
+                                          }}
+                                        >
+                                          Lisa Anderson
+                                        </p>
+                                        <p 
+                                          style={{
+                                            fontSize: '14px',
+                                            fontWeight: 400,
+                                            color: '#6B7280',
+                                            marginBottom: '12px',
+                                            margin: 0
+                                          }}
+                                        >
+                                          Electrical Contractor
+                                        </p>
+                                        <div 
+                                          style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '4px',
+                                            marginBottom: '12px',
+                                            justifyContent: 'center'
+                                          }}
+                                        >
+                                          {[1, 2, 3, 4, 5].map((i) => (
+                                            <Star key={i} size={16} weight="fill" color="#F59E0B" />
+                                          ))}
+                                          <span 
+                                            style={{
+                                              fontSize: '14px',
+                                              color: '#4B5563',
+                                              marginLeft: '4px'
+                                            }}
+                                          >
+                                            4.9 (156 reviews)
+                                          </span>
+                                        </div>
+                                        <button
+                                          style={{
+                                            background: 'transparent',
+                                            color: '#0066FF',
+                                            border: '1px solid #0066FF',
+                                            borderRadius: '8px',
+                                            padding: '8px 16px',
+                                            fontSize: '14px',
+                                            fontWeight: 500,
+                                            marginTop: 'auto',
+                                            transition: 'all 0.2s ease',
+                                            cursor: 'pointer',
+                                            width: '100%'
+                                          }}
+                                          onMouseEnter={(e) => {
+                                            e.currentTarget.style.background = '#0066FF';
+                                            e.currentTarget.style.color = '#FFFFFF';
+                                          }}
+                                          onMouseLeave={(e) => {
+                                            e.currentTarget.style.background = 'transparent';
+                                            e.currentTarget.style.color = '#0066FF';
+                                          }}
+                                        >
+                                          Contact
+                                        </button>
+                                      </motion.div>
+                                    </div>
+                                  </div>
+                                </div>
                               </ScrollAnimatedSection>
 
                               {/* Benefits & Stats */}
