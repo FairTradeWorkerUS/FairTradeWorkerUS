@@ -178,11 +178,12 @@ export function ServiceCategoriesShowcase({
               whileTap={{ scale: 0.98 }}
             >
               <Card 
-                className="bg-white dark:bg-black border cursor-pointer text-center transition-all duration-300 p-4 md:p-5 hover:shadow-md"
+                className="border cursor-pointer text-center transition-all duration-300 p-4 md:p-5 hover:shadow-md"
                 style={{
                   border: '1px solid #e5e7eb',
                   borderRadius: '12px',
-                  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+                  backgroundColor: isDark ? '#000000' : '#FFFFFF',
                 }}
                 onClick={() => onCategoryClick?.(category.id)}
                 onMouseEnter={(e) => {
