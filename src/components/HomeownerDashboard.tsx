@@ -207,35 +207,29 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
         transition={{ duration: 0.4, delay: 0.1 }}
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="glass-card">
-            <Card className="p-6 border-0 bg-transparent">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                <Clock className="w-4 h-4" />
-                <span>Active Projects</span>
-              </div>
-              <p className="text-3xl font-bold text-primary font-mono">{activeJobs.length}</p>
-            </Card>
-          </div>
+          <Card className="p-6">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+              <Clock className="w-4 h-4" />
+              <span>Active Projects</span>
+            </div>
+            <p className="text-3xl font-bold text-primary font-mono">{activeJobs.length}</p>
+          </Card>
 
-          <div className="glass-card">
-            <Card className="p-6 border-0 bg-transparent">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                <CheckCircle className="w-4 h-4" />
-                <span>Completed Projects</span>
-              </div>
-              <p className="text-3xl font-bold text-secondary font-mono">{completedJobs.length}</p>
-            </Card>
-          </div>
+          <Card className="p-6">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+              <CheckCircle className="w-4 h-4" />
+              <span>Completed Projects</span>
+            </div>
+            <p className="text-3xl font-bold text-secondary font-mono">{completedJobs.length}</p>
+          </Card>
 
-          <div className="glass-card">
-            <Card className="p-6 border-0 bg-transparent">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                <Users className="w-4 h-4" />
-                <span>Total Jobs</span>
-              </div>
-              <p className="text-3xl font-bold text-foreground font-mono">{myJobs.length}</p>
-            </Card>
-          </div>
+          <Card className="p-6">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+              <Users className="w-4 h-4" />
+              <span>Total Jobs</span>
+            </div>
+            <p className="text-3xl font-bold text-foreground font-mono">{myJobs.length}</p>
+          </Card>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -260,8 +254,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
 
           <TabsContent value="my-jobs">
             {myJobs.length === 0 ? (
-              <div className="glass-card">
-                <Card className="p-12 text-center border-0 bg-transparent">
+              <Card className="p-12 text-center">
                   <div className="max-w-md mx-auto">
                     <Clock className="w-20 h-20 text-muted-foreground mx-auto mb-4" weight="duotone" />
                     <h4 className="text-2xl font-semibold mb-2">No Projects Yet</h4>
@@ -288,10 +281,10 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: index * 0.05 }}
                     >
-                      <div className="glass-card cursor-pointer" onClick={() => setSelectedJobId(job.id)}>
-                        <Card 
-                          className="p-6 border-0 bg-transparent hover:bg-transparent"
-                        >
+                      <Card 
+                        className="p-6 cursor-pointer"
+                        onClick={() => setSelectedJobId(job.id)}
+                      >
                         <div className="flex items-start justify-between gap-6">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-2">
@@ -341,7 +334,6 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                           </div>
                         </div>
                       </Card>
-                      </div>
                     </motion.div>
                   );
                 })}
@@ -363,9 +355,8 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
             transition={{ duration: 0.2 }}
             className="w-full max-w-2xl"
           >
-            <div className="glass-card border-2">
-              <Card className="border-0 bg-transparent">
-                <div className="p-6">
+            <Card className="border-2">
+              <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <h2 className="text-2xl font-bold">Create Video Job Post</h2>
@@ -401,7 +392,6 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                 </div>
               </div>
             </Card>
-            </div>
           </motion.div>
         </div>
       )}
@@ -414,8 +404,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
             transition={{ duration: 0.2 }}
             className="w-full max-w-4xl"
           >
-            <div className="glass-card">
-              <Card className="border-2 bg-transparent">
+            <Card className="border-2">
                 <div className="p-6">
                   <div className="flex items-center justify-between mb-6">
                     <div>

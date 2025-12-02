@@ -4,9 +4,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedUser } from '@/api/lib/auth';
 import { publicApiLimiter, getClientIP, createRateLimitResponse } from '@/api/lib/rate-limiter';
+import { supabaseAdmin } from '@/api/lib/db';
 
-// For now, this is a placeholder that accepts files
-// In production, integrate with S3, Cloudinary, or Supabase Storage
+const STORAGE_BUCKET = 'job-media'; // Supabase Storage bucket name
 
 export async function POST(request: NextRequest) {
   // Authentication required
@@ -58,23 +58,58 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // TODO: Upload to storage (S3, Cloudinary, Supabase Storage)
-    // For now, return a mock URL
-    const fileId = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
-    const extension = file.name.split('.').pop();
-    const mockUrl = `https://storage.fairtradeworker.com/${user.id}/${type}/${fileId}.${extension}`;
+    // Check if Supabase is configured
+    if (!supabaseAdmin) {
+      return NextResponse.json(
+        { error: 'Storage service not configured. Please set SUPABASE_SERVICE_ROLE_KEY.' },
+        { status: 500 }
+      );
+    }
 
-    // In production:
-    // 1. Upload file to storage service
-    // 2. Get public URL
-    // 3. Return URL
+    // Generate unique file path
+    const fileId = `${Date.now()}-${Math.random().toString(36).substring(7)}`;
+    const extension = file.name.split('.').pop() || 'bin';
+    const filePath = `${user.id}/${type}/${fileId}.${extension}`;
+
+    // Convert File to ArrayBuffer for Supabase
+    const arrayBuffer = await file.arrayBuffer();
+    const uint8Array = new Uint8Array(arrayBuffer);
+
+    // Upload to Supabase Storage
+    const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
+      .from(STORAGE_BUCKET)
+      .upload(filePath, uint8Array, {
+        contentType: file.type,
+        upsert: false, // Don't overwrite existing files
+      });
+
+    if (uploadError) {
+      console.error('Supabase storage upload error:', uploadError);
+      return NextResponse.json(
+        { error: `Upload failed: ${uploadError.message}` },
+        { status: 500 }
+      );
+    }
+
+    // Get public URL
+    const { data: urlData } = supabaseAdmin.storage
+      .from(STORAGE_BUCKET)
+      .getPublicUrl(filePath);
+
+    if (!urlData?.publicUrl) {
+      return NextResponse.json(
+        { error: 'Failed to get public URL' },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json(
       {
-        url: mockUrl,
+        url: urlData.publicUrl,
         fileName: file.name,
         size: file.size,
         type: file.type,
+        path: filePath,
       },
       { status: 200 }
     );

@@ -62,26 +62,37 @@ export default function PaymentScreen() {
 
     setProcessing(true);
     try {
-      // TODO: Integrate Stripe SDK for actual payment processing
-      // For now, simulate payment
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      Alert.alert(
-        'Payment Successful!',
-        'Your territory has been claimed successfully.',
-        [
-          {
-            text: 'OK',
-            onPress: () => {
-              navigation.goBack();
-              // Refresh territories
-            },
-          },
-        ]
+      // Confirm payment with Stripe
+      // Note: For full Stripe SDK integration, install @stripe/stripe-react-native
+      // For now, we'll use the payment service which calls the backend API
+      const result = await paymentService.confirmPayment(
+        paymentIntent.id,
+        paymentIntent.clientSecret
       );
-    } catch (error) {
+
+      if (result.success) {
+        Alert.alert(
+          'Payment Successful!',
+          'Your territory has been claimed successfully.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                navigation.goBack();
+                // Refresh territories - navigation will handle this
+              },
+            },
+          ]
+        );
+      } else {
+        throw new Error(result.error || 'Payment confirmation failed');
+      }
+    } catch (error: any) {
       console.error('Payment failed:', error);
-      Alert.alert('Payment Failed', 'Please try again or use a different payment method.');
+      Alert.alert(
+        'Payment Failed',
+        error.message || 'Please try again or use a different payment method.'
+      );
     } finally {
       setProcessing(false);
     }

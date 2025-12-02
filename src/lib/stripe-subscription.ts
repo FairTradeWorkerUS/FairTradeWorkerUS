@@ -8,9 +8,10 @@ export interface FirstPrioritySubscription {
   currentPeriodEnd: Date;
   territoryZip: string;
   userId: string;
+  clientSecret?: string;
 }
 
-const FIRST_PRIORITY_PRICE_ID = 'price_first_priority_monthly'; // Replace with actual Stripe Price ID
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 /**
  * Create Stripe subscription for First Priority status
@@ -20,22 +21,44 @@ export async function createFirstPrioritySubscription(
   territoryZip: string,
   paymentMethodId: string
 ): Promise<FirstPrioritySubscription> {
-  // In production, this would call Stripe API
-  // For now, simulate the subscription creation
-  
-  const subscription: FirstPrioritySubscription = {
-    subscriptionId: `sub_${Date.now()}`,
-    customerId: `cus_${userId}`,
-    status: 'active',
-    currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
-    territoryZip,
-    userId
-  };
+  try {
+    const response = await fetch(`${API_BASE_URL}/payments/create-subscription`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+      },
+      body: JSON.stringify({
+        paymentMethodId,
+        territoryZip,
+      }),
+    });
 
-  // Store subscription in KV
-  await window.spark.kv.set(`first-priority-sub:${userId}:${territoryZip}`, subscription);
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to create subscription');
+    }
+
+    const data = await response.json();
+    
+    const subscription: FirstPrioritySubscription = {
+      subscriptionId: data.subscriptionId,
+      customerId: data.customerId,
+      status: data.status,
+      currentPeriodEnd: new Date(data.currentPeriodEnd),
+      territoryZip,
+      userId,
+      clientSecret: data.clientSecret,
+    };
+
+    // Store subscription in KV for local access
+    await window.spark.kv.set(`first-priority-sub:${userId}:${territoryZip}`, subscription);
   
-  return subscription;
+    return subscription;
+  } catch (error: any) {
+    console.error('Failed to create subscription:', error);
+    throw error;
+  }
 }
 
 /**
@@ -108,15 +131,34 @@ export async function cancelFirstPrioritySubscription(
       `first-priority-sub:${userId}:${territoryZip}`
     );
     
-    if (subscription) {
-      // In production, cancel via Stripe API
-      // For now, mark as canceled
-      subscription.status = 'canceled';
-      await window.spark.kv.set(`first-priority-sub:${userId}:${territoryZip}`, subscription);
-      
-      // Downgrade to Second Priority
-      await downgradeToSecondPriority(userId, territoryZip);
+    if (!subscription) {
+      throw new Error('Subscription not found');
     }
+
+    // Cancel via Stripe API
+    const response = await fetch(`${API_BASE_URL}/payments/cancel-subscription`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+      },
+      body: JSON.stringify({
+        subscriptionId: subscription.subscriptionId,
+        territoryZip,
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to cancel subscription');
+    }
+
+    // Update local cache
+    subscription.status = 'canceled';
+    await window.spark.kv.set(`first-priority-sub:${userId}:${territoryZip}`, subscription);
+    
+    // Downgrade to Second Priority
+    await downgradeToSecondPriority(userId, territoryZip);
   } catch (error) {
     console.error('Failed to cancel subscription:', error);
     throw error;

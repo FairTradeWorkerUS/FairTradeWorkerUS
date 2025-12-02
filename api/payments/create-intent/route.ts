@@ -66,8 +66,11 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(
       {
+        id: paymentIntent.id,
         clientSecret: paymentIntent.client_secret,
         paymentIntentId: paymentIntent.id,
+        amount: amount,
+        currency: currency,
       },
       { status: 200 }
     );

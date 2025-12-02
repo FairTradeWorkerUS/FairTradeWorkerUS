@@ -4,6 +4,7 @@
 import { apiClient } from '@fairtradeworker/shared';
 
 export interface PaymentIntent {
+  id: string;
   clientSecret: string;
   amount: number;
   currency: string;
@@ -88,20 +89,26 @@ export class PaymentService {
    */
   async confirmPayment(
     paymentIntentId: string,
-    paymentMethodId: string
+    clientSecret: string
   ): Promise<{ success: boolean; error?: string }> {
     try {
+      // For mobile, we'll use the client secret directly
+      // The actual Stripe SDK integration would handle this client-side
+      // For now, we'll call a backend endpoint that confirms the payment
       const response = await apiClient.post<{ success: boolean; error?: string }>(
         '/payments/confirm',
         {
           paymentIntentId,
-          paymentMethodId,
+          clientSecret,
         }
       );
       return response;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to confirm payment:', error);
-      return { success: false, error: 'Payment confirmation failed' };
+      return { 
+        success: false, 
+        error: error.message || 'Payment confirmation failed' 
+      };
     }
   }
 }

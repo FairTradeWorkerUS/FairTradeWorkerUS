@@ -80,11 +80,20 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-3 border-black/20 border-t-black rounded-full mx-auto mb-4 animate-spin" />
-          <p className="text-sm font-bold uppercase">Loading jobs...</p>
-        </div>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.2 }}
+          className="text-center"
+        >
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
+            className="w-12 h-12 border-3 border-primary/20 border-t-primary rounded-full mx-auto mb-4"
+          />
+          <p className="text-sm font-medium text-muted-foreground">Loading jobs...</p>
+        </motion.div>
       </div>
     );
   }
@@ -99,7 +108,7 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
               placeholder="Where do you want to work?"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-12 h-14 border-2 border-black text-base font-medium"
+              className="pl-12 h-12 text-base font-medium"
             />
           </div>
         </div>
