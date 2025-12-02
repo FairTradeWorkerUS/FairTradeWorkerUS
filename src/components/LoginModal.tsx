@@ -94,6 +94,7 @@ export function LoginModal({ onLogin, onSignUp, onClose, initialMode = 'login' }
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
             className="text-5xl font-bold mb-3"
+            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
           >
             FairTradeWorker
           </motion.h1>
@@ -102,7 +103,8 @@ export function LoginModal({ onLogin, onSignUp, onClose, initialMode = 'login' }
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="text-xl text-muted-foreground mb-8"
+            className="text-xl mb-8"
+            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
           >
             Connect. Build. Transform.
           </motion.p>
@@ -130,18 +132,18 @@ export function LoginModal({ onLogin, onSignUp, onClose, initialMode = 'login' }
             className="mt-12 flex items-center justify-center gap-8"
           >
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary">15K+</div>
-              <div className="text-sm text-muted-foreground">Users</div>
+              <div className="text-2xl font-bold" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>15K+</div>
+              <div className="text-sm" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>Users</div>
             </div>
             <div className="h-12 w-px bg-border"></div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-accent">3.5K+</div>
-              <div className="text-sm text-muted-foreground">Contractors</div>
+              <div className="text-2xl font-bold" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>3.5K+</div>
+              <div className="text-sm" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>Contractors</div>
             </div>
             <div className="h-12 w-px bg-border"></div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-secondary">29K+</div>
-              <div className="text-sm text-muted-foreground">Jobs</div>
+              <div className="text-2xl font-bold" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>29K+</div>
+              <div className="text-sm" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>Jobs</div>
             </div>
           </motion.div>
         </motion.div>
