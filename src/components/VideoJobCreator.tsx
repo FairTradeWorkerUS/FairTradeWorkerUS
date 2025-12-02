@@ -145,7 +145,7 @@ export function VideoJobCreator({ onJobCreated, onCancel }: VideoJobCreatorProps
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--card)' }}>
-              <VideoCamera className="w-7 h-7 text-white" weight="fill" />
+              <VideoCamera className="w-7 h-7" style={{ color: 'var(--primary)' }} weight="fill" />
             </div>
             <div>
               <h2 className="text-2xl font-bold">Create Job from Video</h2>
