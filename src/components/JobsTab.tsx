@@ -347,24 +347,26 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
       >
-        <div className="flex items-center justify-between mb-6">
-          <div>
+        <div className="mb-6">
+          <div className="text-center mb-6">
             <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Jobs Marketplace</h1>
             <p style={{ color: 'var(--muted-foreground)' }}>Find work opportunities in your area</p>
           </div>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <PushableButton size="lg" onClick={onPostJob} color="#008bf8">
-                  <Plus className="w-5 h-5 mr-2" />
-                  Post a Job
-                </PushableButton>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Create a job posting to get bids from qualified contractors</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <div className="flex justify-center mb-6">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <PushableButton size="lg" onClick={onPostJob} color="#008bf8">
+                    <Plus className="w-5 h-5 mr-2" />
+                    Post a Job
+                  </PushableButton>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Create a job posting to get bids from qualified contractors</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
         </div>
 
         {/* Stats */}
@@ -549,15 +551,13 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               onAction={searchTerm ? () => setSearchTerm('') : onPostJob}
             />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-0 md:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" style={{ backgroundColor: 'transparent' }}>
               {filteredJobs.map((job, index) => (
-                <JobCard 
-                  key={job.id} 
-                  job={job} 
+                <VideoJobThumbnail
+                  key={job.id}
+                  job={job}
                   onClick={() => setSelectedJob(job)}
                   index={index}
-                  formatBudget={formatBudget}
-                  getUrgencyColor={getUrgencyColor}
                 />
               ))}
             </div>
