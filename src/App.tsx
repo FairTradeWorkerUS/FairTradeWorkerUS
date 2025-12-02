@@ -1192,7 +1192,7 @@ function App() {
                               </div>
                               
                               {/* How It Works Section */}
-                              <div className="border-t border-border/50 pt-6">
+                              <div className="pt-6">
                                 <h4 className="text-base md:text-lg font-semibold mb-6 flex items-center gap-2">
                                   <Brain className="w-5 h-5 md:w-6 md:h-6 text-primary" />
                                   How It Works
