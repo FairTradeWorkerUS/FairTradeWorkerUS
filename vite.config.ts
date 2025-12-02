@@ -26,4 +26,31 @@ export default defineConfig({
     port: 5000,
     host: true,
   },
+  build: {
+    // Performance optimizations
+    target: 'esnext',
+    minify: 'esbuild',
+    cssMinify: true,
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'framer-motion': ['framer-motion'],
+          'ui-components': [
+            '@/components/ui/button',
+            '@/components/ui/card',
+            '@/components/ui/dialog',
+            '@/components/ui/select',
+            '@/components/ui/tabs',
+          ],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 1000,
+  },
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'framer-motion'],
+    exclude: ['@github/spark'],
+  },
 });
