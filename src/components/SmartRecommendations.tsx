@@ -120,7 +120,7 @@ export function SmartRecommendations() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--card)' }}>
-            <Brain className="w-8 h-8 text-white" weight="fill" />
+            <Brain className="w-8 h-8" style={{ color: 'var(--primary)' }} weight="fill" />
           </div>
           <div>
             <h2 className="text-2xl font-bold">AI Assistant</h2>
