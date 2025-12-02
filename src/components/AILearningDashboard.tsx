@@ -149,7 +149,7 @@ export function AILearningDashboard({ contractorId }: AILearningDashboardProps) 
       >
         <div className="flex items-center gap-3 mb-3">
           <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--card)' }}>
-            <Brain className="w-7 h-7 text-white" weight="duotone" />
+            <Brain className="w-7 h-7" style={{ color: 'var(--primary)' }} weight="duotone" />
           </div>
           <div>
             <h2 className="text-3xl font-bold">AI Learning Intelligence</h2>
