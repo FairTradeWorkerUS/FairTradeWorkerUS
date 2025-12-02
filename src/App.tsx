@@ -897,31 +897,29 @@ function App() {
                 </nav>
 
             <div className="flex items-center gap-2">
-              <PushableButton
-                onClick={() => handleNavClick('messages')}
-                size="sm"
+                <PushableButton
+                  onClick={() => handleNavClick('messages')}
+                  size="sm"
                 color={activeTab === 'messages' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                 className="button-interactive min-w-[100px] relative"
-              >
+                >
                 <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Messages</span>
-                <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
-              </PushableButton>
+                  <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
+                </PushableButton>
 
-              <motion.div 
-                whileHover={{ scale: 1.02 }} 
-                whileTap={{ scale: 0.96 }}
-                transition={{ duration: 0.11, ease: [0.32, 0, 0.67, 0] }}
-              >
                 <PushableButton 
                   size="sm"
-                  color="#f3f4f6"
+                color={activeTab === 'notifications' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                   className="button-interactive relative h-8 w-8"
                   onClick={() => handleNavClick('notifications')}
                 >
-                  <BellRinging className="w-4 h-4" style={{ color: isDark ? '#ffffff' : '#000000' }} />
+                <BellRinging 
+                  className="w-4 h-4" 
+                  style={{ color: activeTab === 'notifications' ? '#ffffff' : (isDark ? '#ffffff' : '#000000') }} 
+                  weight={activeTab === 'notifications' ? 'fill' : 'regular'}
+                />
                   <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
                 </PushableButton>
-              </motion.div>
 
               {currentUser?.role === 'admin' && (
                 <motion.div 
@@ -943,27 +941,24 @@ function App() {
                 </motion.div>
               )}
 
-              <motion.div 
-                whileHover={{ scale: 1.02 }} 
-                whileTap={{ scale: 0.96 }}
-                transition={{ duration: 0.11, ease: [0.32, 0, 0.67, 0] }}
+              <PushableButton
+                size="sm"
+                onClick={() => {
+                  setActiveTab('payment');
+                  setActiveSubTab(null);
+                  setShowAdminPanel(false);
+                  setShowProfile(false);
+                }}
+                color={activeTab === 'payment' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                className="button-interactive h-8 w-8"
+                title="Make a Payment"
               >
-                <PushableButton
-                  size="sm"
-                  onClick={() => {
-                    setActiveTab('payment');
-                    setActiveSubTab(null);
-                    setShowAdminPanel(false);
-                    setShowProfile(false);
-                  }}
-                  color="#f3f4f6"
-                  className="button-interactive h-8 w-8"
-                >
-                  <span title="Make a Payment">
-                    <CreditCard className="w-4 h-4" style={{ color: isDark ? '#ffffff' : '#000000' }} />
-                  </span>
-                </PushableButton>
-              </motion.div>
+                <CreditCard 
+                  className="w-4 h-4" 
+                  style={{ color: activeTab === 'payment' ? '#ffffff' : (isDark ? '#ffffff' : '#000000') }} 
+                  weight={activeTab === 'payment' ? 'fill' : 'regular'}
+                />
+              </PushableButton>
 
               <ThemeToggle />
 
