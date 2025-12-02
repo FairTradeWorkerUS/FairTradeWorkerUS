@@ -68,8 +68,7 @@ import { MarketplaceBrowse } from '@/components/MarketplaceBrowse';
 import { UserProfile } from '@/components/UserProfile';
 import { MessagesView } from '@/components/MessagesView';
 import { HomeownerDashboard } from '@/components/HomeownerDashboard';
-import { TerritoryMapPage } from '@/components/TerritoryMapPage';
-import { TerritoriesOverview } from '@/components/TerritoriesOverview';
+import { TerritoryPage } from '@/components/TerritoryPage';
 import { ReferralSystem } from '@/components/ReferralSystem';
 import { AnalyticsDashboard } from '@/components/AnalyticsDashboard';
 import { PaymentManagement } from '@/components/PaymentManagement';
@@ -2351,14 +2350,9 @@ function App() {
                       </div>
                     )
                   )}
-                  {activeTab === 'territories' && activeSubTab === 'overview' && (
-                    <TerritoriesOverview 
-                      onNavigateToDetail={(stateCode) => {
-                        setActiveSubTab(null);
-                      }}
-                    />
+                  {activeTab === 'territories' && (
+                    <TerritoryPage currentUser={currentUser} />
                   )}
-                  {activeTab === 'territories' && activeSubTab !== 'overview' && <TerritoryMapPage />}
                   {activeTab === 'contractor' && (
                     currentUser ? (
                       <ContractorDashboard user={currentUser} subTab={activeSubTab} />
