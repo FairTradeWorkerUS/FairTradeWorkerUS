@@ -129,9 +129,9 @@
   --success-duration: 400ms;
   --map-zoom-duration: 480ms;
   
-  --ease-mechanical: cubic-bezier(0.32, 0, 0.67, 0);
-  --ease-lift: cubic-bezier(0.34, 1.25, 0.64, 1);
-  --ease-map-zoom: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-mechanical: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-lift: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-map-zoom: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Design System Variables - Matching Partners Page */
   --primary-bg: #FFFFFF;
