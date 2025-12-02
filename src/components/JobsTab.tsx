@@ -236,8 +236,10 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
       job.address.state.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesState = selectedState === 'all' || job.address.state === selectedState;
+    const matchesUrgency = selectedUrgency === 'all' || job.urgency === selectedUrgency;
+    const matchesSize = selectedSize === 'all' || getJobSize(job.estimatedCost || { min: 0, max: 0 }) === selectedSize;
     
-    return matchesSearch && matchesState;
+    return matchesSearch && matchesState && matchesUrgency && matchesSize;
   });
 
   // Group jobs by state
@@ -1188,6 +1190,122 @@ function JobCard({ job, onClick, index, formatBudget, getUrgencyColor, urgent, c
           </div>
         )}
       </Card>
+    </motion.div>
+  );
+}
+
+// Video Job Thumbnail Component - Seamless video-only display
+interface VideoJobThumbnailProps {
+  job: Job;
+  onClick: () => void;
+  index: number;
+}
+
+function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
+  const [imageError, setImageError] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+
+  const getUrgencyBorderColor = (urgency: string) => {
+    switch (urgency) {
+      case 'emergency':
+        return '#ef4444';
+      case 'urgent':
+        return '#f59e0b';
+      default:
+        return 'transparent';
+    }
+  };
+
+  const formatBudget = (cost: { min: number; max: number }) => {
+    if (cost.max >= 1000000) {
+      return `$${(cost.max / 1000000).toFixed(1)}M`;
+    }
+    if (cost.max >= 1000) {
+      return `$${(cost.max / 1000).toFixed(0)}K`;
+    }
+    return `$${cost.max}`;
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.4, delay: index * 0.03, ease: [0.4, 0, 0.2, 1] }}
+      onHoverStart={() => setIsHovered(true)}
+      onHoverEnd={() => setIsHovered(false)}
+      className="relative aspect-video cursor-pointer overflow-hidden rounded-lg"
+      style={{
+        border: job.urgency === 'emergency' || job.urgency === 'urgent' ? `2px solid ${getUrgencyBorderColor(job.urgency)}` : 'none',
+      }}
+      onClick={onClick}
+    >
+      {job.videoUrl && !imageError ? (
+        <>
+          <img
+            src={job.videoUrl}
+            alt={job.title}
+            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
+            style={{ transform: isHovered ? 'scale(1.05)' : 'scale(1)' }}
+            onError={() => setImageError(true)}
+          />
+          <div className="absolute inset-0 bg-black/20 transition-opacity duration-300" style={{ opacity: isHovered ? 0 : 1 }} />
+          
+          {/* Play button overlay */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: isHovered ? 1 : 0.8, opacity: isHovered ? 1 : 0.7 }}
+              transition={{ duration: 0.3 }}
+              className="w-12 h-12 rounded-full flex items-center justify-center"
+              style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
+            >
+              <Play className="w-6 h-6 text-white" weight="fill" />
+            </motion.div>
+          </div>
+
+          {/* Urgency badge */}
+          {(job.urgency === 'emergency' || job.urgency === 'urgent') && (
+            <div className="absolute top-2 left-2">
+              <Badge 
+                className="text-xs px-2 py-0.5 border-0"
+                style={{ 
+                  backgroundColor: getUrgencyBorderColor(job.urgency),
+                  color: '#ffffff'
+                }}
+              >
+                {job.urgency.toUpperCase()}
+              </Badge>
+            </div>
+          )}
+
+          {/* Budget overlay on hover */}
+          {isHovered && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="absolute bottom-0 left-0 right-0 p-3"
+              style={{ 
+                background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)'
+              }}
+            >
+              <p className="text-white text-sm font-bold truncate">{job.title}</p>
+              <p className="text-white/90 text-xs mt-1">
+                {formatBudget(job.estimatedCost || { min: 0, max: 0 })}
+              </p>
+            </motion.div>
+          )}
+        </>
+      ) : (
+        <div 
+          className="w-full h-full flex flex-col items-center justify-center"
+          style={{ backgroundColor: 'var(--muted)' }}
+        >
+          <VideoCamera className="w-8 h-8 mb-2" style={{ color: 'var(--muted-foreground)' }} weight="duotone" />
+          <p className="text-xs text-center px-2" style={{ color: 'var(--muted-foreground)' }}>
+            {job.title}
+          </p>
+        </div>
+      )}
     </motion.div>
   );
 }
