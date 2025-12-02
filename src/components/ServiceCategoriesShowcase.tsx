@@ -115,13 +115,14 @@ export function ServiceCategoriesShowcase({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Describe your project or search for a service..."
-                className="pl-12 pr-4 transition-all duration-200 rounded-xl"
+                className="pl-12 pr-4 transition-all duration-200 rounded-xl bg-white"
                 style={{
                   height: '48px',
                   borderRadius: '12px',
                   border: '1px solid #d1d5db',
                   padding: '0 20px 0 48px',
                   fontSize: '14px',
+                  backgroundColor: '#ffffff',
                 }}
                 onFocus={(e) => {
                   e.target.style.borderColor = '#2563eb';
