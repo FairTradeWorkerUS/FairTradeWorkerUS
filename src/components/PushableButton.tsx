@@ -1,7 +1,7 @@
 // 3D Pushable Button Component
 // Animated button with depth effect
 
-import { useState, forwardRef } from 'react';
+import { useState, useEffect, forwardRef } from 'react';
 import { motion } from 'framer-motion';
 
 interface PushableButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -27,6 +27,21 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
   ...props
 }, ref) => {
   const [isPressed, setIsPressed] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  // Dark mode detection
+  useEffect(() => {
+    const checkDarkMode = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    checkDarkMode();
+    const observer = new MutationObserver(checkDarkMode);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+    return () => observer.disconnect();
+  }, []);
 
   // Generate darker shades for edge and shadow
   const adjustBrightness = (hexColor: string, amount: number): string => {
@@ -46,6 +61,25 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
 
   const edgeColor = adjustBrightness(color, -20);
   const shadowColor = adjustBrightness(color, -40);
+
+  // Determine text color: use provided textColor, or auto-detect based on dark mode and button color
+  // For light backgrounds (#f3f4f6, white, etc.), use black in light mode, white in dark mode
+  // For colored backgrounds (blue, etc.), use white text
+  const getTextColor = (): string => {
+    if (textColor) return textColor;
+    
+    // If button is a light gray/white color, use dark mode-aware text
+    const isLightBackground = color === '#f3f4f6' || color === '#ffffff' || color === '#fff' || color.toLowerCase() === 'white';
+    
+    if (isLightBackground) {
+      return isDark ? '#ffffff' : '#000000';
+    }
+    
+    // For colored buttons, default to white text
+    return '#ffffff';
+  };
+
+  const finalTextColor = getTextColor();
 
   // Size-based padding and font size
   const sizeStyles = {
@@ -107,13 +141,13 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
             className="font-semibold uppercase tracking-wider"
             style={{ 
               fontSize: currentSizeStyle.fontSize,
-              color: textColor || '#ffffff'
+              color: finalTextColor
             }}
           >
             {children}
           </span>
         ) : (
-          <div className="flex items-center justify-center w-full h-full" style={{ color: textColor || 'inherit' }}>
+          <div className="flex items-center justify-center w-full h-full" style={{ color: finalTextColor }}>
             {children}
           </div>
         )}
