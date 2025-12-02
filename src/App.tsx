@@ -1188,7 +1188,7 @@ function App() {
                                 <div 
                                   className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 relative"
                                   style={{ 
-                                    backgroundColor: isDark ? '#000000' : '#FFFFFF',
+                                    backgroundColor: isDark ? '#1F2937' : '#FFFFFF',
                                     padding: '24px',
                                     borderRadius: '12px'
                                   }}
@@ -1199,7 +1199,7 @@ function App() {
                                   <ScrollAnimatedSection staggerDelay={0}>
                                     <motion.div 
                                       className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
-                                      style={{ backgroundColor: isDark ? '#000000' : '#FFFFFF' }}
+                                      style={{ backgroundColor: isDark ? '#1F2937' : '#FFFFFF' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
@@ -1227,7 +1227,7 @@ function App() {
                                   <ScrollAnimatedSection staggerDelay={0.15}>
                                     <motion.div 
                                       className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
-                                      style={{ backgroundColor: isDark ? '#000000' : '#FFFFFF' }}
+                                      style={{ backgroundColor: isDark ? '#1F2937' : '#FFFFFF' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
@@ -1255,7 +1255,7 @@ function App() {
                                   <ScrollAnimatedSection staggerDelay={0.3}>
                                     <motion.div 
                                       className="relative border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
-                                      style={{ backgroundColor: isDark ? '#000000' : '#FFFFFF' }}
+                                      style={{ backgroundColor: isDark ? '#1F2937' : '#FFFFFF' }}
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
