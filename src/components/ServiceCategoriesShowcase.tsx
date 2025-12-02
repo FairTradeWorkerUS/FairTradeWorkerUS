@@ -63,7 +63,7 @@ export function ServiceCategoriesShowcase({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="rounded-2xl backdrop-blur-md bg-white/80 dark:bg-gray-900/80 border border-gray-200/50 dark:border-gray-700/50 px-4 py-6 md:px-8 md:py-8 shadow-sm"
+        className="rounded-2xl backdrop-blur-md bg-white dark:bg-black border border-gray-200/50 dark:border-gray-700/50 px-4 py-6 md:px-8 md:py-8 shadow-sm"
       >
         <div className="text-center">
           {/* Trust line */}
