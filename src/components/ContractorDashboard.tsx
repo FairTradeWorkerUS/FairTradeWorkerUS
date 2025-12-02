@@ -473,8 +473,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-5xl grid-cols-9 mb-8">
-            <TabsTrigger value="browse">Browse Jobs</TabsTrigger>
+          <TabsList className="grid w-full max-w-5xl grid-cols-8 mb-8">
             <TabsTrigger value="my-jobs">
               <Briefcase className="w-4 h-4 mr-2" />
               My Jobs
@@ -508,120 +507,13 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
             <MyJobsTab user={user} />
           </TabsContent>
 
-          <TabsContent value="browse">
-            <div className="space-y-6">
-              {/* Service Category Filter */}
-              {contractorSpecialties.length > 0 && (
-                <Card className="p-4">
-                  <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-                    <div className="flex items-center gap-4 flex-1">
-                      <div className="flex items-center gap-2">
-                        <Funnel className="w-5 h-5 text-muted-foreground" />
-                        <Label className="font-semibold">Filter by Service:</Label>
-                      </div>
-                      <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                        <SelectTrigger className="w-[200px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All Services</SelectItem>
-                          {specialtyCategories.map(catId => {
-                            const category = getCategoryById(catId);
-                            const jobCount = filteredAndMatchedJobs.filter(({ job }) => {
-                              const jobService = (job as any).serviceSelection;
-                              return jobService?.categoryId === catId;
-                            }).length;
-                            return (
-                              <SelectItem key={catId} value={catId}>
-                                {category?.title || catId} ({jobCount})
-                              </SelectItem>
-                            );
-                          })}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-2">
-                        <Switch
-                          id="expand-related"
-                          checked={expandRelated}
-                          onCheckedChange={setExpandRelated}
-                        />
-                        <Label htmlFor="expand-related" className="text-sm">
-                          Expand to Related
-                        </Label>
-                      </div>
-                      <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
-                        <SelectTrigger className="w-[150px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="match">Match Quality</SelectItem>
-                          <SelectItem value="distance">Distance</SelectItem>
-                          <SelectItem value="value">Job Value</SelectItem>
-                          <SelectItem value="urgency">Urgency</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </Card>
-              )}
-
-              {/* Service Category Tabs */}
-              {contractorSpecialties.length > 0 && selectedCategory === 'all' && (
-                <Tabs defaultValue={specialtyCategories[0] || 'all'} className="w-full">
-                  <TabsList className="grid w-full" style={{ gridTemplateColumns: `repeat(${specialtyCategories.length + 1}, minmax(0, 1fr))` }}>
-                    <TabsTrigger value="all">All ({filteredAndMatchedJobs.length})</TabsTrigger>
-                    {specialtyCategories.map(catId => {
-                      const category = getCategoryById(catId);
-                      const jobCount = filteredAndMatchedJobs.filter(({ job }) => {
-                        const jobService = (job as any).serviceSelection;
-                        return jobService?.categoryId === catId;
-                      }).length;
-                      return (
-                        <TabsTrigger key={catId} value={catId}>
-                          {category?.title || catId} ({jobCount})
-                        </TabsTrigger>
-                      );
-                    })}
-                  </TabsList>
-                  
-                  <TabsContent value="all" className="mt-6">
-                    <JobList jobs={filteredAndMatchedJobs} onJobSelect={setSelectedJob} />
-                  </TabsContent>
-                  
-                  {specialtyCategories.map(catId => (
-                    <TabsContent key={catId} value={catId} className="mt-6">
-                      <JobList
-                        jobs={filteredAndMatchedJobs.filter(({ job }) => {
-                          const jobService = (job as any).serviceSelection;
-                          return jobService?.categoryId === catId;
-                        })}
-                        onJobSelect={setSelectedJob}
-                      />
-                    </TabsContent>
-                  ))}
-                </Tabs>
-              )}
-
-              {/* Default Job Browser if no specialties */}
-              {contractorSpecialties.length === 0 && (
-                <JobBrowser 
-                  user={user} 
-                  onJobSelect={setSelectedJob}
-                  onJobUpdated={loadData}
-                />
-              )}
-            </div>
-          </TabsContent>
-
           <TabsContent value="active">
             {activeJobs.length === 0 ? (
               <Card className="p-8 text-center">
                 <Clock className="w-16 h-16 text-muted-foreground mx-auto mb-4" weight="duotone" />
                 <h4 className="text-lg font-semibold mb-2">No Active Jobs</h4>
                 <p className="text-muted-foreground mb-4">Browse available jobs to get started</p>
-                <Button onClick={() => setActiveTab('browse')}>
+                <Button onClick={() => window.location.hash = '#jobs'}>
                   Browse Jobs
                 </Button>
               </Card>
@@ -670,7 +562,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
                 <Path className="w-16 h-16 text-muted-foreground mx-auto mb-4" weight="duotone" />
                 <h4 className="text-lg font-semibold mb-2">No Active Jobs to Route</h4>
                 <p className="text-muted-foreground mb-4">Accept some jobs to optimize your route</p>
-                <Button onClick={() => setActiveTab('browse')}>
+                <Button onClick={() => window.location.hash = '#jobs'}>
                   Browse Jobs
                 </Button>
               </Card>

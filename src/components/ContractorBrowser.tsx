@@ -15,6 +15,14 @@ import type { User } from '@/lib/types';
 import type { ServiceSelection } from '@/types/service-categories';
 import { matchContractorsToJob, isBestMatch } from '@/lib/contractor-matching';
 
+const US_STATES = [
+  'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
+  'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD',
+  'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ',
+  'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC',
+  'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY', 'PR'
+];
+
 export function ContractorBrowser() {
   const [contractors, setContractors] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -23,6 +31,18 @@ export function ContractorBrowser() {
   const [selectedService, setSelectedService] = useState<ServiceSelection | null>(null);
   const [showServiceMenu, setShowServiceMenu] = useState(false);
   const [sortBy, setSortBy] = useState<'rating' | 'match' | 'distance' | 'availability'>('rating');
+  const [selectedState, setSelectedState] = useState<string>('all');
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const checkDarkMode = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    checkDarkMode();
+    const observer = new MutationObserver(checkDarkMode);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     loadContractors();
@@ -43,11 +63,18 @@ export function ContractorBrowser() {
 
   // Filter and match contractors
   const filteredAndMatchedContractors = useMemo(() => {
-    let filtered = contractors.filter(contractor =>
-      contractor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      contractor.contractorProfile?.skills.some(s => s.toLowerCase().includes(searchTerm.toLowerCase())) ||
-      contractor.contractorProfile?.specialties?.some(s => s.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
+    let filtered = contractors.filter(contractor => {
+      // State filter
+      if (selectedState !== 'all') {
+        const contractorState = contractor.contractorProfile?.location?.address?.split(',').pop()?.trim();
+        if (contractorState !== selectedState) return false;
+      }
+      
+      // Search filter
+      return contractor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        contractor.contractorProfile?.skills.some(s => s.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        contractor.contractorProfile?.specialties?.some(s => s.toLowerCase().includes(searchTerm.toLowerCase()));
+    });
 
     // Filter by service if selected
     if (selectedService) {
@@ -91,7 +118,7 @@ export function ContractorBrowser() {
     }
 
     return filtered.map(c => ({ contractor: c, match: null }));
-  }, [contractors, searchTerm, selectedService]);
+  }, [contractors, searchTerm, selectedService, selectedState]);
 
   // Sort contractors
   const sortedContractors = useMemo(() => {
@@ -145,59 +172,113 @@ export function ContractorBrowser() {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="relative">
-              <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-              <Input
-                placeholder="Search by name, skill, or specialty..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-12 h-12 text-base"
-              />
-            </div>
-            <div>
-              {selectedService ? (
-                <div className="p-3 border rounded-lg bg-card/50 flex items-center justify-between h-12">
-                  <div className="flex items-center gap-2 flex-1 min-w-0">
-                    <Wrench className="w-4 h-4 text-primary flex-shrink-0" />
-                    <div className="min-w-0">
-                      <div className="font-semibold text-sm truncate">{selectedService.service}</div>
-                      <div className="text-xs text-muted-foreground truncate">{selectedService.subcategory}</div>
-                    </div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowServiceMenu(true)}
-                    className="flex-shrink-0"
-                  >
-                    Change
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  variant="outline"
-                  className="w-full h-12"
-                  onClick={() => setShowServiceMenu(true)}
-                >
-                  <Funnel className="w-4 h-4 mr-2" />
-                  Filter by Service
-                </Button>
-              )}
-            </div>
-            <div>
-              <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
-                <SelectTrigger className="h-12">
-                  <SelectValue />
+          {/* Filter Section - Territory Style */}
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>State:</span>
+              <Select value={selectedState} onValueChange={setSelectedState}>
+                <SelectTrigger className="w-[140px]" style={{
+                  backgroundColor: 'var(--card)',
+                  border: '1px solid rgba(226, 232, 240, 0.3)'
+                }}>
+                  <SelectValue placeholder="All States" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="rating">Sort by Rating</SelectItem>
-                  <SelectItem value="match">Sort by Match</SelectItem>
-                  <SelectItem value="distance">Sort by Distance</SelectItem>
-                  <SelectItem value="availability">Sort by Availability</SelectItem>
+                  <SelectItem value="all">All States</SelectItem>
+                  {US_STATES.map(state => {
+                    const stateCount = contractors.filter(c => {
+                      const contractorState = c.contractorProfile?.location?.address?.split(',').pop()?.trim();
+                      return contractorState === state;
+                    }).length;
+                    return (
+                      <SelectItem key={state} value={state}>
+                        {state} ({stateCount})
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
             </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Sort:</span>
+              <div className="flex gap-2">
+                <PushableButton
+                  onClick={() => setSortBy('rating')}
+                  color={sortBy === 'rating' ? '#008bf8' : '#f3f4f6'}
+                  textColor={sortBy === 'rating' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                  size="sm"
+                  className="button-interactive"
+                >
+                  Rating
+                </PushableButton>
+                <PushableButton
+                  onClick={() => setSortBy('match')}
+                  color={sortBy === 'match' ? '#008bf8' : '#f3f4f6'}
+                  textColor={sortBy === 'match' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                  size="sm"
+                  className="button-interactive"
+                >
+                  Match
+                </PushableButton>
+                <PushableButton
+                  onClick={() => setSortBy('availability')}
+                  color={sortBy === 'availability' ? '#008bf8' : '#f3f4f6'}
+                  textColor={sortBy === 'availability' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                  size="sm"
+                  className="button-interactive"
+                >
+                  Available
+                </PushableButton>
+              </div>
+            </div>
+
+            <div className="flex-1">
+              <div className="relative max-w-md">
+                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <Input
+                  placeholder="Search by name, skill, or specialty..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                  style={{ backgroundColor: 'var(--card)' }}
+                />
+              </div>
+            </div>
+
+            {selectedService ? (
+              <div className="p-2 border rounded-lg bg-card/50 flex items-center justify-between" style={{ border: '1px solid rgba(226, 232, 240, 0.3)' }}>
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <Wrench className="w-4 h-4 text-primary flex-shrink-0" />
+                  <div className="min-w-0">
+                    <div className="font-semibold text-sm truncate">{selectedService.service}</div>
+                    <div className="text-xs text-muted-foreground truncate">{selectedService.subcategory}</div>
+                  </div>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedService(null);
+                    setShowServiceMenu(true);
+                  }}
+                  className="flex-shrink-0"
+                >
+                  Change
+                </Button>
+              </div>
+            ) : (
+              <PushableButton
+                onClick={() => setShowServiceMenu(true)}
+                color="#f3f4f6"
+                textColor={isDark ? '#ffffff' : '#000000'}
+                size="sm"
+                className="button-interactive"
+              >
+                <Funnel className="w-4 h-4 mr-2" />
+                Filter by Service
+              </PushableButton>
+            )}
           </div>
         </div>
       </div>

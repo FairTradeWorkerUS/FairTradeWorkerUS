@@ -106,9 +106,30 @@ const sampleWorkHistory = [
   },
 ];
 
+const US_STATES = [
+  'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
+  'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD',
+  'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ',
+  'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC',
+  'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY', 'PR'
+];
+
 export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardProps) {
   const [activeTab, setActiveTab] = useState(subTab || 'dashboard');
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedState, setSelectedState] = useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const checkDarkMode = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    checkDarkMode();
+    const observer = new MutationObserver(checkDarkMode);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   const profile = user?.contractorProfile;
 
@@ -337,25 +358,98 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
           </TabsContent>
 
           <TabsContent value="opportunities">
-            <div className="mb-6">
-              <div className="relative max-w-md">
-                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-                <Input
-                  placeholder="Search opportunities..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
+            {/* Filter Section - Territory Style */}
+            <div className="mb-6 flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>State:</span>
+                <Select value={selectedState} onValueChange={setSelectedState}>
+                  <SelectTrigger className="w-[140px]" style={{
+                    backgroundColor: 'var(--card)',
+                    border: '1px solid rgba(226, 232, 240, 0.3)'
+                  }}>
+                    <SelectValue placeholder="All States" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All States</SelectItem>
+                    {US_STATES.map(state => {
+                      const stateCount = sampleTeamOpportunities.filter(opp => {
+                        const oppState = opp.location.split(',').pop()?.trim();
+                        return oppState === state;
+                      }).length;
+                      return (
+                        <SelectItem key={state} value={state}>
+                          {state} ({stateCount})
+                        </SelectItem>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Status:</span>
+                <div className="flex gap-2">
+                  <PushableButton
+                    onClick={() => setSelectedStatus('all')}
+                    color={selectedStatus === 'all' ? '#008bf8' : '#f3f4f6'}
+                    textColor={selectedStatus === 'all' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                    size="sm"
+                    className="button-interactive"
+                  >
+                    All
+                  </PushableButton>
+                  <PushableButton
+                    onClick={() => setSelectedStatus('open')}
+                    color={selectedStatus === 'open' ? '#008bf8' : '#f3f4f6'}
+                    textColor={selectedStatus === 'open' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                    size="sm"
+                    className="button-interactive"
+                  >
+                    Open
+                  </PushableButton>
+                  <PushableButton
+                    onClick={() => setSelectedStatus('pending')}
+                    color={selectedStatus === 'pending' ? '#008bf8' : '#f3f4f6'}
+                    textColor={selectedStatus === 'pending' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                    size="sm"
+                    className="button-interactive"
+                  >
+                    Pending
+                  </PushableButton>
+                </div>
+              </div>
+
+              <div className="flex-1">
+                <div className="relative max-w-md">
+                  <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    placeholder="Search opportunities..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10"
+                    style={{ backgroundColor: 'var(--card)' }}
+                  />
+                </div>
               </div>
             </div>
             
             <div className="space-y-4">
               {sampleTeamOpportunities
-                .filter(opp => 
-                  opp.projectTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                  opp.gcName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                  opp.location.toLowerCase().includes(searchTerm.toLowerCase())
-                )
+                .filter(opp => {
+                  // State filter
+                  if (selectedState !== 'all') {
+                    const oppState = opp.location.split(',').pop()?.trim();
+                    if (oppState !== selectedState) return false;
+                  }
+                  
+                  // Status filter
+                  if (selectedStatus !== 'all' && opp.status !== selectedStatus) return false;
+                  
+                  // Search filter
+                  return opp.projectTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    opp.gcName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    opp.location.toLowerCase().includes(searchTerm.toLowerCase());
+                })
                 .map((opp, index) => (
                 <motion.div
                   key={opp.id}
