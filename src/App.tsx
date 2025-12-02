@@ -1286,7 +1286,7 @@ function App() {
                               <ScrollAnimatedSection>
                                 <div 
                                   style={{ 
-                                    background: '#F9FAFB',
+                                    background: 'var(--card)',
                                     padding: '80px 24px',
                                     width: '100%',
                                     borderTop: '1px solid #E5E7EB',
@@ -1313,7 +1313,7 @@ function App() {
                                         style={{
                                           fontSize: '32px',
                                           fontWeight: 700,
-                                          color: '#000000',
+                                          color: 'var(--card-foreground)',
                                           lineHeight: 1.2,
                                           letterSpacing: '-0.01em',
                                           margin: 0
@@ -1337,7 +1337,7 @@ function App() {
                                       <motion.div
                                         className="testimonial-card"
                                         style={{
-                                          background: '#FFFFFF',
+                                          background: 'var(--card)',
                                           border: '1px solid #E5E7EB',
                                           borderRadius: '12px',
                                           padding: '32px 24px',
@@ -1365,15 +1365,15 @@ function App() {
                                           style={{
                                             fontSize: '15px',
                                             fontWeight: 400,
-                                            color: '#4B5563',
+                                            color: 'var(--muted-foreground)',
                                             lineHeight: 1.6,
                                             marginBottom: '20px',
                                             flex: 1
                                           }}
                                         >
-                                          <span style={{ color: '#9CA3AF' }}>"</span>
+                                          <span style={{ color: 'var(--muted-foreground)' }}>"</span>
                                           Got 5 quotes in 24 hours. Way faster than Angi or Thumbtack.
-                                          <span style={{ color: '#9CA3AF' }}>"</span>
+                                          <span style={{ color: 'var(--muted-foreground)' }}>"</span>
                                         </p>
 
                                         {/* Author Info */}
@@ -1400,10 +1400,10 @@ function App() {
                                             <UserCircle size={24} color="#9CA3AF" weight="duotone" />
                                           </div>
                                           <div>
-                                            <p style={{ fontSize: '15px', fontWeight: 600, color: '#000000', margin: 0 }}>
+                                            <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--card-foreground)', margin: 0 }}>
                                               Sarah M.
                                             </p>
-                                            <p style={{ fontSize: '13px', fontWeight: 400, color: '#9CA3AF', margin: 0 }}>
+                                            <p style={{ fontSize: '13px', fontWeight: 400, color: 'var(--muted-foreground)', margin: 0 }}>
                                               Seattle, WA
                                     </p>
                                   </div>
@@ -1414,7 +1414,7 @@ function App() {
                                       <motion.div
                                         className="testimonial-card"
                                         style={{
-                                          background: '#FFFFFF',
+                                          background: 'var(--card)',
                                           border: '1px solid #E5E7EB',
                                           borderRadius: '12px',
                                           padding: '32px 24px',
@@ -1472,10 +1472,10 @@ function App() {
                                             <UserCircle size={24} color="#9CA3AF" weight="duotone" />
                                           </div>
                                           <div>
-                                            <p style={{ fontSize: '15px', fontWeight: 600, color: '#000000', margin: 0 }}>
+                                            <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--card-foreground)', margin: 0 }}>
                                               Marcus T.
                                             </p>
-                                            <p style={{ fontSize: '13px', fontWeight: 400, color: '#9CA3AF', margin: 0 }}>
+                                            <p style={{ fontSize: '13px', fontWeight: 400, color: 'var(--muted-foreground)', margin: 0 }}>
                                               Denver, CO
                                     </p>
                                   </div>
@@ -1486,7 +1486,7 @@ function App() {
                                       <motion.div
                                         className="testimonial-card"
                                         style={{
-                                          background: '#FFFFFF',
+                                          background: 'var(--card)',
                                           border: '1px solid #E5E7EB',
                                           borderRadius: '12px',
                                           padding: '32px 24px',
@@ -1544,10 +1544,10 @@ function App() {
                                             <UserCircle size={24} color="#9CA3AF" weight="duotone" />
                                           </div>
                                           <div>
-                                            <p style={{ fontSize: '15px', fontWeight: 600, color: '#000000', margin: 0 }}>
+                                            <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--card-foreground)', margin: 0 }}>
                                               Jennifer L.
                                             </p>
-                                            <p style={{ fontSize: '13px', fontWeight: 400, color: '#9CA3AF', margin: 0 }}>
+                                            <p style={{ fontSize: '13px', fontWeight: 400, color: 'var(--muted-foreground)', margin: 0 }}>
                                               Phoenix, AZ
                                             </p>
                                           </div>
@@ -1562,7 +1562,7 @@ function App() {
                               <ScrollAnimatedSection>
                                 <div 
                                   style={{ 
-                                    background: '#FFFFFF',
+                                    background: 'var(--card)',
                                     padding: '80px 24px',
                                     width: '100%'
                                   }}
@@ -1582,7 +1582,7 @@ function App() {
                                         style={{
                                           fontSize: '32px',
                                           fontWeight: 700,
-                                          color: '#000000',
+                                          color: 'var(--card-foreground)',
                                           lineHeight: 1.2,
                                           letterSpacing: '-0.01em',
                                           margin: 0
@@ -1605,7 +1605,7 @@ function App() {
                                       {/* Pro Card 1 */}
                                       <motion.div
                                         style={{
-                                          background: '#FFFFFF',
+                                          background: 'var(--card)',
                                           border: '1px solid #E5E7EB',
                                           borderRadius: '12px',
                                           padding: '24px',
@@ -1646,7 +1646,7 @@ function App() {
                                           style={{
                                             fontSize: '18px',
                                             fontWeight: 600,
-                                            color: '#000000',
+                                            color: 'var(--card-foreground)',
                                             marginBottom: '4px',
                                             margin: 0
                                           }}
@@ -1659,7 +1659,7 @@ function App() {
                                           style={{
                                             fontSize: '14px',
                                             fontWeight: 400,
-                                            color: '#6B7280',
+                                            color: 'var(--muted-foreground)',
                                             marginBottom: '12px',
                                             margin: 0
                                           }}
@@ -1683,7 +1683,7 @@ function App() {
                                           <span 
                                             style={{
                                               fontSize: '14px',
-                                              color: '#4B5563',
+                                              color: 'var(--muted-foreground)',
                                               marginLeft: '4px'
                                             }}
                                           >
@@ -1722,7 +1722,7 @@ function App() {
                                       {/* Pro Card 2 */}
                                       <motion.div
                                         style={{
-                                          background: '#FFFFFF',
+                                          background: 'var(--card)',
                                           border: '1px solid #E5E7EB',
                                           borderRadius: '12px',
                                           padding: '24px',
@@ -1760,7 +1760,7 @@ function App() {
                                           style={{
                                             fontSize: '18px',
                                             fontWeight: 600,
-                                            color: '#000000',
+                                            color: 'var(--card-foreground)',
                                             marginBottom: '4px',
                                             margin: 0
                                           }}
@@ -1771,7 +1771,7 @@ function App() {
                                           style={{
                                             fontSize: '14px',
                                             fontWeight: 400,
-                                            color: '#6B7280',
+                                            color: 'var(--muted-foreground)',
                                             marginBottom: '12px',
                                             margin: 0
                                           }}
@@ -1793,7 +1793,7 @@ function App() {
                                           <span 
                                             style={{
                                               fontSize: '14px',
-                                              color: '#4B5563',
+                                              color: 'var(--muted-foreground)',
                                               marginLeft: '4px'
                                             }}
                                           >
@@ -1830,7 +1830,7 @@ function App() {
                                       {/* Pro Card 3 */}
                                       <motion.div
                                         style={{
-                                          background: '#FFFFFF',
+                                          background: 'var(--card)',
                                           border: '1px solid #E5E7EB',
                                           borderRadius: '12px',
                                           padding: '24px',
@@ -1868,7 +1868,7 @@ function App() {
                                           style={{
                                             fontSize: '18px',
                                             fontWeight: 600,
-                                            color: '#000000',
+                                            color: 'var(--card-foreground)',
                                             marginBottom: '4px',
                                             margin: 0
                                           }}
@@ -1879,7 +1879,7 @@ function App() {
                                           style={{
                                             fontSize: '14px',
                                             fontWeight: 400,
-                                            color: '#6B7280',
+                                            color: 'var(--muted-foreground)',
                                             marginBottom: '12px',
                                             margin: 0
                                           }}
@@ -1901,7 +1901,7 @@ function App() {
                                           <span 
                                             style={{
                                               fontSize: '14px',
-                                              color: '#4B5563',
+                                              color: 'var(--muted-foreground)',
                                               marginLeft: '4px'
                                             }}
                                           >
@@ -1938,7 +1938,7 @@ function App() {
                                       {/* Pro Card 4 */}
                                       <motion.div
                                         style={{
-                                          background: '#FFFFFF',
+                                          background: 'var(--card)',
                                           border: '1px solid #E5E7EB',
                                           borderRadius: '12px',
                                           padding: '24px',
@@ -1976,7 +1976,7 @@ function App() {
                                           style={{
                                             fontSize: '18px',
                                             fontWeight: 600,
-                                            color: '#000000',
+                                            color: 'var(--card-foreground)',
                                             marginBottom: '4px',
                                             margin: 0
                                           }}
@@ -1987,7 +1987,7 @@ function App() {
                                           style={{
                                             fontSize: '14px',
                                             fontWeight: 400,
-                                            color: '#6B7280',
+                                            color: 'var(--muted-foreground)',
                                             marginBottom: '12px',
                                             margin: 0
                                           }}
@@ -2009,7 +2009,7 @@ function App() {
                                           <span 
                                             style={{
                                               fontSize: '14px',
-                                              color: '#4B5563',
+                                              color: 'var(--muted-foreground)',
                                               marginLeft: '4px'
                                             }}
                                           >
