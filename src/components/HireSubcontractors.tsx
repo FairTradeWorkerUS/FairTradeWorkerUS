@@ -476,6 +476,7 @@ export function HireSubcontractors({ user, parentJob }: HireSubcontractorsProps)
 
       {showServiceMenu && (
         <ServiceCategoryMegaMenu
+          open={showServiceMenu}
           onSelect={(selection) => {
             setFormData({ ...formData, serviceSelection: selection });
             setShowServiceMenu(false);

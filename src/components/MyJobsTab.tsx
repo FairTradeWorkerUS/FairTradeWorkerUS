@@ -20,6 +20,7 @@ import {
   Building,
   Hammer,
   TrendUp,
+  Users,
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -724,7 +725,13 @@ function JobDetailModal({ job, user, onClose, formatCurrency, formatDate, getSta
 
               {isLargeJob && user && (
                 <TabsContent value="hire" className="space-y-4">
-                  <HireSubcontractors user={user} parentJob={job as Job} />
+                  <HireSubcontractors 
+                    user={user} 
+                    parentJob={{
+                      ...job,
+                      milestones: job.customMilestones || [],
+                    } as Job} 
+                  />
                 </TabsContent>
               )}
 
