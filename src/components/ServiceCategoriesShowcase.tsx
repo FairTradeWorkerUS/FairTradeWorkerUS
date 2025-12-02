@@ -204,19 +204,24 @@ export function ServiceCategoriesShowcase({
                   <div className="flex-1 flex flex-col justify-between w-full">
                     <div>
                       <h3 
-                        className="font-bold text-black dark:text-white line-clamp-2 text-[13px] md:text-sm mb-1"
+                        className="font-bold line-clamp-2 text-[13px] md:text-sm mb-1"
+                        style={{ color: isDark ? '#FFFFFF' : '#000000' }}
                       >
                         {category.title}
                       </h3>
                       {/* Show subtitle on mobile and tablet */}
                       <p 
-                        className="text-gray-600 dark:text-gray-400 line-clamp-2 block sm:block lg:hidden text-xs"
+                        className="line-clamp-2 block sm:block lg:hidden text-xs"
+                        style={{ color: isDark ? '#FFFFFF' : '#000000' }}
                       >
                         {category.description}
                       </p>
                     </div>
                     {/* Footer line with pros count */}
-                    <p className="text-xs text-muted-foreground mt-2 pt-2 border-t border-border/30">
+                    <p 
+                      className="text-xs mt-2 pt-2 border-t border-border/30"
+                      style={{ color: isDark ? '#FFFFFF' : '#000000' }}
+                    >
                       152 pros available
                     </p>
                   </div>
