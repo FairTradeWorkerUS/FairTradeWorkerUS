@@ -26,6 +26,7 @@ import { OwnedCountiesDashboard } from './OwnedCountiesDashboard';
 import { MyJobsTab } from './MyJobsTab';
 import { HireSubcontractors } from './HireSubcontractors';
 import { CrewManagement } from './CrewManagement';
+import { TestJobGenerator } from './TestJobGenerator';
 
 interface ContractorDashboardProps {
   user?: User;
@@ -482,7 +483,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-5xl grid-cols-8 mb-8" style={{ backgroundColor: 'var(--card)' }}>
+          <TabsList className="grid w-full max-w-5xl grid-cols-9 mb-8" style={{ backgroundColor: 'var(--card)' }}>
             <TabsTrigger value="my-jobs">
               <Briefcase className="w-4 h-4 mr-2" />
               My Jobs

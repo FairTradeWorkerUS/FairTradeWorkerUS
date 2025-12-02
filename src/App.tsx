@@ -60,6 +60,7 @@ import {
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LegalFooter } from '@/components/LegalFooter';
 import { LoginModal } from '@/components/LoginModal';
@@ -78,6 +79,7 @@ import { JobsTab } from '@/components/JobsTab';
 import { ContractorDashboard } from '@/components/ContractorDashboard';
 import { ContractorBrowser } from '@/components/ContractorBrowser';
 import { AdminLearningDashboard } from '@/components/AdminDashboard/AdminLearningDashboard';
+import { AdminRevenueDashboard } from '@/components/AdminRevenueDashboard';
 import { TerritoryTeaser } from '@/components/TerritoryTeaser';
 import { PaymentModal } from '@/components/PaymentModal';
 import { PaymentScreen } from '@/components/PaymentScreen';
@@ -2591,10 +2593,34 @@ function App() {
               <p className="text-muted-foreground">Platform analytics, learning metrics, and performance</p>
             </div>
             
-            <div className="space-y-8">
-              <AdminLearningDashboard />
-              <AnalyticsDashboard analytics={mockAnalytics} />
-            </div>
+            <Tabs defaultValue="revenue" className="w-full">
+              <TabsList className="grid w-full max-w-2xl grid-cols-3 mb-6" style={{ backgroundColor: 'var(--card)' }}>
+                <TabsTrigger value="revenue">
+                  <CurrencyDollar className="w-4 h-4 mr-2" />
+                  Revenue
+                </TabsTrigger>
+                <TabsTrigger value="learning">
+                  <Brain className="w-4 h-4 mr-2" />
+                  Learning
+                </TabsTrigger>
+                <TabsTrigger value="analytics">
+                  <ChartBar className="w-4 h-4 mr-2" />
+                  Analytics
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="revenue">
+                <AdminRevenueDashboard />
+              </TabsContent>
+
+              <TabsContent value="learning">
+                <AdminLearningDashboard />
+              </TabsContent>
+
+              <TabsContent value="analytics">
+                <AnalyticsDashboard analytics={mockAnalytics} />
+              </TabsContent>
+            </Tabs>
           </div>
         </motion.div>
       )}
