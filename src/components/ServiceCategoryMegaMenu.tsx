@@ -115,7 +115,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="!max-w-[98vw] !w-[98vw] sm:!max-w-[98vw] md:!max-w-[98vw] lg:!max-w-[98vw] xl:!max-w-[98vw] !max-h-[95vh] !h-[95vh] p-0 overflow-hidden">
-        <DialogHeader className="px-6 pt-6 pb-5 border-b bg-gradient-to-r from-primary/5 to-transparent">
+        <DialogHeader className="px-6 pt-6 pb-5 border-b" style={{ backgroundColor: 'var(--card)' }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               {view !== 'categories' && (
@@ -169,7 +169,8 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                             className="flex-shrink-0 w-[280px] md:w-[320px]"
                           >
                             <Card
-                              className="h-full min-h-[280px] p-5 md:p-6 cursor-pointer border-2 hover:border-primary transition-all duration-300 bg-gradient-to-br from-card/90 to-card/70 hover:from-primary/10 hover:to-primary/5 shadow-lg hover:shadow-xl group"
+                              className="h-full min-h-[280px] p-5 md:p-6 cursor-pointer border-2 hover:border-primary transition-all duration-300 shadow-lg hover:shadow-xl group"
+                              style={{ backgroundColor: 'var(--card)' }}
                               onClick={() => handleCategorySelect(category)}
                             >
                               <div className="flex flex-col items-center text-center space-y-3 h-full">
@@ -211,10 +212,10 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                   transition={{ duration: 0.3 }}
                   className="space-y-4"
                 >
-                  <div className="flex items-center gap-4 mb-8 p-5 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20">
+                  <div className="flex items-center gap-4 mb-8 p-5 rounded-xl border" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)' }}>
                     {IconComponent && (
-                      <div className="p-4 rounded-xl bg-primary/20">
-                        <IconComponent className="w-8 h-8 text-primary" weight="duotone" />
+                      <div className="p-4 rounded-xl" style={{ backgroundColor: 'var(--muted)' }}>
+                        <IconComponent className="w-8 h-8" style={{ color: 'var(--primary)' }} weight="duotone" />
                       </div>
                     )}
                     <div className="flex-1">
@@ -233,14 +234,15 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                       whileTap={{ scale: 0.98 }}
                     >
                       <Card
-                        className="p-5 md:p-6 cursor-pointer border-2 hover:border-primary transition-all duration-300 bg-gradient-to-br from-card/80 to-card/50 hover:from-primary/5 hover:to-primary/10 shadow-sm hover:shadow-md group"
+                        className="p-5 md:p-6 cursor-pointer border-2 hover:border-primary transition-all duration-300 shadow-sm hover:shadow-md group"
+                        style={{ backgroundColor: 'var(--card)' }}
                         onClick={() => handleSubcategorySelect(subcategory)}
                       >
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-3 mb-3 flex-wrap">
                               <h3 className="font-bold text-lg md:text-xl group-hover:text-primary transition-colors">{subcategory.title}</h3>
-                              <Badge variant="secondary" className="text-sm font-semibold px-2.5 py-1 bg-primary/10 text-primary border-primary/20">
+                              <Badge variant="secondary" className="text-sm font-semibold px-2.5 py-1" style={{ backgroundColor: 'var(--muted)', color: 'var(--primary)', borderColor: 'var(--border)' }}>
                                 {subcategory.services.length} services
                               </Badge>
                             </div>
@@ -251,7 +253,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                                 </Badge>
                               ))}
                               {subcategory.services.length > 3 && (
-                                <Badge variant="outline" className="text-xs md:text-sm px-2.5 py-1 bg-primary/5 text-primary border-primary/30 font-medium">
+                                <Badge variant="outline" className="text-xs md:text-sm px-2.5 py-1 font-medium" style={{ backgroundColor: 'var(--muted)', color: 'var(--primary)', borderColor: 'var(--border)' }}>
                                   +{subcategory.services.length - 3} more
                                 </Badge>
                               )}
@@ -266,7 +268,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                             </div>
                           </div>
                           <div className="flex-shrink-0">
-                            <div className="p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                            <div className="p-3 rounded-lg transition-colors" style={{ backgroundColor: 'var(--muted)' }}>
                               <CaretRight className="w-6 h-6 text-primary group-hover:translate-x-1 transition-transform" />
                             </div>
                           </div>
@@ -301,7 +303,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <Badge variant="secondary" className="text-sm font-semibold px-3 py-1.5 bg-primary/10 text-primary border-primary/20">
+                      <Badge variant="secondary" className="text-sm font-semibold px-3 py-1.5" style={{ backgroundColor: 'var(--muted)', color: 'var(--primary)', borderColor: 'var(--border)' }}>
                         Avg: ${selectedSubcategory.avgJobValue.toLocaleString()}
                       </Badge>
                       {selectedSubcategory.requiredLicenses.map((license) => (
@@ -324,7 +326,8 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                         whileTap={{ scale: 0.98 }}
                       >
                         <Card
-                          className="p-5 cursor-pointer border-2 hover:border-primary transition-all duration-300 bg-gradient-to-br from-card/80 to-card/50 hover:from-primary/5 hover:to-primary/10 shadow-sm hover:shadow-md group"
+                          className="p-5 cursor-pointer border-2 hover:border-primary transition-all duration-300 shadow-sm hover:shadow-md group"
+                          style={{ backgroundColor: 'var(--card)' }}
                           onClick={() => handleServiceSelect(service)}
                         >
                           <div className="flex items-center justify-between gap-3">

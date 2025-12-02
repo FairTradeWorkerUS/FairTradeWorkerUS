@@ -251,7 +251,7 @@ export function ReferralSystem({ userId, referrals, activeView = 'program' }: Re
         </Card>
       </motion.div>
 
-      <Card className="glass-card p-6 bg-gradient-to-br from-primary/5 to-accent/5">
+      <Card className="glass-card p-6" style={{ backgroundColor: 'var(--card)' }}>
         <div className="space-y-3">
           <h3 className="text-xl font-bold">How It Works</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

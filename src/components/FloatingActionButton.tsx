@@ -59,7 +59,7 @@ export function FloatingActionButton({ onAction }: FloatingActionButtonProps) {
                 <span className="glass px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap">
                   {action.label}
                 </span>
-                <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${action.color} flex items-center justify-center shadow-lg`}>
+                <div className="w-12 h-12 rounded-full flex items-center justify-center shadow-lg" style={{ backgroundColor: 'var(--primary)' }}>
                   <action.icon className="w-6 h-6 text-white" weight="bold" />
                 </div>
               </motion.div>
@@ -72,7 +72,8 @@ export function FloatingActionButton({ onAction }: FloatingActionButtonProps) {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
         onClick={() => setIsOpen(!isOpen)}
-        className="w-16 h-16 rounded-full bg-gradient-to-br from-primary via-secondary to-accent shadow-2xl flex items-center justify-center"
+        className="w-16 h-16 rounded-full shadow-2xl flex items-center justify-center"
+        style={{ backgroundColor: 'var(--primary)' }}
       >
         <motion.div
           animate={{ rotate: isOpen ? 45 : 0 }}

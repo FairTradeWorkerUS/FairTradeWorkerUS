@@ -166,7 +166,7 @@ export function MessagesView({ userId }: MessagesViewProps) {
                   <div className="flex items-center gap-3">
                     <div className="relative">
                       <Avatar className="w-12 h-12">
-                        <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white">
+                        <AvatarFallback className="text-white" style={{ backgroundColor: 'var(--primary)' }}>
                           {conv.avatar}
                         </AvatarFallback>
                       </Avatar>

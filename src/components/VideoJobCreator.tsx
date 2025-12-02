@@ -144,7 +144,7 @@ export function VideoJobCreator({ onJobCreated, onCancel }: VideoJobCreatorProps
       <Card className="glass-card p-8">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+            <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'var(--card)' }}>
               <VideoCamera className="w-7 h-7 text-white" weight="fill" />
             </div>
             <div>
@@ -171,9 +171,10 @@ export function VideoJobCreator({ onJobCreated, onCancel }: VideoJobCreatorProps
                     transition={{ duration: 0.133, ease: [0.4, 0, 0.2, 1] }}
                     className={`w-10 h-10 rounded-full flex items-center justify-center font-bold ${
                       currentStep === step
-                        ? 'bg-gradient-to-br from-primary to-accent text-white'
+                        ? 'text-white'
                         : 'bg-muted text-muted-foreground'
                     }`}
+                    style={currentStep === step ? { backgroundColor: 'var(--primary)' } : {}}
                   >
                     {index + 1}
                   </motion.div>

@@ -148,7 +148,7 @@ export function AILearningDashboard({ contractorId }: AILearningDashboardProps) 
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="flex items-center gap-3 mb-3">
-          <div className="p-3 rounded-xl bg-gradient-to-br from-primary via-secondary to-accent">
+          <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--card)' }}>
             <Brain className="w-7 h-7 text-white" weight="duotone" />
           </div>
           <div>
@@ -162,7 +162,7 @@ export function AILearningDashboard({ contractorId }: AILearningDashboardProps) 
 
       {/* FIXED: Jobs Taught AI and Accuracy in big bold numbers */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <Card className="glass-card p-6 bg-gradient-to-br from-primary/20 to-primary/5 border-2 border-primary/30">
+        <Card className="glass-card p-6 border-2" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)' }}>
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
             <Brain className="w-5 h-5" weight="bold" />
             <span>Jobs Taught AI</span>
@@ -170,7 +170,7 @@ export function AILearningDashboard({ contractorId }: AILearningDashboardProps) 
           <p className="text-5xl font-bold text-primary font-mono">{jobsTaughtAI}</p>
         </Card>
 
-        <Card className="glass-card p-6 bg-gradient-to-br from-accent/20 to-accent/5 border-2 border-accent/30">
+        <Card className="glass-card p-6 border-2" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)' }}>
           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
             <TrendUp className="w-5 h-5" weight="bold" />
             <span>Current Avg Accuracy</span>

@@ -119,7 +119,7 @@ export function SmartRecommendations() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-3 rounded-xl bg-gradient-to-br from-primary to-accent">
+          <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--card)' }}>
             <Brain className="w-8 h-8 text-white" weight="fill" />
           </div>
           <div>

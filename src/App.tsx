@@ -1215,8 +1215,8 @@ function App() {
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
-                                        <div className="p-3 rounded-lg bg-primary/10 flex-shrink-0 shadow-sm">
-                                          <span className="text-lg md:text-xl font-bold text-primary">1</span>
+                                        <div className="p-3 rounded-lg flex-shrink-0 shadow-sm" style={{ backgroundColor: 'var(--muted)' }}>
+                                          <span className="text-lg md:text-xl font-bold" style={{ color: 'var(--primary)' }}>1</span>
                                         </div>
                                         <div className="flex-1">
                                           <p 
@@ -1243,8 +1243,8 @@ function App() {
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
-                                        <div className="p-3 rounded-lg bg-accent/10 flex-shrink-0 shadow-sm">
-                                          <span className="text-lg md:text-xl font-bold text-accent">2</span>
+                                        <div className="p-3 rounded-lg flex-shrink-0 shadow-sm" style={{ backgroundColor: 'var(--muted)' }}>
+                                          <span className="text-lg md:text-xl font-bold" style={{ color: 'var(--primary)' }}>2</span>
                                         </div>
                                         <div className="flex-1">
                                           <p 
@@ -1271,8 +1271,8 @@ function App() {
                                       whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
                                     >
                                       <div className="flex flex-col md:flex-row items-start gap-4">
-                                        <div className="p-3 rounded-lg bg-secondary/10 flex-shrink-0 shadow-sm">
-                                          <span className="text-lg md:text-xl font-bold text-secondary">3</span>
+                                        <div className="p-3 rounded-lg flex-shrink-0 shadow-sm" style={{ backgroundColor: 'var(--muted)' }}>
+                                          <span className="text-lg md:text-xl font-bold" style={{ color: 'var(--primary)' }}>3</span>
                                         </div>
                                         <div className="flex-1">
                                           <p 
@@ -2213,7 +2213,7 @@ function App() {
                                 <span className="font-bold text-secondary text-lg">$10,000</span>
                               </div>
                             </div>
-                            <div className="mt-4 p-3 bg-primary/5 rounded-lg border border-primary/20">
+                            <div className="mt-4 p-3 rounded-lg border" style={{ backgroundColor: 'var(--muted)', borderColor: 'var(--border)' }}>
                               <p className="text-xs text-muted-foreground">
                                 <span className="font-semibold text-foreground">Territory operators</span> get First Priority on every lead. The first 300 get it forever free. After that, it's $500 + $20/month to maintain First Priority status.
                               </p>
