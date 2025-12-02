@@ -729,7 +729,16 @@ function JobDetailModal({ job, user, onClose, formatCurrency, formatDate, getSta
                     user={user} 
                     parentJob={{
                       ...job,
-                      milestones: job.customMilestones || [],
+                      milestones: (job.customMilestones || []).map(m => ({
+                        id: m.id,
+                        jobId: job.id,
+                        title: m.title,
+                        description: m.description,
+                        status: m.status === 'in-progress' ? 'in_progress' : m.status === 'completed' ? 'completed' : 'pending',
+                        amount: 0,
+                        photos: m.photos,
+                        completedAt: m.completedDate,
+                      })),
                     } as Job} 
                   />
                 </TabsContent>
