@@ -267,7 +267,6 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                     </Button>
                   </div>
                 </Card>
-              </div>
             ) : (
               <div className="space-y-4">
                 {myJobs.map((job, index) => {
@@ -455,8 +454,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                     </div>
                   </div>
                 </div>
-              </Card>
-            </div>
+            </Card>
           </motion.div>
         </div>
       )}
