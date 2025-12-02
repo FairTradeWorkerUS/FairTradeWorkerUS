@@ -72,6 +72,17 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
   const [selectedJob, setSelectedJob] = useState<DetailedJob | null>(null);
   const [activeTab, setActiveTab] = useState<'active' | 'completed' | 'all'>('active');
   const [loading, setLoading] = useState(true);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const checkDarkMode = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    checkDarkMode();
+    const observer = new MutationObserver(checkDarkMode);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     loadJobs();
@@ -343,41 +354,71 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
           </Card>
         </div>
 
-        {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-          <TabsList className="mb-6" style={{ backgroundColor: 'var(--card)' }}>
-            <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="completed">Completed</TabsTrigger>
-            <TabsTrigger value="all">All Jobs</TabsTrigger>
-          </TabsList>
+        {/* Filter Buttons - Territory Style */}
+        <div className="mb-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>View:</span>
+            <div className="flex gap-2">
+              <PushableButton
+                onClick={() => setActiveTab('active')}
+                color={activeTab === 'active' ? '#008bf8' : '#f3f4f6'}
+                textColor={activeTab === 'active' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                Active ({jobs.filter(j => j.status !== 'completed').length})
+              </PushableButton>
+              <PushableButton
+                onClick={() => setActiveTab('completed')}
+                color={activeTab === 'completed' ? '#008bf8' : '#f3f4f6'}
+                textColor={activeTab === 'completed' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                Completed ({jobs.filter(j => j.status === 'completed').length})
+              </PushableButton>
+              <PushableButton
+                onClick={() => setActiveTab('all')}
+                color={activeTab === 'all' ? '#008bf8' : '#f3f4f6'}
+                textColor={activeTab === 'all' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                All ({jobs.length})
+              </PushableButton>
+            </div>
+          </div>
+        </div>
 
-          <TabsContent value={activeTab} className="space-y-6">
-            {filteredJobs.length === 0 ? (
-              <Card style={{ backgroundColor: 'var(--card)' }}>
-                <CardContent className="p-12 text-center">
-                  <Building className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                  <h3 className="text-xl font-bold mb-2">No jobs found</h3>
-                  <p className="text-muted-foreground">
-                    {activeTab === 'active' 
-                      ? "You don't have any active jobs at the moment."
-                      : "You don't have any completed jobs yet."}
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              filteredJobs.map((job) => (
-                <JobCard
-                  key={job.id}
-                  job={job}
-                  onClick={() => setSelectedJob(job)}
-                  formatCurrency={formatCurrency}
-                  formatDate={formatDate}
-                  getStatusColor={getStatusColor}
-                />
-              ))
-            )}
-          </TabsContent>
-        </Tabs>
+        {/* Jobs List */}
+        <div className="space-y-6">
+          {filteredJobs.length === 0 ? (
+            <Card style={{ backgroundColor: 'var(--card)' }}>
+              <CardContent className="p-12 text-center">
+                <Building className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                <h3 className="text-xl font-bold mb-2">No jobs found</h3>
+                <p className="text-muted-foreground">
+                  {activeTab === 'active' 
+                    ? "You don't have any active jobs at the moment."
+                    : activeTab === 'completed'
+                    ? "You don't have any completed jobs yet."
+                    : "You don't have any jobs yet."}
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            filteredJobs.map((job) => (
+              <JobCard
+                key={job.id}
+                job={job}
+                onClick={() => setSelectedJob(job)}
+                formatCurrency={formatCurrency}
+                formatDate={formatDate}
+                getStatusColor={getStatusColor}
+              />
+            ))
+          )}
+        </div>
 
         {/* Job Detail Modal */}
         <AnimatePresence>
