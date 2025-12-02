@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   House, 
   Wrench, 
@@ -39,10 +39,21 @@ export function ServiceCategoriesShowcase({
   onSearch
 }: ServiceCategoriesShowcaseProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [isDark, setIsDark] = useState(false);
   const { elementRef: categoryCardsRef, isVisible: categoryCardsVisible } = useIntersectionObserver({
     rootMargin: '50px',
     triggerOnce: true,
   });
+
+  useEffect(() => {
+    const checkDarkMode = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    checkDarkMode();
+    const observer = new MutationObserver(checkDarkMode);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,7 +74,10 @@ export function ServiceCategoriesShowcase({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="rounded-2xl backdrop-blur-md bg-white dark:bg-black border border-gray-200/50 dark:border-gray-700/50 px-4 py-6 md:px-8 md:py-8 shadow-sm"
+        className="rounded-2xl border border-gray-200/50 dark:border-gray-700/50 px-4 py-6 md:px-8 md:py-8 shadow-sm"
+        style={{ 
+          backgroundColor: isDark ? '#000000' : '#FFFFFF',
+        }}
       >
         <div className="text-center">
           {/* Trust line */}
