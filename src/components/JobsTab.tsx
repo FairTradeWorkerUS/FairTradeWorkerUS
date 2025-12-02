@@ -650,8 +650,8 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                                   <Hammer className="w-5 h-5" style={{ color: 'var(--primary)' }} />
                                 </div>
                                 <div>
-                                  <p className="font-semibold">{bid.contractor.name}</p>
-                                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                  <p className="font-semibold" style={{ color: 'var(--card-foreground)' }}>{bid.contractor.name}</p>
+                                  <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--muted-foreground)' }}>
                                     <Star className="w-3 h-3 text-amber-500" weight="fill" />
                                     <span>{bid.contractor.rating}/100</span>
                                     <span>•</span>
@@ -660,8 +660,8 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                                 </div>
                               </div>
                               <div className="text-right">
-                                <p className="text-lg font-bold">${bid.amount.toLocaleString()}</p>
-                                <p className="text-xs text-muted-foreground">bid amount</p>
+                                <p className="text-lg font-bold" style={{ color: 'var(--card-foreground)' }}>${bid.amount.toLocaleString()}</p>
+                                <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>bid amount</p>
                               </div>
                             </div>
                           </Card>
