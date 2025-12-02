@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useKV } from '@github/spark/hooks';
-import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold } from '@phosphor-icons/react';
+import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold, Hammer } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -400,7 +400,13 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
                 )}
               </div>
               <div>
-                <h1 className="text-3xl font-bold tracking-tight">{user.name}</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-3xl font-bold tracking-tight">{user.name}</h1>
+                  <Badge variant="secondary">
+                    <Hammer className="w-3 h-3 mr-1" />
+                    Contractor
+                  </Badge>
+                </div>
                 <div className="flex items-center gap-4 mt-1">
                   <div className="flex items-center gap-1">
                     <Star className="w-4 h-4 text-accent" weight="fill" />

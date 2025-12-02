@@ -252,7 +252,7 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-3xl grid-cols-4 mb-8">
+          <TabsList className="grid w-full max-w-5xl grid-cols-4 mb-8" style={{ backgroundColor: 'var(--card)' }}>
             <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
             <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
             <TabsTrigger value="history">Work History</TabsTrigger>
