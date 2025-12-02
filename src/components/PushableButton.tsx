@@ -93,7 +93,7 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
         className="relative rounded-lg flex items-center justify-center"
         style={{ 
           backgroundColor: color,
-          padding: currentSizeStyle.padding,
+          padding: className?.includes('!p-0') ? '0' : currentSizeStyle.padding,
         }}
         animate={{
           y: disabled ? -4 : (isPressed ? -2 : -4),
@@ -111,7 +111,7 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
             {children}
           </span>
         ) : (
-          <div className="flex items-center justify-center w-full" style={{ color: 'inherit' }}>
+          <div className="flex items-center justify-center w-full h-full" style={{ color: 'inherit' }}>
             {children}
           </div>
         )}

@@ -907,25 +907,26 @@ function App() {
                   <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
                 </PushableButton>
 
-                <PushableButton 
-                  size="sm"
+              <PushableButton 
+                size="sm"
                 color={activeTab === 'notifications' ? '#008bf8' : (isDark ? '#1a1a1a' : '#f3f4f6')}
-                className="button-interactive relative"
-                style={{ width: '32px', height: '32px', minWidth: '32px', padding: 0 }}
-                  onClick={() => handleNavClick('notifications')}
-                >
-                <div className="flex items-center justify-center w-full h-full relative">
+                className="button-interactive relative !p-0"
+                style={{ width: '32px', height: '32px', minWidth: '32px' }}
+                onClick={() => handleNavClick('notifications')}
+              >
+                <div className="flex items-center justify-center w-full h-full relative" style={{ padding: 0 }}>
                   <BellRinging 
                     className="w-5 h-5" 
                     style={{ 
                       color: activeTab === 'notifications' ? '#ffffff' : (isDark ? '#ffffff' : '#111827'),
-                      zIndex: 10
+                      zIndex: 10,
+                      display: 'block'
                     }} 
                     weight={activeTab === 'notifications' ? 'fill' : 'bold'}
                   />
-                  <span className="absolute top-0 right-0 w-2 h-2 bg-accent rounded-full z-20" style={{ backgroundColor: '#ef4444' }} />
+                  <span className="absolute top-0 right-0 w-2 h-2 rounded-full z-20" style={{ backgroundColor: '#ef4444' }} />
                 </div>
-                </PushableButton>
+              </PushableButton>
 
               {currentUser?.role === 'admin' && (
                 <motion.div 
@@ -956,16 +957,17 @@ function App() {
                   setShowProfile(false);
                 }}
                 color={activeTab === 'payment' ? '#008bf8' : (isDark ? '#1a1a1a' : '#f3f4f6')}
-                className="button-interactive"
-                style={{ width: '32px', height: '32px', minWidth: '32px', padding: 0 }}
+                className="button-interactive !p-0"
+                style={{ width: '32px', height: '32px', minWidth: '32px' }}
                 title="Make a Payment"
               >
-                <div className="flex items-center justify-center w-full h-full">
+                <div className="flex items-center justify-center w-full h-full" style={{ padding: 0 }}>
                   <CreditCard 
                     className="w-5 h-5" 
                     style={{ 
                       color: activeTab === 'payment' ? '#ffffff' : (isDark ? '#ffffff' : '#111827'),
-                      zIndex: 10
+                      zIndex: 10,
+                      display: 'block'
                     }} 
                     weight={activeTab === 'payment' ? 'fill' : 'bold'}
                   />
