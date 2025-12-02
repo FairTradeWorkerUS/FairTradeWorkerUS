@@ -367,10 +367,10 @@ function App() {
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: "spring", damping: 30, stiffness: 300, mass: 0.8 }}
-        className="sticky top-0 z-[1000] border-b border-border/50 backdrop-blur-sm transition-all duration-300 ease-in-out"
+        className="sticky top-0 z-[1000] border-b border-border/50 transition-all duration-300 ease-in-out"
         style={{
-          backgroundColor: isScrolled ? 'var(--background)' : 'var(--background)/80',
-          boxShadow: isScrolled ? '0 2px 8px rgba(0,0,0,0.05)' : 'none',
+          backgroundColor: 'transparent',
+          boxShadow: 'none',
         }}
       >
         <div className="w-full px-4 md:px-6">
@@ -718,9 +718,8 @@ function App() {
               <PushableButton
                 onClick={() => handleNavClick('home')}
                 size="sm"
-                color={activeTab === 'home' ? '#008bf8' : 'transparent'}
+                color={activeTab === 'home' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                 className="button-interactive min-w-[100px]"
-                style={{ backgroundColor: 'transparent', opacity: 1 }}
               >
                 <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Home</span>
               </PushableButton>
@@ -728,9 +727,8 @@ function App() {
               <PushableButton
                 onClick={() => handleNavClick('territories', 'overview')}
                 size="sm"
-                color={activeTab === 'territories' ? '#008bf8' : 'transparent'}
+                color={activeTab === 'territories' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                 className="button-interactive min-w-[100px]"
-                style={{ backgroundColor: 'transparent', opacity: 1 }}
               >
                 <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Territories</span>
               </PushableButton>
@@ -738,9 +736,8 @@ function App() {
               <PushableButton
                 onClick={() => handleNavClick('jobs')}
                 size="sm"
-                color={activeTab === 'jobs' ? '#008bf8' : 'transparent'}
+                color={activeTab === 'jobs' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                 className="button-interactive min-w-[100px]"
-                style={{ backgroundColor: 'transparent', opacity: 1 }}
               >
                 <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Jobs</span>
               </PushableButton>
@@ -749,9 +746,8 @@ function App() {
                 <DropdownMenuTrigger asChild>
                   <PushableButton
                     size="sm"
-                    color={activeTab === 'homeowner' ? '#008bf8' : 'transparent'}
+                    color={activeTab === 'homeowner' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                     className="button-interactive min-w-[100px]"
-                    style={{ backgroundColor: 'transparent', opacity: 1 }}
                   >
                     <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Homeowners</span>
                     <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
@@ -771,9 +767,8 @@ function App() {
                 <DropdownMenuTrigger asChild>
                   <PushableButton
                     size="sm"
-                    color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : 'transparent'}
+                    color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                     className="button-interactive min-w-[100px]"
-                    style={{ backgroundColor: 'transparent', opacity: 1 }}
                   >
                     <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>For Pros</span>
                     <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
@@ -839,27 +834,24 @@ function App() {
               <PushableButton
                 onClick={() => handleNavClick('learning')}
                 size="sm"
-                color={activeTab === 'learning' ? '#008bf8' : 'transparent'}
+                color={activeTab === 'learning' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                 className="button-interactive min-w-[110px] px-3 py-1.5 rounded-full"
-                style={{ backgroundColor: 'transparent', opacity: 1 }}
               >
                 <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.67rem' }}>AI Learning Live</span>
               </PushableButton>
               <PushableButton
                 onClick={() => handleNavClick('first300')}
                 size="sm"
-                color={activeTab === 'first300' ? '#008bf8' : 'transparent'}
+                color={activeTab === 'first300' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                 className="button-interactive min-w-[110px] px-3 py-1.5 rounded-full"
-                style={{ backgroundColor: 'transparent', opacity: 1 }}
               >
                 <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.67rem' }}>First 300 Launch</span>
               </PushableButton>
               <PushableButton
                 onClick={() => handleNavClick('partners')}
                 size="sm"
-                color={activeTab === 'partners' ? '#008bf8' : 'transparent'}
+                color={activeTab === 'partners' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                 className="button-interactive min-w-[100px]"
-                style={{ backgroundColor: 'transparent', opacity: 1 }}
               >
                 <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Partners</span>
               </PushableButton>
@@ -868,9 +860,8 @@ function App() {
                 <DropdownMenuTrigger asChild>
                   <PushableButton
                     size="sm"
-                    color={activeTab === 'warranty' ? '#008bf8' : 'transparent'}
+                    color={activeTab === 'warranty' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
                     className="button-interactive min-w-[100px]"
-                    style={{ backgroundColor: 'transparent', opacity: 1 }}
                   >
                     <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Warranty</span>
                     <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
@@ -912,10 +903,9 @@ function App() {
               >
                 <PushableButton 
                   size="sm"
-                  color="transparent"
+                  color="#f3f4f6"
                   className="button-interactive relative h-8 w-8"
                   onClick={() => handleNavClick('notifications')}
-                  style={{ backgroundColor: 'transparent', opacity: 1 }}
                 >
                   <BellRinging className="w-4 h-4" style={{ color: isDark ? '#ffffff' : '#000000' }} />
                   <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
@@ -955,9 +945,8 @@ function App() {
                     setShowAdminPanel(false);
                     setShowProfile(false);
                   }}
-                  color="transparent"
+                  color="#f3f4f6"
                   className="button-interactive h-8 w-8"
-                  style={{ backgroundColor: 'transparent', opacity: 1 }}
                 >
                   <span title="Make a Payment">
                     <CreditCard className="w-4 h-4" style={{ color: isDark ? '#ffffff' : '#000000' }} />
