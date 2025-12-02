@@ -6,7 +6,7 @@ import {
   CurrencyDollar,
   CheckCircle,
   XCircle,
-  AlertCircle,
+  WarningCircle,
   MapPin,
   Calendar,
   FileText,
@@ -14,13 +14,12 @@ import {
   VideoCamera,
   ChatCircle,
   ArrowRight,
-  Progress,
+  Circle,
   Receipt,
   Timer,
-  User,
   Building,
   Hammer,
-  TrendingUp,
+  TrendUp,
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -55,9 +54,9 @@ interface JobMilestone {
   notes?: string;
 }
 
-interface DetailedJob extends Job {
+interface DetailedJob extends Omit<Job, 'milestones'> {
   paymentDraws?: PaymentDraw[];
-  milestones?: JobMilestone[];
+  customMilestones?: JobMilestone[];
   progress: number;
   nextPaymentDraw?: PaymentDraw;
   totalPaid: number;
@@ -89,7 +88,7 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
           const winningBid = job.bids.find(bid => 
             bid.contractorId === user?.id && bid.status === 'accepted'
           );
-          return winningBid || job.status === 'in-progress' || job.status === 'completed';
+          return winningBid || job.status === 'in_progress' || job.status === 'completed';
         })
         .map(job => {
           const winningBid = job.bids.find(bid => 
@@ -105,13 +104,13 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
             paymentDraws = generatePaymentDraws(totalAmount, job);
           }
 
-          // Generate milestones
-          const milestones = generateMilestones(job);
+          // Generate custom milestones
+          const customMilestones = generateMilestones(job);
 
           // Calculate progress
-          const completedMilestones = milestones.filter(m => m.status === 'completed').length;
-          const progress = milestones.length > 0 
-            ? Math.round((completedMilestones / milestones.length) * 100)
+          const completedMilestones = customMilestones.filter(m => m.status === 'completed').length;
+          const progress = customMilestones.length > 0 
+            ? Math.round((completedMilestones / customMilestones.length) * 100)
             : job.status === 'completed' ? 100 : 0;
 
           // Calculate payments
@@ -122,7 +121,7 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
           return {
             ...job,
             paymentDraws,
-            milestones,
+            customMilestones,
             progress,
             nextPaymentDraw: paymentDraws.find(d => d.status === 'pending'),
             totalPaid,
@@ -338,7 +337,7 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
                       : 0}%
                   </p>
                 </div>
-                <TrendingUp className="w-8 h-8 text-blue-500" weight="duotone" />
+                <TrendUp className="w-8 h-8 text-blue-500" weight="duotone" />
               </div>
             </CardContent>
           </Card>
@@ -546,7 +545,7 @@ function JobDetailModal({ job, onClose, formatCurrency, formatDate, getStatusCol
               </TabsList>
 
               <TabsContent value="timeline" className="space-y-4">
-                {job.milestones?.map((milestone, index) => (
+                {job.customMilestones?.map((milestone, index) => (
                   <motion.div
                     key={milestone.id}
                     initial={{ opacity: 0, x: -20 }}
@@ -560,7 +559,7 @@ function JobDetailModal({ job, onClose, formatCurrency, formatDate, getStatusCol
                             {milestone.status === 'completed' ? (
                               <CheckCircle className="w-6 h-6 text-white" weight="fill" />
                             ) : milestone.status === 'in-progress' ? (
-                              <Progress className="w-6 h-6 text-white" weight="fill" />
+                              <Circle className="w-6 h-6 text-white" weight="fill" />
                             ) : (
                               <Clock className="w-6 h-6 text-white" weight="fill" />
                             )}
@@ -640,7 +639,7 @@ function JobDetailModal({ job, onClose, formatCurrency, formatDate, getStatusCol
                                     {isCompleted ? (
                                       <CheckCircle className="w-4 h-4 text-green-600" weight="fill" />
                                     ) : (
-                                      <AlertCircle className="w-4 h-4 text-yellow-600" />
+                                      <WarningCircle className="w-4 h-4 text-yellow-600" />
                                     )}
                                     <span className={`text-sm ${isCompleted ? 'line-through text-muted-foreground' : ''}`}>
                                       {req}
