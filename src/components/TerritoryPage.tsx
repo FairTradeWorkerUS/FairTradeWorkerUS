@@ -98,7 +98,29 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
   const [minPop, setMinPop] = useState<string>('');
   const [maxPop, setMaxPop] = useState<string>('');
   const [geoJsonData, setGeoJsonData] = useState<any>(null);
+  const [countyBoundaries, setCountyBoundaries] = useState<any>(null);
   const mapRef = useRef<L.Map | null>(null);
+
+  // Load U.S. county boundaries GeoJSON
+  useEffect(() => {
+    const loadCountyBoundaries = async () => {
+      try {
+        // Using a public GeoJSON source for U.S. counties
+        const response = await fetch('https://raw.githubusercontent.com/plotly/datasets/master/geojson-counties-fips.json');
+        if (response.ok) {
+          const data = await response.json();
+          setCountyBoundaries(data);
+        } else {
+          console.warn('Failed to load county boundaries, using fallback');
+        }
+      } catch (error) {
+        console.warn('Error loading county boundaries:', error);
+        // Continue without boundaries - will use markers instead
+      }
+    };
+
+    loadCountyBoundaries();
+  }, []);
 
   // Load counties from Supabase
   useEffect(() => {
