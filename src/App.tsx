@@ -718,39 +718,39 @@ function App() {
               <PushableButton
                 onClick={() => handleNavClick('home')}
                 size="sm"
-                color={activeTab === 'home' ? '#008bf8' : '#f3f4f6'}
-                className="button-interactive min-w-[140px]"
+                color={activeTab === 'home' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                className="button-interactive min-w-[100px]"
               >
-                <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>Home</span>
+                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.68rem' }}>Home</span>
               </PushableButton>
 
               <PushableButton
                 onClick={() => handleNavClick('territories', 'overview')}
                 size="sm"
-                color={activeTab === 'territories' ? '#008bf8' : '#f3f4f6'}
-                className="button-interactive min-w-[140px]"
+                color={activeTab === 'territories' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                className="button-interactive min-w-[100px]"
               >
-                <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>Territories</span>
+                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.68rem' }}>Territories</span>
               </PushableButton>
 
               <PushableButton
                 onClick={() => handleNavClick('jobs')}
                 size="sm"
-                color={activeTab === 'jobs' ? '#008bf8' : '#f3f4f6'}
-                className="button-interactive min-w-[140px]"
+                color={activeTab === 'jobs' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                className="button-interactive min-w-[100px]"
               >
-                <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>Jobs</span>
+                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.68rem' }}>Jobs</span>
               </PushableButton>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <PushableButton
                     size="sm"
-                    color={activeTab === 'homeowner' ? '#008bf8' : '#f3f4f6'}
-                    className="button-interactive min-w-[140px]"
+                    color={activeTab === 'homeowner' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                    className="button-interactive min-w-[100px]"
                   >
-                    <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>Homeowners</span>
-                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#f3f4f6' : '#111827' }} />
+                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.68rem' }}>Homeowners</span>
+                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
                   </PushableButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="border-2 border-black">
@@ -767,11 +767,11 @@ function App() {
                 <DropdownMenuTrigger asChild>
                   <PushableButton
                     size="sm"
-                    color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : '#f3f4f6'}
-                    className="button-interactive min-w-[140px]"
+                    color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                    className="button-interactive min-w-[100px]"
                   >
-                    <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>For Pros</span>
-                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#f3f4f6' : '#111827' }} />
+                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.68rem' }}>For Pros</span>
+                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
                   </PushableButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="border-2 border-black">
@@ -814,11 +814,11 @@ function App() {
                         size="sm"
                         onClick={() => handleCreateJob()}
                         color="#2563eb"
-                        className="font-bold ml-2 md:ml-4 min-w-[140px]"
+                        className="font-bold ml-2 md:ml-4 min-w-[110px]"
                         aria-label="Post a new job"
                       >
-                        <Plus className="w-4 h-4 mr-1.5 md:mr-2" style={{ color: isDark ? '#f3f4f6' : '#111827' }} weight="bold" />
-                        <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>Post a Job</span>
+                        <Plus className="w-4 h-4 mr-1.5 md:mr-2" style={{ color: isDark ? '#ffffff' : '#000000' }} weight="bold" />
+                        <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.68rem' }}>Post a Job</span>
                       </PushableButton>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -830,41 +830,41 @@ function App() {
                 <div className="flex-1" />
 
                 {/* RIGHT SIDE NAVIGATION */}
-                <nav className="flex items-center gap-1.5 mr-4">
+                <nav className="flex items-center gap-2 mr-4">
               <PushableButton
                 onClick={() => handleNavClick('learning')}
                 size="sm"
-                color={activeTab === 'learning' ? '#008bf8' : '#f3f4f6'}
-                className="button-interactive min-w-[140px]"
+                color={activeTab === 'learning' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                className="button-interactive min-w-[110px] px-3 py-1.5 rounded-full"
               >
-                <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>AI Learning Live</span>
+                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.65rem' }}>AI Learning Live</span>
               </PushableButton>
               <PushableButton
                 onClick={() => handleNavClick('first300')}
                 size="sm"
-                color={activeTab === 'first300' ? '#008bf8' : '#f3f4f6'}
-                className="button-interactive min-w-[140px]"
+                color={activeTab === 'first300' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                className="button-interactive min-w-[110px] px-3 py-1.5 rounded-full"
               >
-                <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>First 300 Launch</span>
+                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.65rem' }}>First 300 Launch</span>
               </PushableButton>
               <PushableButton
                 onClick={() => handleNavClick('partners')}
                 size="sm"
-                color={activeTab === 'partners' ? '#008bf8' : '#f3f4f6'}
-                className="button-interactive min-w-[140px]"
+                color={activeTab === 'partners' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                className="button-interactive min-w-[100px]"
               >
-                <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>Partners</span>
+                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.68rem' }}>Partners</span>
               </PushableButton>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <PushableButton
                     size="sm"
-                    color={activeTab === 'warranty' ? '#008bf8' : '#f3f4f6'}
-                    className="button-interactive min-w-[140px]"
+                    color={activeTab === 'warranty' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                    className="button-interactive min-w-[100px]"
                   >
-                    <span className="font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827', fontSize: '0.68rem' }}>Warranty</span>
-                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#f3f4f6' : '#111827' }} />
+                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.68rem' }}>Warranty</span>
+                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
                   </PushableButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="border-2 border-black">
@@ -1174,44 +1174,64 @@ function App() {
                               </div>
                               
                               {/* How It Works Section */}
-                              <div className="border-t border-border/50 pt-5">
-                                <h4 className="text-base md:text-lg font-semibold mb-4 flex items-center gap-2">
+                              <div className="border-t border-border/50 pt-6">
+                                <h4 className="text-base md:text-lg font-semibold mb-6 flex items-center gap-2">
                                   <Brain className="w-5 h-5 md:w-6 md:h-6 text-primary" />
                                   How It Works
                                 </h4>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 relative">
+                                  {/* Connection line for desktop */}
+                                  <div className="hidden md:block absolute top-8 left-0 right-0 h-0.5 bg-border/30" style={{ margin: '0 8%' }} />
+                                  
                                   <ScrollAnimatedSection staggerDelay={0}>
-                                    <div className="flex items-start gap-3">
-                                    <div className="p-2.5 rounded-lg bg-primary/10 flex-shrink-0 mt-0.5">
-                                      <span className="text-base md:text-lg font-bold text-primary">1</span>
-                                    </div>
-                                    <div>
-                                      <p className="text-sm md:text-base font-medium mb-1">Post Your Job</p>
-                                      <p className="text-xs md:text-sm text-muted-foreground">Upload video, photos, or describe your project</p>
-                                    </div>
-                                  </div>
+                                    <motion.div 
+                                      className="relative bg-white dark:bg-gray-900 border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
+                                    >
+                                      <div className="flex flex-col md:flex-row items-start gap-4">
+                                        <div className="p-3 rounded-lg bg-primary/10 flex-shrink-0 shadow-sm">
+                                          <span className="text-lg md:text-xl font-bold text-primary">1</span>
+                                        </div>
+                                        <div className="flex-1">
+                                          <p className="text-sm md:text-base font-semibold mb-1 text-black dark:text-white">Post Your Job</p>
+                                          <p className="text-xs md:text-sm text-muted-foreground">Upload video, photos, or describe your project</p>
+                                        </div>
+                                      </div>
+                                    </motion.div>
                                   </ScrollAnimatedSection>
+                                  
                                   <ScrollAnimatedSection staggerDelay={0.15}>
-                                    <div className="flex items-start gap-3">
-                                      <div className="p-2.5 rounded-lg bg-accent/10 flex-shrink-0 mt-0.5">
-                                        <span className="text-base md:text-lg font-bold text-accent">2</span>
+                                    <motion.div 
+                                      className="relative bg-white dark:bg-gray-900 border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
+                                    >
+                                      <div className="flex flex-col md:flex-row items-start gap-4">
+                                        <div className="p-3 rounded-lg bg-accent/10 flex-shrink-0 shadow-sm">
+                                          <span className="text-lg md:text-xl font-bold text-accent">2</span>
+                                        </div>
+                                        <div className="flex-1">
+                                          <p className="text-sm md:text-base font-semibold mb-1 text-black dark:text-white">Get Matched</p>
+                                          <p className="text-xs md:text-sm text-muted-foreground">AI connects you with verified local contractors</p>
+                                        </div>
                                       </div>
-                                      <div>
-                                        <p className="text-sm md:text-base font-medium mb-1">Get Matched</p>
-                                        <p className="text-xs md:text-sm text-muted-foreground">AI connects you with verified local contractors</p>
-                                      </div>
-                                    </div>
+                                    </motion.div>
                                   </ScrollAnimatedSection>
+                                  
                                   <ScrollAnimatedSection staggerDelay={0.3}>
-                                    <div className="flex items-start gap-3">
-                                    <div className="p-2.5 rounded-lg bg-secondary/10 flex-shrink-0 mt-0.5">
-                                      <span className="text-base md:text-lg font-bold text-secondary">3</span>
-                                    </div>
-                                    <div>
-                                      <p className="text-sm md:text-base font-medium mb-1">Compare & Choose</p>
-                                      <p className="text-xs md:text-sm text-muted-foreground">Review bids, ratings, and select the best fit</p>
-                                    </div>
-                                  </div>
+                                    <motion.div 
+                                      className="relative bg-white dark:bg-gray-900 border border-border rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-300"
+                                      whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
+                                    >
+                                      <div className="flex flex-col md:flex-row items-start gap-4">
+                                        <div className="p-3 rounded-lg bg-secondary/10 flex-shrink-0 shadow-sm">
+                                          <span className="text-lg md:text-xl font-bold text-secondary">3</span>
+                                        </div>
+                                        <div className="flex-1">
+                                          <p className="text-sm md:text-base font-semibold mb-1 text-black dark:text-white">Compare & Choose</p>
+                                          <p className="text-xs md:text-sm text-muted-foreground">Review bids, ratings, and select the best fit</p>
+                                        </div>
+                                      </div>
+                                    </motion.div>
                                   </ScrollAnimatedSection>
                                 </div>
                               </div>
