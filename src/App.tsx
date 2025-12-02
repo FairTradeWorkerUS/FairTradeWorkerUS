@@ -2221,55 +2221,55 @@ function App() {
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {/* Left Column - Traditional Platforms */}
-                            <Card className="p-6 shadow-md rounded-lg w-full" style={{ backgroundColor: '#fef2f2' }}>
-                              <h4 className="text-xl font-bold mb-4">Traditional Platforms</h4>
+                            <Card className="p-6 shadow-md rounded-lg w-full" style={{ backgroundColor: 'var(--card)' }}>
+                              <h4 className="text-xl font-bold mb-4" style={{ color: 'var(--card-foreground)' }}>Traditional Platforms</h4>
                               <ul className="space-y-3">
                                 <li className="flex items-start gap-3">
                                   <span className="text-xl" style={{ color: '#ef4444' }}>❌</span>
-                                  <span className="text-sm">Platform fees up to 20%</span>
+                                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Platform fees up to 20%</span>
                                 </li>
                                 <li className="flex items-start gap-3">
                                   <span className="text-xl" style={{ color: '#ef4444' }}>❌</span>
-                                  <span className="text-sm">Contractors pay for every lead</span>
+                                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Contractors pay for every lead</span>
                                 </li>
                                 <li className="flex items-start gap-3">
                                   <span className="text-xl" style={{ color: '#ef4444' }}>❌</span>
-                                  <span className="text-sm">Generic matching algorithms</span>
+                                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Generic matching algorithms</span>
                                 </li>
                                 <li className="flex items-start gap-3">
                                   <span className="text-xl" style={{ color: '#ef4444' }}>❌</span>
-                                  <span className="text-sm">Slow response times</span>
+                                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Slow response times</span>
                                 </li>
                                 <li className="flex items-start gap-3">
                                   <span className="text-xl" style={{ color: '#ef4444' }}>❌</span>
-                                  <span className="text-sm">Race to the bottom pricing</span>
+                                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Race to the bottom pricing</span>
                                 </li>
                               </ul>
                             </Card>
 
                             {/* Right Column - FairTradeWorker */}
-                            <Card className="p-6 shadow-md rounded-lg w-full" style={{ backgroundColor: '#f0fdf4' }}>
-                              <h4 className="text-xl font-bold mb-4">FairTradeWorker</h4>
+                            <Card className="p-6 shadow-md rounded-lg w-full" style={{ backgroundColor: 'var(--card)' }}>
+                              <h4 className="text-xl font-bold mb-4" style={{ color: 'var(--card-foreground)' }}>FairTradeWorker</h4>
                               <ul className="space-y-3">
                                 <li className="flex items-start gap-3">
                                   <span className="text-xl" style={{ color: '#22c55e' }}>✅</span>
-                                  <span className="text-sm">Zero platform fees</span>
+                                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Zero platform fees</span>
                                 </li>
                                 <li className="flex items-start gap-3">
                                   <span className="text-xl" style={{ color: '#22c55e' }}>✅</span>
-                                  <span className="text-sm">Free for contractors to quote</span>
+                                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Free for contractors to quote</span>
                                 </li>
                                 <li className="flex items-start gap-3">
                                   <span className="text-xl" style={{ color: '#22c55e' }}>✅</span>
-                                  <span className="text-sm">AI-powered instant matching</span>
+                                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>AI-powered instant matching</span>
                                 </li>
                                 <li className="flex items-start gap-3">
                                   <span className="text-xl" style={{ color: '#22c55e' }}>✅</span>
-                                  <span className="text-sm">24hr average response time</span>
+                                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>24hr average response time</span>
                                 </li>
                                 <li className="flex items-start gap-3">
                                   <span className="text-xl" style={{ color: '#22c55e' }}>✅</span>
-                                  <span className="text-sm">Quality pros, fair prices</span>
+                                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Quality pros, fair prices</span>
                                 </li>
                               </ul>
                             </Card>
