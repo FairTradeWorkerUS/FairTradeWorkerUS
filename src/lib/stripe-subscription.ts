@@ -1,6 +1,8 @@
 // TERRITORY PRICING: Stripe subscription logic for $20/mo First Priority
 // This handles the subscription creation and management for First Priority status
 
+import { kvWrapper } from './spark-kv-wrapper';
+
 export interface FirstPrioritySubscription {
   subscriptionId: string;
   customerId: string;
@@ -52,7 +54,7 @@ export async function createFirstPrioritySubscription(
     };
 
     // Store subscription in KV for local access
-    await window.spark.kv.set(`first-priority-sub:${userId}:${territoryZip}`, subscription);
+    await kvWrapper.set(`first-priority-sub:${userId}:${territoryZip}`, subscription);
   
     return subscription;
   } catch (error: any) {
@@ -69,7 +71,7 @@ export async function isFirstPriorityActive(
   territoryZip: string
 ): Promise<boolean> {
   try {
-    const subscription = await window.spark.kv.get<FirstPrioritySubscription>(
+    const subscription = await kvWrapper.get<FirstPrioritySubscription>(
       `first-priority-sub:${userId}:${territoryZip}`
     );
     
@@ -102,7 +104,7 @@ export async function downgradeToSecondPriority(
 ): Promise<void> {
   try {
     // Update territory priority status in KV
-    const claims = await window.spark.kv.get<any[]>('first300-claimed-zips');
+    const claims = await kvWrapper.get<any[]>('first300-claimed-zips');
     if (claims) {
       const updated = claims.map(claim => {
         if (claim.zip === territoryZip && claim.userId === userId) {
@@ -110,7 +112,7 @@ export async function downgradeToSecondPriority(
         }
         return claim;
       });
-      await window.spark.kv.set('first300-claimed-zips', updated);
+      await kvWrapper.set('first300-claimed-zips', updated);
     }
     
     console.log(`Downgraded ${territoryZip} to Second Priority for user ${userId}`);
@@ -127,7 +129,7 @@ export async function cancelFirstPrioritySubscription(
   territoryZip: string
 ): Promise<void> {
   try {
-    const subscription = await window.spark.kv.get<FirstPrioritySubscription>(
+    const subscription = await kvWrapper.get<FirstPrioritySubscription>(
       `first-priority-sub:${userId}:${territoryZip}`
     );
     
@@ -155,7 +157,7 @@ export async function cancelFirstPrioritySubscription(
 
     // Update local cache
     subscription.status = 'canceled';
-    await window.spark.kv.set(`first-priority-sub:${userId}:${territoryZip}`, subscription);
+    await kvWrapper.set(`first-priority-sub:${userId}:${territoryZip}`, subscription);
     
     // Downgrade to Second Priority
     await downgradeToSecondPriority(userId, territoryZip);

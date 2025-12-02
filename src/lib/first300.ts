@@ -1,6 +1,8 @@
 // FIRST 300: Core logic for First 300 launch system
 // Tracks countdown and claimed territories
 
+import { kvWrapper } from './spark-kv-wrapper';
+
 export const FIRST_300_TOTAL = 300;
 export const FIRST_300_KEY = 'first300-count';
 export const FIRST_300_CLAIMED_KEY = 'first300-claimed-zips';
@@ -18,10 +20,10 @@ export interface First300Claim {
  */
 export async function getFirst300Count(): Promise<number> {
   try {
-    const count = await window.spark.kv.get<number>(FIRST_300_KEY);
+    const count = await kvWrapper.get<number>(FIRST_300_KEY);
     // Initialize if not exists
     if (count === null || count === undefined) {
-      await window.spark.kv.set(FIRST_300_KEY, FIRST_300_TOTAL);
+      await kvWrapper.set(FIRST_300_KEY, FIRST_300_TOTAL);
       return FIRST_300_TOTAL;
     }
     return count;
@@ -39,7 +41,7 @@ export async function decrementFirst300Count(): Promise<number> {
     const current = await getFirst300Count();
     if (current > 0) {
       const newCount = current - 1;
-      await window.spark.kv.set(FIRST_300_KEY, newCount);
+      await kvWrapper.set(FIRST_300_KEY, newCount);
       return newCount;
     }
     return 0;
@@ -54,7 +56,7 @@ export async function decrementFirst300Count(): Promise<number> {
  */
 export async function getFirst300ClaimedZips(): Promise<First300Claim[]> {
   try {
-    const claims = await window.spark.kv.get<First300Claim[]>(FIRST_300_CLAIMED_KEY);
+    const claims = await kvWrapper.get<First300Claim[]>(FIRST_300_CLAIMED_KEY);
     return claims || [];
   } catch (error) {
     console.error('Failed to get First 300 claimed zips:', error);
@@ -69,7 +71,7 @@ export async function recordFirst300Claim(claim: First300Claim): Promise<void> {
   try {
     const existing = await getFirst300ClaimedZips();
     const updated = [...existing, claim];
-    await window.spark.kv.set(FIRST_300_CLAIMED_KEY, updated);
+    await kvWrapper.set(FIRST_300_CLAIMED_KEY, updated);
     
     // Decrement count if still in First 300
     const count = await getFirst300Count();
