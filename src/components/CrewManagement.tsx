@@ -15,7 +15,6 @@ import {
   ChartBar,
   ListChecks,
   TrendUp,
-  AlertCircle,
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -152,11 +151,11 @@ export function CrewManagement({ user, parentJob }: CrewManagementProps) {
       // Load crew members (would come from database in production)
       // For now, simulate from sub-jobs
       const members: CrewMember[] = [];
-      subJobs.forEach((job, index) => {
+      const memberPromises = subJobs.map(async (job, index) => {
         if (job.contractorId) {
           const contractor = await dataStore.getUserById(job.contractorId);
           if (contractor) {
-            members.push({
+            return {
               id: `crew-${index}`,
               userId: contractor.id,
               name: contractor.name,
@@ -168,11 +167,13 @@ export function CrewManagement({ user, parentJob }: CrewManagementProps) {
               status: job.status === 'completed' ? 'completed' : job.status === 'in_progress' ? 'active' : 'pending',
               assignedTasks: job.milestones?.map(m => m.title) || [],
               completedTasks: job.milestones?.filter(m => m.status === 'completed').map(m => m.title) || [],
-            });
+            } as CrewMember;
           }
         }
+        return null;
       });
-      setCrewMembers(members);
+      const resolvedMembers = await Promise.all(memberPromises);
+      setCrewMembers(resolvedMembers.filter((m): m is CrewMember => m !== null));
     } catch (error) {
       console.error('Failed to load crew data:', error);
     }
@@ -507,7 +508,7 @@ export function CrewManagement({ user, parentJob }: CrewManagementProps) {
                 <Card style={{ backgroundColor: 'var(--card)' }}>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                      <AlertCircle className="w-5 h-5 text-yellow-500" />
+                      <WarningCircle className="w-5 h-5 text-yellow-500" />
                       Missing Items
                     </CardTitle>
                   </CardHeader>

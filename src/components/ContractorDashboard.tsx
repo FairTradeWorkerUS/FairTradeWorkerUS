@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useKV } from '@github/spark/hooks';
-import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold, Hammer, AlertCircle } from '@phosphor-icons/react';
+import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold, Hammer, WarningCircle } from '@phosphor-icons/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -720,7 +720,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
                           ) : (
                             <Card style={{ backgroundColor: 'var(--card)' }}>
                               <CardContent className="p-12 text-center">
-                                <AlertCircle className="w-16 h-16 mx-auto mb-4 text-yellow-500" />
+                                <WarningCircle className="w-16 h-16 mx-auto mb-4 text-yellow-500" />
                                 <h4 className="text-lg font-semibold mb-2">No Sub-Jobs Available</h4>
                                 <p className="text-muted-foreground">
                                   This job doesn't have sub-jobs yet. Create sub-jobs in the "Hire Subcontractors" tab.
