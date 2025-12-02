@@ -620,7 +620,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
       <Dialog open={showClaimDialog} onOpenChange={setShowClaimDialog}>
         <DialogContent style={{
           backdropFilter: 'blur(12px)',
-          backgroundColor: 'rgba(248, 250, 252, 0.72)',
+          backgroundColor: 'var(--card)',
           border: '1px solid rgba(226, 232, 240, 0.3)',
           boxShadow: '0 4px 30px rgba(0,0,0,0.05)'
         }}>

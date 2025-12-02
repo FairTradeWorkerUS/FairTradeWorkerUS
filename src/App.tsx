@@ -368,6 +368,7 @@ function App() {
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%' }}>
+      {activeTab !== 'territories' && (
       <motion.header
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
