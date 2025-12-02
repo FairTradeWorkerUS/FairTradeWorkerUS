@@ -614,7 +614,6 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
             )}
           </div>
         </div>
-      </div>
 
       {/* Claim Dialog */}
       <Dialog open={showClaimDialog} onOpenChange={setShowClaimDialog}>
