@@ -569,19 +569,16 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             {statesWithJobs.map(state => (
               <div key={state}>
                 <div className="flex items-center gap-3 mb-4">
-                  <Badge variant="outline" className="text-lg px-3 py-1">{state}</Badge>
-                  <span className="text-muted-foreground">{jobsByState[state].length} job{jobsByState[state].length !== 1 ? 's' : ''}</span>
+                  <Badge variant="outline" className="text-lg px-3 py-1" style={{ borderColor: 'var(--border)' }}>{state}</Badge>
+                  <span style={{ color: 'var(--muted-foreground)' }}>{jobsByState[state].length} job{jobsByState[state].length !== 1 ? 's' : ''}</span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-0 md:gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 md:gap-3">
                   {jobsByState[state].map((job, index) => (
-                    <JobCard 
-                      key={job.id} 
-                      job={job} 
+                    <VideoJobThumbnail
+                      key={job.id}
+                      job={job}
                       onClick={() => setSelectedJob(job)}
                       index={index}
-                      formatBudget={formatBudget}
-                      getUrgencyColor={getUrgencyColor}
-                      compact
                     />
                   ))}
                 </div>
@@ -1226,6 +1223,24 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
     return `$${cost.max}`;
   };
 
+  // Generate a gradient background based on job data for placeholder
+  const generatePlaceholderGradient = () => {
+    const colors = [
+      ['#3b82f6', '#1d4ed8'], // blue
+      ['#10b981', '#059669'], // green
+      ['#f59e0b', '#d97706'], // amber
+      ['#8b5cf6', '#7c3aed'], // purple
+      ['#ef4444', '#dc2626'], // red
+    ];
+    const hash = job.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const colorPair = colors[hash % colors.length];
+    return `linear-gradient(135deg, ${colorPair[0]}, ${colorPair[1]})`;
+  };
+
+  // Use thumbnailUrl first, then videoUrl, then placeholder
+  const imageUrl = job.thumbnailUrl || job.videoUrl;
+  const hasImage = imageUrl && !imageError;
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
@@ -1236,13 +1251,14 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
       className="relative aspect-video cursor-pointer overflow-hidden rounded-lg"
       style={{
         border: job.urgency === 'emergency' || job.urgency === 'urgent' ? `2px solid ${getUrgencyBorderColor(job.urgency)}` : 'none',
+        boxShadow: 'none', // Remove any card-like shadows
       }}
       onClick={onClick}
     >
-      {job.videoUrl && !imageError ? (
+      {hasImage ? (
         <>
           <img
-            src={job.videoUrl}
+            src={imageUrl}
             alt={job.title}
             className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
             style={{ transform: isHovered ? 'scale(1.05)' : 'scale(1)' }}
@@ -1296,14 +1312,46 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
           )}
         </>
       ) : (
+        // Placeholder with gradient background and job info
         <div 
-          className="w-full h-full flex flex-col items-center justify-center"
-          style={{ backgroundColor: 'var(--muted)' }}
+          className="w-full h-full flex flex-col items-center justify-center relative"
+          style={{ 
+            background: generatePlaceholderGradient(),
+          }}
         >
-          <VideoCamera className="w-8 h-8 mb-2" style={{ color: 'var(--muted-foreground)' }} weight="duotone" />
-          <p className="text-xs text-center px-2" style={{ color: 'var(--muted-foreground)' }}>
-            {job.title}
-          </p>
+          {/* Overlay for better text readability */}
+          <div className="absolute inset-0 bg-black/30" />
+          
+          {/* Content */}
+          <div className="relative z-10 flex flex-col items-center justify-center p-4 text-center">
+            <VideoCamera className="w-10 h-10 mb-2 text-white" weight="duotone" />
+            <p className="text-white text-sm font-bold mb-1 line-clamp-2">
+              {job.title}
+            </p>
+            <p className="text-white/90 text-xs">
+              {formatBudget(job.estimatedCost || { min: 0, max: 0 })}
+            </p>
+            {job.address && (
+              <p className="text-white/80 text-xs mt-1">
+                {job.address.city}, {job.address.state}
+              </p>
+            )}
+          </div>
+
+          {/* Urgency badge on placeholder */}
+          {(job.urgency === 'emergency' || job.urgency === 'urgent') && (
+            <div className="absolute top-2 left-2 z-10">
+              <Badge 
+                className="text-xs px-2 py-0.5 border-0"
+                style={{ 
+                  backgroundColor: getUrgencyBorderColor(job.urgency),
+                  color: '#ffffff'
+                }}
+              >
+                {job.urgency.toUpperCase()}
+              </Badge>
+            </div>
+          )}
         </div>
       )}
     </motion.div>
