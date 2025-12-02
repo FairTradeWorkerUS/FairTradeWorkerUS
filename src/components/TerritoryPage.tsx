@@ -95,7 +95,24 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
   const [selectedRurality, setSelectedRurality] = useState<string>('all');
   const [geoJsonData, setGeoJsonData] = useState<any>(null);
   const [countyBoundaries, setCountyBoundaries] = useState<any>(null);
+  const [isDark, setIsDark] = useState(false);
   const mapRef = useRef<L.Map | null>(null);
+
+  // Dark mode detection
+  useEffect(() => {
+    const checkDarkMode = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    
+    checkDarkMode();
+    const observer = new MutationObserver(checkDarkMode);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+    
+    return () => observer.disconnect();
+  }, []);
 
   // Load U.S. county boundaries GeoJSON
   useEffect(() => {
@@ -379,6 +396,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
               <PushableButton
                 onClick={() => setSelectedRurality('all')}
                 color={selectedRurality === 'all' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedRurality === 'all' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
                 className="button-interactive"
               >
@@ -387,6 +405,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
               <PushableButton
                 onClick={() => setSelectedRurality('rural')}
                 color={selectedRurality === 'rural' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedRurality === 'rural' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
                 className="button-interactive"
               >
@@ -395,6 +414,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
               <PushableButton
                 onClick={() => setSelectedRurality('small')}
                 color={selectedRurality === 'small' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedRurality === 'small' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
                 className="button-interactive"
               >
@@ -403,6 +423,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
               <PushableButton
                 onClick={() => setSelectedRurality('medium')}
                 color={selectedRurality === 'medium' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedRurality === 'medium' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
                 className="button-interactive"
               >
@@ -411,6 +432,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
               <PushableButton
                 onClick={() => setSelectedRurality('metro')}
                 color={selectedRurality === 'metro' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedRurality === 'metro' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
                 className="button-interactive"
               >

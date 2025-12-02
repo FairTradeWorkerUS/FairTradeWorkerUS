@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 interface PushableButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
   color?: string;
+  textColor?: string;
   fullWidth?: boolean;
   disabled?: boolean;
   className?: string;
@@ -17,6 +18,7 @@ interface PushableButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
 export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>(({
   children,
   color = '#008bf8',
+  textColor,
   fullWidth = false,
   disabled = false,
   className = '',
@@ -105,13 +107,13 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
             className="font-semibold uppercase tracking-wider"
             style={{ 
               fontSize: currentSizeStyle.fontSize,
-              color: '#ffffff'
+              color: textColor || '#ffffff'
             }}
           >
             {children}
           </span>
         ) : (
-          <div className="flex items-center justify-center w-full h-full" style={{ color: 'inherit' }}>
+          <div className="flex items-center justify-center w-full h-full" style={{ color: textColor || 'inherit' }}>
             {children}
           </div>
         )}
