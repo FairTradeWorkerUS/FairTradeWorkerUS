@@ -363,13 +363,17 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Jobs Marketplace</h1>
             <p style={{ color: 'var(--muted-foreground)' }}>Find work opportunities in your area</p>
           </div>
-          <div className="flex justify-end mb-6 pr-4">
+          <div className="flex justify-end mb-6" style={{ padding: 0, marginRight: 0 }}>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <PushableButton size="lg" onClick={onPostJob} color="#008bf8">
-                    <Plus className="w-5 h-5 mr-2" />
-                    Post a Job
+                  <PushableButton 
+                    size="sm" 
+                    onClick={onPostJob} 
+                    color="#008bf8"
+                    className="button-interactive min-w-[100px]"
+                  >
+                    <span className="font-bold" style={{ color: '#ffffff', fontSize: '0.70rem' }}>Post a Job</span>
                   </PushableButton>
                 </TooltipTrigger>
                 <TooltipContent>

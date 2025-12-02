@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { WarningCircle } from '@phosphor-icons/react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { kvWrapper } from '@/lib/spark-kv-wrapper';
 
 export function First300Counter() {
   const [count, setCount] = useState<number | null>(null);
@@ -12,8 +13,7 @@ export function First300Counter() {
 
   const fetchCount = async () => {
     try {
-      // Use Spark KV directly since this is a client component
-      const count = await window.spark.kv.get<number>('first300-count');
+      const count = await kvWrapper.get<number>('first300-count');
       setCount(count ?? 300);
     } catch (error) {
       console.error('Failed to fetch First 300 count:', error);

@@ -20,6 +20,7 @@ import { intelligenceDB } from '@/lib/intelligence-db';
 import { toast } from 'sonner';
 import { APIMarketplaceSection } from '@/components/APIMarketplaceSection';
 import type { APIKey } from '@/types/intelligence-api';
+import { kvWrapper } from '@/lib/spark-kv-wrapper';
 
 interface IntelligenceAPIManagerProps {
   userId: string;
@@ -39,7 +40,7 @@ export function IntelligenceAPIManager({ userId }: IntelligenceAPIManagerProps) 
   }, [userId]);
 
   const loadAPIKeys = async () => {
-    const allKeys = await window.spark.kv.get<APIKey[]>('intelligence-api-keys') || [];
+    const allKeys = await kvWrapper.get<APIKey[]>('intelligence-api-keys') || [];
     const userKeys = allKeys.filter(k => k.userId === userId);
     setApiKeys(userKeys);
   };

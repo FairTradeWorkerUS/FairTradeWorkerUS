@@ -3,6 +3,7 @@
 import { getFirst300Count, isFirst300Complete, recordFirst300Claim, type First300Claim } from './first300';
 import { hashEntityIdentifier, type EntityType } from './territory-validation';
 import { checkClientRateLimit } from './rate-limiter';
+import { kvWrapper } from './spark-kv-wrapper';
 
 export interface TerritoryPricing {
   isFirst300: boolean;
@@ -30,7 +31,7 @@ export async function getTerritoryPricing(
     // Check if entity already has a First 300 claim
     try {
       const entityHash = await hashEntityIdentifier(entityType, email, userId, taxId);
-      const claims = await window.spark.kv.get<First300Claim[]>('first300-claimed-zips');
+      const claims = await kvWrapper.get<First300Claim[]>('first300-claimed-zips');
       isFirst300 = claims?.some(c => c.entityHash === entityHash && c.priorityStatus === 'first_priority') || false;
     } catch (error) {
       console.error('Failed to check First 300 status:', error);
