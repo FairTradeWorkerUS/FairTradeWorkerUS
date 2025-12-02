@@ -191,7 +191,9 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   const [selectedState, setSelectedState] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
-  const [activeTab, setActiveTab] = useState<'all' | 'by-state' | 'urgent'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'by-state' | 'urgent' | 'by-size'>('all');
+  const [selectedUrgency, setSelectedUrgency] = useState<'all' | 'emergency' | 'urgent' | 'normal'>('all');
+  const [selectedSize, setSelectedSize] = useState<'all' | 'small' | 'medium' | 'large' | 'extra-large'>('all');
 
   useEffect(() => {
     loadJobs();
@@ -251,6 +253,28 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   // Get unique states from jobs
   const statesWithJobs = Object.keys(jobsByState).sort();
   
+  // Categorize jobs by size
+  const getJobSize = (cost: { min: number; max: number }) => {
+    if (cost.max >= 50000) return 'extra-large';
+    if (cost.max >= 20000) return 'large';
+    if (cost.max >= 10000) return 'medium';
+    return 'small';
+  };
+
+  // Group jobs by urgency, state, and size
+  const jobsByUrgency = {
+    emergency: filteredJobs.filter(j => j.urgency === 'emergency'),
+    urgent: filteredJobs.filter(j => j.urgency === 'urgent'),
+    normal: filteredJobs.filter(j => j.urgency === 'normal'),
+  };
+
+  const jobsBySize = {
+    'extra-large': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'extra-large'),
+    'large': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'large'),
+    'medium': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'medium'),
+    'small': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'small'),
+  };
+
   const urgentJobs = filteredJobs.filter(j => j.urgency === 'emergency' || j.urgency === 'urgent');
   const regularJobs = filteredJobs.filter(j => j.urgency === 'normal');
 
@@ -274,6 +298,9 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     }
     return `$${cost.max}`;
   };
+
+  // Make formatBudget available to VideoJobThumbnail
+  const formatBudgetForThumbnail = formatBudget;
 
   if (loading) {
     return (
@@ -416,60 +443,82 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
           </div>
         </TooltipProvider>
 
-        {/* Search and Filters */}
-        <div className="flex flex-col md:flex-row gap-4 mb-6">
+        {/* Search */}
+        <div className="mb-6">
           <TooltipProvider>
-            <div className="relative flex-1">
-              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <div className="relative max-w-2xl">
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--muted-foreground)' }} />
               <Input
                 placeholder="Search jobs by title, description, or location..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
+                style={{ backgroundColor: 'var(--card)' }}
                 aria-label="Search jobs"
               />
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                  style={{ color: 'var(--muted-foreground)' }}
                   aria-label="Clear search"
                 >
                   <X className="w-4 h-4" />
                 </button>
               )}
             </div>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div>
-                  <Select value={selectedState} onValueChange={setSelectedState}>
-                    <SelectTrigger className="w-[180px]" aria-label="Filter by state">
-                      <SelectValue placeholder="All States" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All States</SelectItem>
-                      {statesWithJobs.map(state => (
-                        <SelectItem key={state} value={state}>
-                          {state} ({jobsByState[state]?.length || 0})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Filter jobs by state</p>
-              </TooltipContent>
-            </Tooltip>
           </TooltipProvider>
         </div>
       </motion.div>
 
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-4 mb-6">
+        <Select value={selectedUrgency} onValueChange={(v) => setSelectedUrgency(v as any)}>
+          <SelectTrigger className="w-[140px]" style={{ backgroundColor: 'var(--card)' }}>
+            <SelectValue placeholder="All Urgency" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Urgency</SelectItem>
+            <SelectItem value="emergency">Emergency</SelectItem>
+            <SelectItem value="urgent">Urgent</SelectItem>
+            <SelectItem value="normal">Normal</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select value={selectedState} onValueChange={setSelectedState}>
+          <SelectTrigger className="w-[140px]" style={{ backgroundColor: 'var(--card)' }}>
+            <SelectValue placeholder="All States" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All States</SelectItem>
+            {statesWithJobs.map(state => (
+              <SelectItem key={state} value={state}>
+                {state} ({jobsByState[state]?.length || 0})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select value={selectedSize} onValueChange={(v) => setSelectedSize(v as any)}>
+          <SelectTrigger className="w-[140px]" style={{ backgroundColor: 'var(--card)' }}>
+            <SelectValue placeholder="All Sizes" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Sizes</SelectItem>
+            <SelectItem value="extra-large">Extra Large ($50K+)</SelectItem>
+            <SelectItem value="large">Large ($20K-$50K)</SelectItem>
+            <SelectItem value="medium">Medium ($10K-$20K)</SelectItem>
+            <SelectItem value="small">Small (Under $10K)</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-3 mb-6" style={{ backgroundColor: 'var(--card)' }}>
+        <TabsList className="grid w-full max-w-lg grid-cols-4 mb-6" style={{ backgroundColor: 'var(--card)' }}>
           <TabsTrigger value="all" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <Briefcase className="w-4 h-4 mr-2" />
-            All Jobs
+            All
           </TabsTrigger>
           <TabsTrigger value="by-state" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <MapTrifold className="w-4 h-4 mr-2" />
@@ -478,6 +527,10 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
           <TabsTrigger value="urgent" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <Lightning className="w-4 h-4 mr-2" />
             Urgent
+          </TabsTrigger>
+          <TabsTrigger value="by-size" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
+            <CurrencyDollar className="w-4 h-4 mr-2" />
+            By Size
           </TabsTrigger>
         </TabsList>
 
@@ -544,20 +597,47 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               icon={<CheckCircle className="w-16 h-16 text-green-500" weight="fill" />}
             />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-0 md:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 md:gap-3">
               {urgentJobs.map((job, index) => (
-                <JobCard 
-                  key={job.id} 
-                  job={job} 
+                <VideoJobThumbnail
+                  key={job.id}
+                  job={job}
                   onClick={() => setSelectedJob(job)}
                   index={index}
-                  formatBudget={formatBudget}
-                  getUrgencyColor={getUrgencyColor}
-                  urgent
                 />
               ))}
             </div>
           )}
+        </TabsContent>
+
+        <TabsContent value="by-size" className="mt-0">
+          <div className="space-y-8">
+            {[
+              { key: 'extra-large', label: 'Extra Large ($50K+)', jobs: jobsBySize['extra-large'] },
+              { key: 'large', label: 'Large ($20K-$50K)', jobs: jobsBySize['large'] },
+              { key: 'medium', label: 'Medium ($10K-$20K)', jobs: jobsBySize['medium'] },
+              { key: 'small', label: 'Small (Under $10K)', jobs: jobsBySize['small'] },
+            ].map(({ key, label, jobs: sizeJobs }) => (
+              sizeJobs.length > 0 && (
+                <div key={key}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <Badge variant="outline" className="text-lg px-3 py-1" style={{ borderColor: 'var(--border)' }}>{label}</Badge>
+                    <span style={{ color: 'var(--muted-foreground)' }}>{sizeJobs.length} job{sizeJobs.length !== 1 ? 's' : ''}</span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 md:gap-3">
+                    {sizeJobs.map((job, index) => (
+                      <VideoJobThumbnail
+                        key={job.id}
+                        job={job}
+                        onClick={() => setSelectedJob(job)}
+                        index={index}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )
+            ))}
+          </div>
         </TabsContent>
       </Tabs>
 
