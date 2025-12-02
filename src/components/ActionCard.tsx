@@ -42,20 +42,20 @@ export function ActionCard({
             ? 'border-[#008bf8] shadow-[0_4px_18px_0_rgba(0,0,0,0.25)] dark:shadow-[0_4px_18px_0_rgba(0,0,0,0.5)]'
             : 'border-[#c3c6ce] dark:border-[#444]'
           }
-          bg-white dark:bg-[#2a2a2a]
         `}
+        style={{ backgroundColor: 'var(--card)' }}
       >
         {/* Icon */}
-        <div className="w-14 h-14 rounded-xl flex items-center justify-center mb-4 bg-white dark:bg-gray-700">
-          <Icon className="w-7 h-7 dark:text-gray-300" weight="bold" style={{ color: iconColor }} />
+        <div className="w-14 h-14 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: 'var(--card)' }}>
+          <Icon className="w-7 h-7" weight="bold" style={{ color: iconColor }} />
         </div>
 
         {/* Content */}
         <div className="flex-1">
-          <h3 className="text-xl font-bold mb-2 text-black dark:text-white">
+          <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>
             {title}
           </h3>
-          <p className="text-sm text-[#868686] leading-5">
+          <p className="text-sm leading-5" style={{ color: 'var(--muted-foreground)' }}>
             {description}
           </p>
         </div>

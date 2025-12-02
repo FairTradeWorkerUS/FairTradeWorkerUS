@@ -2086,7 +2086,7 @@ function App() {
                       </ScrollAnimatedSection>
                       
                       <ScrollAnimatedSection>
-                        <h2 className="text-2xl font-bold mb-6">Quick Actions</h2>
+                        <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--card-foreground)' }}>Quick Actions</h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           <ActionCard
                             icon={MapTrifold}
