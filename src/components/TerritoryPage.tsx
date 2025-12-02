@@ -147,30 +147,32 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
     loadCounties();
 
     // Subscribe to realtime updates
-    const channel = supabase
-      .channel('territories-changes')
-      .on('postgres_changes', 
-        { event: '*', schema: 'public', table: 'territories' },
-        (payload) => {
-          if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
-            setCounties(prev => {
-              const updated = [...prev];
-              const index = updated.findIndex(c => c.id === payload.new.id);
-              if (index >= 0) {
-                updated[index] = payload.new as County;
-              } else {
-                updated.push(payload.new as County);
-              }
-              return updated;
-            });
+    if (supabase) {
+      const channel = supabase
+        .channel('territories-changes')
+        .on('postgres_changes', 
+          { event: '*', schema: 'public', table: 'territories' },
+          (payload) => {
+            if (payload.eventType === 'UPDATE' || payload.eventType === 'INSERT') {
+              setCounties(prev => {
+                const updated = [...prev];
+                const index = updated.findIndex(c => c.id === payload.new.id);
+                if (index >= 0) {
+                  updated[index] = payload.new as County;
+                } else {
+                  updated.push(payload.new as County);
+                }
+                return updated;
+              });
+            }
           }
-        }
-      )
-      .subscribe();
+        )
+        .subscribe();
 
-    return () => {
-      supabase.removeChannel(channel);
-    };
+      return () => {
+        supabase.removeChannel(channel);
+      };
+    }
   }, []);
 
   // Apply filters
@@ -298,12 +300,16 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
       
       // Reload counties to update status
       if (supabase) {
-        const { data: updated } = await supabase
-          .from('territories')
-          .select('*')
-          .order('county_name');
-        if (updated) {
-          setCounties(updated);
+        try {
+          const { data: updated } = await supabase
+            .from('territories')
+            .select('*')
+            .order('county_name');
+          if (updated) {
+            setCounties(updated);
+          }
+        } catch (err) {
+          console.warn('Failed to reload counties:', err);
         }
       }
     } catch (error: any) {
