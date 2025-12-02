@@ -340,7 +340,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" style={{ backgroundColor: 'transparent' }}>
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -572,7 +572,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                   <Badge variant="outline" className="text-lg px-3 py-1" style={{ borderColor: 'var(--border)' }}>{state}</Badge>
                   <span style={{ color: 'var(--muted-foreground)' }}>{jobsByState[state].length} job{jobsByState[state].length !== 1 ? 's' : ''}</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 md:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" style={{ backgroundColor: 'transparent' }}>
                   {jobsByState[state].map((job, index) => (
                     <VideoJobThumbnail
                       key={job.id}
@@ -596,7 +596,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               icon={<CheckCircle className="w-16 h-16 text-green-500" weight="fill" />}
             />
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 md:gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" style={{ backgroundColor: 'transparent' }}>
               {urgentJobs.map((job, index) => (
                 <VideoJobThumbnail
                   key={job.id}
@@ -623,7 +623,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                     <Badge variant="outline" className="text-lg px-3 py-1" style={{ borderColor: 'var(--border)' }}>{label}</Badge>
                     <span style={{ color: 'var(--muted-foreground)' }}>{sizeJobs.length} job{sizeJobs.length !== 1 ? 's' : ''}</span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 md:gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" style={{ backgroundColor: 'transparent' }}>
                     {sizeJobs.map((job, index) => (
                       <VideoJobThumbnail
                         key={job.id}
@@ -1248,10 +1248,11 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
       transition={{ duration: 0.4, delay: index * 0.03, ease: [0.4, 0, 0.2, 1] }}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
-      className="relative aspect-video cursor-pointer overflow-hidden rounded-lg"
+      className="relative aspect-video cursor-pointer overflow-hidden"
       style={{
         border: job.urgency === 'emergency' || job.urgency === 'urgent' ? `2px solid ${getUrgencyBorderColor(job.urgency)}` : 'none',
-        boxShadow: 'none', // Remove any card-like shadows
+        boxShadow: 'none',
+        borderRadius: '0', // Remove rounded corners for seamless look
       }}
       onClick={onClick}
     >
