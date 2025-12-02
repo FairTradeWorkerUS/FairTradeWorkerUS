@@ -316,12 +316,12 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
+        transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
       >
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Jobs Marketplace</h1>
-            <p className="text-muted-foreground">Find work opportunities in your area</p>
+            <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Jobs Marketplace</h1>
+            <p style={{ color: 'var(--muted-foreground)' }}>Find work opportunities in your area</p>
           </div>
           <TooltipProvider>
             <Tooltip>
@@ -343,14 +343,14 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Card className="p-4 cursor-help hover:shadow-md transition-shadow">
+                <Card className="p-4 cursor-help hover:shadow-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]" style={{ backgroundColor: 'var(--card)' }}>
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-primary/10">
-                      <Briefcase className="w-5 h-5 text-primary" weight="fill" />
+                    <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--muted)' }}>
+                      <Briefcase className="w-5 h-5" style={{ color: 'var(--primary)' }} weight="fill" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold">{jobs.length}</p>
-                      <p className="text-xs text-muted-foreground">Total Jobs</p>
+                      <p className="text-2xl font-bold" style={{ color: 'var(--card-foreground)' }}>{jobs.length}</p>
+                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Total Jobs</p>
                     </div>
                   </div>
                 </Card>
@@ -361,14 +361,14 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Card className="p-4 cursor-help hover:shadow-md transition-shadow">
+                <Card className="p-4 cursor-help hover:shadow-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]" style={{ backgroundColor: 'var(--card)' }}>
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-destructive/10">
-                      <Lightning className="w-5 h-5 text-destructive" weight="fill" />
+                    <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--muted)' }}>
+                      <Lightning className="w-5 h-5" style={{ color: 'var(--primary)' }} weight="fill" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold">{urgentJobs.length}</p>
-                      <p className="text-xs text-muted-foreground">Urgent Jobs</p>
+                      <p className="text-2xl font-bold" style={{ color: 'var(--card-foreground)' }}>{urgentJobs.length}</p>
+                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Urgent Jobs</p>
                     </div>
                   </div>
                 </Card>
@@ -379,14 +379,14 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Card className="p-4 cursor-help hover:shadow-md transition-shadow">
+                <Card className="p-4 cursor-help hover:shadow-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]" style={{ backgroundColor: 'var(--card)' }}>
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-accent/10">
-                      <MapTrifold className="w-5 h-5 text-accent" weight="fill" />
+                    <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--muted)' }}>
+                      <MapTrifold className="w-5 h-5" style={{ color: 'var(--primary)' }} weight="fill" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold">{statesWithJobs.length}</p>
-                      <p className="text-xs text-muted-foreground">States</p>
+                      <p className="text-2xl font-bold" style={{ color: 'var(--card-foreground)' }}>{statesWithJobs.length}</p>
+                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>States</p>
                     </div>
                   </div>
                 </Card>
@@ -397,14 +397,14 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Card className="p-4 cursor-help hover:shadow-md transition-shadow">
+                <Card className="p-4 cursor-help hover:shadow-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]" style={{ backgroundColor: 'var(--card)' }}>
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-secondary/10">
-                      <Users className="w-5 h-5 text-secondary" weight="fill" />
+                    <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--muted)' }}>
+                      <Users className="w-5 h-5" style={{ color: 'var(--primary)' }} weight="fill" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold">{jobs.reduce((acc, j) => acc + j.bids.length, 0)}</p>
-                      <p className="text-xs text-muted-foreground">Active Bids</p>
+                      <p className="text-2xl font-bold" style={{ color: 'var(--card-foreground)' }}>{jobs.reduce((acc, j) => acc + j.bids.length, 0)}</p>
+                      <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Active Bids</p>
                     </div>
                   </div>
                 </Card>
@@ -466,16 +466,16 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-3 mb-6">
-          <TabsTrigger value="all">
+        <TabsList className="grid w-full max-w-md grid-cols-3 mb-6" style={{ backgroundColor: 'var(--card)' }}>
+          <TabsTrigger value="all" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <Briefcase className="w-4 h-4 mr-2" />
             All Jobs
           </TabsTrigger>
-          <TabsTrigger value="by-state">
+          <TabsTrigger value="by-state" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <MapTrifold className="w-4 h-4 mr-2" />
             By State
           </TabsTrigger>
-          <TabsTrigger value="urgent">
+          <TabsTrigger value="urgent" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <Lightning className="w-4 h-4 mr-2" />
             Urgent
           </TabsTrigger>
@@ -576,13 +576,14 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="bg-background w-full md:max-w-2xl md:rounded-xl overflow-hidden border"
+              className="bg-background w-full md:max-w-2xl md:rounded-xl overflow-hidden border-0"
+              style={{ backgroundColor: 'var(--card)' }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="p-6 border-b flex items-center justify-between">
+              <div className="p-6 border-b flex items-center justify-between" style={{ borderColor: 'var(--border)' }}>
                 <div>
-                  <h3 className="text-xl font-bold">{selectedJob.title}</h3>
-                  <p className="text-sm text-muted-foreground">{selectedJob.address.city}, {selectedJob.address.state}</p>
+                  <h3 className="text-xl font-bold" style={{ color: 'var(--card-foreground)' }}>{selectedJob.title}</h3>
+                  <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{selectedJob.address.city}, {selectedJob.address.state}</p>
                 </div>
                 <PushableButton size="sm" onClick={() => setSelectedJob(null)} color="#6b7280">
                   <X className="w-5 h-5" />
@@ -607,46 +608,46 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                   </div>
 
                   <div>
-                    <h4 className="text-sm font-semibold mb-2">Description</h4>
-                    <p className="text-muted-foreground">{selectedJob.description}</p>
+                    <h4 className="text-sm font-semibold mb-2" style={{ color: 'var(--card-foreground)' }}>Description</h4>
+                    <p style={{ color: 'var(--muted-foreground)' }}>{selectedJob.description}</p>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                    <Card className="p-4">
-                      <p className="text-xs text-muted-foreground mb-1">Budget Range</p>
-                      <p className="text-xl font-bold">
+                    <Card className="p-4 border-0" style={{ backgroundColor: 'var(--card)' }}>
+                      <p className="text-xs mb-1" style={{ color: 'var(--muted-foreground)' }}>Budget Range</p>
+                      <p className="text-xl font-bold" style={{ color: 'var(--card-foreground)' }}>
                         ${(selectedJob.estimatedCost?.min || 0).toLocaleString()} - ${(selectedJob.estimatedCost?.max || 0).toLocaleString()}
                       </p>
                     </Card>
-                    <Card className="p-4">
-                      <p className="text-xs text-muted-foreground mb-1">Posted</p>
-                      <p className="text-xl font-bold">
+                    <Card className="p-4 border-0" style={{ backgroundColor: 'var(--card)' }}>
+                      <p className="text-xs mb-1" style={{ color: 'var(--muted-foreground)' }}>Posted</p>
+                      <p className="text-xl font-bold" style={{ color: 'var(--card-foreground)' }}>
                         {Math.floor((Date.now() - new Date(selectedJob.createdAt).getTime()) / (1000 * 60 * 60 * 24))}d ago
                       </p>
                     </Card>
                   </div>
 
                   <div>
-                    <h4 className="text-sm font-semibold mb-2">Location</h4>
+                    <h4 className="text-sm font-semibold mb-2" style={{ color: 'var(--card-foreground)' }}>Location</h4>
                     <div className="flex items-start gap-2">
-                      <MapPin className="w-4 h-4 text-muted-foreground mt-0.5" />
+                      <MapPin className="w-4 h-4 mt-0.5" style={{ color: 'var(--muted-foreground)' }} />
                       <div>
-                        <p>{selectedJob.address.street}</p>
-                        <p className="text-muted-foreground">{selectedJob.address.city}, {selectedJob.address.state} {selectedJob.address.zip}</p>
+                        <p style={{ color: 'var(--card-foreground)' }}>{selectedJob.address.street}</p>
+                        <p style={{ color: 'var(--muted-foreground)' }}>{selectedJob.address.city}, {selectedJob.address.state} {selectedJob.address.zip}</p>
                       </div>
                     </div>
                   </div>
 
                   {selectedJob.bids.length > 0 && (
                     <div>
-                      <h4 className="text-sm font-semibold mb-3">Current Bids ({selectedJob.bids.length})</h4>
+                      <h4 className="text-sm font-semibold mb-3" style={{ color: 'var(--card-foreground)' }}>Current Bids ({selectedJob.bids.length})</h4>
                       <div className="space-y-2">
                         {selectedJob.bids.map(bid => (
-                          <Card key={bid.id} className="p-3">
+                          <Card key={bid.id} className="p-3 border-0" style={{ backgroundColor: 'var(--card)' }}>
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                                  <Hammer className="w-5 h-5 text-primary" />
+                                <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--muted)' }}>
+                                  <Hammer className="w-5 h-5" style={{ color: 'var(--primary)' }} />
                                 </div>
                                 <div>
                                   <p className="font-semibold">{bid.contractor.name}</p>
@@ -772,7 +773,7 @@ function JobCard({ job, onClick, index, formatBudget, getUrgencyColor, urgent, c
           style={{
             borderRadius: job.videoUrl ? '0px' : '12px',
             padding: '0px',
-            background: `linear-gradient(135deg, ${gradientFrom}, ${gradientTo})`
+            backgroundColor: job.urgency === 'emergency' ? '#ef4444' : job.urgency === 'urgent' ? '#f59e0b' : '#3b82f6'
           }}
           onClick={onClick}
         >
@@ -959,7 +960,7 @@ function JobCard({ job, onClick, index, formatBudget, getUrgencyColor, urgent, c
                     e.currentTarget.style.display = 'none';
                   }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+                <div className="absolute inset-0" style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }} />
                 
                 {/* Small video badge in top-right corner */}
                 {job.videoUrl && (
@@ -988,7 +989,7 @@ function JobCard({ job, onClick, index, formatBudget, getUrgencyColor, urgent, c
               </>
             ) : (
               /* Placeholder when no video */
-              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-primary/20 to-accent/20">
+              <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: 'var(--card)' }}>
                 <div className="text-center">
                   <Badge className={getUrgencyColor(job.urgency)}>
                     {job.urgency === 'emergency' && <Warning className="w-3 h-3 mr-1" />}
