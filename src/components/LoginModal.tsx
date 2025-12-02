@@ -24,6 +24,17 @@ export function LoginModal({ onLogin, onSignUp, onClose, initialMode = 'login' }
   const [selectedTrade, setSelectedTrade] = useState<string>('General Contractor');
   const [isLogin, setIsLogin] = useState(initialMode === 'login');
   const [showSplash, setShowSplash] = useState(true);
+  const [isDark, setIsDark] = useState(false);
+  
+  useEffect(() => {
+    const checkDarkMode = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    checkDarkMode();
+    const observer = new MutationObserver(checkDarkMode);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   const trades = [
     'General Contractor', 'Roofing', 'Plumbing', 'Electrical', 'HVAC',
