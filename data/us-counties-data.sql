@@ -1,0 +1,34 @@
+-- Full U.S. Counties Dataset (3,144 counties)
+-- Paste your complete county data here in this format:
+-- 
+-- INSERT INTO territories (id, fips, county_name, state, population, rurality, priority_status, owner_id, claimed_at, subscription_active, created_at, updated_at)
+-- VALUES
+--   (gen_random_uuid(), '01001', 'Autauga', 'AL', 58805, 'small', 'available', NULL, NULL, FALSE, NOW(), NOW()),
+--   (gen_random_uuid(), '01003', 'Baldwin', 'AL', 231767, 'medium', 'available', NULL, NULL, FALSE, NOW(), NOW()),
+--   ... (continue for all 3,144 counties)
+-- ON CONFLICT (fips) DO NOTHING;
+--
+-- Data Format Requirements:
+-- - fips: 5-digit FIPS code (e.g., '01001')
+-- - county_name: County name (e.g., 'Autauga')
+-- - state: 2-letter state code (e.g., 'AL')
+-- - population: 2022 Census estimate (integer)
+-- - rurality: 'rural' (<50K), 'small' (50K-150K), 'medium' (150K-500K), 'metro' (>500K)
+-- - priority_status: 'available' (default)
+-- - owner_id: NULL (unclaimed)
+-- - claimed_at: NULL (unclaimed)
+-- - subscription_active: FALSE (default)
+--
+-- Sources for county data:
+-- 1. Census Bureau: https://www.census.gov/data/datasets/time-series/demo/popest/2020s-counties.html
+-- 2. NCHS Urban-Rural Classification: https://www.cdc.gov/nchs/data_access/urban_rural.htm
+-- 3. FIPS codes: https://www.census.gov/geographies/reference-files.html
+--
+-- To load this data:
+-- 1. Export your county data to CSV/JSON format
+-- 2. Convert to SQL INSERT statements matching the format above
+-- 3. Paste all INSERT statements below this comment
+-- 4. Run the migration: psql -h [host] -U [user] -d [database] -f data/us-counties-data.sql
+
+-- PLACE YOUR FULL COUNTY DATA HERE (3,144 counties)
+

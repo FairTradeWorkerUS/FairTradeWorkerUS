@@ -4,7 +4,6 @@ import { createClient } from '@supabase/supabase-js';
 import { 
   MapTrifold, 
   ListBullets, 
-  MagnifyingGlass,
   CheckCircle,
   Lock,
   TrendUp,
@@ -92,11 +91,8 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
   const [selectedCounty, setSelectedCounty] = useState<County | null>(null);
   const [showClaimDialog, setShowClaimDialog] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedState, setSelectedState] = useState<string>('all');
   const [selectedRurality, setSelectedRurality] = useState<string>('all');
-  const [minPop, setMinPop] = useState<string>('');
-  const [maxPop, setMaxPop] = useState<string>('');
   const [geoJsonData, setGeoJsonData] = useState<any>(null);
   const [countyBoundaries, setCountyBoundaries] = useState<any>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -209,31 +205,8 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
       filtered = filtered.filter(c => c.rurality === selectedRurality);
     }
 
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(c => 
-        c.county_name.toLowerCase().includes(query) ||
-        c.fips.includes(query) ||
-        c.state.toLowerCase().includes(query)
-      );
-    }
-
-    if (minPop) {
-      const min = parseInt(minPop);
-      if (!isNaN(min)) {
-        filtered = filtered.filter(c => c.population >= min);
-      }
-    }
-
-    if (maxPop) {
-      const max = parseInt(maxPop);
-      if (!isNaN(max)) {
-        filtered = filtered.filter(c => c.population <= max);
-      }
-    }
-
     setFilteredCounties(filtered);
-  }, [counties, selectedState, selectedRurality, searchQuery, minPop, maxPop]);
+  }, [counties, selectedState, selectedRurality]);
 
   const getCountyColor = (county: County): string => {
     if (county.owner_id === currentUser?.id) return '#1a56db';
@@ -371,146 +344,90 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
     <div className="min-h-screen" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2" style={{ color: '#1a1a1a' }}>
+        <div className="mb-8 text-center">
+          <h1 className="text-4xl md:text-5xl font-bold mb-3" style={{ color: 'var(--card-foreground)' }}>
             Claim Your Territory
           </h1>
-          <p className="text-lg" style={{ color: '#6b7280' }}>
+          <p className="text-lg md:text-xl" style={{ color: 'var(--muted-foreground)' }}>
             Browse and claim exclusive service territories by county
           </p>
         </div>
 
-        {/* Filters Sidebar */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          <div className="lg:col-span-1">
-            <Card className="sticky top-4" style={{
-              backdropFilter: 'blur(12px)',
-              backgroundColor: 'rgba(248, 250, 252, 0.72)',
-              border: '1px solid rgba(226, 232, 240, 0.3)',
-              boxShadow: '0 4px 30px rgba(0,0,0,0.05)',
-              borderRadius: '12px'
-            }}>
-              <CardContent className="p-6 space-y-4">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-semibold" style={{ color: '#1a1a1a' }}>Filters</h2>
-                  <button
-                    onClick={() => {
-                      setSelectedState('all');
-                      setSelectedRurality('all');
-                      setSearchQuery('');
-                      setMinPop('');
-                      setMaxPop('');
-                    }}
-                    className="text-sm" style={{ color: '#1a56db' }}
-                  >
-                    Clear
-                  </button>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium mb-2 block" style={{ color: '#374151' }}>
-                    Search
-                  </label>
-                  <div className="relative">
-                    <MagnifyingGlass className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4" style={{ color: '#9ca3af' }} />
-                    <Input
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="County name or FIPS"
-                      className="pl-10"
-                      style={{
-                        backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                        border: '1px solid rgba(226, 232, 240, 0.3)'
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium mb-2 block" style={{ color: '#374151' }}>
-                    State
-                  </label>
-                  <Select value={selectedState} onValueChange={setSelectedState}>
-                    <SelectTrigger style={{
-                      backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                      border: '1px solid rgba(226, 232, 240, 0.3)'
-                    }}>
-                      <SelectValue placeholder="All States" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All States</SelectItem>
-                      {US_STATES.map(state => (
-                        <SelectItem key={state} value={state}>{state}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <label className="text-sm font-medium mb-2 block" style={{ color: '#374151' }}>
-                    Rurality
-                  </label>
-                  <Select value={selectedRurality} onValueChange={setSelectedRurality}>
-                    <SelectTrigger style={{
-                      backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                      border: '1px solid rgba(226, 232, 240, 0.3)'
-                    }}>
-                      <SelectValue placeholder="All Types" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Types</SelectItem>
-                      <SelectItem value="rural">Rural</SelectItem>
-                      <SelectItem value="small">Small</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="metro">Metro</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-sm font-medium mb-2 block" style={{ color: '#374151' }}>
-                      Min Pop
-                    </label>
-                    <Input
-                      type="number"
-                      value={minPop}
-                      onChange={(e) => setMinPop(e.target.value)}
-                      placeholder="0"
-                      style={{
-                        backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                        border: '1px solid rgba(226, 232, 240, 0.3)'
-                      }}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-2 block" style={{ color: '#374151' }}>
-                      Max Pop
-                    </label>
-                    <Input
-                      type="number"
-                      value={maxPop}
-                      onChange={(e) => setMaxPop(e.target.value)}
-                      placeholder="∞"
-                      style={{
-                        backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                        border: '1px solid rgba(226, 232, 240, 0.3)'
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t" style={{ borderColor: 'rgba(226, 232, 240, 0.3)' }}>
-                  <div className="text-sm" style={{ color: '#6b7280' }}>
-                    Showing {filteredCounties.length} of {counties.length} counties
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+        {/* Simple Filter Buttons */}
+        <div className="mb-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>State:</span>
+            <Select value={selectedState} onValueChange={setSelectedState}>
+              <SelectTrigger className="w-[140px]" style={{
+                backgroundColor: 'var(--card)',
+                border: '1px solid rgba(226, 232, 240, 0.3)'
+              }}>
+                <SelectValue placeholder="All States" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All States</SelectItem>
+                {US_STATES.map(state => (
+                  <SelectItem key={state} value={state}>{state}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
-          {/* Map/List View */}
-          <div className="lg:col-span-3">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Type:</span>
+            <div className="flex gap-2">
+              <PushableButton
+                onClick={() => setSelectedRurality('all')}
+                color={selectedRurality === 'all' ? '#008bf8' : '#f3f4f6'}
+                size="sm"
+                className="button-interactive"
+              >
+                All
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedRurality('rural')}
+                color={selectedRurality === 'rural' ? '#008bf8' : '#f3f4f6'}
+                size="sm"
+                className="button-interactive"
+              >
+                Rural
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedRurality('small')}
+                color={selectedRurality === 'small' ? '#008bf8' : '#f3f4f6'}
+                size="sm"
+                className="button-interactive"
+              >
+                Small
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedRurality('medium')}
+                color={selectedRurality === 'medium' ? '#008bf8' : '#f3f4f6'}
+                size="sm"
+                className="button-interactive"
+              >
+                Medium
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedRurality('metro')}
+                color={selectedRurality === 'metro' ? '#008bf8' : '#f3f4f6'}
+                size="sm"
+                className="button-interactive"
+              >
+                Metro
+              </PushableButton>
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-4 text-center">
+          <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
+            Showing {filteredCounties.length} of {counties.length} counties
+          </p>
+        </div>
+
+        {/* Map/List View */}
+        <div className="w-full">
             <div className="mb-4 flex items-center justify-between">
               <div className="flex gap-2">
                 <PushableButton
@@ -537,7 +454,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
             {view === 'map' ? (
               <Card style={{
                 backdropFilter: 'blur(12px)',
-                backgroundColor: 'rgba(248, 250, 252, 0.72)',
+                backgroundColor: 'var(--card)',
                 border: '1px solid rgba(226, 232, 240, 0.3)',
                 boxShadow: '0 4px 30px rgba(0,0,0,0.05)',
                 borderRadius: '12px',
@@ -657,7 +574,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
                       className="cursor-pointer hover:shadow-lg transition-all"
                       style={{
                         backdropFilter: 'blur(12px)',
-                        backgroundColor: 'rgba(248, 250, 252, 0.72)',
+                        backgroundColor: 'var(--card)',
                         border: '1px solid rgba(226, 232, 240, 0.3)',
                         boxShadow: '0 4px 30px rgba(0,0,0,0.05)',
                         borderRadius: '12px'
