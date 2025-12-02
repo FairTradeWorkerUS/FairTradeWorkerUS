@@ -1079,6 +1079,7 @@ function App() {
           </div>
         </div>
       </motion.header>
+      )}
       <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%' }}>
         <div className="max-w-7xl mx-auto px-4" style={{ maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
