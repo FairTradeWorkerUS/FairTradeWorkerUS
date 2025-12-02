@@ -28,6 +28,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SubJobsBrowser } from '@/components/SubJobsBrowser';
 import type { User, Job } from '@/lib/types';
 import { toast } from 'sonner';
 
@@ -252,12 +253,23 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-5xl grid-cols-4 mb-8" style={{ backgroundColor: 'var(--card)' }}>
+          <TabsList className="grid w-full max-w-5xl grid-cols-5 mb-8" style={{ backgroundColor: 'var(--card)' }}>
             <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+            <TabsTrigger value="sub-jobs">
+              <Briefcase className="w-4 h-4 mr-2" />
+              Sub-Jobs
+            </TabsTrigger>
             <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
             <TabsTrigger value="history">Work History</TabsTrigger>
             <TabsTrigger value="skills">Skills & Certs</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="sub-jobs">
+            <SubJobsBrowser user={user} onJobSelect={(job) => {
+              toast.success(`Selected: ${job.title}`);
+              // Could open job details modal here
+            }} />
+          </TabsContent>
 
           <TabsContent value="dashboard">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

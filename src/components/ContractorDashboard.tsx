@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useKV } from '@github/spark/hooks';
-import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold, Hammer } from '@phosphor-icons/react';
-import { Card } from '@/components/ui/card';
+import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold, Hammer, AlertCircle } from '@phosphor-icons/react';
+import { Card, CardContent } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -25,6 +25,7 @@ import { SubcontractorFinder } from './SubcontractorFinder';
 import { OwnedCountiesDashboard } from './OwnedCountiesDashboard';
 import { MyJobsTab } from './MyJobsTab';
 import { HireSubcontractors } from './HireSubcontractors';
+import { CrewManagement } from './CrewManagement';
 
 interface ContractorDashboardProps {
   user?: User;
@@ -660,13 +661,87 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           </TabsContent>
 
           <TabsContent value="subcontractors">
-            <div className="space-y-8">
-              <HireSubcontractors user={user} />
-              <div className="border-t pt-8">
-                <h3 className="text-xl font-bold mb-4">Find Subcontractors</h3>
+            <Tabs defaultValue="hire" className="w-full">
+              <TabsList className="grid w-full max-w-2xl grid-cols-3 mb-6" style={{ backgroundColor: 'var(--card)' }}>
+                <TabsTrigger value="hire">
+                  <Users className="w-4 h-4 mr-2" />
+                  Hire Subcontractors
+                </TabsTrigger>
+                <TabsTrigger value="find">
+                  <Briefcase className="w-4 h-4 mr-2" />
+                  Find Subcontractors
+                </TabsTrigger>
+                <TabsTrigger value="crew">
+                  <Users className="w-4 h-4 mr-2" />
+                  Manage Crew
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="hire">
+                <HireSubcontractors user={user} />
+              </TabsContent>
+
+              <TabsContent value="find">
                 <SubcontractorFinder contractorId={user?.id} />
-              </div>
-            </div>
+              </TabsContent>
+
+              <TabsContent value="crew">
+                <div className="space-y-6">
+                  <div className="text-center mb-6">
+                    <h3 className="text-xl font-bold mb-2">Crew Management</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Select a job to manage its crew and track progress
+                    </p>
+                  </div>
+                  {activeJobs.length === 0 ? (
+                    <Card style={{ backgroundColor: 'var(--card)' }}>
+                      <CardContent className="p-12 text-center">
+                        <Users className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                        <h4 className="text-lg font-semibold mb-2">No Active Jobs</h4>
+                        <p className="text-muted-foreground mb-4">
+                          You need active jobs with sub-jobs to manage a crew
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ) : (
+                    <div className="space-y-4">
+                      {activeJobs.map((job) => {
+                        const totalAmount = job.estimatedCost?.max || job.actualCost || 0;
+                        const hasSubJobs = totalAmount >= 20000; // Large jobs that would have sub-jobs
+                        if (!hasSubJobs) return null;
+                        return (
+                          <Card key={job.id} style={{ backgroundColor: 'var(--card)' }}>
+                            <CardContent className="p-6">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <h4 className="font-bold mb-1">{job.title}</h4>
+                                  <p className="text-sm text-muted-foreground">
+                                    {job.address.city}, {job.address.state}
+                                  </p>
+                                </div>
+                                <PushableButton
+                                  onClick={() => {
+                                    setSelectedJob(job);
+                                    // Could open crew management modal or navigate
+                                  }}
+                                  color="#008bf8"
+                                  size="sm"
+                                >
+                                  Manage Crew
+                                </PushableButton>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                      {selectedJob && (selectedJob.estimatedCost?.max || selectedJob.actualCost || 0) >= 20000 && (
+                        <CrewManagement user={user} parentJob={selectedJob} />
+                      )}
+                    </div>
+                  )}
+                </div>
+              </TabsContent>
+            </Tabs>
           </TabsContent>
 
           <TabsContent value="territories">
