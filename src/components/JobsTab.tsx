@@ -1148,6 +1148,24 @@ function JobCard({ job, onClick, index, formatBudget, getUrgencyColor, urgent, c
                   </div>
                 )}
                 
+                {/* Contractor-posted sub-job badge */}
+                {job.postedByContractor && (
+                  <div 
+                    className="absolute z-10 flex items-center gap-1 px-2 text-white"
+                    style={{
+                      top: '8px',
+                      left: '8px',
+                      height: '24px',
+                      backgroundColor: 'rgba(0, 139, 248, 0.8)',
+                      borderRadius: '4px',
+                      fontSize: '11px'
+                    }}
+                  >
+                    <Users className="w-3 h-3" weight="fill" />
+                    <span>Sub-Job</span>
+                  </div>
+                )}
+                
                 <div className="absolute bottom-2 left-2 right-2">
                   <Badge className={getUrgencyColor(job.urgency)}>
                     {job.urgency === 'emergency' && <Warning className="w-3 h-3 mr-1" />}

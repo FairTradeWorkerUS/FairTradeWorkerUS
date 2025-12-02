@@ -28,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { PushableButton } from '@/components/PushableButton';
+import { HireSubcontractors } from '@/components/HireSubcontractors';
 import type { Job, User } from '@/lib/types';
 import { dataStore } from '@/lib/store';
 
@@ -425,6 +426,7 @@ export function MyJobsTab({ user }: MyJobsTabProps) {
           {selectedJob && (
             <JobDetailModal
               job={selectedJob}
+              user={user}
               onClose={() => setSelectedJob(null)}
               formatCurrency={formatCurrency}
               formatDate={formatDate}
@@ -536,14 +538,17 @@ function JobCard({ job, onClick, formatCurrency, formatDate, getStatusColor }: J
 // Job Detail Modal Component
 interface JobDetailModalProps {
   job: DetailedJob;
+  user?: User;
   onClose: () => void;
   formatCurrency: (amount: number) => string;
   formatDate: (date: Date) => string;
   getStatusColor: (status: string) => string;
 }
 
-function JobDetailModal({ job, onClose, formatCurrency, formatDate, getStatusColor }: JobDetailModalProps) {
-  const [activeView, setActiveView] = useState<'timeline' | 'payments' | 'details'>('timeline');
+function JobDetailModal({ job, user, onClose, formatCurrency, formatDate, getStatusColor }: JobDetailModalProps) {
+  const [activeView, setActiveView] = useState<'timeline' | 'payments' | 'details' | 'hire'>('timeline');
+  const totalAmount = job.estimatedCost?.max || job.actualCost || 0;
+  const isLargeJob = totalAmount >= 20000;
 
   return (
     <motion.div
@@ -581,6 +586,12 @@ function JobDetailModal({ job, onClose, formatCurrency, formatDate, getStatusCol
                 <TabsTrigger value="timeline">Timeline</TabsTrigger>
                 {job.paymentDraws && job.paymentDraws.length > 0 && (
                   <TabsTrigger value="payments">Payment Draws</TabsTrigger>
+                )}
+                {isLargeJob && user && (
+                  <TabsTrigger value="hire">
+                    <Users className="w-4 h-4 mr-2" />
+                    Hire Subcontractors
+                  </TabsTrigger>
                 )}
                 <TabsTrigger value="details">Details</TabsTrigger>
               </TabsList>
@@ -708,6 +719,12 @@ function JobDetailModal({ job, onClose, formatCurrency, formatDate, getStatusCol
                       </Card>
                     </motion.div>
                   ))}
+                </TabsContent>
+              )}
+
+              {isLargeJob && user && (
+                <TabsContent value="hire" className="space-y-4">
+                  <HireSubcontractors user={user} parentJob={job as Job} />
                 </TabsContent>
               )}
 
