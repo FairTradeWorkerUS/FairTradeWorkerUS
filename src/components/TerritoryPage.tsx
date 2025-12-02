@@ -28,7 +28,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { MapContainer, TileLayer, GeoJSON, useMap, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, GeoJSON, useMap, Popup, CircleMarker } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { User } from '@/lib/types';
@@ -514,24 +514,91 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
                     attribution='&copy; OpenStreetMap contributors'
                   />
                   <MapZoom state={selectedState} />
-                  {filteredCounties.map(county => {
-                    // In production, load actual GeoJSON boundaries for each county
-                    // For now, using simplified markers
+                  {/* Render county boundaries if available */}
+                  {countyBoundaries && filteredCounties.map(county => {
                     const color = getCountyColor(county);
+                    // Find matching feature in GeoJSON by FIPS
+                    const feature = countyBoundaries.features?.find((f: any) => f.id === county.fips);
+                    
+                    if (feature) {
+                      return (
+                        <GeoJSON
+                          key={county.fips}
+                          data={feature}
+                          style={{
+                            fillColor: color,
+                            fillOpacity: 0.6,
+                            color: color,
+                            weight: 1,
+                            opacity: 0.8
+                          }}
+                          eventHandlers={{
+                            click: () => handleCountyClick(county),
+                            mouseover: (e) => {
+                              const layer = e.target;
+                              layer.setStyle({
+                                fillOpacity: 0.8,
+                                weight: 2
+                              });
+                            },
+                            mouseout: (e) => {
+                              const layer = e.target;
+                              layer.setStyle({
+                                fillOpacity: 0.6,
+                                weight: 1
+                              });
+                            }
+                          }}
+                        >
+                          <Popup>
+                            <div>
+                              <strong>{county.county_name}, {county.state}</strong><br />
+                              FIPS: {county.fips}<br />
+                              Population: {county.population.toLocaleString()}<br />
+                              Rurality: {county.rurality}<br />
+                              {county.priority_status === 'available' ? (
+                                <span style={{ color: '#10b981' }}>Available</span>
+                              ) : (
+                                <span style={{ color: '#ef4444' }}>Claimed</span>
+                              )}
+                            </div>
+                          </Popup>
+                        </GeoJSON>
+                      );
+                    }
+                    return null;
+                  })}
+                  {/* Fallback: Show markers if GeoJSON not available */}
+                  {!countyBoundaries && filteredCounties.map(county => {
+                    const color = getCountyColor(county);
+                    // Use approximate center coordinates (simplified - in production, use actual county centroids)
+                    const lat = 39.8283 + (Math.random() - 0.5) * 20;
+                    const lng = -98.5795 + (Math.random() - 0.5) * 30;
+                    
                     return (
-                      <GeoJSON
+                      <CircleMarker
                         key={county.fips}
-                        data={{} as any}
-                        style={{
+                        center={[lat, lng]}
+                        radius={8}
+                        pathOptions={{
                           fillColor: color,
-                          fillOpacity: 0.6,
+                          fillOpacity: 0.7,
                           color: color,
-                          weight: 1
+                          weight: 2
                         }}
                         eventHandlers={{
                           click: () => handleCountyClick(county)
                         }}
-                      />
+                      >
+                        <Popup>
+                          <div>
+                            <strong>{county.county_name}, {county.state}</strong><br />
+                            FIPS: {county.fips}<br />
+                            Population: {county.population.toLocaleString()}<br />
+                            Rurality: {county.rurality}
+                          </div>
+                        </Popup>
+                      </CircleMarker>
                     );
                   })}
                 </MapContainer>
