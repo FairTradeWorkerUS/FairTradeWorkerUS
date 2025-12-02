@@ -173,7 +173,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 transition={{ delay: index * 0.1 }}
                 className="flex items-start gap-3"
               >
-                <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" weight="fill" />
+                <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} weight="fill" />
                 <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
               </motion.div>
             ))}
@@ -218,8 +218,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
           >
             <Card className="glass-card p-6 border-0 bg-transparent">
                 <div className="flex items-center justify-between mb-3">
-                  <stat.icon className="w-8 h-8 text-secondary" weight="duotone" />
-                  <TrendUp className="w-5 h-5 text-accent" weight="bold" />
+                  <stat.icon className="w-8 h-8" style={{ color: 'var(--primary)' }} weight="duotone" />
+                  <TrendUp className="w-5 h-5" style={{ color: 'var(--primary)' }} weight="bold" />
                 </div>
                 <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{stat.label}</p>
                 <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>{stat.value}</p>
@@ -279,7 +279,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 transition={{ delay: index * 0.1 }}
                 className="flex items-start gap-3"
               >
-                <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" weight="fill" />
+                <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} weight="fill" />
                 <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
               </motion.div>
             ))}
@@ -466,8 +466,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
           >
             <Card className="glass-card p-6 border-0 bg-transparent">
                 <div className="flex items-center justify-between mb-3">
-                  <stat.icon className="w-8 h-8 text-accent" weight="duotone" />
-                  <TrendUp className="w-5 h-5 text-accent" weight="bold" />
+                  <stat.icon className="w-8 h-8" style={{ color: 'var(--primary)' }} weight="duotone" />
+                  <TrendUp className="w-5 h-5" style={{ color: 'var(--primary)' }} weight="bold" />
                 </div>
                 <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{stat.label}</p>
                 <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>{stat.value}</p>
@@ -497,7 +497,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 transition={{ delay: index * 0.1 }}
                 className="flex items-start gap-3"
               >
-                <CheckCircle className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" weight="fill" />
+                <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} weight="fill" />
                 <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
               </motion.div>
             ))}
@@ -639,7 +639,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="flex items-center gap-2 mb-2">
-          <Handshake className="w-6 h-6 text-primary" weight="duotone" />
+          <Handshake className="w-6 h-6" style={{ color: 'var(--primary)' }} weight="duotone" />
                 <h2 className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>Partner Dashboard</h2>
         </div>
         <p style={{ color: 'var(--muted-foreground)' }}>
