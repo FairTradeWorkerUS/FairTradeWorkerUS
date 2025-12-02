@@ -270,6 +270,18 @@ function App() {
   };
 
   const handleLogin = async (email: string, password: string, role: 'homeowner' | 'contractor' | 'subcontractor') => {
+    // Try to find existing user first
+    const users = await dataStore.getUsers();
+    const existingUser = users.find(u => u.email === email && u.role === role);
+    
+    if (existingUser) {
+      await dataStore.setCurrentUser(existingUser);
+      setCurrentUser(existingUser);
+      setShowLogin(false);
+      return;
+    }
+    
+    // If not found, create new user (demo mode)
     const newUser: UserType = {
       id: 'user-' + Date.now(),
       role: role,
@@ -278,7 +290,36 @@ function App() {
       createdAt: new Date(),
     };
     
+    // Add contractor profile if contractor
+    if (role === 'contractor' || role === 'subcontractor') {
+      newUser.contractorProfile = {
+        userId: newUser.id,
+        contractorType: role === 'subcontractor' ? 'subcontractor' : 'general_contractor',
+        rating: 85,
+        completedJobs: 0,
+        skills: ['General Repairs', 'Home Improvement'],
+        serviceRadius: 25,
+        location: {
+          lat: 40.7128,
+          lng: -74.0060,
+          address: 'New York, NY'
+        },
+        hourlyRate: 75,
+        availability: 'available',
+        verified: false,
+        licenses: [],
+        insurance: {
+          provider: '',
+          policyNumber: '',
+          expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+          coverageAmount: 0,
+          verified: false
+        }
+      };
+    }
+    
     await dataStore.saveUser(newUser);
+    await dataStore.setCurrentUser(newUser);
     setCurrentUser(newUser);
     setShowLogin(false);
   };
@@ -292,9 +333,92 @@ function App() {
       createdAt: new Date(),
     };
     
+    // Add contractor profile if contractor
+    if (role === 'contractor' || role === 'subcontractor') {
+      newUser.contractorProfile = {
+        userId: newUser.id,
+        contractorType: role === 'subcontractor' ? 'subcontractor' : 'general_contractor',
+        rating: 85,
+        completedJobs: 0,
+        skills: ['General Repairs', 'Home Improvement'],
+        serviceRadius: 25,
+        location: {
+          lat: 40.7128,
+          lng: -74.0060,
+          address: 'New York, NY'
+        },
+        hourlyRate: 75,
+        availability: 'available',
+        verified: false,
+        licenses: [],
+        insurance: {
+          provider: '',
+          policyNumber: '',
+          expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+          coverageAmount: 0,
+          verified: false
+        }
+      };
+    }
+    
+    // Add homeowner profile if homeowner
+    if (role === 'homeowner') {
+      newUser.homeownerProfile = {
+        userId: newUser.id,
+        savedAddresses: [],
+        completedProjects: 0,
+        loyaltyPoints: 0
+      };
+    }
+    
     await dataStore.saveUser(newUser);
+    await dataStore.setCurrentUser(newUser);
     setCurrentUser(newUser);
     setShowLogin(false);
+  };
+
+  // Demo mode quick login
+  const handleDemoLogin = async (role: 'homeowner' | 'contractor' | 'subcontractor' | 'admin') => {
+    const demoUsers = await dataStore.getUsers();
+    let demoUser: UserType | undefined;
+    
+    if (role === 'contractor') {
+      demoUser = demoUsers.find(u => u.role === 'contractor' && u.id === 'contractor-1');
+      if (!demoUser) {
+        // Create demo contractor if doesn't exist
+        const { initializeDemoData } = await import('@/lib/demo-data');
+        await initializeDemoData();
+        const users = await dataStore.getUsers();
+        demoUser = users.find(u => u.role === 'contractor' && u.id === 'contractor-1');
+      }
+    } else if (role === 'homeowner') {
+      demoUser = demoUsers.find(u => u.role === 'homeowner' && u.id === 'homeowner-1');
+      if (!demoUser) {
+        const { initializeDemoData } = await import('@/lib/demo-data');
+        await initializeDemoData();
+        const users = await dataStore.getUsers();
+        demoUser = users.find(u => u.role === 'homeowner' && u.id === 'homeowner-1');
+      }
+    } else if (role === 'admin') {
+      demoUser = demoUsers.find(u => u.role === 'admin');
+      if (!demoUser) {
+        demoUser = {
+          id: 'admin-1',
+          role: 'admin',
+          email: 'admin@fairtradeworker.com',
+          name: 'Admin User',
+          createdAt: new Date(),
+        };
+        await dataStore.saveUser(demoUser);
+      }
+    }
+    
+    if (demoUser) {
+      await dataStore.setCurrentUser(demoUser);
+      setCurrentUser(demoUser);
+      setShowLogin(false);
+      toast.success(`Logged in as ${demoUser.name} (${role})`);
+    }
   };
 
   const handleNavClick = (tab: MainTab, subTab?: SubTab) => {
@@ -2480,6 +2604,7 @@ function App() {
         <LoginModal
           onLogin={handleLogin}
           onSignUp={handleSignUp}
+          onDemoLogin={handleDemoLogin}
           onClose={() => setShowLogin(false)}
           initialMode={loginModalMode}
         />

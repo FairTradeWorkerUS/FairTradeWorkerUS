@@ -12,11 +12,12 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 interface LoginModalProps {
   onLogin: (email: string, password: string, role: 'homeowner' | 'contractor' | 'subcontractor') => void;
   onSignUp: (email: string, password: string, role: 'homeowner' | 'contractor' | 'subcontractor') => void;
+  onDemoLogin?: (role: 'homeowner' | 'contractor' | 'subcontractor' | 'admin') => void;
   onClose?: () => void;
   initialMode?: 'login' | 'signup';
 }
 
-export function LoginModal({ onLogin, onSignUp, onClose, initialMode = 'login' }: LoginModalProps) {
+export function LoginModal({ onLogin, onSignUp, onDemoLogin, onClose, initialMode = 'login' }: LoginModalProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -412,6 +413,66 @@ export function LoginModal({ onLogin, onSignUp, onClose, initialMode = 'login' }
                   {isLogin ? 'Sign In' : 'Create Account'}
                 </PushableButton>
               </form>
+
+              {/* Demo Mode Section */}
+              {onDemoLogin && (
+                <div className="mt-8 pt-6 border-t">
+                  <div className="text-center mb-4">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                      Demo Mode
+                    </p>
+                    <p className="text-xs text-muted-foreground mb-4">
+                      Quick login for testing
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <PushableButton
+                      type="button"
+                      size="sm"
+                      onClick={() => onDemoLogin('homeowner')}
+                      color="#f3f4f6"
+                      className="text-xs"
+                      textColor="#000000"
+                    >
+                      <House className="w-3 h-3 mr-1" />
+                      Homeowner
+                    </PushableButton>
+                    <PushableButton
+                      type="button"
+                      size="sm"
+                      onClick={() => onDemoLogin('contractor')}
+                      color="#f3f4f6"
+                      className="text-xs"
+                      textColor="#000000"
+                    >
+                      <Hammer className="w-3 h-3 mr-1" />
+                      Contractor
+                    </PushableButton>
+                    <PushableButton
+                      type="button"
+                      size="sm"
+                      onClick={() => onDemoLogin('subcontractor')}
+                      color="#f3f4f6"
+                      className="text-xs"
+                      textColor="#000000"
+                    >
+                      <HardHat className="w-3 h-3 mr-1" />
+                      Subcontractor
+                    </PushableButton>
+                    <PushableButton
+                      type="button"
+                      size="sm"
+                      onClick={() => onDemoLogin('admin')}
+                      color="#f3f4f6"
+                      className="text-xs"
+                      textColor="#000000"
+                    >
+                      <UserCircle className="w-3 h-3 mr-1" />
+                      Admin
+                    </PushableButton>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
