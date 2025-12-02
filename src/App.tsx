@@ -2215,8 +2215,8 @@ function App() {
                         <ScrollAnimatedSection>
                           <div className="mt-12 space-y-6">
                           <div className="text-center">
-                            <h3 className="text-3xl font-bold mb-2">The Fairer Way to Hire</h3>
-                            <p className="text-muted-foreground">See how we compare to traditional platforms</p>
+                            <h3 className="text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>The Fairer Way to Hire</h3>
+                            <p style={{ color: 'var(--muted-foreground)' }}>See how we compare to traditional platforms</p>
                           </div>
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
