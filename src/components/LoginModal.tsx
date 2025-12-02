@@ -143,18 +143,18 @@ export function LoginModal({ onLogin, onSignUp, onClose, initialMode = 'login' }
             className="mt-12 flex items-center justify-center gap-8"
           >
             <div className="text-center">
-              <div className="text-2xl font-bold" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>15K+</div>
-              <div className="text-sm" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>Users</div>
+              <div className="text-2xl font-bold" style={{ color: isDark ? '#FFFFFF' : '#000000' }}>15K+</div>
+              <div className="text-sm" style={{ color: isDark ? '#FFFFFF' : '#000000' }}>Users</div>
             </div>
             <div className="h-12 w-px bg-border"></div>
             <div className="text-center">
-              <div className="text-2xl font-bold" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>3.5K+</div>
-              <div className="text-sm" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>Contractors</div>
+              <div className="text-2xl font-bold" style={{ color: isDark ? '#FFFFFF' : '#000000' }}>3.5K+</div>
+              <div className="text-sm" style={{ color: isDark ? '#FFFFFF' : '#000000' }}>Contractors</div>
             </div>
             <div className="h-12 w-px bg-border"></div>
             <div className="text-center">
-              <div className="text-2xl font-bold" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>29K+</div>
-              <div className="text-sm" style={{ color: document.documentElement.classList.contains('dark') ? '#FFFFFF' : '#000000' }}>Jobs</div>
+              <div className="text-2xl font-bold" style={{ color: isDark ? '#FFFFFF' : '#000000' }}>29K+</div>
+              <div className="text-sm" style={{ color: isDark ? '#FFFFFF' : '#000000' }}>Jobs</div>
             </div>
           </motion.div>
         </motion.div>
