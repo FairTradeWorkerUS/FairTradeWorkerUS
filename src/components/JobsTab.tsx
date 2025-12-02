@@ -367,9 +367,9 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <PushableButton size="lg" onClick={onPostJob} color={isDark ? '#000000' : '#f3f4f6'}>
+                  <PushableButton size="lg" onClick={onPostJob} color="#008bf8">
                     <Plus className="w-5 h-5 mr-2" />
-                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Post a Job</span>
+                    Post a Job
                   </PushableButton>
                 </TooltipTrigger>
                 <TooltipContent>
