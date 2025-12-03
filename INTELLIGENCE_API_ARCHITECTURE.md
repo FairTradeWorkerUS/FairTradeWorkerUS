@@ -4,7 +4,7 @@
 
 **Website**: FairTradeWorker.com  
 **Launch Date**: November 27, 2025  
-**Intelligence Platform Unlock**: May 27, 2026
+**Intelligence Platform Unlock**: June 1, 2026
 
 ## Overview
 Production-grade API platform with 38 intelligence endpoints (4 at launch, 34 unlock May 2026), self-learning capabilities, and enterprise monetization.
@@ -108,7 +108,7 @@ src/
 | Demand Heatmap API | $199/mo | ✅ Available |
 | 34 Premium APIs | TBD | 🔒 Unlock May 2026 |
 
-**Note**: Premium deterrent pricing for enterprise customers. 34 Premium APIs unlock May 27, 2026.
+**Note**: Premium deterrent pricing for enterprise customers. 34 Premium APIs unlock June 1, 2026.
 
 ## Learning Loop
 
