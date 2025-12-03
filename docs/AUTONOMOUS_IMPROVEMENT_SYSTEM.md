@@ -6,12 +6,21 @@ The Autonomous Improvement System continuously improves your video scoping pipel
 
 ## What It Does
 
+### Improvement Agent
 1. **Monitors Scope Accuracy** - Compares estimated costs to actual job costs
 2. **Auto-Adjusts Templates** - Updates pricing templates when errors > 10%
 3. **Searches Pricing Data** - Finds current material costs and updates baselines
 4. **Tests Prompt Variations** - Experiments with better prompts for AI models
 5. **Integrates with Intelligence API** - Uses learning feedback from Intelligence endpoints
 6. **Logs Everything** - All changes are logged for your review
+
+### Training Agent (NEW)
+1. **Collects Training Data** - Gathers completed jobs with actual costs
+2. **Analyzes Error Patterns** - Identifies systematic issues in scoping
+3. **Tests Model Configurations** - Experiments with different AI models
+4. **Creates LoRA Configs** - Prepares fine-tuning configurations
+5. **Generates Training Notebooks** - Creates Google Colab notebooks for free training
+6. **Prepares Next-Gen Models** - Sets up model improvements for future deployment
 
 ## Cost: $0
 
@@ -47,8 +56,14 @@ export SUPABASE_KEY="your_supabase_service_role_key"
 #### Option A: Local (Your Machine)
 
 ```bash
-# Run once
+# Run improvement agent once
 python scripts/improvement_agent.py --once
+
+# Run training agent once
+python scripts/training_agent.py
+
+# Run both agents together
+python scripts/training_agent.py --full
 
 # Run scheduled (every 6 hours)
 python scripts/improvement_agent.py --scheduled
@@ -76,9 +91,9 @@ python scripts/improvement_agent.py --scheduled
 
 ## How It Works
 
-### The Agent's Mission
+### The Improvement Agent's Mission
 
-Every 6 hours, the agent:
+Every 6 hours, the improvement agent:
 
 1. **Checks Accuracy** for all 10 service categories:
    - Concrete
@@ -112,8 +127,38 @@ Every 6 hours, the agent:
 6. **Saves Summary**:
    - All findings logged for human review
 
-### Tools Available to the Agent
+### The Training Agent's Mission
 
+Every 6 hours (after improvement agent), the training agent:
+
+1. **Collects Training Data**:
+   - Gathers completed jobs with actual costs
+   - Formats them as training examples
+   - Saves to `/tmp/` and Supabase storage
+
+2. **Analyzes Error Patterns**:
+   - Identifies which tasks are consistently mis-priced
+   - Finds materials that are often wrong
+   - Detects size-based error patterns
+
+3. **Tests Alternative Models**:
+   - Tests Mistral-7B, Qwen-7B, etc.
+   - Compares latency and quality
+   - Recommends best model for each category
+
+4. **Creates LoRA Configs**:
+   - Generates fine-tuning configurations
+   - Only for categories with 50+ examples
+   - Saves configs for manual training
+
+5. **Generates Training Notebooks**:
+   - Creates Google Colab notebooks
+   - Ready-to-run fine-tuning scripts
+   - Includes all dependencies and setup
+
+### Tools Available to the Agents
+
+**Improvement Agent Tools:**
 - `get_scope_accuracy_report(category)` - Analyzes accuracy for a category
 - `update_category_template(category, type, value)` - Updates pricing templates
 - `search_pricing_data(material, region)` - Searches for current prices
@@ -122,6 +167,13 @@ Every 6 hours, the agent:
 - `get_recent_feedback(limit)` - Gets user feedback
 - `get_intelligence_learning_stats()` - Gets Intelligence API learning data
 - `update_intelligence_prompt(endpoint, prompt)` - Updates API prompts
+
+**Training Agent Tools:**
+- `collect_training_examples(category, min_examples)` - Collects training data
+- `analyze_error_patterns(category)` - Analyzes systematic errors
+- `test_model_configuration(model_id, prompt)` - Tests alternative models
+- `create_lora_config(category)` - Creates fine-tuning configs
+- `schedule_training_job(category, data_path)` - Generates training notebooks
 
 ## Database Tables
 
@@ -257,6 +309,39 @@ pip install smolagents
 | Supabase | FREE | Database storage |
 | **Total** | **$0.00** | **Unlimited** |
 
+## Model Training Workflow
+
+When the training agent identifies a category that needs improvement:
+
+1. **Collect Training Data** (automatic)
+   - Agent collects 50+ examples from completed jobs
+   - Formats them as input/output pairs
+   - Saves to `/tmp/training_data_[category]_[date].json`
+
+2. **Analyze Patterns** (automatic)
+   - Identifies systematic errors
+   - Finds problematic tasks/materials
+   - Generates analysis report
+
+3. **Create Training Config** (automatic)
+   - Generates LoRA configuration
+   - Saves to `/tmp/lora_config_[category].json`
+
+4. **Generate Notebook** (automatic)
+   - Creates Google Colab training notebook
+   - Saves to `/tmp/finetune_[category].ipynb`
+
+5. **Manual Training** (you do this when ready)
+   - Upload notebook to Google Colab
+   - Upload training data file
+   - Run training (30-60 minutes, FREE)
+   - Model pushed to HuggingFace Hub
+
+6. **Deploy** (manual)
+   - Update model endpoint in your code
+   - Test new model
+   - Monitor accuracy improvements
+
 ## Next Steps
 
 1. ✅ Run database setup SQL
@@ -264,7 +349,9 @@ pip install smolagents
 3. ✅ Choose deployment method (GitHub Actions recommended)
 4. ✅ Let it run for a week
 5. ✅ Review agent notes
-6. ✅ Adjust thresholds if needed
+6. ✅ Check `/tmp/` for training notebooks
+7. ✅ Run training in Colab when ready
+8. ✅ Adjust thresholds if needed
 
 ## Support
 
