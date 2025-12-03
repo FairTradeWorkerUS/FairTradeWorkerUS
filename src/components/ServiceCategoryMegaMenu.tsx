@@ -11,7 +11,10 @@ import {
   X,
   ArrowLeft,
   Thermometer,
-  Bug
+  Bug,
+  Cube,
+  Buildings,
+  Toolbox
 } from '@phosphor-icons/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -37,6 +40,9 @@ const iconMap: Record<string, React.ComponentType<any>> = {
   Lightning,
   Tree,
   Hammer,
+  Cube,
+  Buildings,
+  Toolbox,
   Broom,
   Thermometer,
   Bug,

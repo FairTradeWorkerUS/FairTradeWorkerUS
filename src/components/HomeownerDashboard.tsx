@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useKV } from '@/hooks/useKV';
-import { Plus, MapPin, Clock, CheckCircle, Users, ChatCircle, UserCircle, Package, Briefcase, Camera, X } from '@phosphor-icons/react';
+import { Plus, MapPin, Clock, CheckCircle, Users, ChatCircle, UserCircle, Package, Briefcase, Camera, X, Play, VideoCamera, ArrowRight } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -34,6 +34,9 @@ interface MockJob {
   };
   bids: number;
   messages: number;
+  videoUrl?: string;
+  thumbnailUrl?: string;
+  urgency?: 'normal' | 'urgent' | 'emergency';
 }
 
 // Demo jobs for initial display
@@ -56,6 +59,9 @@ const demoJobs: MockJob[] = [
     },
     bids: 3,
     messages: 2,
+    videoUrl: 'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?w=800',
+    urgency: 'normal',
   },
   {
     id: 'demo-job-2',
@@ -75,6 +81,9 @@ const demoJobs: MockJob[] = [
     },
     bids: 5,
     messages: 8,
+    videoUrl: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=800',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=800',
+    urgency: 'urgent',
   },
   {
     id: 'demo-job-3',
@@ -94,6 +103,9 @@ const demoJobs: MockJob[] = [
     },
     bids: 4,
     messages: 12,
+    videoUrl: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800',
+    urgency: 'emergency',
   },
   {
     id: 'demo-job-4',
@@ -113,6 +125,9 @@ const demoJobs: MockJob[] = [
     },
     bids: 6,
     messages: 15,
+    videoUrl: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=800',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=800',
+    urgency: 'normal',
   },
 ];
 
@@ -262,10 +277,22 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                   </div>
                 </Card>
             ) : (
-              <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {myJobs.map((job, index) => {
                   const activeBids = job.bids || 0;
                   const unreadMessages = job.messages || 0;
+                  const urgency = job.urgency || 'normal';
+                  
+                  const getUrgencyColor = (urgency: string) => {
+                    switch (urgency) {
+                      case 'emergency':
+                        return 'bg-red-500';
+                      case 'urgent':
+                        return 'bg-orange-500';
+                      default:
+                        return 'bg-blue-500';
+                    }
+                  };
                   
                   return (
                     <motion.div
@@ -275,14 +302,96 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                       transition={{ duration: 0.3, delay: index * 0.05 }}
                     >
                       <Card 
-                        className="p-6 cursor-pointer"
+                        className="overflow-hidden cursor-pointer hover:shadow-md transition-all"
                         onClick={() => setSelectedJobId(job.id)}
                       >
-                        <div className="flex items-start justify-between gap-6">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <h3 className="text-xl font-bold">{job.title}</h3>
-                              <Badge variant="secondary">{job.status.replace('_', ' ')}</Badge>
+                        {/* Video Thumbnail */}
+                        <div className="relative aspect-video bg-muted overflow-hidden">
+                          {job.videoUrl || job.thumbnailUrl ? (
+                            <>
+                              <img
+                                src={job.thumbnailUrl || job.videoUrl}
+                                alt={job.title}
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
+                              />
+                              <div className="absolute inset-0" style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }} />
+                              
+                              {/* Video badge */}
+                              {(job.videoUrl || job.thumbnailUrl) && (
+                                <div 
+                                  className="absolute z-10 flex items-center gap-1 px-2 text-white"
+                                  style={{
+                                    top: '8px',
+                                    right: '8px',
+                                    height: '24px',
+                                    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                                    borderRadius: '4px',
+                                    fontSize: '11px'
+                                  }}
+                                >
+                                  <Play className="w-3 h-3" weight="fill" />
+                                  <span>Video</span>
+                                </div>
+                              )}
+                              
+                              {/* Status badge */}
+                              <div className="absolute bottom-2 left-2 right-2">
+                                <Badge className={getUrgencyColor(urgency)}>
+                                  {job.status.replace('_', ' ').toUpperCase()}
+                                </Badge>
+                              </div>
+                              
+                              {/* Text overlay */}
+                              <div className="absolute inset-x-0 bottom-0 p-4 pointer-events-none">
+                                <div className="grid grid-cols-1 gap-2">
+                                  <h3 className="text-lg font-bold text-white truncate drop-shadow-md">
+                                    {job.title}
+                                  </h3>
+                                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-white/90">
+                                    <div className="flex items-center gap-1">
+                                      <MapPin className="w-3 h-3" />
+                                      <span>{job.address.city}, {job.address.state}</span>
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                      <Users className="w-3 h-3" />
+                                      <span>{job.bids} bid{job.bids !== 1 ? 's' : ''}</span>
+                                    </div>
+                                    {unreadMessages > 0 && (
+                                      <div className="flex items-center gap-1">
+                                        <ChatCircle className="w-3 h-3" />
+                                        <span>{unreadMessages}</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="text-right pointer-events-auto">
+                                    <p className="text-[11px] text-white/80">Budget</p>
+                                    <p className="text-xl font-bold text-white drop-shadow-md">
+                                      ${job.estimatedCost.min.toLocaleString()} - ${job.estimatedCost.max.toLocaleString()}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            </>
+                          ) : (
+                            <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: 'var(--card)' }}>
+                              <div className="text-center p-4">
+                                <Badge className={getUrgencyColor(urgency)}>
+                                  {job.status.replace('_', ' ').toUpperCase()}
+                                </Badge>
+                                <h3 className="text-lg font-bold mt-4">{job.title}</h3>
+                                <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{job.description}</p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Job Info (below video) */}
+                        <div className="p-4">
+                          <div className="flex items-center justify-between gap-2 mb-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               {activeBids > 0 && (
                                 <Badge variant="outline" className="bg-accent/10">
                                   {activeBids} new bid{activeBids > 1 ? 's' : ''}
@@ -295,35 +404,17 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                                 </Badge>
                               )}
                             </div>
-                            
-                            <p className="text-muted-foreground mb-4 line-clamp-2">{job.description}</p>
-                            
-                            <div className="flex items-center gap-4 text-sm">
-                              <div className="flex items-center gap-1 text-muted-foreground">
-                                <MapPin className="w-4 h-4" />
-                                <span>{job.address.city}, {job.address.state}</span>
-                              </div>
-                              
-                              <div className="flex items-center gap-1 text-muted-foreground">
-                                <Users className="w-4 h-4" />
-                                <span>{job.bids} bid{job.bids !== 1 ? 's' : ''}</span>
-                              </div>
-                              
-                              <div className="flex items-center gap-1 text-muted-foreground">
-                                <ChatCircle className="w-4 h-4" />
-                                <span>{job.messages} message{job.messages !== 1 ? 's' : ''}</span>
-                              </div>
-                            </div>
                           </div>
                           
-                          <div className="text-right flex-shrink-0">
-                            <p className="text-sm text-muted-foreground mb-1">Budget</p>
-                            <p className="text-2xl font-bold text-accent font-mono">
-                              ${job.estimatedCost.min.toLocaleString()}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                              - ${job.estimatedCost.max.toLocaleString()}
-                            </p>
+                          <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                            <div className="flex items-center gap-1">
+                              <MapPin className="w-4 h-4" />
+                              <span>{job.address.city}, {job.address.state}</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Users className="w-4 h-4" />
+                              <span>{job.bids} bid{job.bids !== 1 ? 's' : ''}</span>
+                            </div>
                           </div>
                         </div>
                       </Card>

@@ -10,7 +10,10 @@ import {
   ArrowRight,
   MagnifyingGlass,
   Thermometer,
-  Bug
+  Bug,
+  Cube,
+  Buildings,
+  Toolbox
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 // Button import removed - no Button components used
@@ -25,7 +28,9 @@ const iconMap: Record<string, { icon: React.ComponentType<any>; color: string }>
   Wrench: { icon: Wrench, color: '#22c55e' },    // Green
   Lightning: { icon: Lightning, color: '#f59e0b' }, // Amber
   Tree: { icon: Tree, color: '#10b981' },        // Emerald
-  Hammer: { icon: Hammer, color: '#8b5cf6' },    // Purple
+  Cube: { icon: Cube, color: '#8b5cf6' },        // Purple (Concrete)
+  Buildings: { icon: Buildings, color: '#a855f7' }, // Purple (Structural)
+  Toolbox: { icon: Toolbox, color: '#6366f1' },   // Indigo (Handyman)
   Broom: { icon: Broom, color: '#06b6d4' },      // Cyan
   Thermometer: { icon: Thermometer, color: '#ef4444' }, // Red
   Bug: { icon: Bug, color: '#84cc16' },          // Lime
@@ -210,7 +215,7 @@ export function ServiceCategoriesShowcase({
                 onClick={() => onCategoryClick?.(category.id)}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.boxShadow = `0 4px 16px ${hexToRgba(iconColor, 25)}, 0 2px 8px rgba(0, 0, 0, 0.15)`;
-                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.transform = 'translateY(-0.5px)';
                   e.currentTarget.style.borderColor = hexToRgba(iconColor, 40);
                 }}
                 onMouseLeave={(e) => {

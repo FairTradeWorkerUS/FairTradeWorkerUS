@@ -36,6 +36,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { dataStore } from '@/lib/store';
 import { getStateStats } from '@/lib/territory-data';
 import type { Job, User } from '@/lib/types';
+import { SERVICE_CATEGORIES } from '@/types/service-categories';
 import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -191,7 +192,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   const [selectedState, setSelectedState] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
-  const [activeTab, setActiveTab] = useState<'all' | 'by-state' | 'urgent' | 'by-size'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'by-state' | 'urgent' | 'by-size' | 'by-service'>('all');
   const [selectedUrgency, setSelectedUrgency] = useState<'all' | 'emergency' | 'urgent' | 'normal'>('all');
   const [selectedSize, setSelectedSize] = useState<'all' | 'small' | 'medium' | 'large' | 'extra-large'>('all');
   const [isDark, setIsDark] = useState(false);
@@ -287,6 +288,21 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     'medium': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'medium'),
     'small': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'small'),
   };
+
+  // Group jobs by service category
+  const jobsByService: Record<string, Job[]> = {};
+  filteredJobs.forEach(job => {
+    const categoryId = job.categoryId || job.serviceCategory || 'other';
+    if (!jobsByService[categoryId]) {
+      jobsByService[categoryId] = [];
+    }
+    jobsByService[categoryId].push(job);
+  });
+
+  // Get categories with jobs
+  const categoriesWithJobs = SERVICE_CATEGORIES.filter(cat => 
+    jobsByService[cat.id] && jobsByService[cat.id].length > 0
+  );
 
   const urgentJobs = filteredJobs.filter(j => j.urgency === 'emergency' || j.urgency === 'urgent');
   const regularJobs = filteredJobs.filter(j => j.urgency === 'normal');
@@ -608,7 +624,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid w-full max-w-lg grid-cols-4 mb-6 mx-auto" style={{ backgroundColor: 'var(--card)' }}>
+        <TabsList className="grid w-full max-w-2xl grid-cols-5 mb-6 mx-auto" style={{ backgroundColor: 'var(--card)' }}>
           <TabsTrigger value="all" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <Briefcase className="w-4 h-4 mr-2" />
             All
@@ -616,6 +632,10 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
           <TabsTrigger value="by-state" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <MapTrifold className="w-4 h-4 mr-2" />
             By State
+          </TabsTrigger>
+          <TabsTrigger value="by-service" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
+            <Hammer className="w-4 h-4 mr-2" />
+            By Service
           </TabsTrigger>
           <TabsTrigger value="urgent" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <Lightning className="w-4 h-4 mr-2" />
@@ -732,6 +752,44 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               ))}
             </motion.div>
           )}
+        </TabsContent>
+
+        <TabsContent value="by-service" className="mt-0">
+          <div className="space-y-8">
+            {categoriesWithJobs.map(category => {
+              const categoryJobs = jobsByService[category.id] || [];
+              return categoryJobs.length > 0 && (
+                <div key={category.id}>
+                  <div className="flex items-center gap-3 mb-4">
+                    <Badge variant="outline" className="text-lg px-3 py-1" style={{ borderColor: 'var(--border)' }}>{category.title}</Badge>
+                    <span style={{ color: 'var(--muted-foreground)' }}>{categoryJobs.length} job{categoryJobs.length !== 1 ? 's' : ''}</span>
+                  </div>
+                  <motion.div 
+                    className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
+                    style={{ backgroundColor: 'transparent' }}
+                    initial="hidden"
+                    animate="visible"
+                    variants={{
+                      visible: {
+                        transition: {
+                          staggerChildren: 0.03
+                        }
+                      }
+                    }}
+                  >
+                    {categoryJobs.map((job, index) => (
+                      <VideoJobThumbnail
+                        key={job.id}
+                        job={job}
+                        onClick={() => setSelectedJob(job)}
+                        index={index}
+                      />
+                    ))}
+                  </motion.div>
+                </div>
+              );
+            })}
+          </div>
         </TabsContent>
 
         <TabsContent value="by-size" className="mt-0">

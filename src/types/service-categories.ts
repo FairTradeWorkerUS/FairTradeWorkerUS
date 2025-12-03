@@ -26,7 +26,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
     id: 'concrete',
     title: 'Concrete',
-    icon: 'Hammer',
+    icon: 'Cube',
     description: 'Concrete work and masonry services',
     subcategories: [
       {
@@ -347,7 +347,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
     id: 'structural',
     title: 'Structural',
-    icon: 'Hammer',
+    icon: 'Buildings',
     description: 'Major structural work and renovations',
     subcategories: [
       {
@@ -391,7 +391,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
     id: 'handyman',
     title: 'Handyman',
-    icon: 'Hammer',
+    icon: 'Toolbox',
     description: 'General handyman services and repairs',
     subcategories: [
       {

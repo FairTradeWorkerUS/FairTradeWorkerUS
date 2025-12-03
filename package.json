@@ -19,7 +19,8 @@
         "preview": "vite preview",
         "deploy:gh-pages": "npm run build && gh-pages -d dist",
         "setup": "bash scripts/setup.sh",
-        "split-geojson": "node scripts/split-geojson-by-state.js"
+        "split-geojson": "node scripts/split-geojson-by-state.js",
+        "count-loc": "node scripts/count-loc.js"
     },
     "dependencies": {
         "@fontsource/nunito-sans": "^5.2.7",

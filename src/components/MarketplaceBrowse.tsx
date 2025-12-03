@@ -17,7 +17,10 @@ import {
   Thermometer,
   Tree,
   Broom,
-  Bug
+  Bug,
+  Cube,
+  Buildings,
+  Toolbox
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -37,15 +40,15 @@ export function MarketplaceBrowse({ featured = false }: MarketplaceBrowseProps) 
 
   const categories = [
     { id: 'all', label: 'All Services', icon: Sparkle },
-    { id: 'Concrete', label: 'Concrete', icon: Hammer },
+    { id: 'Concrete', label: 'Concrete', icon: Cube },
     { id: 'Interior & Finish', label: 'Interior & Finish', icon: PaintRoller },
     { id: 'Plumbing', label: 'Plumbing', icon: Wrench },
     { id: 'Electrical', label: 'Electrical', icon: Lightning },
     { id: 'HVAC', label: 'HVAC', icon: Thermometer },
     { id: 'Exterior & Lifestyle', label: 'Exterior & Lifestyle', icon: Tree },
-    { id: 'Structural', label: 'Structural', icon: Hammer },
+    { id: 'Structural', label: 'Structural', icon: Buildings },
     { id: 'Cleaning', label: 'Cleaning', icon: Broom },
-    { id: 'Handyman', label: 'Handyman', icon: Hammer },
+    { id: 'Handyman', label: 'Handyman', icon: Toolbox },
     { id: 'Pests', label: 'Pests', icon: Bug },
   ];
 
