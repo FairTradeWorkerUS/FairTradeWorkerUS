@@ -22,6 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { dataStore } from '@/lib/store';
 import type { Job, User } from '@/lib/types';
 import { getFirst300ClaimedZips } from '@/lib/first300';
+import { getTotalTerritoryCount } from '@/lib/territory-data';
 
 type DemoScale = 'actual' | '100' | '1k' | '10k' | '50k' | '100k' | '250k' | '500k' | '1m';
 
@@ -93,8 +94,12 @@ export function AdminRevenueDashboard() {
       setSubcontractors(subcontractorUsers);
 
       // Load claimed territories
+      // For demo: Show all territories sold in year 1
       const claims = await getFirst300ClaimedZips();
-      const totalClaimed = claims.length;
+      // Get total territory count - assume all sold in year 1 for projections
+      const totalTerritoryCount = getTotalTerritoryCount();
+      // Use actual claimed or total count for year 1 projection
+      const totalClaimed = demoScale === 'actual' ? claims.length : totalTerritoryCount;
       setClaimedTerritories(totalClaimed);
 
       // Calculate multiplier for demo scale based on current user count
@@ -165,8 +170,12 @@ export function AdminRevenueDashboard() {
           }, 0) * multiplier);
 
       // Territory revenue: $20/month per territory after first 300
+      // For year 1 projection: Assume all territories sold
       const first300Count = 300;
-      const paidTerritories = Math.max(0, totalClaimed - first300Count);
+      const totalTerritoryCount = getTotalTerritoryCount();
+      // Use total territory count for year 1 (all sold), or actual claimed
+      const year1Territories = demoScale === 'actual' ? totalClaimed : totalTerritoryCount;
+      const paidTerritories = Math.max(0, year1Territories - first300Count);
       const territoryRevenue = paidTerritories * 20 * multiplier; // $20/month per paid territory
 
       // Partner earnings: Revenue FROM partners (commissions, referral fees) - NOT money owed
@@ -352,6 +361,26 @@ export function AdminRevenueDashboard() {
             <p className="text-xs text-muted-foreground mt-2">
               {demoScale === 'actual' ? contractors.length : Math.round(contractors.length * scaleMultipliers[demoScale]).toLocaleString()} contractors
             </p>
+            {/* Projections */}
+            {demoScale === 'actual' && (
+              <div className="mt-4 pt-4 border-t">
+                <p className="text-xs font-semibold mb-2 text-muted-foreground">Projected at Scale</p>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <p className="text-muted-foreground">100k users:</p>
+                    <p className="font-semibold">
+                      {formatCurrency((revenueData.owedToContractors / (contractors.length || 1)) * 100000)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">1M users:</p>
+                    <p className="font-semibold">
+                      {formatCurrency((revenueData.owedToContractors / (contractors.length || 1)) * 1000000)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -372,6 +401,26 @@ export function AdminRevenueDashboard() {
             <p className="text-xs text-muted-foreground mt-2">
               {demoScale === 'actual' ? subcontractors.length : Math.round(subcontractors.length * scaleMultipliers[demoScale]).toLocaleString()} subcontractors
             </p>
+            {/* Projections */}
+            {demoScale === 'actual' && (
+              <div className="mt-4 pt-4 border-t">
+                <p className="text-xs font-semibold mb-2 text-muted-foreground">Projected at Scale</p>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <p className="text-muted-foreground">100k users:</p>
+                    <p className="font-semibold">
+                      {formatCurrency((revenueData.owedToSubcontractors / (subcontractors.length || 1)) * 100000)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">1M users:</p>
+                    <p className="font-semibold">
+                      {formatCurrency((revenueData.owedToSubcontractors / (subcontractors.length || 1)) * 1000000)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -441,6 +490,7 @@ export function AdminRevenueDashboard() {
               <p className="text-sm text-muted-foreground">Current Status</p>
               <p className="text-xs text-muted-foreground">
                 Total claimed: {demoScale === 'actual' ? claimedTerritories : Math.round(claimedTerritories * scaleMultipliers[demoScale]).toLocaleString()}
+                {demoScale !== 'actual' && ' (Year 1: All Sold)'}
               </p>
               <p className="text-xs text-muted-foreground">
                 Paid territories: {demoScale === 'actual' ? Math.max(0, claimedTerritories - 300) : Math.round(Math.max(0, claimedTerritories - 300) * scaleMultipliers[demoScale]).toLocaleString()}

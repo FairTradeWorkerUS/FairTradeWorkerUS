@@ -97,7 +97,10 @@ import { First300Page } from '@/pages/First300Page';
 import { ServiceCategoriesShowcase } from '@/components/ServiceCategoriesShowcase';
 import { ServiceCategoryMegaMenu } from '@/components/ServiceCategoryMegaMenu';
 import { ScrollAnimatedSection } from '@/components/ScrollAnimatedSection';
+import { JobDetailsScreen } from '@/components/JobDetailsScreen';
+import { BidScreen } from '@/components/BidScreen';
 import type { ServiceSelection } from '@/types/service-categories';
+import type { Job } from '@/lib/types';
 import { dataStore } from '@/lib/store';
 import { initializeDemoData } from '@/lib/demo-data';
 import { toast } from 'sonner';
@@ -141,6 +144,8 @@ function App() {
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [paymentJobData, setPaymentJobData] = useState<{ title: string; amount: number } | null>(null);
   const [loginModalMode, setLoginModalMode] = useState<'login' | 'signup'>('login');
+  const [selectedJob, setSelectedJob] = useState<Job | null>(null);
+  const [showBidScreen, setShowBidScreen] = useState(false);
   const [pendingServiceSelection, setPendingServiceSelection] = useState<ServiceSelection | null>(null);
 
   const mockReferrals: Referral[] = [
@@ -2418,7 +2423,7 @@ function App() {
                       user={currentUser || undefined}
                       onPostJob={handleCreateJob}
                       onJobSelect={(job) => {
-                        toast.success(`Selected job: ${job.title}`);
+                        setSelectedJob(job);
                       }}
                       initialSearchTerm={jobsSearchQuery}
                     />
@@ -2659,6 +2664,36 @@ function App() {
       
       {/* Add padding to main content on mobile to account for bottom nav */}
       {isMobile && <div style={{ height: '60px' }} />}
+
+      {/* Job Details Screen */}
+      {selectedJob && currentUser && !showBidScreen && (
+        <JobDetailsScreen
+          job={selectedJob}
+          user={currentUser}
+          onClose={() => setSelectedJob(null)}
+          onBidClick={() => setShowBidScreen(true)}
+          onJobUpdated={() => {
+            // Reload jobs if needed
+            setSelectedJob(null);
+          }}
+        />
+      )}
+
+      {/* Bid Screen */}
+      {selectedJob && currentUser && showBidScreen && (
+        <BidScreen
+          job={selectedJob}
+          user={currentUser}
+          onClose={() => setShowBidScreen(false)}
+          onBidSubmitted={() => {
+            setShowBidScreen(false);
+            // Refresh job data
+            const updatedJob = { ...selectedJob };
+            setSelectedJob(updatedJob);
+            toast.success('Bid submitted successfully!');
+          }}
+        />
+      )}
     </div>
   );
 }
