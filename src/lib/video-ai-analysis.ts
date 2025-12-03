@@ -7,9 +7,13 @@
 const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY || '';
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
 
-// Hugging Face API for MiniCPM-V-2 vision analysis (FREE)
+// Groq API for LLaVA vision analysis (FREE - RECOMMENDED)
+// Alternative: Hugging Face MiniCPM-V-2 (if you prefer)
 const HF_TOKEN = import.meta.env.VITE_HUGGINGFACE_TOKEN || '';
 const HF_API_URL = 'https://api-inference.huggingface.co/models/openbmb/MiniCPM-V-2';
+
+// Groq LLaVA (better than Hugging Face - same API key as Whisper)
+const GROQ_LLAVA_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 /**
  * Extract audio from video file using Web Audio API
@@ -206,25 +210,78 @@ function imageDataToBase64(imageData: ImageData): string {
 }
 
 /**
- * Analyze frame using MiniCPM-V-2 (FREE via Hugging Face)
+ * Analyze frame using Groq LLaVA (FREE - RECOMMENDED)
+ * Falls back to Hugging Face MiniCPM-V-2 if Groq fails
  */
 export async function analyzeFrame(
   frameBuffer: ImageData,
   category: string
 ): Promise<string> {
+  const base64Frame = imageDataToBase64(frameBuffer);
+  
+  const prompt = `You are an expert construction estimator with 20+ years of experience analyzing ${category} job sites. 
+
+Analyze this image and provide a detailed assessment:
+1. **Visible Issues**: What damage, wear, or work is needed? Be specific.
+2. **Dimensions**: Estimate size/area if visible (e.g., "approximately 200 sq ft roof area")
+3. **Materials**: What materials are visible? (e.g., "asphalt shingles, plywood decking")
+4. **Urgency**: Rate as emergency/urgent/normal based on visible condition
+5. **Complexity**: Assess as simple/moderate/complex based on scope
+6. **Recommendations**: What should be done first?
+
+Format your response clearly with bullet points. Be professional and specific.`;
+
+  // Try Groq LLaVA first (RECOMMENDED - FREE & FAST)
+  if (GROQ_API_KEY) {
+    try {
+      const response = await fetch(GROQ_LLAVA_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${GROQ_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'llava-7b-8192', // Groq's LLaVA model
+          messages: [
+            {
+              role: 'user',
+              content: [
+                {
+                  type: 'text',
+                  text: prompt,
+                },
+                {
+                  type: 'image_url',
+                  image_url: {
+                    url: `data:image/jpeg;base64,${base64Frame}`,
+                  },
+                },
+              ],
+            },
+          ],
+          max_tokens: 500,
+          temperature: 0.3, // Lower = more consistent
+        }),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        const analysis = result.choices[0]?.message?.content;
+        if (analysis) {
+          return analysis;
+        }
+      }
+    } catch (error) {
+      console.warn('Groq LLaVA failed, trying Hugging Face fallback:', error);
+    }
+  }
+
+  // Fallback to Hugging Face MiniCPM-V-2
   if (!HF_TOKEN) {
-    throw new Error('HUGGINGFACE_TOKEN not configured. Set VITE_HUGGINGFACE_TOKEN in your .env file.');
+    throw new Error('No AI model configured. Set VITE_GROQ_API_KEY (recommended) or VITE_HUGGINGFACE_TOKEN in your .env file.');
   }
 
   try {
-    const base64Frame = imageDataToBase64(frameBuffer);
-    
-    const prompt = `Analyze this ${category} job site image. Describe:
-1. Visible damage or work needed
-2. Estimated dimensions/quantities
-3. Materials you can identify
-Be concise and specific.`;
-
     const response = await fetch(HF_API_URL, {
       method: 'POST',
       headers: {
