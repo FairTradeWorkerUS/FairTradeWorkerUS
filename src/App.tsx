@@ -2613,10 +2613,13 @@ function App() {
                 <AnalyticsDashboard analytics={mockAnalytics} />
               </TabsContent>
 
-              <TabsContent value="api-docs">
-                <APIDocumentationScreen />
-              </TabsContent>
-            </Tabs>
+    <TabsContent value="api-docs">
+      <APIDocumentationScreen />
+    </TabsContent>
+    <TabsContent value="approvals">
+      <ApprovalDashboard />
+    </TabsContent>
+  </Tabs>
           </div>
         </motion.div>
       )}
