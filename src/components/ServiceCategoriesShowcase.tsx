@@ -159,11 +159,11 @@ export function ServiceCategoriesShowcase({
         </div>
       </motion.div>
 
-      {/* All 10 category cards in compact grid */}
+      {/* All 10 category cards in clean grid */}
       {/* Mobile: 2 columns, Tablet: 3 columns, Desktop: 5 columns */}
       <div 
         ref={categoryCardsRef as React.RefObject<HTMLDivElement>}
-        className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-5 gap-2 md:gap-3 animate-on-scroll ${categoryCardsVisible ? 'visible' : ''}`}
+        className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-5 gap-3 md:gap-4 animate-on-scroll ${categoryCardsVisible ? 'visible' : ''}`}
       >
         {SERVICE_CATEGORIES.map((category, index) => {
           const iconConfig = iconMap[category.icon] || { icon: House, color: '#3b82f6' };
@@ -184,70 +184,42 @@ export function ServiceCategoriesShowcase({
               whileTap={{ scale: 0.98 }}
             >
               <Card 
-                className="border cursor-pointer text-center transition-all duration-300 p-2 md:p-3 hover:shadow-md"
+                className="border cursor-pointer text-center transition-all duration-300 p-3 md:p-4 hover:shadow-lg"
                 style={{
-                  border: 'none',
-                  borderRadius: '8px',
-                  boxShadow: '0 1px 2px rgba(0, 0, 0, 0.1)',
-                  backgroundColor: isDark ? '#000000' : '#FFFFFF',
+                  border: `2px solid ${iconColor}20`,
+                  borderRadius: '10px',
+                  boxShadow: `0 2px 8px ${iconColor}15, 0 1px 3px rgba(0, 0, 0, 0.1)`,
+                  backgroundColor: isDark ? '#0a0a0a' : '#FFFFFF',
                 }}
                 onClick={() => onCategoryClick?.(category.id)}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.12)';
+                  e.currentTarget.style.boxShadow = `0 4px 16px ${iconColor}25, 0 2px 8px rgba(0, 0, 0, 0.15)`;
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                  e.currentTarget.style.borderColor = `${iconColor}40`;
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.boxShadow = '0 1px 2px rgba(0, 0, 0, 0.1)';
+                  e.currentTarget.style.boxShadow = `0 2px 8px ${iconColor}15, 0 1px 3px rgba(0, 0, 0, 0.1)`;
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.borderColor = `${iconColor}20`;
                 }}
               >
-                <div className="flex flex-col items-center gap-1.5 h-full">
-                  <div className="flex items-center justify-center rounded-lg w-8 h-8 md:w-10 md:h-10">
+                <div className="flex flex-col items-center gap-2 h-full">
+                  <div 
+                    className="flex items-center justify-center rounded-xl w-10 h-10 md:w-12 md:h-12 transition-transform duration-200"
+                    style={{ backgroundColor: `${iconColor}15` }}
+                  >
                     <Icon 
-                      className="transition-transform duration-200 w-4 h-4 md:w-5 md:h-5" 
+                      className="transition-transform duration-200 w-5 h-5 md:w-6 md:h-6" 
                       weight="fill"
                       style={{ color: iconColor }}
                     />
                   </div>
-                  <div className="flex-1 flex flex-col justify-between w-full min-h-0">
-                    <div className="flex-1 min-h-0">
-                      <h3 
-                        className="font-bold line-clamp-2 text-[11px] md:text-xs mb-0.5"
-                        style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-                      >
-                        {category.title}
-                      </h3>
-                      {/* Show only first 3 subcategories in compact view */}
-                      <div className="mt-1 space-y-0.5 max-h-[60px] overflow-y-auto">
-                        {category.subcategories.slice(0, 3).map((subcat, idx) => (
-                          <div key={subcat.id} className="flex items-center gap-1">
-                            <div className="w-0.5 h-0.5 rounded-full bg-current opacity-60 flex-shrink-0" style={{ color: iconColor }} />
-                            <span 
-                              className="text-[9px] md:text-[10px] line-clamp-1"
-                              style={{ color: isDark ? '#9CA3AF' : '#6B7280' }}
-                            >
-                              {subcat.title}
-                            </span>
-                          </div>
-                        ))}
-                        {category.subcategories.length > 3 && (
-                          <span 
-                            className="text-[9px] md:text-[10px] font-medium"
-                            style={{ color: isDark ? '#9CA3AF' : '#6B7280' }}
-                          >
-                            +{category.subcategories.length - 3} more
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    {/* Footer line with subcategory count */}
-                    <div className="mt-1 pt-1 border-t" style={{ borderColor: isDark ? '#1F2937' : '#E5E7EB' }}>
-                      <p 
-                        className="text-[9px] md:text-[10px]"
-                        style={{ color: isDark ? '#9CA3AF' : '#6B7280' }}
-                      >
-                        {category.subcategories.length} subcategories
-                      </p>
-                    </div>
-                  </div>
+                  <h3 
+                    className="font-bold text-sm md:text-base leading-tight"
+                    style={{ color: isDark ? '#FFFFFF' : '#000000' }}
+                  >
+                    {category.title}
+                  </h3>
                 </div>
               </Card>
             </motion.div>
