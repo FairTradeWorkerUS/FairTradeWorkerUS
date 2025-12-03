@@ -43,9 +43,27 @@ USING (bucket_id = 'job-videos');
 Ensure these are set in your `.env` file:
 
 ```bash
+# Required for video upload
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
+
+# Optional: AI Analysis (FREE)
+VITE_GROQ_API_KEY=your_groq_api_key  # Get free key: https://console.groq.com
+VITE_HUGGINGFACE_TOKEN=your_hf_token  # Get free token: https://huggingface.co/settings/tokens
 ```
+
+**Getting FREE API Keys:**
+
+1. **Groq API** (for Whisper transcription):
+   - Go to https://console.groq.com
+   - Sign up (free tier available)
+   - Create API key
+   - Copy to `VITE_GROQ_API_KEY`
+
+2. **Hugging Face** (for MiniCPM-V-2 vision):
+   - Go to https://huggingface.co/settings/tokens
+   - Create new token (read access)
+   - Copy to `VITE_HUGGINGFACE_TOKEN`
 
 ### 4. Component Usage
 
@@ -55,7 +73,23 @@ The `VideoUploaderSupabase` component is already integrated into `UnifiedJobPost
 - Validates file size (max 200MB)
 - Extracts and uploads thumbnail automatically
 - Uploads video to Supabase Storage
-- Returns public URL for use in job creation
+- **Optional AI Analysis** (if enabled):
+  - Audio transcription with Groq Whisper (FREE)
+  - Frame analysis with MiniCPM-V-2 (FREE)
+  - Smart duplicate frame detection (saves 50-70% API calls)
+- Returns public URL and AI analysis for use in job creation
+
+**Enable AI Analysis:**
+
+```tsx
+<VideoUploaderSupabase
+  enableAIAnalysis={true}  // Enable AI analysis
+  category="plumbing"
+  onComplete={(videoUrl, thumbnailUrl, aiAnalysis) => {
+    // aiAnalysis contains: transcription, frameAnalyses, summary
+  }}
+/>
+```
 
 ### 5. Optional: Edge Function for Processing
 

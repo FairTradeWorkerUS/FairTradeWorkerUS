@@ -6,6 +6,8 @@ import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { createClient } from '@supabase/supabase-js';
+import { toast } from 'sonner';
+import type { VideoAnalysisResult } from '@/lib/video-ai-analysis';
 
 // Initialize Supabase client
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
@@ -14,15 +16,15 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 const supabase = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
-import { toast } from 'sonner';
 
 interface VideoUploaderSupabaseProps {
   category?: string;
-  onComplete?: (videoUrl: string, thumbnailUrl?: string) => void;
+  onComplete?: (videoUrl: string, thumbnailUrl?: string, aiAnalysis?: VideoAnalysisResult | null) => void;
   onError?: (error: string) => void;
   maxSizeMB?: number;
   minDurationSeconds?: number;
   maxDurationSeconds?: number;
+  enableAIAnalysis?: boolean; // Optional AI analysis
 }
 
 // Default: 3 minutes (180 seconds), 200MB max file size
@@ -37,9 +39,13 @@ export function VideoUploaderSupabase({
   maxSizeMB = DEFAULT_MAX_SIZE_MB,
   minDurationSeconds = DEFAULT_MIN_DURATION_SECONDS,
   maxDurationSeconds = DEFAULT_MAX_DURATION_SECONDS,
+  enableAIAnalysis = false,
 }: VideoUploaderSupabaseProps) {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisProgress, setAnalysisProgress] = useState(0);
+  const [analysisStep, setAnalysisStep] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoPreview, setVideoPreview] = useState<string>('');
@@ -240,24 +246,37 @@ export function VideoUploaderSupabase({
 
       setUploadProgress(100);
 
-      // Optional: Trigger Edge Function for processing
-      // Uncomment if you have a process-video Edge Function
-      /*
-      if (supabase) {
-        const { data: result, error: fnError } = await supabase.functions
-          .invoke('process-video', {
-            body: { videoPath: data.path, category },
-          });
-
-        if (fnError) {
-          console.warn('Edge function error:', fnError);
+      // Optional: AI Analysis
+      let aiAnalysis: VideoAnalysisResult | null = null;
+      if (enableAIAnalysis && videoFile) {
+        try {
+          setAnalyzing(true);
+          setAnalysisStep('Starting AI analysis...');
+          
+          const { analyzeVideoWithAI } = await import('@/lib/video-ai-analysis');
+          aiAnalysis = await analyzeVideoWithAI(
+            videoFile,
+            category || 'construction',
+            (step, progress) => {
+              setAnalysisStep(step);
+              setAnalysisProgress(progress);
+            }
+          );
+          
+          toast.success('AI analysis complete!');
+        } catch (analysisError: any) {
+          console.warn('AI analysis failed:', analysisError);
+          toast.warning('Video uploaded, but AI analysis failed: ' + (analysisError.message || 'Unknown error'));
           // Continue anyway - video is uploaded
+        } finally {
+          setAnalyzing(false);
+          setAnalysisProgress(0);
+          setAnalysisStep('');
         }
       }
-      */
 
       toast.success('Video uploaded successfully!');
-      onComplete?.(publicUrl, thumbnailUrl);
+      onComplete?.(publicUrl, thumbnailUrl, aiAnalysis);
 
       // Clean up preview URL
       if (videoPreview) {
@@ -394,13 +413,13 @@ export function VideoUploaderSupabase({
               </div>
             </div>
 
-            {uploading && (
+            {(uploading || analyzing) && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span>Uploading...</span>
-                  <span>{uploadProgress}%</span>
+                  <span>{analyzing ? analysisStep || 'Analyzing video...' : 'Uploading...'}</span>
+                  <span>{analyzing ? analysisProgress : uploadProgress}%</span>
                 </div>
-                <Progress value={uploadProgress} />
+                <Progress value={analyzing ? analysisProgress : uploadProgress} />
               </div>
             )}
 
@@ -411,14 +430,15 @@ export function VideoUploaderSupabase({
               </Alert>
             )}
 
-            {!uploading && videoDuration && videoDuration >= minDurationSeconds && videoDuration <= maxDurationSeconds && (
+            {!uploading && !analyzing && videoDuration && videoDuration >= minDurationSeconds && videoDuration <= maxDurationSeconds && (
               <Button
                 onClick={handleUpload}
                 className="w-full"
                 size="lg"
+                disabled={uploading || analyzing}
               >
                 <Upload className="w-4 h-4 mr-2" />
-                Upload to Supabase
+                Upload to Supabase{enableAIAnalysis ? ' + AI Analysis' : ''}
               </Button>
             )}
           </div>

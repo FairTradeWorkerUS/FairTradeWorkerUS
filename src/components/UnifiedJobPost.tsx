@@ -478,13 +478,20 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
             <TabsContent value="video" className="mt-0">
                 <VideoUploaderSupabase
                   category={serviceSelections[0]?.categoryId}
-                  onComplete={(uploadedVideoUrl, uploadedThumbnailUrl) => {
+                  enableAIAnalysis={true}
+                  onComplete={(uploadedVideoUrl, uploadedThumbnailUrl, aiAnalysis) => {
                     setVideoUrl(uploadedVideoUrl);
                     setVideoPreview(uploadedVideoUrl);
                     if (uploadedThumbnailUrl) {
                       setThumbnailUrl(uploadedThumbnailUrl);
                     }
-                    toast.success('Video uploaded and ready for job posting');
+                    if (aiAnalysis) {
+                      console.log('AI Analysis:', aiAnalysis);
+                      // AI analysis can be used to enhance job description
+                      toast.success('Video uploaded with AI analysis complete!');
+                    } else {
+                      toast.success('Video uploaded and ready for job posting');
+                    }
                   }}
                   onError={(error) => {
                     toast.error(error);
