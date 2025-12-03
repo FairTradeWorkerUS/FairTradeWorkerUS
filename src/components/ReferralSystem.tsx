@@ -217,7 +217,7 @@ export function ReferralSystem({ userId, referrals, activeView = 'program' }: Re
                   />
                   <label htmlFor="pizza-consent" className="text-sm">
                     <strong>Pizza Delivery Consent:</strong> By adding a delivery address, you consent to receive pizza rewards. 
-                    (Unofficial API via Pizzaboy wrapper; delivery subject to Domino's availability and not guaranteed 100%.)
+                    (Via DoorDash API - any pizza place, ~$15 value; delivery subject to DoorDash availability.)
                   </label>
                 </div>
               </div>

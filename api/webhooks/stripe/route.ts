@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
                   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
                   if (supabaseUrl && supabaseServiceKey) {
-                    await fetch(`${supabaseUrl}/functions/v1/send-dominos-reward`, {
+                    await fetch(`${supabaseUrl}/functions/v1/trigger-weird-pizza`, {
                       method: 'POST',
                       headers: {
                         'Content-Type': 'application/json',
@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
                         reward_amount: rewardAmount,
                       }),
                     }).catch((err) => {
-                      console.error('Failed to trigger Domino\'s reward:', err);
+                      console.error('Failed to trigger DoorDash pizza reward:', err);
                     });
                   }
                 }
@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
                   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
                   if (supabaseUrl && supabaseServiceKey) {
-                    await fetch(`${supabaseUrl}/functions/v1/send-dominos-reward`, {
+                    await fetch(`${supabaseUrl}/functions/v1/trigger-weird-pizza`, {
                       method: 'POST',
                       headers: {
                         'Content-Type': 'application/json',
@@ -177,7 +177,7 @@ export async function POST(request: NextRequest) {
                         reward_amount: rewardAmount,
                       }),
                     }).catch((err) => {
-                      console.error('Failed to trigger Domino\'s reward:', err);
+                      console.error('Failed to trigger DoorDash pizza reward:', err);
                     });
                   }
                 }
