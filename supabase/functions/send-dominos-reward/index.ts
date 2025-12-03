@@ -142,66 +142,88 @@ serve(async (req) => {
         .eq("id", referrer_id);
     }
 
-    // 5. Order Domino's Pizza
-    // Note: Domino's API integration requires store ID, address validation, etc.
-    // For now, we'll create the order record and mark as "to be ordered"
-    // In production, you'd integrate with Domino's API or use a delivery service API
-
-    const specialInstructions = "Write on the box lid: www.fairtradeworker.com – zero platform fees, pros keep 100%";
-
-    const pizzaOrder = {
-      referral_id,
-      amount: pizzaCost,
-      delivery_address: referrer.address || {
-        street: "Address needed",
-        city: "City needed",
-        state: "State needed",
-        zip: "Zip needed",
-      },
-      special_instructions: specialInstructions,
-      status: "pending",
-      created_at: new Date().toISOString(),
-    };
-
-    // Insert pizza order record
-    const { data: order, error: orderError } = await supabase
-      .from("dominos_orders")
-      .insert(pizzaOrder)
-      .select()
-      .single();
-
-    if (orderError) {
-      console.error("Error creating pizza order:", orderError);
-      throw orderError;
-    }
-
-    // 6. Order pizza via API (simplified - would use actual Domino's API)
-    let orderId: string | null = null;
-    let orderStatus = "pending";
-
-    try {
-      // TODO: Integrate with Domino's API
-      // For now, simulate ordering
-      // const dominosResponse = await fetch(`${DOMINOS_API_URL}/order`, {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   body: JSON.stringify({
-      //     StoreID: DOMINOS_STORE_ID,
-      //     Address: referrer.address,
-      //     Amounts: { Order: pizzaCost },
-      //     Products: [{ Code: "14SCREEN", Qty: 1 }], // Large pizza
-      //     SpecialInstructions: specialInstructions,
-      //   }),
-      // });
+    // 5. Order Domino's Pizza via Pizzaboy PHP Service
+    const pizzaboyServiceUrl = Deno.env.get("PIZZABOY_SERVICE_URL") || "https://pizzaboy.fairtradeworker.com";
+    
+    // Get referrer address - prompt if missing
+    let deliveryAddress = referrer.address;
+    
+    if (!deliveryAddress || !deliveryAddress.street || !deliveryAddress.postal_code) {
+      // Address missing - log for manual handling
+      console.warn(`⚠️ Referrer ${referrer_id} missing delivery address`);
       
-      // Simulated order ID for now
-      orderId = `DOMINOS_${Date.now()}`;
-      orderStatus = "ordered";
+      // Use fallback: send e-gift card instead
+      await supabase.from("notifications").insert({
+        user_id: referrer_id,
+        type: "referral_reward",
+        title: "🎉 Referral Reward - Address Needed",
+        message: "Your referral reward is ready! Please add your delivery address in settings to receive your pizza reward.",
+        data: {
+          referral_id,
+          reward_type,
+          reward_amount,
+          needs_address: true,
+        },
+      });
       
-      console.log(`✅ Pizza order created: ${orderId}`);
-    } catch (error) {
-      console.error("Error ordering pizza:", error);
-      // Continue anyway - will retry later
+      // Still process cash reward, but skip pizza for now
+      orderId = null;
+    } else {
+      // Call Pizzaboy PHP service
+      try {
+        const pizzaboyResponse = await fetch(`${pizzaboyServiceUrl}/order`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${Deno.env.get("PIZZABOY_API_KEY") || ""}`,
+          },
+          body: JSON.stringify({
+            referral_id,
+            referrer_email: referrer.email,
+            referrer_name: referrer.name,
+            referrer_address: {
+              street: deliveryAddress.street,
+              city: deliveryAddress.city || "",
+              state: deliveryAddress.state || "",
+              postal_code: deliveryAddress.postal_code || deliveryAddress.zip,
+            },
+            reward_type,
+          }),
+        });
+
+        const pizzaboyResult = await pizzaboyResponse.json();
+
+        if (pizzaboyResult.success && pizzaboyResult.order_id) {
+          orderId = pizzaboyResult.order_id;
+          orderStatus = "ordered";
+          console.log(`✅ Pizza order created via Pizzaboy: ${orderId}`);
+        } else if (pizzaboyResult.fallback) {
+          // API failed, using gift card fallback
+          console.log(`⚠️ Pizzaboy API failed, using gift card fallback`);
+          orderId = null;
+          orderStatus = "fallback_gift_card";
+          
+          // Send e-gift card notification
+          await supabase.from("notifications").insert({
+            user_id: referrer_id,
+            type: "referral_reward",
+            title: "🎉 Referral Reward - E-Gift Card",
+            message: "Your pizza order couldn't be placed. We're sending you a Domino's e-gift card via email instead!",
+            data: {
+              referral_id,
+              reward_type,
+              fallback: true,
+            },
+          });
+        } else {
+          throw new Error(pizzaboyResult.error || "Pizzaboy order failed");
+        }
+      } catch (error) {
+        console.error("Error calling Pizzaboy service:", error);
+        // Fallback to e-gift card
+        orderId = null;
+        orderStatus = "fallback_gift_card";
+      }
     }
 
     // 7. Update referral record
@@ -229,19 +251,22 @@ serve(async (req) => {
     }
 
     // 8. Send notification to referrer
+    const notificationMessage = reward_type === 'contractor'
+      ? `Your referral crushed it. $100 hitting your Stripe + large pepperoni en route.${orderId ? ` Track order: https://www.dominos.com/en/pages/tracker/#/track/order/${orderId}` : ''}`
+      : `Friend fixed their sink? $50 credit loaded + medium pie incoming. Box has our shoutout.${orderId ? ` Track order: https://www.dominos.com/en/pages/tracker/#/track/order/${orderId}` : ''}`;
+    
     await supabase.from("notifications").insert({
       user_id: referrer_id,
       type: "referral_reward",
       title: "🎉 Referral Reward + Pizza!",
-      message: reward_type === 'contractor' 
-        ? "Your boy/girl just finished their first job. You're getting $100 + a hot Domino's delivered with our URL sharpied on the box like a degenerate. Sit tight."
-        : "Your referral just completed their first job! You got $50 account credit + a hot Domino's pizza coming your way!",
+      message: notificationMessage,
       data: {
         referral_id,
         reward_type,
         reward_amount,
         pizza_order_id: orderId,
         job_id,
+        tracking_url: orderId ? `https://www.dominos.com/en/pages/tracker/#/track/order/${orderId}` : null,
       },
     });
 

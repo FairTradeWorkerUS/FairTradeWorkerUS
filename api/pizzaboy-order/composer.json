@@ -1,0 +1,20 @@
+{
+  "name": "fairtradeworker/pizzaboy-service",
+  "description": "Pizzaboy integration service for Domino's referral rewards",
+  "type": "project",
+  "require": {
+    "php": ">=8.0",
+    "wndrfl/pizzaboy": "^1.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "FairTradeWorker\\": "src/"
+    }
+  },
+  "config": {
+    "platform": {
+      "php": "8.0"
+    }
+  }
+}
+

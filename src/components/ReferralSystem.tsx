@@ -179,6 +179,24 @@ export function ReferralSystem({ userId, referrals, activeView = 'program' }: Re
                 </Button>
               </div>
             </div>
+
+            <Separator />
+
+            <div className="bg-warning/10 border border-warning/20 rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  id="pizza-consent"
+                  className="mt-1"
+                  defaultChecked
+                />
+                <label htmlFor="pizza-consent" className="text-sm">
+                  <strong>Pizza Delivery Consent:</strong> Cool if we order pizza to your address when your referral completes their first job? 
+                  (Unofficial API via Pizzaboy wrapper; delivery subject to Domino's availability and not guaranteed 100%. 
+                  We'll only use your address for pizza delivery rewards.)
+                </label>
+              </div>
+            </div>
           </div>
         </Card>
       </motion.div>
@@ -236,9 +254,27 @@ export function ReferralSystem({ userId, referrals, activeView = 'program' }: Re
                               </div>
                             )}
                             {referral.status === 'completed' && !referral.pizzaSent && (
-                              <p className="text-xs text-warning mt-1">
-                                🍕 Your boy/girl just finished their first job. You're getting ${referral.rewardType === 'contractor' ? '100' : '50'} + a hot Domino's delivered with our URL sharpied on the box like a degenerate. Sit tight.
-                              </p>
+                              <div className="text-xs mt-2 space-y-1">
+                                {referral.rewardType === 'contractor' ? (
+                                  <p className="text-warning font-medium">
+                                    Your referral crushed it. $100 hitting your Stripe + large pepperoni en route.
+                                  </p>
+                                ) : (
+                                  <p className="text-warning font-medium">
+                                    Friend fixed their sink? $50 credit loaded + medium pie incoming. Box has our shoutout.
+                                  </p>
+                                )}
+                                {referral.pizzaOrderId && (
+                                  <a 
+                                    href={`https://www.dominos.com/en/pages/tracker/#/track/order/${referral.pizzaOrderId}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-accent hover:underline"
+                                  >
+                                    Track order →
+                                  </a>
+                                )}
+                              </div>
                             )}
                           </div>
                         </div>
