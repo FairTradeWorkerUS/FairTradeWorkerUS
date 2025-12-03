@@ -42,6 +42,18 @@ const batch2APIs = [
   { route: 'emergency-pricing', function: 'emergencyPricingCalculatorAPI' },
 ];
 
+const newAPIs = [
+  { route: 'pricing-oracle', function: 'pricingOracleAPI', importPath: '@/api/intelligence/pricing-oracle' },
+  { route: 'storm-alert', function: 'stormAlertAPI', importPath: '@/api/intelligence/storm-alert' },
+  { route: 'material-price', function: 'materialPriceAPI', importPath: '@/api/intelligence/material-price' },
+  { route: 'win-probability', function: 'winProbabilityAPI', importPath: '@/api/intelligence/win-probability' },
+  { route: 'damage-detection', function: 'damageDetectionAPI', importPath: '@/api/intelligence/damage-detection' },
+  { route: 'roof-age-estimator', function: 'roofAgeEstimatorAPI', importPath: '@/api/intelligence/roof-age-estimator' },
+  { route: 'dynamic-pricing', function: 'dynamicPricingAPI', importPath: '@/api/intelligence/dynamic-pricing' },
+  { route: 'contractor-performance', function: 'contractorPerformanceAPI', importPath: '@/api/intelligence/contractor-performance' },
+  { route: 'permit-prediction', function: 'permitPredictionAPI', importPath: '@/api/intelligence/permit-prediction' },
+];
+
 const routeTemplate = (routeName, functionName, importPath) => `// Intelligence API: ${routeName}
 // POST /api/intelligence/${routeName}
 
@@ -102,23 +114,15 @@ export async function POST(request: NextRequest) {
 // Create route handlers
 const apiDir = path.join(__dirname, '..', 'api', 'intelligence');
 
-[...nuclearAPIs, ...batch2APIs].forEach(({ route, function: funcName }) => {
+const allAPIs = [
+  ...nuclearAPIs.map(api => ({ ...api, importPath: '@/api/intelligence/nuclear-apis' })),
+  ...batch2APIs.map(api => ({ ...api, importPath: '@/api/intelligence/batch-2' })),
+  ...newAPIs
+];
+
+allAPIs.forEach(({ route, function: funcName, importPath }) => {
   const routeDir = path.join(apiDir, route);
   const routeFile = path.join(routeDir, 'route.ts');
-  
-  // Determine import path
-  const importPath = route.startsWith('weather-impact') || route.startsWith('insurance-claim') || 
-                     route.startsWith('lead-source') || route.startsWith('cashflow') ||
-                     route.startsWith('crew-size') || route.startsWith('equipment') ||
-                     route.startsWith('permit-requirement') || route.startsWith('quality-checklist') ||
-                     route.startsWith('customer-communication') || route.startsWith('bid-timing') ||
-                     route.startsWith('territory-expansion') || route.startsWith('subcontractor-need') ||
-                     route.startsWith('warranty-pricing') || route.startsWith('marketing-message') ||
-                     route.startsWith('job-bundle') || route.startsWith('travel-time') ||
-                     route.startsWith('skills-gap') || route.startsWith('peak-season') ||
-                     route.startsWith('customer-retention') || route.startsWith('emergency-pricing')
-    ? '@/api/intelligence/batch-2'
-    : '@/api/intelligence/nuclear-apis';
   
   // Create directory if it doesn't exist
   if (!fs.existsSync(routeDir)) {
@@ -130,5 +134,5 @@ const apiDir = path.join(__dirname, '..', 'api', 'intelligence');
   console.log(`Created: ${routeFile}`);
 });
 
-console.log(`\nGenerated ${nuclearAPIs.length + batch2APIs.length} route handlers`);
+console.log(`\nGenerated ${allAPIs.length} route handlers`);
 
