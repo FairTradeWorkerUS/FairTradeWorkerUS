@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { dataStore } from '@/lib/store';
 import type { Job, User } from '@/lib/types';
+import { getFirst300ClaimedZips } from '@/lib/first300';
 
 type DemoScale = 'actual' | '100' | '1k' | '10k' | '50k' | '100k' | '250k' | '500k' | '1m';
 
@@ -32,10 +33,13 @@ export function AdminRevenueDashboard() {
   });
   const [revenueData, setRevenueData] = useState({
     escrow: 0,
+    estimatedEscrow: 0,
     totalJobs: 0,
     owedToContractors: 0,
     owedToSubcontractors: 0,
     platformRevenue: 0,
+    territoryRevenue: 0,
+    partnerEarnings: 0,
     completedJobs: 0,
     activeJobs: 0,
     pendingJobs: 0,
@@ -44,12 +48,17 @@ export function AdminRevenueDashboard() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [contractors, setContractors] = useState<User[]>([]);
   const [subcontractors, setSubcontractors] = useState<User[]>([]);
+  const [claimedTerritories, setClaimedTerritories] = useState(0);
 
   // Demo scale multipliers - calculate based on actual user count
   const scaleMultipliers = useMemo(() => {
     const actualUserCount = contractors.length + subcontractors.length || 1; // Avoid division by zero
     return {
       actual: 1,
+      '100': 100 / actualUserCount,
+      '1k': 1000 / actualUserCount,
+      '10k': 10000 / actualUserCount,
+      '50k': 50000 / actualUserCount,
       '100k': 100000 / actualUserCount,
       '250k': 250000 / actualUserCount,
       '500k': 500000 / actualUserCount,
@@ -83,6 +92,11 @@ export function AdminRevenueDashboard() {
       setContractors(contractorUsers);
       setSubcontractors(subcontractorUsers);
 
+      // Load claimed territories
+      const claims = await getFirst300ClaimedZips();
+      const totalClaimed = claims.length;
+      setClaimedTerritories(totalClaimed);
+
       // Calculate multiplier for demo scale based on current user count
       const actualUserCount = contractorUsers.length + subcontractorUsers.length || 1;
       const multiplier = demoScale === 'actual' ? 1 :
@@ -106,6 +120,14 @@ export function AdminRevenueDashboard() {
         .filter(job => job.status === 'in_progress' || (job.status === 'completed' && !job.completedAt))
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
+          return sum + cost;
+        }, 0) * multiplier;
+
+      // Estimated Escrow: All active and pending jobs (future escrow)
+      const estimatedEscrowAmount = allJobs
+        .filter(job => job.status === 'posted' || job.status === 'bidding' || job.status === 'in_progress')
+        .reduce((sum, job) => {
+          const cost = job.estimatedCost?.max || job.estimatedCost?.min || 0;
           return sum + cost;
         }, 0) * multiplier;
 
@@ -135,12 +157,23 @@ export function AdminRevenueDashboard() {
             return sum + (cost * 0.05); // 5% platform fee
           }, 0) * multiplier);
 
+      // Territory revenue: $20/month per territory after first 300
+      const first300Count = 300;
+      const paidTerritories = Math.max(0, totalClaimed - first300Count);
+      const territoryRevenue = paidTerritories * 20 * multiplier; // $20/month per paid territory
+
+      // Partner earnings: Estimated from material suppliers, insurance, etc. (10% of platform revenue)
+      const partnerEarnings = platformRevenue * 0.1 * multiplier;
+
       setRevenueData({
         escrow: escrowAmount,
+        estimatedEscrow: estimatedEscrowAmount,
         totalJobs: totalJobValue,
         owedToContractors,
         owedToSubcontractors,
         platformRevenue,
+        territoryRevenue,
+        partnerEarnings,
         completedJobs: Math.round(allJobs.filter(j => j.status === 'completed').length * multiplier),
         activeJobs: Math.round(allJobs.filter(j => j.status === 'in_progress').length * multiplier),
         pendingJobs: Math.round(allJobs.filter(j => j.status === 'posted' || j.status === 'bidding').length * multiplier),
@@ -258,6 +291,26 @@ export function AdminRevenueDashboard() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Bank className="w-4 h-4" />
+                <span>Estimated Escrow</span>
+              </div>
+              <Badge variant="outline" className="bg-purple-500/10 text-purple-600 border-purple-500/20">
+                Projected
+              </Badge>
+            </div>
+            <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>
+              {formatCurrency(revenueData.estimatedEscrow)}
+            </p>
+            <p className="text-xs text-muted-foreground mt-2">
+              {revenueData.pendingJobs + revenueData.activeJobs} pending + active jobs
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card style={{ backgroundColor: 'var(--card)' }}>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Briefcase className="w-4 h-4" />
                 <span>Total Job Value</span>
               </div>
@@ -352,6 +405,98 @@ export function AdminRevenueDashboard() {
             </div>
             <Progress 
               value={(revenueData.platformRevenue / (revenueData.totalJobs * 0.1)) * 100} 
+              className="h-2"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Territory Analytics Pricing */}
+      <Card style={{ backgroundColor: 'var(--card)' }}>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <ChartBar className="w-5 h-5 text-indigo-600" />
+            Territory Analytics Pricing
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <p className="text-4xl font-bold text-indigo-600">
+                {formatCurrency(revenueData.territoryRevenue)}
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Monthly recurring revenue from territory subscriptions
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-muted-foreground">Breakdown</p>
+              <p className="text-xs text-muted-foreground">
+                Total claimed: {demoScale === 'actual' ? claimedTerritories : Math.round(claimedTerritories * scaleMultipliers[demoScale]).toLocaleString()}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Paid territories: {demoScale === 'actual' ? Math.max(0, claimedTerritories - 300) : Math.round(Math.max(0, claimedTerritories - 300) * scaleMultipliers[demoScale]).toLocaleString()}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Rate: $20/month per territory
+              </p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">First 300 (Free)</span>
+              <span className="font-semibold">
+                {Math.min(claimedTerritories, 300)} territories
+              </span>
+            </div>
+            <Progress 
+              value={(Math.min(claimedTerritories, 300) / 300) * 100} 
+              className="h-2"
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Partner Earnings */}
+      <Card style={{ backgroundColor: 'var(--card)' }}>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Users className="w-5 h-5 text-amber-600" />
+            Estimated Partner Earnings
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <p className="text-4xl font-bold text-amber-600">
+                {formatCurrency(revenueData.partnerEarnings)}
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                From material suppliers, insurance partners, and affiliates
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-muted-foreground">Breakdown</p>
+              <p className="text-xs text-muted-foreground">
+                Material suppliers: {formatCurrency(revenueData.partnerEarnings * 0.4)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Insurance partners: {formatCurrency(revenueData.partnerEarnings * 0.35)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Other affiliates: {formatCurrency(revenueData.partnerEarnings * 0.25)}
+              </p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">Partner Revenue Share</span>
+              <span className="font-semibold">
+                10% of platform revenue
+              </span>
+            </div>
+            <Progress 
+              value={10} 
               className="h-2"
             />
           </div>

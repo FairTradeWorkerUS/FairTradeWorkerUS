@@ -218,11 +218,11 @@ export function ServiceCategoriesShowcase({
                       >
                         {category.description}
                       </p>
-                      {/* Show subcategories preview */}
-                      <div className="mt-2 space-y-1">
-                        {category.subcategories.slice(0, 3).map((subcat, idx) => (
+                      {/* Show all subcategories */}
+                      <div className="mt-2 space-y-1 max-h-[120px] overflow-y-auto">
+                        {category.subcategories.map((subcat, idx) => (
                           <div key={subcat.id} className="flex items-center gap-1.5">
-                            <div className="w-1 h-1 rounded-full bg-current opacity-60" style={{ color: iconColor }} />
+                            <div className="w-1 h-1 rounded-full bg-current opacity-60 flex-shrink-0" style={{ color: iconColor }} />
                             <span 
                               className="text-[10px] md:text-xs line-clamp-1"
                               style={{ color: isDark ? '#9CA3AF' : '#6B7280' }}
@@ -231,14 +231,6 @@ export function ServiceCategoriesShowcase({
                             </span>
                           </div>
                         ))}
-                        {category.subcategories.length > 3 && (
-                          <span 
-                            className="text-[10px] md:text-xs font-medium"
-                            style={{ color: iconColor }}
-                          >
-                            +{category.subcategories.length - 3} more
-                          </span>
-                        )}
                       </div>
                     </div>
                     {/* Footer line with pros count and subcategory count */}

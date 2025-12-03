@@ -922,7 +922,7 @@ function App() {
                     Browse Contractors
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuLabel>Contractor</DropdownMenuLabel>
+                  <DropdownMenuLabel style={{ fontSize: '20px', fontWeight: 700 }}>Contractor</DropdownMenuLabel>
                   <DropdownMenuItem onClick={() => handleNavClick('contractor', 'dashboard')}>
                     Dashboard
                   </DropdownMenuItem>
@@ -936,7 +936,7 @@ function App() {
                     Dispatch Map
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuLabel>Subcontractor</DropdownMenuLabel>
+                  <DropdownMenuLabel style={{ fontSize: '20px', fontWeight: 700 }}>Subcontractor</DropdownMenuLabel>
                   <DropdownMenuItem onClick={() => handleNavClick('subcontractor', 'dashboard')}>
                     Dashboard
                   </DropdownMenuItem>
