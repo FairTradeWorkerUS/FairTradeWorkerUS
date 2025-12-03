@@ -105,38 +105,16 @@ export function ServiceCategoriesShowcase({
         }}
       >
         <div className="text-center">
-          {/* Trust line */}
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="text-xs mb-1.5 font-medium"
-            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-          >
-            Trusted by 3,500+ contractors nationwide
-          </motion.p>
-          
           {/* Main headline */}
           <motion.h2 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="text-xl md:text-2xl lg:text-3xl font-extrabold mb-2 text-center leading-tight"
+            transition={{ delay: 0.2 }}
+            className="text-lg md:text-xl font-bold mb-3 text-center"
             style={{ color: isDark ? '#FFFFFF' : '#000000' }}
           >
-            Get Free Quotes from Local Pros — Free to Post, $20 Platform Fee Only When Job is Paid
+            Get Free Quotes — Free to Post, $20 Fee When Paid
           </motion.h2>
-          
-          {/* Subheadline */}
-          <motion.p 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="text-sm md:text-base font-normal mb-4 text-center"
-            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-          >
-            Tap a category to start a job post.
-          </motion.p>
 
           {/* Search Bar */}
           <motion.form 

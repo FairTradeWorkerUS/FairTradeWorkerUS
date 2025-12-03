@@ -46,6 +46,7 @@ import {
   FacebookLogo,
   InstagramLogo,
   LinkedinLogo,
+  AddressBook,
 } from '@phosphor-icons/react';
 // Button import removed - using PushableButton instead
 import { Button } from '@/components/ui/button';
@@ -111,8 +112,9 @@ import { getAvailableTerritoryCount, getStateStats } from '@/lib/territory-data'
 import { ActionCard } from '@/components/ActionCard';
 import { PushableButton } from '@/components/PushableButton';
 import { AnimatedLoader } from '@/components/AnimatedLoader';
+import { ContactBook } from '@/components/ContactBook';
 
-type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin';
+type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'contacts' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
 
 function App() {
@@ -1028,6 +1030,16 @@ function App() {
                 >
                 <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Messages</span>
                   <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
+                </PushableButton>
+
+                <PushableButton
+                  onClick={() => handleNavClick('contacts')}
+                  size="sm"
+                color={activeTab === 'contacts' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                className="button-interactive min-w-[100px] relative"
+                >
+                <AddressBook size={14} weight="fill" style={{ color: activeTab === 'contacts' ? '#ffffff' : (isDark ? '#ffffff' : '#000000') }} className="mr-1" />
+                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Contacts</span>
                 </PushableButton>
 
                 <PushableButton 
@@ -2502,6 +2514,7 @@ function App() {
                   {activeTab === 'subcontractor' && <SubcontractorDashboard user={currentUser || undefined} subTab={activeSubTab} />}
                   {activeTab === 'dispatch' && <DispatchMap />}
                   {activeTab === 'messages' && <MessagesView userId={currentUser?.id || ''} />}
+                  {activeTab === 'contacts' && <ContactBook currentUser={currentUser} />}
                   {activeTab === 'api' && <IntelligenceAPIManager userId={currentUser?.id || ''} />}
                   {activeTab === 'partners' && <PartnerDashboard activeSubTab={activeSubTab} />}
                   {activeTab === 'warranty' && activeSubTab === 'file-claim' && <FileAClaim />}
