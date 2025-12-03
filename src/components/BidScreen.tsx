@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { 
   ArrowLeft, Briefcase, CurrencyDollar, Calendar, FileText, 
-  CheckCircle, X, Clock, MapPin
+  CheckCircle, X, Clock, MapPin, CreditCard, TrendUp, Info,
+  Calculator, Receipt, Sparkle
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -31,10 +32,16 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
   const [bidTimeline, setBidTimeline] = useState({ start: '', end: '' });
   const [submitting, setSubmitting] = useState(false);
   const [serviceBidFields, setServiceBidFields] = useState<Record<string, any>>({});
+  
+  // Bid breakdown fields
+  const [materialsCost, setMaterialsCost] = useState('');
+  const [laborCost, setLaborCost] = useState('');
+  const [equipmentCost, setEquipmentCost] = useState('');
+  const [overheadCost, setOverheadCost] = useState('');
+  const [profitMargin, setProfitMargin] = useState('15'); // Default 15%
 
   // Get service selection from job
   const jobService = (job as any).serviceSelection as ServiceSelection | undefined;
-  // Get service info from category and subcategory IDs
   const serviceInfo = jobService ? (() => {
     const category = getCategoryById(jobService.categoryId);
     if (!category) return null;
@@ -43,9 +50,72 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
     return { category, subcategory, serviceName: subcategory.title };
   })() : null;
 
+  // Calculate payment schedule preview
+  const paymentSchedulePreview = useMemo(() => {
+    const amount = parseFloat(bidAmount) || 0;
+    if (amount <= 0) return null;
+
+    return {
+      totalAmount: amount,
+      installments: [
+        {
+          number: 1,
+          amount: Math.round(amount * 0.30),
+          dueDate: bidTimeline.start ? new Date(bidTimeline.start) : new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          description: 'Initial deposit (30%)'
+        },
+        {
+          number: 2,
+          amount: Math.round(amount * 0.40),
+          dueDate: bidTimeline.start ? new Date(new Date(bidTimeline.start).getTime() + 14 * 24 * 60 * 60 * 1000) : new Date(Date.now() + 21 * 24 * 60 * 60 * 1000),
+          description: 'Progress payment (40%)'
+        },
+        {
+          number: 3,
+          amount: Math.round(amount * 0.30),
+          dueDate: bidTimeline.end || new Date(Date.now() + 35 * 24 * 60 * 60 * 1000),
+          description: 'Final payment (30%)'
+        }
+      ]
+    };
+  }, [bidAmount, bidTimeline]);
+
+  // Calculate breakdown totals
+  const breakdownTotal = useMemo(() => {
+    const materials = parseFloat(materialsCost) || 0;
+    const labor = parseFloat(laborCost) || 0;
+    const equipment = parseFloat(equipmentCost) || 0;
+    const overhead = parseFloat(overheadCost) || 0;
+    const profit = parseFloat(profitMargin) || 0;
+    
+    const subtotal = materials + labor + equipment + overhead;
+    const profitAmount = subtotal * (profit / 100);
+    
+    return {
+      materials,
+      labor,
+      equipment,
+      overhead,
+      profit: profitAmount,
+      total: subtotal + profitAmount
+    };
+  }, [materialsCost, laborCost, equipmentCost, overheadCost, profitMargin]);
+
+  // Auto-calculate bid amount from breakdown
+  const handleBreakdownChange = () => {
+    if (breakdownTotal.total > 0) {
+      setBidAmount(breakdownTotal.total.toFixed(2));
+    }
+  };
+
   const handleSubmitBid = async () => {
     if (!bidAmount || parseFloat(bidAmount) <= 0) {
       toast.error('Please enter a valid bid amount');
+      return;
+    }
+
+    if (!bidTimeline.start || !bidTimeline.end) {
+      toast.error('Please select start and end dates');
       return;
     }
 
@@ -65,19 +135,22 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
         message: bidMessage,
         status: 'pending',
         createdAt: new Date(),
-        timeline: bidTimeline.start && bidTimeline.end ? {
+        timeline: {
           start: new Date(bidTimeline.start),
           end: new Date(bidTimeline.end),
-        } : {
-          start: new Date(),
-          end: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // Default to 7 days from now
+        },
+        breakdown: {
+          materials: breakdownTotal.materials,
+          labor: breakdownTotal.labor,
+          overhead: breakdownTotal.overhead,
+          profit: breakdownTotal.profit,
         },
       };
 
-      // Add bid to job
       const updatedJob = {
         ...job,
         bids: [...job.bids, newBid],
+        status: job.status === 'posted' ? 'bidding' : job.status,
       };
 
       await dataStore.saveJob(updatedJob);
@@ -99,7 +172,6 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
   const getServiceSpecificBidFields = () => {
     if (!jobService || !serviceInfo) return null;
 
-    // Add service-specific fields based on category
     return (
       <div className="space-y-4">
         <Separator />
@@ -111,7 +183,6 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
             Additional information for {serviceInfo.subcategory.title}
           </p>
           
-          {/* Example fields - customize based on service category */}
           <div className="space-y-3">
             <div>
               <Label htmlFor="materials">Materials Included</Label>
@@ -145,12 +216,12 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 bg-background"
+      className="fixed inset-0 z-50 bg-background overflow-y-auto"
       style={{ backgroundColor: 'var(--background)' }}
     >
       {/* Header */}
-      <div className="border-b sticky top-0 z-10 bg-background" style={{ borderColor: 'var(--border)' }}>
-        <div className="max-w-4xl mx-auto px-4 py-4">
+      <div className="border-b sticky top-0 z-10 bg-background backdrop-blur-sm" style={{ borderColor: 'var(--border)' }}>
+        <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <PushableButton size="sm" onClick={onClose} color="#6b7280">
@@ -168,21 +239,25 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
       </div>
 
       {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 py-6">
+      <div className="max-w-7xl mx-auto px-4 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Form */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Bid Amount */}
             <Card style={{ backgroundColor: 'var(--card)' }}>
               <div className="p-6 space-y-6">
                 <div>
-                  <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--card-foreground)' }}>
-                    Bid Details
-                  </h2>
+                  <div className="flex items-center gap-2 mb-4">
+                    <CurrencyDollar className="w-5 h-5 text-primary" weight="duotone" />
+                    <h2 className="text-xl font-bold" style={{ color: 'var(--card-foreground)' }}>
+                      Bid Amount
+                    </h2>
+                  </div>
                   
                   <div className="space-y-4">
                     <div>
                       <Label htmlFor="bidAmount" className="text-base font-semibold">
-                        Bid Amount ($)
+                        Total Bid Amount ($)
                       </Label>
                       <div className="relative mt-2">
                         <CurrencyDollar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -191,7 +266,7 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
                           type="number"
                           value={bidAmount}
                           onChange={(e) => setBidAmount(e.target.value)}
-                          className="pl-10 text-lg font-mono"
+                          className="pl-10 text-2xl font-mono"
                           placeholder="0.00"
                           min={0}
                           step={0.01}
@@ -224,29 +299,171 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
                         />
                       </div>
                     </div>
-
-                    <div>
-                      <Label htmlFor="bidMessage" className="text-base font-semibold">
-                        Message to Homeowner
-                      </Label>
-                      <Textarea
-                        id="bidMessage"
-                        value={bidMessage}
-                        onChange={(e) => setBidMessage(e.target.value)}
-                        placeholder="Tell the homeowner why you're the right contractor for this job..."
-                        rows={6}
-                        className="mt-2"
-                      />
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {bidMessage.length}/500 characters
-                      </p>
-                    </div>
-
-                    {getServiceSpecificBidFields()}
                   </div>
                 </div>
               </div>
             </Card>
+
+            {/* Bid Breakdown */}
+            <Card style={{ backgroundColor: 'var(--card)' }}>
+              <div className="p-6 space-y-6">
+                <div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <Calculator className="w-5 h-5 text-primary" weight="duotone" />
+                    <h2 className="text-xl font-bold" style={{ color: 'var(--card-foreground)' }}>
+                      Bid Breakdown (Optional)
+                    </h2>
+                    <Badge variant="outline" className="ml-auto">Auto-calculates total</Badge>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="materialsCost">Materials Cost ($)</Label>
+                        <Input
+                          id="materialsCost"
+                          type="number"
+                          value={materialsCost}
+                          onChange={(e) => {
+                            setMaterialsCost(e.target.value);
+                            handleBreakdownChange();
+                          }}
+                          placeholder="0.00"
+                          min={0}
+                          step={0.01}
+                          className="mt-2"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="laborCost">Labor Cost ($)</Label>
+                        <Input
+                          id="laborCost"
+                          type="number"
+                          value={laborCost}
+                          onChange={(e) => {
+                            setLaborCost(e.target.value);
+                            handleBreakdownChange();
+                          }}
+                          placeholder="0.00"
+                          min={0}
+                          step={0.01}
+                          className="mt-2"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="equipmentCost">Equipment & Tools ($)</Label>
+                        <Input
+                          id="equipmentCost"
+                          type="number"
+                          value={equipmentCost}
+                          onChange={(e) => {
+                            setEquipmentCost(e.target.value);
+                            handleBreakdownChange();
+                          }}
+                          placeholder="0.00"
+                          min={0}
+                          step={0.01}
+                          className="mt-2"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="overheadCost">Overhead & Admin ($)</Label>
+                        <Input
+                          id="overheadCost"
+                          type="number"
+                          value={overheadCost}
+                          onChange={(e) => {
+                            setOverheadCost(e.target.value);
+                            handleBreakdownChange();
+                          }}
+                          placeholder="0.00"
+                          min={0}
+                          step={0.01}
+                          className="mt-2"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="profitMargin">Profit Margin (%)</Label>
+                      <Input
+                        id="profitMargin"
+                        type="number"
+                        value={profitMargin}
+                        onChange={(e) => {
+                          setProfitMargin(e.target.value);
+                          handleBreakdownChange();
+                        }}
+                        placeholder="15"
+                        min={0}
+                        max={100}
+                        step={0.1}
+                        className="mt-2"
+                      />
+                    </div>
+
+                    {breakdownTotal.total > 0 && (
+                      <div className="p-4 rounded-lg bg-primary/10 border border-primary/20">
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Materials:</span>
+                            <span className="font-medium">${breakdownTotal.materials.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Labor:</span>
+                            <span className="font-medium">${breakdownTotal.labor.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Equipment:</span>
+                            <span className="font-medium">${breakdownTotal.equipment.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Overhead:</span>
+                            <span className="font-medium">${breakdownTotal.overhead.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">Profit ({profitMargin}%):</span>
+                            <span className="font-medium">${breakdownTotal.profit.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                          </div>
+                          <Separator />
+                          <div className="flex justify-between text-lg font-bold">
+                            <span>Total:</span>
+                            <span className="text-primary">${breakdownTotal.total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {/* Message */}
+            <Card style={{ backgroundColor: 'var(--card)' }}>
+              <div className="p-6 space-y-6">
+                <div>
+                  <Label htmlFor="bidMessage" className="text-base font-semibold">
+                    Message to Homeowner
+                  </Label>
+                  <Textarea
+                    id="bidMessage"
+                    value={bidMessage}
+                    onChange={(e) => setBidMessage(e.target.value)}
+                    placeholder="Tell the homeowner why you're the right contractor for this job. Highlight your experience, approach, and what makes your bid stand out..."
+                    rows={8}
+                    className="mt-2"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {bidMessage.length}/1000 characters
+                  </p>
+                </div>
+              </div>
+            </Card>
+
+            {getServiceSpecificBidFields()}
 
             {/* Submit Button */}
             <div className="flex gap-4">
@@ -261,7 +478,7 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
               <PushableButton
                 size="lg"
                 onClick={handleSubmitBid}
-                disabled={submitting || !bidAmount}
+                disabled={submitting || !bidAmount || !bidTimeline.start || !bidTimeline.end}
                 color="#008bf8"
                 className="flex-1"
               >
@@ -328,6 +545,55 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
               </div>
             </Card>
 
+            {/* Payment Schedule Preview */}
+            {paymentSchedulePreview && (
+              <Card style={{ backgroundColor: 'var(--card)' }}>
+                <div className="p-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <CreditCard className="w-5 h-5 text-primary" weight="duotone" />
+                    <h3 className="text-lg font-semibold" style={{ color: 'var(--card-foreground)' }}>
+                      Payment Schedule Preview
+                    </h3>
+                  </div>
+                  
+                  <div className="mb-4 p-3 rounded-lg bg-primary/10 border border-primary/20">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-muted-foreground">Total Amount</span>
+                      <span className="text-xl font-bold text-primary">
+                        ${paymentSchedulePreview.totalAmount.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {paymentSchedulePreview.installments.map((installment, i) => (
+                      <div key={i} className="p-3 rounded-lg bg-muted/30">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-sm font-medium">Payment #{installment.number}</span>
+                          <span className="text-lg font-bold text-primary">
+                            ${installment.amount.toLocaleString()}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mb-1">{installment.description}</p>
+                        <p className="text-xs text-muted-foreground">
+                          Due: {new Date(installment.dueDate).toLocaleDateString()}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-4 p-3 rounded-lg bg-muted/30">
+                    <div className="flex items-start gap-2">
+                      <Info className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                      <p className="text-xs text-muted-foreground">
+                        Payments are held in escrow and released upon milestone completion.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            )}
+
             {serviceInfo && (
               <Card style={{ backgroundColor: 'var(--card)' }}>
                 <div className="p-6">
@@ -348,6 +614,35 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
               </Card>
             )}
 
+            {/* AI Scope Preview */}
+            {job.scope && (
+              <Card style={{ backgroundColor: 'var(--card)' }}>
+                <div className="p-6">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Sparkle className="w-5 h-5 text-primary" weight="duotone" />
+                    <h3 className="text-lg font-semibold" style={{ color: 'var(--card-foreground)' }}>
+                      AI Scope Summary
+                    </h3>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-3 line-clamp-3">
+                    {job.scope.summary}
+                  </p>
+                  {job.scope.materials && job.scope.materials.length > 0 && (
+                    <div className="mt-3 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
+                      <p className="text-xs text-muted-foreground mb-1">Materials Required:</p>
+                      <p className="text-xs font-medium">{job.scope.materials.length} items</p>
+                    </div>
+                  )}
+                  {job.scope.laborHours && (
+                    <div className="mt-2">
+                      <p className="text-xs text-muted-foreground mb-1">Estimated Hours:</p>
+                      <p className="text-xs font-medium">{job.scope.laborHours} hours</p>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            )}
+
             <Card style={{ backgroundColor: 'var(--card)' }}>
               <div className="p-6">
                 <h3 className="text-lg font-semibold mb-3" style={{ color: 'var(--card-foreground)' }}>
@@ -355,20 +650,24 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
                 </h3>
                 <ul className="space-y-2 text-sm text-muted-foreground">
                   <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                    <CheckCircle className="w-4 h-4 mt-0.5 text-green-600 flex-shrink-0" />
                     <span>Be competitive but realistic with your pricing</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                    <span>Highlight your relevant experience</span>
+                    <CheckCircle className="w-4 h-4 mt-0.5 text-green-600 flex-shrink-0" />
+                    <span>Highlight your relevant experience and certifications</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                    <span>Provide a clear timeline</span>
+                    <CheckCircle className="w-4 h-4 mt-0.5 text-green-600 flex-shrink-0" />
+                    <span>Provide a clear, realistic timeline</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                    <span>Include any warranties or guarantees</span>
+                    <CheckCircle className="w-4 h-4 mt-0.5 text-green-600 flex-shrink-0" />
+                    <span>Include warranties or guarantees</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 mt-0.5 text-green-600 flex-shrink-0" />
+                    <span>Break down costs for transparency</span>
                   </li>
                 </ul>
               </div>
@@ -379,4 +678,3 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
     </motion.div>
   );
 }
-
