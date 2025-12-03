@@ -61,7 +61,7 @@ export function PaymentScreen({
   const [agreeToTerms, setAgreeToTerms] = useState(false);
 
   const platformFee = 20;
-  const warrantyPrices = { basic: 75, extended: 299, premium: 499 };
+  const warrantyPrices = { basic: 0, extended: 239, premium: 439 };
   const warrantyPrice = warrantyPrices[selectedWarranty];
   const totalAmount = amount + warrantyPrice + platformFee;
 
@@ -574,7 +574,7 @@ export function PaymentScreen({
                     Platform Fee Breakdown
                   </h4>
                   <p className="text-muted-foreground">
-                    A one-time ${platformFee} platform fee per job helps maintain FairTradeWorker infrastructure, secure payments, and support services. Territory operators separately pay $45/month for exclusive lead rights in their area.
+                    A one-time ${platformFee} platform fee per job helps maintain FairTradeWorker infrastructure, secure payments, and support services. Territory operators separately pay FIPS-based pricing (starting at $69 one-time + $6.99/month) for exclusive lead rights in their area.
                   </p>
                   <div className="flex justify-between items-center pt-2 border-t border-primary/20">
                     <span className="font-medium">Your Platform Fee:</span>

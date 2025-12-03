@@ -143,7 +143,7 @@ export function TerritoryMiniMap({ onExplore }: TerritoryMiniMapProps) {
             </div>
           </div>
           <Badge variant="outline" className="text-xs">
-            $45/mo
+            FIPS-based
           </Badge>
         </div>
         

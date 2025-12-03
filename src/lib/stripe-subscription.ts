@@ -1,4 +1,4 @@
-// TERRITORY PRICING: Stripe subscription logic for $20/mo First Priority
+// TERRITORY PRICING: Stripe subscription logic for FIPS-based monthly fees (starting at $6.99/mo) First Priority
 // This handles the subscription creation and management for First Priority status
 
 import { kvWrapper } from './spark-kv-wrapper';

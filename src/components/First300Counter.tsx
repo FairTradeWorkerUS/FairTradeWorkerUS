@@ -46,7 +46,7 @@ export function First300Counter() {
       <Alert className="border-orange-500 bg-orange-50 dark:bg-orange-950/20">
         <WarningCircle className="h-4 w-4 text-orange-600" />
         <AlertDescription className="text-orange-900 dark:text-orange-100 font-semibold">
-          First Priority spots are full. New claims require $500 + $20/month.
+          First Priority spots are full. New claims require FIPS-based pricing (starting at $69 one-time + $6.99/month).
         </AlertDescription>
       </Alert>
     );

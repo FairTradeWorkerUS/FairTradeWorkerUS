@@ -203,7 +203,7 @@ export function TerritoryMapboxMap({ onTerritorySelect, onTerritoryClaim }: Terr
               <div>
                 <p className="text-xs text-muted-foreground">Price</p>
                 <p className="font-semibold">
-                  {claimedTerritories && claimedTerritories.length < 10 ? 'FREE' : `$${selectedTerritory.monthlyPrice}/mo`}
+                  {claimedTerritories && claimedTerritories.length < 300 ? 'FREE' : 'FIPS-based'}
                 </p>
               </div>
             </div>

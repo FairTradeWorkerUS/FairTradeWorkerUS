@@ -273,8 +273,8 @@ export function TerritoriesOverview({ onNavigateToDetail }: TerritoriesOverviewP
                 <CurrencyDollar className="w-6 h-6 text-white" weight="fill" />
               </div>
               <div>
-                <p className="text-2xl font-bold font-mono">$45</p>
-                <p className="text-sm text-muted-foreground">Per Month</p>
+                <p className="text-2xl font-bold font-mono">FIPS</p>
+                <p className="text-sm text-muted-foreground">Based Pricing</p>
               </div>
             </div>
           </Card>
@@ -438,7 +438,7 @@ export function TerritoriesOverview({ onNavigateToDetail }: TerritoriesOverviewP
                           </div>
                           <div className="flex items-center justify-between text-sm">
                             <span className="text-muted-foreground">Monthly Cost</span>
-                            <span className="font-mono font-semibold">$45</span>
+                            <span className="font-mono font-semibold">FIPS-based</span>
                           </div>
                         </div>
 

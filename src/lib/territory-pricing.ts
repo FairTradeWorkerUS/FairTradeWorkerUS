@@ -1,9 +1,10 @@
-// TERRITORY PRICING: New $500 + $20/mo model
+// TERRITORY PRICING: FIPS-based highly competitive pricing
 // SCALE: Rate limiting integrated for abuse protection
 import { getFirst300Count, isFirst300Complete, recordFirst300Claim, type First300Claim } from './first300';
 import { hashEntityIdentifier, type EntityType } from './territory-validation';
 import { checkClientRateLimit } from './rate-limiter';
 import { kvWrapper } from './spark-kv-wrapper';
+import { territoryZips, type TerritoryZip } from './territory-data';
 
 export interface TerritoryPricing {
   isFirst300: boolean;
@@ -14,13 +15,46 @@ export interface TerritoryPricing {
 }
 
 /**
+ * Calculate FIPS-based pricing for a territory
+ * Highly competitive pricing based on FIPS score (population, income, etc.)
+ */
+function calculateFIPSPricing(zip: string, territoryData?: TerritoryZip): { initialFee: number; monthlyFee: number } {
+  // If territory data not found, use default competitive pricing
+  if (!territoryData) {
+    return { initialFee: 129, monthlyFee: 12.99 }; // Highly competitive default
+  }
+
+  // Calculate FIPS score based on population and median income
+  const populationScore = Math.min(territoryData.population / 10000, 10); // Max 10 points
+  const incomeScore = Math.min(territoryData.medianIncome / 10000, 10); // Max 10 points
+  const fipsScore = populationScore + incomeScore; // 0-20 scale
+
+  // Highly competitive pricing tiers based on FIPS score
+  // Lower scores = lower prices (more competitive)
+  if (fipsScore < 5) {
+    // Low population/income areas - most competitive
+    return { initialFee: 69, monthlyFee: 6.99 };
+  } else if (fipsScore < 10) {
+    // Medium areas
+    return { initialFee: 129, monthlyFee: 12.99 };
+  } else if (fipsScore < 15) {
+    // Higher value areas
+    return { initialFee: 199, monthlyFee: 19.99 };
+  } else {
+    // Premium areas - still competitive
+    return { initialFee: 249, monthlyFee: 24.99 };
+  }
+}
+
+/**
  * Get pricing for territory claim
  */
 export async function getTerritoryPricing(
   entityType: EntityType,
   email: string,
   userId: string,
-  taxId?: string
+  taxId?: string,
+  zip?: string
 ): Promise<TerritoryPricing> {
   const isComplete = await isFirst300Complete();
   const count = await getFirst300Count();
@@ -48,12 +82,16 @@ export async function getTerritoryPricing(
     };
   }
 
+  // Calculate FIPS-based pricing
+  const territoryData = zip ? territoryZips.find(t => t.zip === zip) : undefined;
+  const pricing = calculateFIPSPricing(zip || '', territoryData);
+
   return {
     isFirst300: false,
-    initialFee: 500,
-    monthlyFee: 20,
+    initialFee: pricing.initialFee,
+    monthlyFee: pricing.monthlyFee,
     priorityStatus: 'second_priority', // Will be upgraded to first_priority after payment
-    description: '$500 one-time + $20/month to maintain First Priority'
+    description: `$${pricing.initialFee} one-time + $${pricing.monthlyFee}/month to maintain First Priority`
   };
 }
 
@@ -80,7 +118,7 @@ export async function processTerritoryClaim(
     };
   }
 
-  const pricing = await getTerritoryPricing(entityType, email, userId, taxId);
+  const pricing = await getTerritoryPricing(entityType, email, userId, taxId, zip);
   const isComplete = await isFirst300Complete();
   const count = await getFirst300Count();
 

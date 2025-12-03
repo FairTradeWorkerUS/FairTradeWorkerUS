@@ -1282,7 +1282,7 @@ export function APIDocumentationScreen() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <Card className="h-full flex flex-col hover:shadow-lg transition-shadow">
+            <Card className="glass-card border-0 bg-transparent h-full flex flex-col hover:shadow-lg transition-shadow">
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
@@ -1398,7 +1398,7 @@ export function APIDocumentationScreen() {
       )}
 
       {/* Summary Stats */}
-      <Card className="mt-8">
+      <Card className="glass-card border-0 bg-transparent mt-8">
         <CardHeader>
           <CardTitle>API Platform Summary</CardTitle>
         </CardHeader>

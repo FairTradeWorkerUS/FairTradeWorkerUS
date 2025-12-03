@@ -71,7 +71,7 @@ export function PriorityLeadsMap({ onExplore }: PriorityLeadsMapProps) {
                 <TooltipContent>
                   <p className="max-w-xs">
                     Priority territories are high-value zip codes with exclusive lead rights. 
-                    Territory operators pay $45/month for exclusive access to leads in their area.
+                    Territory operators pay FIPS-based pricing (starting at $69 one-time + $6.99/month) for exclusive access to leads in their area.
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -167,7 +167,7 @@ export function PriorityLeadsMap({ onExplore }: PriorityLeadsMapProps) {
                       </div>
                       <Badge className="bg-green-600 w-full justify-center text-xs mb-2">
                         <CheckCircle className="w-3 h-3 mr-1" weight="fill" />
-                        Available - ${territory.monthlyPrice}/mo
+                        Available - FIPS-based pricing
                       </Badge>
                       <p className="text-[10px] text-muted-foreground text-center">
                         Exclusive lead rights in this territory

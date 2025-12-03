@@ -124,7 +124,7 @@ export function ServiceCategoriesShowcase({
             className="text-xl md:text-2xl lg:text-3xl font-extrabold mb-2 text-center leading-tight"
             style={{ color: isDark ? '#FFFFFF' : '#000000' }}
           >
-            Get Free Quotes from Local Pros — Zero Platform Fees
+            Get Free Quotes from Local Pros — Free to Post, $20 Platform Fee Only When Job is Paid
           </motion.h2>
           
           {/* Subheadline */}

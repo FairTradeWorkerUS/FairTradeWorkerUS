@@ -63,7 +63,7 @@ export function TerritoryTeaser({ onExplore }: TerritoryTeaserProps) {
                   <span className="block text-2xl text-primary font-mono mt-2">First 300: FREE Forever</span>
                 </h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  First Priority on every lead in your zip code. The first 300 operators get it forever free. After that, it's $500 + $20/month to maintain First Priority status.
+                  First Priority on every lead in your zip code. The first 300 operators get it forever free. After that, pricing is FIPS-based and highly competitive (starting at $69 one-time + $6.99/month).
                 </p>
               </div>
 
@@ -124,7 +124,7 @@ export function TerritoryTeaser({ onExplore }: TerritoryTeaserProps) {
                     <div className="space-y-1">
                       <h4 className="font-semibold">First 300 Launch</h4>
                       <p className="text-sm text-muted-foreground">
-                        First 300 operators get First Priority forever = FREE. After that, $500 one-time + $20/month to maintain First Priority.
+                        First 300 operators get First Priority forever = FREE. After that, FIPS-based pricing (starting at $69 one-time + $6.99/month).
                       </p>
                     </div>
                   </div>
@@ -140,5 +140,5 @@ export function TerritoryTeaser({ onExplore }: TerritoryTeaserProps) {
 
 // $1,000,000 SUGGESTIONS (Elon-level moves only):
 // • Real-time territory scarcity counter that updates every 3 seconds — creates FOMO that drives 3× conversion
-// • "Reserve Territory" instant checkout flow — one click, zero friction, capture that impulse decision worth $45/mo × 850 territories = $459K ARR
+// • "Reserve Territory" instant checkout flow — one click, zero friction, capture that impulse decision worth FIPS-based pricing (avg $12.99/mo) × 850 territories = $1.1M ARR
 // • Territory ROI calculator showing exact earnings potential based on zip code density and historical job volume — transparency sells premium

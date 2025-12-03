@@ -15,7 +15,7 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
   const warrantyTiers = [
     {
       name: 'Basic Warranty',
-      price: 75,
+      price: 0,
       duration: '1 Year',
       description: 'Essential protection for your investment',
       features: [
@@ -25,31 +25,31 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
         'Email support',
       ],
       color: 'bg-muted',
-      popular: false,
+      popular: true,
     },
     {
       name: 'Extended Warranty',
-      price: 299,
-      duration: '3 Years',
+      price: 239,
+      duration: '2 Years',
       description: 'Comprehensive coverage for peace of mind',
       features: [
         'Everything in Basic',
-        'Extended 3-year coverage',
+        'Extended 2-year coverage',
         'Priority service response',
         'Annual inspection included',
         'Phone support',
       ],
       color: 'bg-primary',
-      popular: true,
+      popular: false,
     },
     {
       name: 'Premium Warranty',
-      price: 499,
-      duration: '5 Years',
+      price: 439,
+      duration: '3 Years',
       description: 'Maximum protection for your investment',
       features: [
         'Everything in Extended',
-        'Full 5-year coverage',
+        'Full 3-year coverage',
         '24/7 emergency support',
         'Bi-annual inspections',
         'Transferable warranty',

@@ -162,23 +162,23 @@ export function AdminRevenueDashboard() {
           return sum + cost; // 100% to subcontractor
         }, 0) * multiplier;
 
-      // Platform revenue: $20 per job posting + $20 per draw schedule (payment installment)
-      // Each job typically has 3 payment installments, so $20 per installment = $60 per job on average
+      // Platform revenue: $20 per job posting + $5 for first two draws, $20 for last draw
+      // Each job typically has 3 payment installments: $5 + $5 + $20 = $30 per job on average
       const jobsWithPaymentSchedules = allJobs.filter(job => 
         job.status === 'assigned' || job.status === 'in_progress' || job.status === 'completed'
       );
       const estimatedDrawSchedules = jobsWithPaymentSchedules.length * 3; // Average 3 installments per job
-      const drawScheduleRevenue = estimatedDrawSchedules * 20 * multiplier; // $20 per draw schedule
+      const drawScheduleRevenue = (jobsWithPaymentSchedules.length * 2 * 5 + jobsWithPaymentSchedules.length * 20) * multiplier; // $5 for first two, $20 for last
       const jobPostingRevenue = allJobs.length * 20 * multiplier; // $20 per job posting
       const platformRevenue = jobPostingRevenue + drawScheduleRevenue;
 
-      // Territory revenue: $20/month per territory after first 300
+      // Territory revenue: FIPS-based pricing (highly competitive) - average $12.99/month per territory after first 300
       // For year 1 projection: 500 territories sold total
       const first300Count = 300;
       // Use 500 for year 1 (500 sold), or actual claimed
       const year1Territories = demoScale === 'actual' ? totalClaimed : YEAR_1_TERRITORY_TARGET;
       const paidTerritories = Math.max(0, year1Territories - first300Count);
-      const territoryRevenue = paidTerritories * 20 * multiplier; // $20/month per paid territory
+      const territoryRevenue = paidTerritories * 12.99 * multiplier; // Average $12.99/month per paid territory (FIPS-based)
 
       // Partner earnings: Revenue FROM partners (commissions, referral fees) - NOT money owed
       // This is money the platform receives from partners, not money we owe them
@@ -442,7 +442,7 @@ export function AdminRevenueDashboard() {
                 {formatCurrency(revenueData.platformRevenue)}
               </p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    From job posting fees ($20/job) and draw schedule fees ($20/installment)
+                    From job posting fees ($20/job) and draw schedule fees ($5 for first two, $20 for final)
                   </p>
                 </div>
                 <div className="text-right">
@@ -498,7 +498,7 @@ export function AdminRevenueDashboard() {
                 Paid territories: {demoScale === 'actual' ? Math.max(0, claimedTerritories - 300) : Math.round(Math.max(0, claimedTerritories - 300) * scaleMultipliers[demoScale]).toLocaleString()}
               </p>
               <p className="text-xs text-muted-foreground">
-                Rate: $20/month per territory
+                Rate: FIPS-based pricing (avg $12.99/month)
               </p>
             </div>
           </div>

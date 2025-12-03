@@ -2255,7 +2255,7 @@ function App() {
                             <h3 className="text-2xl font-bold mb-2">Zero Fees for Contractors</h3>
                             <Badge variant="secondary" className="mb-4">100% Earnings Guarantee</Badge>
                             <p className="text-muted-foreground mb-6">
-                              Unlike other platforms that charge 15-30% fees, FairTradeWorker contractors keep 100% of their job earnings. The first 300 territory operators get First Priority forever = FREE. After that, it's $500 + $20/month to maintain First Priority. Homeowners pay a one-time $20 platform fee per job.
+                              Unlike other platforms that charge 15-30% fees, FairTradeWorker contractors keep 100% of their job earnings. The first 300 territory operators get First Priority forever = FREE. After that, pricing is FIPS-based and highly competitive (starting at $69 one-time + $6.99/month). Homeowners pay a one-time $20 platform fee per job.
                             </p>
                             <div className="space-y-3">
                               <div className="flex items-center gap-3">
@@ -2325,7 +2325,7 @@ function App() {
                             </div>
                             <div className="mt-4 p-3 rounded-lg border" style={{ backgroundColor: 'var(--muted)', borderColor: 'var(--border)' }}>
                               <p className="text-xs text-muted-foreground">
-                                <span className="font-semibold text-foreground">Territory operators</span> get First Priority on every lead. The first 300 get it forever free. After that, it's $500 + $20/month to maintain First Priority status.
+                                <span className="font-semibold text-foreground">Territory operators</span> get First Priority on every lead. The first 300 get it forever free. After that, pricing is FIPS-based and highly competitive (starting at $69 one-time + $6.99/month).
                               </p>
                             </div>
                           </div>

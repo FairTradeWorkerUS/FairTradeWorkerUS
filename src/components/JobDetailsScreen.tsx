@@ -111,13 +111,13 @@ const generateSeedData = (currentJob: Job) => {
     paymentSchedule: acceptedBid ? {
       totalAmount: baseAmount,
       financeOption: 'installments' as 'full_payment' | 'installments' | 'financing',
-      platformFeePerInstallment: 20, // $20 per draw schedule
+      platformFeePerInstallment: 5, // $5 for first two draws, $20 for last
       installments: [
         {
           number: 1,
           amount: Math.round(baseAmount * 0.30),
-          platformFee: 20, // $20 per draw schedule
-          totalWithFee: Math.round(baseAmount * 0.30) + 20,
+          platformFee: 5, // $5 for first draw
+          totalWithFee: Math.round(baseAmount * 0.30) + 5,
           dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
           status: 'pending' as 'pending' | 'paid' | 'overdue',
           description: 'Initial deposit to secure materials and schedule'
@@ -125,8 +125,8 @@ const generateSeedData = (currentJob: Job) => {
         {
           number: 2,
           amount: Math.round(baseAmount * 0.40),
-          platformFee: 20, // $20 per draw schedule
-          totalWithFee: Math.round(baseAmount * 0.40) + 20,
+          platformFee: 5, // $5 for second draw
+          totalWithFee: Math.round(baseAmount * 0.40) + 5,
           dueDate: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000), // 21 days
           status: 'pending' as 'pending' | 'paid' | 'overdue',
           description: 'Progress payment at 50% completion'
@@ -134,7 +134,7 @@ const generateSeedData = (currentJob: Job) => {
         {
           number: 3,
           amount: Math.round(baseAmount * 0.30),
-          platformFee: 20, // $20 per draw schedule
+          platformFee: 20, // $20 for final draw
           totalWithFee: Math.round(baseAmount * 0.30) + 20,
           dueDate: new Date(Date.now() + 35 * 24 * 60 * 60 * 1000), // 35 days
           status: 'pending' as 'pending' | 'paid' | 'overdue',
@@ -903,7 +903,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm font-medium text-muted-foreground">Platform Fees</span>
                       <span className="text-lg font-bold text-primary">
-                        ${(seedData.paymentSchedule.installments.length * (seedData.paymentSchedule.platformFeePerInstallment || 20)).toLocaleString()}
+                        ${(seedData.paymentSchedule.installments.length > 0 ? (seedData.paymentSchedule.installments.slice(0, 2).reduce((sum: number, inst: any) => sum + (inst.platformFee || 5), 0) + (seedData.paymentSchedule.installments[2]?.platformFee || 20)) : 0).toLocaleString()}
                       </span>
                     </div>
                     <div className="flex items-center justify-between pt-2 border-t border-primary/20">

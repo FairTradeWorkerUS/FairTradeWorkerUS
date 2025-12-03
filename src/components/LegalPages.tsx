@@ -75,7 +75,7 @@ export function TermsOfService() {
                 <div className="space-y-4 text-muted-foreground">
                   <p>4.1. <strong>Homeowners:</strong> $20 platform fee per job posted.</p>
                   <p>4.2. <strong>Contractors:</strong> Zero platform fees. Keep 100% of earnings.</p>
-                  <p>4.3. <strong>Territory Operators:</strong> First 10 territories FREE. Subsequent territories: $500+.</p>
+                  <p>4.3. <strong>Territory Operators:</strong> First 300 territories FREE forever. After that, FIPS-based pricing (starting at $69 one-time + $6.99/month).</p>
                   <p>4.4. All payments are processed securely through our payment provider.</p>
                 </div>
               </section>

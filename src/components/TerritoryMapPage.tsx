@@ -272,7 +272,7 @@ function TerritoryLeafletMap({ territories, selectedTerritory, onTerritoryClick,
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-muted-foreground">Price:</span>
-                        <span className="font-semibold text-primary">${territory.monthlyPrice}/mo</span>
+                        <span className="font-semibold text-primary">FIPS-based</span>
                       </div>
                     </div>
                     <Badge 
@@ -403,7 +403,8 @@ export function TerritoryMapPage() {
         entityType,
         currentUser.email,
         currentUser.id,
-        taxId || undefined
+        taxId || undefined,
+        selectedZip
       );
       setPricing(territoryPricing);
     } catch (error) {
@@ -734,7 +735,7 @@ export function TerritoryMapPage() {
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm text-muted-foreground">Monthly Price</span>
                         <span className="text-xl font-bold text-primary">
-                          ${territory.monthlyPrice}/mo
+                          FIPS-based
                         </span>
                       </div>
                       
@@ -793,7 +794,7 @@ export function TerritoryMapPage() {
                       <p className="text-xs text-muted-foreground">
                         {pricing.isFirst300 
                           ? 'First Priority — Forever Free' 
-                          : `$500 one-time + $20/month`}
+                          : `$${pricing.initialFee} one-time + $${pricing.monthlyFee}/month`}
                       </p>
                     </>
                   ) : (
@@ -804,7 +805,7 @@ export function TerritoryMapPage() {
                       <p className="text-xs text-muted-foreground">
                         {first300Count !== null && first300Count > 0 
                           ? 'First Priority — Forever Free' 
-                          : '$500 one-time + $20/month'}
+                          : 'FIPS-based pricing (starting at $69)'}
                       </p>
                     </>
                   )}
