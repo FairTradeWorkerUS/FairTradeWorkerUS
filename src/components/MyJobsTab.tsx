@@ -456,6 +456,7 @@ function JobCard({ job, onClick, formatCurrency, formatDate, getStatusColor }: J
       animate={{ opacity: 1 }}
       whileHover={{ scale: 1.005 }}
       transition={{ duration: 0.15 }}
+    >
       <Card 
         className="cursor-pointer hover:shadow-lg transition-all"
         style={{ backgroundColor: 'var(--card)' }}

@@ -82,7 +82,7 @@ const generateSeedData = (currentJob: Job) => {
         materials: Math.round(baseAmount * 0.35),
         labor: Math.round(baseAmount * 0.45),
         equipment: Math.round(baseAmount * 0.10),
-        permits: job.scope?.permitRequired ? Math.round(baseAmount * 0.05) : 0,
+        permits: currentJob.scope?.permitRequired ? Math.round(baseAmount * 0.05) : 0,
         overhead: Math.round(baseAmount * 0.03),
         profit: Math.round(baseAmount * 0.02)
       },
@@ -92,7 +92,7 @@ const generateSeedData = (currentJob: Job) => {
         'Professional installation and finishing',
         'Cleanup and debris removal',
         'Final inspection and walkthrough',
-        job.scope?.permitRequired ? 'Permit acquisition and filing' : null,
+        currentJob.scope?.permitRequired ? 'Permit acquisition and filing' : null,
         '1-year workmanship warranty'
       ].filter(Boolean) as string[],
       workExcluded: [
@@ -147,14 +147,20 @@ const generateSeedData = (currentJob: Job) => {
 
 export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated }: JobDetailsScreenProps) {
   const [activeTab, setActiveTab] = useState('details');
+  const [currentJob, setCurrentJob] = useState(job);
   const isContractor = user.role === 'contractor' || user.role === 'subcontractor';
   const isHomeowner = user.role === 'homeowner';
-  const hasMyBid = job.bids.some(b => b.contractorId === user.id);
-  const myBid = job.bids.find(b => b.contractorId === user.id);
-  const acceptedBid = job.bids.find(b => b.status === 'accepted');
+  const hasMyBid = currentJob.bids.some(b => b.contractorId === user.id);
+  const myBid = currentJob.bids.find(b => b.contractorId === user.id);
+  const acceptedBid = currentJob.bids.find(b => b.status === 'accepted');
+
+  // Refresh job data when it changes
+  useEffect(() => {
+    setCurrentJob(job);
+  }, [job]);
 
   // Get service selection from job
-  const jobService = (job as any).serviceSelection as ServiceSelection | undefined;
+  const jobService = (currentJob as any).serviceSelection as ServiceSelection | undefined;
   const serviceInfo = jobService ? (() => {
     const category = getCategoryById(jobService.categoryId);
     if (!category) return null;
@@ -184,7 +190,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
   };
 
   const handleAcceptBid = async (bid: Bid) => {
-    if (!isHomeowner || job.homeownerId !== user.id) {
+    if (!isHomeowner || currentJob.homeownerId !== user.id) {
       toast.error('Only the homeowner can accept bids.');
       return;
     }
@@ -350,7 +356,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                           AI-Generated Scope Analysis
                         </h2>
                         <Badge variant="outline" className="ml-auto">
-                          Confidence: {Math.round(job.scope.confidenceScore * 100)}%
+                          Confidence: {Math.round(currentJob.scope.confidenceScore * 100)}%
                         </Badge>
                       </div>
                       
