@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { intelligenceDB } from '@/lib/intelligence-db';
 import { toast } from 'sonner';
 import { APIMarketplaceSection } from '@/components/APIMarketplaceSection';
+import { APIDocumentationScreen } from './APIDocumentationScreen';
 import type { APIKey } from '@/types/intelligence-api';
 import { kvWrapper } from '@/lib/spark-kv-wrapper';
 
@@ -111,8 +112,12 @@ export function IntelligenceAPIManager({ userId }: IntelligenceAPIManagerProps) 
         </Badge>
       </div>
 
-      <Tabs defaultValue="pricing" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+      <Tabs defaultValue="documentation" className="w-full">
+        <TabsList className="grid w-full grid-cols-5">
+          <TabsTrigger value="documentation">
+            <Code className="w-4 h-4 mr-2" />
+            All APIs
+          </TabsTrigger>
           <TabsTrigger value="pricing">
             <Lightning className="w-4 h-4 mr-2" />
             Pricing
@@ -123,13 +128,17 @@ export function IntelligenceAPIManager({ userId }: IntelligenceAPIManagerProps) 
           </TabsTrigger>
           <TabsTrigger value="endpoints">
             <Code className="w-4 h-4 mr-2" />
-            Endpoints
+            Quick Reference
           </TabsTrigger>
           <TabsTrigger value="usage">
             <TrendUp className="w-4 h-4 mr-2" />
             Usage
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="documentation" className="mt-6">
+          <APIDocumentationScreen />
+        </TabsContent>
 
         <TabsContent value="pricing" className="space-y-6 mt-6">
           <APIMarketplaceSection />

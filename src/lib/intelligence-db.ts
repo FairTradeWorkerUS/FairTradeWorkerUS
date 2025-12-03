@@ -299,6 +299,19 @@ class IntelligenceDB {
 
     return 0;
   }
+
+  async saveBillingRecord(key: string, record: any): Promise<void> {
+    const records = await window.spark.kv.get<any[]>(`billing-records:${key}`) || [];
+    records.push(record);
+    await window.spark.kv.set(`billing-records:${key}`, records);
+  }
+
+  async getBillingRecords(apiKeyId: string, startDate: Date, endDate: Date): Promise<any[]> {
+    const allRecords: any[] = [];
+    // In production, this would query a proper database
+    // For now, return empty array as placeholder
+    return allRecords;
+  }
 }
 
 export const intelligenceDB = new IntelligenceDB();
