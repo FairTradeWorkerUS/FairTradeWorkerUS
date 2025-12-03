@@ -13,7 +13,11 @@ import {
   PaintRoller,
   Wrench,
   Hammer,
-  ShieldCheck
+  ShieldCheck,
+  Thermometer,
+  Tree,
+  Broom,
+  Bug
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -33,13 +37,16 @@ export function MarketplaceBrowse({ featured = false }: MarketplaceBrowseProps) 
 
   const categories = [
     { id: 'all', label: 'All Services', icon: Sparkle },
-    { id: 'Home Exterior', label: 'Home Exterior', icon: House },
-    { id: 'Home Interior', label: 'Home Interior', icon: PaintRoller },
+    { id: 'Concrete', label: 'Concrete', icon: Hammer },
+    { id: 'Interior & Finish', label: 'Interior & Finish', icon: PaintRoller },
     { id: 'Plumbing', label: 'Plumbing', icon: Wrench },
     { id: 'Electrical', label: 'Electrical', icon: Lightning },
-    { id: 'HVAC', label: 'HVAC', icon: Sparkle },
-    { id: 'Foundation & Structural', label: 'Foundation', icon: Hammer },
-    { id: 'Specialty Services', label: 'Specialty', icon: ShieldCheck },
+    { id: 'HVAC', label: 'HVAC', icon: Thermometer },
+    { id: 'Exterior & Lifestyle', label: 'Exterior & Lifestyle', icon: Tree },
+    { id: 'Structural', label: 'Structural', icon: Hammer },
+    { id: 'Cleaning', label: 'Cleaning', icon: Broom },
+    { id: 'Handyman', label: 'Handyman', icon: Hammer },
+    { id: 'Pests', label: 'Pests', icon: Bug },
   ];
 
   const services = [

@@ -9,7 +9,9 @@ import {
   Broom,
   CaretRight,
   X,
-  ArrowLeft
+  ArrowLeft,
+  Thermometer,
+  Bug
 } from '@phosphor-icons/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -36,6 +38,8 @@ const iconMap: Record<string, React.ComponentType<any>> = {
   Tree,
   Hammer,
   Broom,
+  Thermometer,
+  Bug,
 };
 
 type ViewState = 'categories' | 'subcategories' | 'services';

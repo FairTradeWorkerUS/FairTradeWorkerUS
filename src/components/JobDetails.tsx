@@ -703,7 +703,7 @@ function getServiceSpecificBidFields(
   const categoryId = serviceSelection.categoryId;
 
   // Roofing bid fields
-  if (service.includes('roofing') || categoryId === 'construction-heavy') {
+  if (service.includes('roofing') || categoryId === 'structural' || categoryId === 'exterior-lifestyle') {
     if (service.includes('roof')) {
       return (
         <div className="space-y-4 pt-4 border-t">
@@ -762,7 +762,7 @@ function getServiceSpecificBidFields(
   }
 
   // Plumbing bid fields
-  if (categoryId === 'kitchen-bath-plumbing' || service.includes('plumb')) {
+  if (categoryId === 'plumbing' || service.includes('plumb')) {
     return (
       <div className="space-y-4 pt-4 border-t">
         <Label className="text-sm font-semibold">Plumbing-Specific Details</Label>
@@ -802,7 +802,7 @@ function getServiceSpecificBidFields(
   }
 
   // Electrical bid fields
-  if (categoryId === 'electrical-hvac-tech' || service.includes('electr')) {
+  if (categoryId === 'electrical' || categoryId === 'hvac' || service.includes('electr')) {
     return (
       <div className="space-y-4 pt-4 border-t">
         <Label className="text-sm font-semibold">Electrical-Specific Details</Label>

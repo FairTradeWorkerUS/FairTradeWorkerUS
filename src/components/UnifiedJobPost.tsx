@@ -145,7 +145,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
     const serviceId = `${serviceToUse.categoryId}-${serviceToUse.subcategoryId}-${serviceToUse.service}`;
 
     // Roofing fields
-    if (service.includes('roofing') || categoryId === 'construction-heavy') {
+    if (service.includes('roofing') || categoryId === 'structural' || categoryId === 'exterior-lifestyle') {
       if (service.includes('roof')) {
         return (
           <div className="grid sm:grid-cols-2 gap-4">
@@ -208,7 +208,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
     }
 
     // Plumbing fields
-    if (categoryId === 'kitchen-bath-plumbing' || service.includes('plumb')) {
+    if (categoryId === 'plumbing' || service.includes('plumb')) {
       return (
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
@@ -266,7 +266,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
     }
 
     // Electrical fields
-    if (categoryId === 'electrical-hvac-tech' || service.includes('electr')) {
+    if (categoryId === 'electrical' || categoryId === 'hvac' || service.includes('electr')) {
       return (
         <div className="grid sm:grid-cols-2 gap-4">
           <div>

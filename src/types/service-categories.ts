@@ -24,8 +24,23 @@ export interface ServiceSelection {
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
-    id: 'interior-finishing',
-    title: 'Interior & Finishing',
+    id: 'concrete',
+    title: 'Concrete',
+    icon: 'Hammer',
+    description: 'Concrete work and masonry services',
+    subcategories: [
+      {
+        id: 'masonry',
+        title: 'Masonry',
+        services: ['Brick', 'Stone', 'Concrete Driveways', 'Concrete Walkways', 'Foundation Repair', 'Stucco'],
+        requiredLicenses: ['General Contractor', 'Masonry License'],
+        avgJobValue: 8200
+      }
+    ]
+  },
+  {
+    id: 'interior-finish',
+    title: 'Interior & Finish',
     icon: 'House',
     description: 'Everything inside the four walls (non-utility)',
     subcategories: [
@@ -56,21 +71,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         services: ['Closet Systems', 'Cabinet Refacing', 'Shelving Installation'],
         requiredLicenses: ['General Contractor', 'Carpenter'],
         avgJobValue: 1800
-      }
-    ]
-  },
-  {
-    id: 'kitchen-bath-plumbing',
-    title: 'Kitchen, Bath & Plumbing',
-    icon: 'Wrench',
-    description: 'The "Wet" rooms and systems',
-    subcategories: [
-      {
-        id: 'plumbing',
-        title: 'Plumbing',
-        services: ['Leaks', 'Drains', 'Toilets', 'Faucets', 'Water Heaters', 'Sump Pumps', 'Septic'],
-        requiredLicenses: ['Licensed Plumber', 'Master Plumber'],
-        avgJobValue: 850
       },
       {
         id: 'kitchen-projects',
@@ -96,10 +96,25 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ]
   },
   {
-    id: 'electrical-hvac-tech',
-    title: 'Electrical, HVAC & Tech',
+    id: 'plumbing',
+    title: 'Plumbing',
+    icon: 'Wrench',
+    description: 'Plumbing systems and water-related services',
+    subcategories: [
+      {
+        id: 'plumbing',
+        title: 'Plumbing',
+        services: ['Leaks', 'Drains', 'Toilets', 'Faucets', 'Water Heaters', 'Sump Pumps', 'Septic'],
+        requiredLicenses: ['Licensed Plumber', 'Master Plumber'],
+        avgJobValue: 850
+      }
+    ]
+  },
+  {
+    id: 'electrical',
+    title: 'Electrical',
     icon: 'Lightning',
-    description: 'Power, Air, and Smarts',
+    description: 'Electrical systems and power',
     subcategories: [
       {
         id: 'electrical',
@@ -107,13 +122,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         services: ['Wiring', 'Outlets', 'Panels', 'Generators', 'Ceiling Fans', 'Lighting Install'],
         requiredLicenses: ['Licensed Electrician', 'Master Electrician'],
         avgJobValue: 1200
-      },
-      {
-        id: 'heating-cooling',
-        title: 'Heating & Cooling',
-        services: ['AC Repair', 'AC Install', 'Furnace', 'Duct Cleaning', 'Thermostats', 'Fireplaces'],
-        requiredLicenses: ['HVAC License', 'EPA Certified'],
-        avgJobValue: 3500
       },
       {
         id: 'smart-home',
@@ -125,8 +133,23 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ]
   },
   {
-    id: 'exterior-garden',
-    title: 'Exterior & Garden',
+    id: 'hvac',
+    title: 'HVAC',
+    icon: 'Thermometer',
+    description: 'Heating, ventilation, and air conditioning',
+    subcategories: [
+      {
+        id: 'heating-cooling',
+        title: 'Heating & Cooling',
+        services: ['AC Repair', 'AC Install', 'Furnace', 'Duct Cleaning', 'Thermostats', 'Fireplaces'],
+        requiredLicenses: ['HVAC License', 'EPA Certified'],
+        avgJobValue: 3500
+      }
+    ]
+  },
+  {
+    id: 'exterior-lifestyle',
+    title: 'Exterior & Lifestyle',
     icon: 'Tree',
     description: 'Curb appeal and yard work',
     subcategories: [
@@ -157,50 +180,36 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         services: ['Pool Cleaning', 'Hot Tub Repair', 'Opening Services', 'Closing Services'],
         requiredLicenses: ['Pool Service License'],
         avgJobValue: 650
-      }
-    ]
-  },
-  {
-    id: 'construction-heavy',
-    title: 'Construction & Heavy Lifting',
-    icon: 'Hammer',
-    description: 'Major structural work and renovations',
-    subcategories: [
+      },
       {
         id: 'exterior-shell',
         title: 'Exterior Shell',
         services: ['Roofing', 'Siding', 'Gutters', 'Windows', 'Doors', 'Garage Doors'],
         requiredLicenses: ['General Contractor', 'Roofing License'],
         avgJobValue: 12500
-      },
-      {
-        id: 'masonry',
-        title: 'Masonry',
-        services: ['Brick', 'Stone', 'Concrete Driveways', 'Concrete Walkways', 'Foundation Repair', 'Stucco'],
-        requiredLicenses: ['General Contractor', 'Masonry License'],
-        avgJobValue: 8200
-      },
+      }
+    ]
+  },
+  {
+    id: 'structural',
+    title: 'Structural',
+    icon: 'Hammer',
+    description: 'Major structural work and renovations',
+    subcategories: [
       {
         id: 'major-reno',
         title: 'Major Reno',
         services: ['Additions', 'Basement Finishing', 'Demolition', 'Excavation', 'New Home Build'],
         requiredLicenses: ['General Contractor', 'Builder License'],
         avgJobValue: 45000
-      },
-      {
-        id: 'general',
-        title: 'General',
-        services: ['Handyman Services', 'Carpentry Framing', 'Carpentry Trim', 'Exterior Painting'],
-        requiredLicenses: ['General Contractor', 'Handyman'],
-        avgJobValue: 950
       }
     ]
   },
   {
-    id: 'cleaning-lifestyle',
-    title: 'Cleaning & Lifestyle',
+    id: 'cleaning',
+    title: 'Cleaning',
     icon: 'Broom',
-    description: 'Maintenance and daily tasks',
+    description: 'Cleaning and maintenance services',
     subcategories: [
       {
         id: 'cleaning',
@@ -217,18 +226,41 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         avgJobValue: 650
       },
       {
-        id: 'pests',
-        title: 'Pests',
-        services: ['Pest Control', 'Termites', 'Bed Bugs', 'Rodent Removal', 'Wildlife Control'],
-        requiredLicenses: ['Pest Control License', 'Pesticide Applicator'],
-        avgJobValue: 450
-      },
-      {
         id: 'misc-services',
         title: 'Misc Services',
         services: ['Junk Removal', 'Moving Help', 'Packing', 'Unpacking', 'Asbestos Removal'],
         requiredLicenses: ['Business License', 'Asbestos Abatement'],
         avgJobValue: 550
+      }
+    ]
+  },
+  {
+    id: 'handyman',
+    title: 'Handyman',
+    icon: 'Hammer',
+    description: 'General handyman services and repairs',
+    subcategories: [
+      {
+        id: 'general',
+        title: 'General',
+        services: ['Handyman Services', 'Carpentry Framing', 'Carpentry Trim', 'Exterior Painting'],
+        requiredLicenses: ['General Contractor', 'Handyman'],
+        avgJobValue: 950
+      }
+    ]
+  },
+  {
+    id: 'pests',
+    title: 'Pests',
+    icon: 'Bug',
+    description: 'Pest control and wildlife management',
+    subcategories: [
+      {
+        id: 'pests',
+        title: 'Pests',
+        services: ['Pest Control', 'Termites', 'Bed Bugs', 'Rodent Removal', 'Wildlife Control'],
+        requiredLicenses: ['Pest Control License', 'Pesticide Applicator'],
+        avgJobValue: 450
       }
     ]
   }

@@ -8,7 +8,9 @@ import {
   Hammer, 
   Broom,
   ArrowRight,
-  MagnifyingGlass
+  MagnifyingGlass,
+  Thermometer,
+  Bug
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 // Button import removed - no Button components used
@@ -25,6 +27,8 @@ const iconMap: Record<string, { icon: React.ComponentType<any>; color: string }>
   Tree: { icon: Tree, color: '#10b981' },        // Emerald
   Hammer: { icon: Hammer, color: '#8b5cf6' },    // Purple
   Broom: { icon: Broom, color: '#06b6d4' },      // Cyan
+  Thermometer: { icon: Thermometer, color: '#ef4444' }, // Red
+  Bug: { icon: Bug, color: '#84cc16' },          // Lime
 };
 
 interface ServiceCategoriesShowcaseProps {
