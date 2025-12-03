@@ -608,7 +608,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid w-full max-w-lg grid-cols-4 mb-6" style={{ backgroundColor: 'var(--card)' }}>
+        <TabsList className="grid w-full max-w-lg grid-cols-4 mb-6 mx-auto" style={{ backgroundColor: 'var(--card)' }}>
           <TabsTrigger value="all" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <Briefcase className="w-4 h-4 mr-2" />
             All

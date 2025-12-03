@@ -35,8 +35,8 @@ export function First300Page() {
 
   useEffect(() => {
     fetchData();
-    // Refresh every 8 seconds
-    const interval = setInterval(fetchData, 8000);
+    // Refresh every 30 seconds (reduced from 8s to improve performance)
+    const interval = setInterval(fetchData, 30000);
     return () => clearInterval(interval);
   }, []);
 

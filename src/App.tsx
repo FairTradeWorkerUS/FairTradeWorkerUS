@@ -716,7 +716,7 @@ function App() {
                                       Browse Contractors
                                     </button>
                                     <div className="pl-4">
-                                      <div className="text-sm text-gray-500 py-2">Contractor</div>
+                                      <div className="py-2" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--card-foreground)' }}>Contractor</div>
                                       <button
                                         onClick={() => handleNavClick('contractor', 'dashboard')}
                                         className="w-full text-left py-4 text-lg border-b"
@@ -740,7 +740,7 @@ function App() {
                                       </button>
                                     </div>
                                     <div className="pl-4">
-                                      <div className="text-sm text-gray-500 py-2">Subcontractor</div>
+                                      <div className="py-2" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--card-foreground)' }}>Subcontractor</div>
                                       <button
                                         onClick={() => handleNavClick('subcontractor', 'dashboard')}
                                         className="w-full text-left py-4 text-lg border-b"

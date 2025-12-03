@@ -25,7 +25,11 @@ import type { Job, User } from '@/lib/types';
 type DemoScale = 'actual' | '100k' | '250k' | '500k' | '1m';
 
 export function AdminRevenueDashboard() {
-  const [demoScale, setDemoScale] = useState<DemoScale>('actual');
+  const [demoScale, setDemoScale] = useState<DemoScale>(() => {
+    // Get from localStorage to sync with AnalyticsDashboard
+    const stored = localStorage.getItem('admin-demo-scale');
+    return (stored as DemoScale) || 'actual';
+  });
   const [revenueData, setRevenueData] = useState({
     escrow: 0,
     totalJobs: 0,
@@ -178,7 +182,11 @@ export function AdminRevenueDashboard() {
         </div>
         <div className="flex items-center gap-3">
           <TestTube className="w-5 h-5 text-muted-foreground" />
-          <Select value={demoScale} onValueChange={(v) => setDemoScale(v as DemoScale)}>
+          <Select value={demoScale} onValueChange={(v) => {
+            const scale = v as DemoScale;
+            setDemoScale(scale);
+            localStorage.setItem('admin-demo-scale', scale);
+          }}>
             <SelectTrigger className="w-[180px]">
               <SelectValue placeholder="Select scale" />
             </SelectTrigger>

@@ -1,7 +1,10 @@
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { TestTube } from '@phosphor-icons/react';
 import {
   Users,
   Briefcase,
@@ -15,15 +18,56 @@ import {
 } from '@phosphor-icons/react';
 import type { Analytics } from '@/lib/types';
 
+type DemoScale = 'actual' | '100k' | '250k' | '500k' | '1m';
+
 interface AnalyticsDashboardProps {
   analytics: Analytics;
 }
 
 export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
+  const [demoScale, setDemoScale] = useState<DemoScale>(() => {
+    // Get from localStorage to sync with AdminRevenueDashboard
+    const stored = localStorage.getItem('admin-demo-scale');
+    return (stored as DemoScale) || 'actual';
+  });
+
+  // Calculate multiplier based on demo scale
+  const multiplier = useMemo(() => {
+    const baseUsers = analytics.totalUsers || 1;
+    return demoScale === 'actual' ? 1 :
+      demoScale === '100k' ? 100000 / baseUsers :
+      demoScale === '250k' ? 250000 / baseUsers :
+      demoScale === '500k' ? 500000 / baseUsers :
+      1000000 / baseUsers;
+  }, [demoScale, analytics.totalUsers]);
+
+  // Scale analytics data
+  const scaledAnalytics = useMemo(() => ({
+    ...analytics,
+    totalUsers: Math.round(analytics.totalUsers * multiplier),
+    totalContractors: Math.round(analytics.totalContractors * multiplier),
+    totalHomeowners: Math.round(analytics.totalHomeowners * multiplier),
+    totalOperators: Math.round(analytics.totalOperators * multiplier),
+    totalJobs: Math.round(analytics.totalJobs * multiplier),
+    completedJobs: Math.round(analytics.completedJobs * multiplier),
+    totalRevenue: analytics.totalRevenue * multiplier,
+    topStates: analytics.topStates.map(s => ({ ...s, jobs: Math.round(s.jobs * multiplier) })),
+    topServices: analytics.topServices.map(s => ({ ...s, count: Math.round(s.count * multiplier) })),
+    revenueByMonth: analytics.revenueByMonth.map(m => ({ ...m, revenue: m.revenue * multiplier })),
+    learningMetrics: {
+      ...analytics.learningMetrics,
+      totalPredictions: Math.round(analytics.learningMetrics.totalPredictions * multiplier),
+    },
+  })), [analytics, multiplier]);
+
+  const handleScaleChange = (scale: DemoScale) => {
+    setDemoScale(scale);
+    localStorage.setItem('admin-demo-scale', scale);
+  };
   const stats = [
     {
       label: 'Total Users',
-      value: analytics.totalUsers.toLocaleString(),
+      value: scaledAnalytics.totalUsers.toLocaleString(),
       icon: Users,
       color: 'text-primary',
       bgColor: 'bg-primary/10',
@@ -32,7 +76,7 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
     },
     {
       label: 'Active Contractors',
-      value: analytics.totalContractors.toLocaleString(),
+      value: scaledAnalytics.totalContractors.toLocaleString(),
       icon: Star,
       color: 'text-secondary',
       bgColor: 'bg-secondary/10',
@@ -41,7 +85,7 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
     },
     {
       label: 'Total Jobs',
-      value: analytics.totalJobs.toLocaleString(),
+      value: scaledAnalytics.totalJobs.toLocaleString(),
       icon: Briefcase,
       color: 'text-accent',
       bgColor: 'bg-accent/10',
@@ -50,7 +94,7 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
     },
     {
       label: 'Total Revenue',
-      value: `$${(analytics.totalRevenue / 1000000).toFixed(2)}M`,
+      value: `$${(scaledAnalytics.totalRevenue / 1000000).toFixed(2)}M`,
       icon: CurrencyDollar,
       color: 'text-primary',
       bgColor: 'bg-primary/10',
@@ -160,7 +204,7 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
               </div>
 
               <div className="space-y-3">
-                {analytics.topStates.map((state, index) => (
+                {scaledAnalytics.topStates.map((state, index) => (
                   <div key={state.state} className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <Badge variant="secondary" className="w-8 h-8 flex items-center justify-center">
@@ -173,7 +217,7 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
                         <div
                           className="bg-primary h-2 rounded-full"
                           style={{
-                            width: `${(state.jobs / analytics.topStates[0].jobs) * 100}%`,
+                            width: `${(state.jobs / scaledAnalytics.topStates[0].jobs) * 100}%`,
                           }}
                         />
                       </div>
@@ -201,7 +245,7 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
               </div>
 
               <div className="space-y-3">
-                {analytics.topServices.map((service, index) => (
+                {scaledAnalytics.topServices.map((service, index) => (
                   <div key={service.service} className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <Badge variant="secondary" className="w-8 h-8 flex items-center justify-center">
@@ -214,7 +258,7 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
                         <div
                           className="bg-secondary h-2 rounded-full"
                           style={{
-                            width: `${(service.count / analytics.topServices[0].count) * 100}%`,
+                            width: `${(service.count / scaledAnalytics.topServices[0].count) * 100}%`,
                           }}
                         />
                       </div>
@@ -243,7 +287,7 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
             </div>
 
             <div className="space-y-2">
-              {analytics.revenueByMonth.map((month) => (
+              {scaledAnalytics.revenueByMonth.map((month) => (
                 <div key={month.month} className="flex items-center justify-between">
                   <span className="font-medium w-24">{month.month}</span>
                   <div className="flex-1 mx-4">
@@ -252,7 +296,7 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
                         className="bg-accent h-3 rounded-full transition-all duration-500"
                         style={{
                           width: `${
-                            (month.revenue / Math.max(...analytics.revenueByMonth.map((m) => m.revenue))) *
+                            (month.revenue / Math.max(...scaledAnalytics.revenueByMonth.map((m) => m.revenue))) *
                             100
                           }%`,
                         }}
@@ -274,12 +318,12 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Completion Rate</p>
             <p className="text-3xl font-bold">
-              {((analytics.completedJobs / analytics.totalJobs) * 100).toFixed(1)}%
+              {((scaledAnalytics.completedJobs / scaledAnalytics.totalJobs) * 100).toFixed(1)}%
             </p>
             <div className="w-full bg-muted rounded-full h-2">
               <div
                 className="bg-accent h-2 rounded-full"
-                style={{ width: `${(analytics.completedJobs / analytics.totalJobs) * 100}%` }}
+                style={{ width: `${(scaledAnalytics.completedJobs / scaledAnalytics.totalJobs) * 100}%` }}
               />
             </div>
           </div>
@@ -289,7 +333,7 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Average Job Value</p>
             <p className="text-3xl font-bold">
-              ${analytics.averageJobValue.toLocaleString()}
+              ${scaledAnalytics.averageJobValue.toLocaleString()}
             </p>
             <p className="text-sm text-accent">+18% from last month</p>
           </div>
@@ -299,10 +343,10 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Homeowner to Contractor Ratio</p>
             <p className="text-3xl font-bold">
-              {analytics.totalContractors > 0 ? (analytics.totalHomeowners / analytics.totalContractors).toFixed(1) : '0.0'}:1
+              {scaledAnalytics.totalContractors > 0 ? (scaledAnalytics.totalHomeowners / scaledAnalytics.totalContractors).toFixed(1) : '0.0'}:1
             </p>
             <p className="text-sm text-muted-foreground">
-              {analytics.totalHomeowners.toLocaleString()} homeowners
+              {scaledAnalytics.totalHomeowners.toLocaleString()} homeowners
             </p>
           </div>
         </Card>

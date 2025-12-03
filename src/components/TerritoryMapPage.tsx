@@ -556,7 +556,7 @@ export function TerritoryMapPage() {
             </p>
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2 w-full lg:w-auto">
             <Button
               variant={view === 'map' ? 'default' : 'outline'}
               size="lg"
