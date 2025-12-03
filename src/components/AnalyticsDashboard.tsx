@@ -42,23 +42,25 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
   }, [demoScale, analytics.totalUsers]);
 
   // Scale analytics data
-  const scaledAnalytics = useMemo(() => ({
-    ...analytics,
-    totalUsers: Math.round(analytics.totalUsers * multiplier),
-    totalContractors: Math.round(analytics.totalContractors * multiplier),
-    totalHomeowners: Math.round(analytics.totalHomeowners * multiplier),
-    totalOperators: Math.round(analytics.totalOperators * multiplier),
-    totalJobs: Math.round(analytics.totalJobs * multiplier),
-    completedJobs: Math.round(analytics.completedJobs * multiplier),
-    totalRevenue: analytics.totalRevenue * multiplier,
-    topStates: analytics.topStates.map(s => ({ ...s, jobs: Math.round(s.jobs * multiplier) })),
-    topServices: analytics.topServices.map(s => ({ ...s, count: Math.round(s.count * multiplier) })),
-    revenueByMonth: analytics.revenueByMonth.map(m => ({ ...m, revenue: m.revenue * multiplier })),
-    learningMetrics: {
-      ...analytics.learningMetrics,
-      totalPredictions: Math.round(analytics.learningMetrics.totalPredictions * multiplier),
-    },
-  })), [analytics, multiplier]);
+  const scaledAnalytics = useMemo(() => {
+    return {
+      ...analytics,
+      totalUsers: Math.round(analytics.totalUsers * multiplier),
+      totalContractors: Math.round(analytics.totalContractors * multiplier),
+      totalHomeowners: Math.round(analytics.totalHomeowners * multiplier),
+      totalOperators: Math.round(analytics.totalOperators * multiplier),
+      totalJobs: Math.round(analytics.totalJobs * multiplier),
+      completedJobs: Math.round(analytics.completedJobs * multiplier),
+      totalRevenue: analytics.totalRevenue * multiplier,
+      topStates: analytics.topStates.map(s => ({ ...s, jobs: Math.round(s.jobs * multiplier) })),
+      topServices: analytics.topServices.map(s => ({ ...s, count: Math.round(s.count * multiplier) })),
+      revenueByMonth: analytics.revenueByMonth.map(m => ({ ...m, revenue: m.revenue * multiplier })),
+      learningMetrics: {
+        ...analytics.learningMetrics,
+        totalPredictions: Math.round(analytics.learningMetrics.totalPredictions * multiplier),
+      },
+    };
+  }, [analytics, multiplier]);
 
   const handleScaleChange = (scale: DemoScale) => {
     setDemoScale(scale);
