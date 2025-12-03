@@ -5,11 +5,12 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, CheckCircle, WarningCircle, Clock } from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
 import { First300Counter } from '@/components/First300Counter';
-import { RealTimeTerritoryMap } from '@/components/RealTimeTerritoryMap';
 import { getFirst300Count, getFirst300ClaimedZips, FIRST_300_TOTAL, type First300Claim } from '@/lib/first300';
+import { territoryZips } from '@/lib/territory-data';
 import { toast } from 'sonner';
 
 export function First300Page() {
@@ -140,16 +141,59 @@ export function First300Page() {
           </Card>
         </div>
 
-        {/* Map Visualization */}
+        {/* List View of Claimed Territories */}
         <Card className="mb-12">
           <CardHeader>
-            <CardTitle>First Priority Territories Map</CardTitle>
+            <CardTitle>First Priority Territories</CardTitle>
             <CardDescription>
-              Live view of all claimed First Priority territories across the US
+              List of all claimed First Priority territories across the US
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <RealTimeTerritoryMap />
+            {claimedZips.length === 0 ? (
+              <div className="text-center py-12">
+                <MapPin className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">No territories claimed yet</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[600px] overflow-y-auto">
+                {claimedZips.map((claim, index) => {
+                  const territory = territoryZips.find(t => t.zip === claim.zip);
+                  return (
+                    <motion.div
+                      key={claim.zip}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.02 }}
+                    >
+                      <Card className="p-4 hover:shadow-md transition-shadow">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <Badge variant={claim.priorityStatus === 'first_priority' ? 'default' : 'secondary'}>
+                                {claim.priorityStatus === 'first_priority' ? 'First Priority' : 'Second Priority'}
+                              </Badge>
+                              <span className="font-mono text-sm text-muted-foreground">{claim.zip}</span>
+                            </div>
+                            {territory && (
+                              <div>
+                                <p className="font-semibold">{territory.city}, {territory.state}</p>
+                                <p className="text-sm text-muted-foreground">{territory.county} County</p>
+                              </div>
+                            )}
+                            {claim.claimedAt && (
+                              <p className="text-xs text-muted-foreground mt-2">
+                                Claimed {new Date(claim.claimedAt).toLocaleDateString()}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </Card>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            )}
           </CardContent>
         </Card>
 

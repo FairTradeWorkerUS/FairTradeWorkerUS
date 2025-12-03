@@ -22,7 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { dataStore } from '@/lib/store';
 import type { Job, User } from '@/lib/types';
 
-type DemoScale = 'actual' | '100k' | '250k' | '500k' | '1m';
+type DemoScale = 'actual' | '100' | '1k' | '10k' | '50k' | '100k' | '250k' | '500k' | '1m';
 
 export function AdminRevenueDashboard() {
   const [demoScale, setDemoScale] = useState<DemoScale>(() => {
@@ -86,6 +86,10 @@ export function AdminRevenueDashboard() {
       // Calculate multiplier for demo scale based on current user count
       const actualUserCount = contractorUsers.length + subcontractorUsers.length || 1;
       const multiplier = demoScale === 'actual' ? 1 :
+        demoScale === '100' ? 100 / actualUserCount :
+        demoScale === '1k' ? 1000 / actualUserCount :
+        demoScale === '10k' ? 10000 / actualUserCount :
+        demoScale === '50k' ? 50000 / actualUserCount :
         demoScale === '100k' ? 100000 / actualUserCount :
         demoScale === '250k' ? 250000 / actualUserCount :
         demoScale === '500k' ? 500000 / actualUserCount :
@@ -192,6 +196,10 @@ export function AdminRevenueDashboard() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="actual">Actual Data</SelectItem>
+              <SelectItem value="100">100 Users</SelectItem>
+              <SelectItem value="1k">1,000 Users</SelectItem>
+              <SelectItem value="10k">10,000 Users</SelectItem>
+              <SelectItem value="50k">50,000 Users</SelectItem>
               <SelectItem value="100k">100,000 Users</SelectItem>
               <SelectItem value="250k">250,000 Users</SelectItem>
               <SelectItem value="500k">500,000 Users</SelectItem>
@@ -207,7 +215,16 @@ export function AdminRevenueDashboard() {
             <div className="flex items-center gap-2">
               <TestTube className="w-5 h-5 text-blue-600" />
               <p className="text-sm text-blue-600">
-                <strong>Demo Mode:</strong> Showing projected metrics for {demoScale === '100k' ? '100,000' : demoScale === '250k' ? '250,000' : demoScale === '500k' ? '500,000' : '1,000,000'} users
+                <strong>Demo Mode:</strong> Showing projected metrics for {
+                  demoScale === '100' ? '100' :
+                  demoScale === '1k' ? '1,000' :
+                  demoScale === '10k' ? '10,000' :
+                  demoScale === '50k' ? '50,000' :
+                  demoScale === '100k' ? '100,000' :
+                  demoScale === '250k' ? '250,000' :
+                  demoScale === '500k' ? '500,000' :
+                  '1,000,000'
+                } users
                 {scaledUsers > 0 && ` (~${scaledUsers.toLocaleString()} contractors/subcontractors)`}
               </p>
             </div>

@@ -640,7 +640,19 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               onAction={searchTerm ? () => setSearchTerm('') : onPostJob}
             />
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" style={{ backgroundColor: 'transparent' }}>
+            <motion.div 
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
+              style={{ backgroundColor: 'transparent' }}
+              initial="hidden"
+              animate="visible"
+              variants={{
+                visible: {
+                  transition: {
+                    staggerChildren: 0.03
+                  }
+                }
+              }}
+            >
               {filteredJobs.map((job, index) => (
                 <VideoJobThumbnail
                   key={job.id}
@@ -649,7 +661,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                   index={index}
                 />
               ))}
-            </div>
+            </motion.div>
           )}
         </TabsContent>
 
@@ -661,7 +673,19 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                   <Badge variant="outline" className="text-lg px-3 py-1" style={{ borderColor: 'var(--border)' }}>{state}</Badge>
                   <span style={{ color: 'var(--muted-foreground)' }}>{jobsByState[state].length} job{jobsByState[state].length !== 1 ? 's' : ''}</span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" style={{ backgroundColor: 'transparent' }}>
+                <motion.div 
+                  className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
+                  style={{ backgroundColor: 'transparent' }}
+                  initial="hidden"
+                  animate="visible"
+                  variants={{
+                    visible: {
+                      transition: {
+                        staggerChildren: 0.03
+                      }
+                    }
+                  }}
+                >
                   {jobsByState[state].map((job, index) => (
                     <VideoJobThumbnail
                       key={job.id}
@@ -670,7 +694,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                       index={index}
                     />
                   ))}
-                </div>
+                </motion.div>
               </div>
             ))}
           </div>
@@ -685,7 +709,19 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               icon={<CheckCircle className="w-16 h-16 text-green-500" weight="fill" />}
             />
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" style={{ backgroundColor: 'transparent' }}>
+            <motion.div 
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
+              style={{ backgroundColor: 'transparent' }}
+              initial="hidden"
+              animate="visible"
+              variants={{
+                visible: {
+                  transition: {
+                    staggerChildren: 0.03
+                  }
+                }
+              }}
+            >
               {urgentJobs.map((job, index) => (
                 <VideoJobThumbnail
                   key={job.id}
@@ -694,7 +730,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                   index={index}
                 />
               ))}
-            </div>
+            </motion.div>
           )}
         </TabsContent>
 
@@ -712,7 +748,19 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                     <Badge variant="outline" className="text-lg px-3 py-1" style={{ borderColor: 'var(--border)' }}>{label}</Badge>
                     <span style={{ color: 'var(--muted-foreground)' }}>{sizeJobs.length} job{sizeJobs.length !== 1 ? 's' : ''}</span>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" style={{ backgroundColor: 'transparent' }}>
+                  <motion.div 
+                    className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
+                    style={{ backgroundColor: 'transparent' }}
+                    initial="hidden"
+                    animate="visible"
+                    variants={{
+                      visible: {
+                        transition: {
+                          staggerChildren: 0.03
+                        }
+                      }
+                    }}
+                  >
                     {sizeJobs.map((job, index) => (
                       <VideoJobThumbnail
                         key={job.id}
@@ -721,7 +769,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
                         index={index}
                       />
                     ))}
-                  </div>
+                  </motion.div>
                 </div>
               )
             ))}
@@ -1351,25 +1399,28 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: -20, rotateY: -15 }}
-      animate={{ opacity: 1, x: 0, rotateY: 0 }}
+      initial={{ opacity: 0, scale: 0.9, y: 20 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ 
-        duration: 0.2, 
-        delay: index * 0.01, 
+        duration: 0.4, 
+        delay: index * 0.03, 
         ease: [0.16, 1, 0.3, 1],
-        type: 'tween'
+        type: 'spring',
+        stiffness: 100,
+        damping: 15
       }}
       whileHover={{ 
-        scale: 1.03,
-        rotateY: 2,
-        z: 10,
+        scale: 1.05,
+        y: -4,
         transition: { 
-          duration: 0.15, 
+          duration: 0.2, 
           ease: [0.16, 1, 0.3, 1],
-          type: 'tween'
+          type: 'spring',
+          stiffness: 300,
+          damping: 20
         }
       }}
-      whileTap={{ scale: 0.97, z: 5 }}
+      whileTap={{ scale: 0.95, y: 0 }}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
       className="relative aspect-video cursor-pointer overflow-hidden"

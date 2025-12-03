@@ -18,7 +18,7 @@ import {
 } from '@phosphor-icons/react';
 import type { Analytics } from '@/lib/types';
 
-type DemoScale = 'actual' | '100k' | '250k' | '500k' | '1m';
+type DemoScale = 'actual' | '100' | '1k' | '10k' | '50k' | '100k' | '250k' | '500k' | '1m';
 
 interface AnalyticsDashboardProps {
   analytics: Analytics;
@@ -35,6 +35,10 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
   const multiplier = useMemo(() => {
     const baseUsers = analytics.totalUsers || 1;
     return demoScale === 'actual' ? 1 :
+      demoScale === '100' ? 100 / baseUsers :
+      demoScale === '1k' ? 1000 / baseUsers :
+      demoScale === '10k' ? 10000 / baseUsers :
+      demoScale === '50k' ? 50000 / baseUsers :
       demoScale === '100k' ? 100000 / baseUsers :
       demoScale === '250k' ? 250000 / baseUsers :
       demoScale === '500k' ? 500000 / baseUsers :
@@ -132,19 +136,60 @@ export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
           </div>
           <p className="text-muted-foreground">Platform performance and insights</p>
         </div>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Badge variant="secondary" className="text-sm px-4 py-2 cursor-help">
-                Last updated: {new Date().toLocaleDateString()}
-              </Badge>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>Data refreshes automatically every hour</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+        <div className="flex items-center gap-3">
+          <TestTube className="w-5 h-5 text-muted-foreground" />
+          <Select value={demoScale} onValueChange={(v) => handleScaleChange(v as DemoScale)}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Select scale" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="actual">Actual Data</SelectItem>
+              <SelectItem value="100">100 Users</SelectItem>
+              <SelectItem value="1k">1,000 Users</SelectItem>
+              <SelectItem value="10k">10,000 Users</SelectItem>
+              <SelectItem value="50k">50,000 Users</SelectItem>
+              <SelectItem value="100k">100,000 Users</SelectItem>
+              <SelectItem value="250k">250,000 Users</SelectItem>
+              <SelectItem value="500k">500,000 Users</SelectItem>
+              <SelectItem value="1m">1,000,000 Users</SelectItem>
+            </SelectContent>
+          </Select>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge variant="secondary" className="text-sm px-4 py-2 cursor-help">
+                  Last updated: {new Date().toLocaleDateString()}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Data refreshes automatically every hour</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
       </motion.div>
+
+      {demoScale !== 'actual' && (
+        <Card className="bg-blue-500/10 border-blue-500/20">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <TestTube className="w-5 h-5 text-blue-600" />
+              <p className="text-sm text-blue-600">
+                <strong>Demo Mode:</strong> Showing projected metrics for {
+                  demoScale === '100' ? '100' :
+                  demoScale === '1k' ? '1,000' :
+                  demoScale === '10k' ? '10,000' :
+                  demoScale === '50k' ? '50,000' :
+                  demoScale === '100k' ? '100,000' :
+                  demoScale === '250k' ? '250,000' :
+                  demoScale === '500k' ? '500,000' :
+                  '1,000,000'
+                } users
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((stat, index) => {
