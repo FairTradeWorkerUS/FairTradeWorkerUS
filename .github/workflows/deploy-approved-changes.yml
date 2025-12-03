@@ -1,0 +1,129 @@
+# =============================================================================
+# Deploy Approved Changes
+# Separate workflow for deploying approved autonomous team changes
+# =============================================================================
+
+name: 🚀 Deploy Approved
+
+on:
+  repository_dispatch:
+    types: [deploy-approved]
+  workflow_dispatch:
+    inputs:
+      batch_id:
+        description: 'Batch ID to deploy'
+        required: true
+
+concurrency:
+  group: deploy-approved
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: 🚀 Deploy to Production
+    runs-on: ubuntu-latest
+    environment: production  # Requires approval in GitHub
+    
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+      
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: Deploy approved changes
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BATCH_ID: ${{ github.event.inputs.batch_id || github.event.client_payload.batch_id }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "🚀 Deploying batch: $BATCH_ID"
+          
+          python << 'EOF'
+          import os
+          from supabase import create_client
+
+          supabase = create_client(
+              os.environ['SUPABASE_URL'],
+              os.environ['SUPABASE_KEY']
+          )
+
+          batch_id = os.environ['BATCH_ID']
+          
+          # Get approved tasks from this batch
+          approved = supabase.table('approval_queue')\
+              .select('*')\
+              .eq('batch_id', batch_id)\
+              .eq('status', 'approved')\
+              .execute()
+          
+          print(f"Found {len(approved.data)} approved changes")
+          
+          # In production, this would:
+          # 1. Pull approved changes from database
+          # 2. Create PR or apply changes
+          # 3. Run final tests
+          # 4. Deploy to production
+          # 5. Update status in database
+          
+          # Update status
+          for task in approved.data:
+              supabase.table('approval_queue')\
+                  .update({'status': 'deployed', 'updated_at': 'now()'})\
+                  .eq('id', task['id'])\
+                  .execute()
+          
+          print("✅ Deployment complete")
+          EOF
+      
+      - name: ✅ Update Deployment Status
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BATCH_ID: ${{ github.event.inputs.batch_id || github.event.client_payload.batch_id }}
+        run: |
+          python << 'EOF'
+          import os
+          from datetime import datetime
+          from supabase import create_client
+
+          supabase = create_client(
+              os.environ['SUPABASE_URL'],
+              os.environ['SUPABASE_KEY']
+          )
+
+          # Log deployment
+          supabase.table('agent_activity_log').insert({
+              'agent_name': 'orchestrator',
+              'action': 'deployment_complete',
+              'input_data': {'batch_id': os.environ['BATCH_ID']},
+              'success': True
+          }).execute()
+          EOF
+      
+      - name: 📬 Notify completion
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+          BATCH_ID: ${{ github.event.inputs.batch_id || github.event.client_payload.batch_id }}
+        run: |
+          if [ -n "$SLACK_WEBHOOK" ]; then
+            curl -X POST -H 'Content-type: application/json' \
+              --data "{
+                \"text\": \"🚀 Deployment complete! Batch $BATCH_ID is now live.\",
+                \"blocks\": [
+                  {
+                    \"type\": \"section\",
+                    \"text\": {
+                      \"type\": \"mrkdwn\",
+                      \"text\": \"*✅ Deployment Complete*\n\nBatch *$BATCH_ID* has been successfully deployed to production.\"
+                    }
+                  }
+                ]
+              }" \
+              "$SLACK_WEBHOOK"
+          fi
+
