@@ -177,3 +177,13 @@ COMMENT ON TABLE bug_reports IS 'User-submitted bug reports';
 COMMENT ON TABLE crash_reports IS 'Mobile app crash reports';
 COMMENT ON TABLE approval_queue IS 'Queue of changes awaiting batch approval';
 
+-- =============================================================================
+-- PDF Storage Setup
+-- =============================================================================
+
+-- Note: Create 'scopes' bucket in Supabase Storage manually:
+-- 1. Go to Storage > Buckets
+-- 2. Create new bucket: 'scopes'
+-- 3. Make it public or configure RLS policies
+-- 4. Set file size limit: 10MB (PDFs are typically < 1MB)
+

@@ -246,7 +246,7 @@ export function VideoUploaderSupabase({
 
       setUploadProgress(100);
 
-      // Optional: AI Analysis
+      // Optional: AI Analysis with Scope Generation
       let aiAnalysis: VideoAnalysisResult | null = null;
       if (enableAIAnalysis && videoFile) {
         try {
@@ -254,16 +254,62 @@ export function VideoUploaderSupabase({
           setAnalysisStep('Starting AI analysis...');
           
           const { analyzeVideoWithAI } = await import('@/lib/video-ai-analysis');
+          
+          // Get category template if available
+          let categoryTemplate: { labor_rate: number; material_markup: number; buffer_pct: number } | undefined;
+          try {
+            if (supabase && category) {
+              const { data } = await supabase
+                .from('category_templates')
+                .select('labor_rate, material_markup, buffer_pct')
+                .eq('category', category)
+                .single()
+                .execute();
+              
+              if (data) {
+                categoryTemplate = {
+                  labor_rate: data.labor_rate,
+                  material_markup: data.material_markup,
+                  buffer_pct: data.buffer_pct,
+                };
+              }
+            }
+          } catch (e) {
+            console.warn('Could not fetch category template:', e);
+          }
+          
           aiAnalysis = await analyzeVideoWithAI(
             videoFile,
             category || 'construction',
             (step, progress) => {
               setAnalysisStep(step);
               setAnalysisProgress(progress);
-            }
+            },
+            true, // generateScope = true
+            categoryTemplate
           );
           
-          toast.success('AI analysis complete!');
+          // Generate PDF if scope was created
+          if (aiAnalysis.scope && supabase) {
+            setAnalysisStep('Generating PDF...');
+            try {
+              const { generateScopePDF, uploadScopePDF } = await import('@/lib/pdf-generator');
+              const pdfBytes = await generateScopePDF(
+                aiAnalysis.scope,
+                category || 'construction',
+                `job-${Date.now()}`
+              );
+              
+              const pdfUrl = await uploadScopePDF(pdfBytes, `scope-${Date.now()}`, supabase);
+              console.log('PDF generated:', pdfUrl);
+              // PDF URL can be included in the analysis result
+            } catch (pdfError) {
+              console.warn('PDF generation failed:', pdfError);
+              // Continue without PDF
+            }
+          }
+          
+          toast.success('AI analysis and scope generation complete!');
         } catch (analysisError: any) {
           console.warn('AI analysis failed:', analysisError);
           toast.warning('Video uploaded, but AI analysis failed: ' + (analysisError.message || 'Unknown error'));

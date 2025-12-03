@@ -326,12 +326,176 @@ export interface VideoAnalysisResult {
   transcription: string;
   frameAnalyses: Array<{ timestamp: number; analysis: string }>;
   summary: string;
+  scope?: JobScope; // Aggregated scope (if generated)
+}
+
+/**
+ * Job Scope structure
+ */
+export interface JobScope {
+  summary: string;
+  tasks: Array<{
+    name: string;
+    estimated_hours: number;
+    materials: Array<{
+      item: string;
+      quantity: number;
+      unit: string;
+      estimated_cost: number;
+    }>;
+  }>;
+  labor: {
+    estimated_hours: number;
+    hourly_rate_range: { low: number; high: number };
+  };
+  materials_total: number;
+  labor_total_range: { low: number; high: number };
+  total_estimate_range: { low: number; high: number };
+  notes: string[];
+  service_tags: string[];
+}
+
+/**
+ * Aggregate scope from transcription and frame analyses
+ * Uses Groq Llama 3.1 8B to generate structured job scope
+ */
+export async function aggregateScope(
+  transcription: string,
+  frameAnalyses: Array<{ timestamp: number; analysis: string }>,
+  category: string,
+  categoryTemplate?: { labor_rate: number; material_markup: number; buffer_pct: number },
+  historicalScopes?: JobScope[]
+): Promise<JobScope> {
+  if (!GROQ_API_KEY) {
+    throw new Error('GROQ_API_KEY not configured. Set VITE_GROQ_API_KEY in your .env file.');
+  }
+
+  // Category-specific rate ranges (defaults)
+  const categoryRates: Record<string, { low: number; high: number }> = {
+    'Concrete': { low: 55, high: 95 },
+    'Interior & Finish': { low: 35, high: 65 },
+    'Plumbing': { low: 50, high: 100 },
+    'Electrical': { low: 60, high: 120 },
+    'HVAC': { low: 60, high: 120 },
+    'Exterior & Lifestyle': { low: 40, high: 80 },
+    'Structural': { low: 55, high: 95 },
+    'Cleaning': { low: 25, high: 50 },
+    'Handyman': { low: 35, high: 65 },
+    'Pests': { low: 40, high: 70 },
+  };
+
+  const rateRange = categoryRates[category] || { low: 45, high: 75 };
+  const laborRate = categoryTemplate?.labor_rate || (rateRange.low + rateRange.high) / 2;
+
+  const prompt = `You are an expert contractor scoping ${category} jobs.
+
+HOMEOWNER'S DESCRIPTION: "${transcription}"
+
+VISUAL ANALYSIS:
+${JSON.stringify(frameAnalyses.map(f => ({ time: `${f.timestamp.toFixed(1)}s`, analysis: f.analysis })), null, 2)}
+
+${historicalScopes && historicalScopes.length > 0 ? `SIMILAR PAST SCOPES:\n${JSON.stringify(historicalScopes.slice(0, 3), null, 2)}\n` : ''}
+
+CATEGORY TEMPLATE:
+- Labor Rate: $${laborRate}/hr
+- Material Markup: ${((categoryTemplate?.material_markup || 1.15) - 1) * 100}%
+- Buffer: ${categoryTemplate?.buffer_pct || 10}%
+
+Generate a detailed job scope in this exact JSON format (NO markdown, just valid JSON):
+
+{
+  "summary": "2-3 sentence job description",
+  "tasks": [
+    {
+      "name": "Task name",
+      "estimated_hours": 2.5,
+      "materials": [
+        {
+          "item": "Material name",
+          "quantity": 1,
+          "unit": "each",
+          "estimated_cost": 25.00
+        }
+      ]
+    }
+  ],
+  "labor": {
+    "estimated_hours": 8,
+    "hourly_rate_range": {"low": ${rateRange.low}, "high": ${rateRange.high}}
+  },
+  "materials_total": 450,
+  "labor_total_range": {"low": 360, "high": 600},
+  "total_estimate_range": {"low": 810, "high": 1050},
+  "notes": ["Important note 1", "Important note 2"],
+  "service_tags": ["${category.toLowerCase()}", "specific-tag"]
+}
+
+IMPORTANT:
+- Be specific and realistic with estimates
+- Include all visible work from the video analysis
+- Consider the homeowner's description
+- Use appropriate material costs
+- Ensure total_estimate_range = materials_total + labor_total_range`;
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${GROQ_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'llama-3.1-8b-instant',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.2,
+        max_tokens: 2000,
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+      throw new Error(`Groq API error: ${error.error?.message || response.statusText}`);
+    }
+
+    const result = await response.json();
+    const content = result.choices[0]?.message?.content || '';
+
+    // Extract JSON from response
+    let scopeJson: JobScope;
+    try {
+      // Try to find JSON in the response
+      const jsonStart = content.indexOf('{');
+      const jsonEnd = content.lastIndexOf('}') + 1;
+      if (jsonStart >= 0 && jsonEnd > jsonStart) {
+        scopeJson = JSON.parse(content.substring(jsonStart, jsonEnd));
+      } else {
+        throw new Error('No JSON found in response');
+      }
+    } catch (parseError) {
+      console.error('Failed to parse scope JSON:', parseError);
+      console.error('Raw response:', content);
+      throw new Error('Failed to parse scope from AI response');
+    }
+
+    // Validate and ensure all required fields
+    if (!scopeJson.summary || !scopeJson.tasks || !scopeJson.labor) {
+      throw new Error('Invalid scope structure from AI');
+    }
+
+    return scopeJson;
+  } catch (error) {
+    console.error('Scope aggregation error:', error);
+    throw error;
+  }
 }
 
 export async function analyzeVideoWithAI(
   videoFile: File,
   category: string = 'construction',
-  onProgress?: (step: string, progress: number) => void
+  onProgress?: (step: string, progress: number) => void,
+  generateScope: boolean = true,
+  categoryTemplate?: { labor_rate: number; material_markup: number; buffer_pct: number },
+  historicalScopes?: JobScope[]
 ): Promise<VideoAnalysisResult> {
   try {
     // Step 1: Transcribe audio with Groq Whisper
@@ -354,12 +518,12 @@ export async function analyzeVideoWithAI(
     onProgress?.(`Extracted ${frames.length} unique frames`, 50);
 
     // Step 3: Analyze frames
-    console.log('Analyzing frames with MiniCPM-V-2...');
+    console.log('Analyzing frames...');
     const frameAnalyses: Array<{ timestamp: number; analysis: string }> = [];
     
     for (let i = 0; i < frames.length; i++) {
       const { frame, timestamp } = frames[i];
-      const progress = 50 + (i / frames.length) * 40;
+      const progress = 50 + (i / frames.length) * 30;
       onProgress?.(`Analyzing frame ${i + 1}/${frames.length}...`, progress);
       
       try {
@@ -371,18 +535,34 @@ export async function analyzeVideoWithAI(
       }
     }
 
+    onProgress?.('Aggregating scope...', 85);
+
+    // Step 4: Aggregate scope (if requested)
+    let scope: JobScope | undefined;
+    if (generateScope && transcription && frameAnalyses.length > 0) {
+      try {
+        scope = await aggregateScope(transcription, frameAnalyses, category, categoryTemplate, historicalScopes);
+        console.log('Scope aggregated successfully');
+      } catch (error) {
+        console.error('Scope aggregation failed:', error);
+        // Continue without scope
+      }
+    }
+
     onProgress?.('Analysis complete', 100);
 
-    // Step 4: Generate summary
+    // Step 5: Generate summary
     const summary = `Video Analysis Summary:
 - Audio Transcription: ${transcription.substring(0, 200)}${transcription.length > 200 ? '...' : ''}
 - Frames Analyzed: ${frameAnalyses.length} (${30 - frames.length} duplicates skipped)
-- Key Observations: ${frameAnalyses.slice(0, 3).map(f => f.analysis).join('; ')}`;
+- Key Observations: ${frameAnalyses.slice(0, 3).map(f => f.analysis).join('; ')}
+${scope ? `- Estimated Cost: $${scope.total_estimate_range.low} - $${scope.total_estimate_range.high}` : ''}`;
 
     return {
       transcription,
       frameAnalyses,
       summary,
+      scope,
     };
   } catch (error) {
     console.error('Video AI analysis error:', error);

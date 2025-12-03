@@ -94,15 +94,43 @@ Video URL: {job.get('video_url', 'N/A')}
             # Create a "corrected" version that matches actual cost
             actual = float(job.get("actual_cost", 0))
             
+            # Format for scope aggregation training (input/output format)
+            # Input: What the AI sees (transcription + frame analyses)
+            # Output: The correct scope structure
+            
             corrected_scope = scope.copy() if scope else {}
             corrected_scope["actual_total"] = actual
             corrected_scope["estimated_total"] = estimated_mid
             corrected_scope["training_note"] = "Adjusted to match actual job cost"
             corrected_scope["error_percentage"] = ((estimated_mid - actual) / actual * 100) if actual > 0 else 0
             
+            # Format for scope aggregation training
+            # This matches the format expected by the aggregation prompt
+            training_input = f"""Category: {category}
+Description: {job.get('description', 'N/A')}
+Video URL: {job.get('video_url', 'N/A')}"""
+            
+            # Output should be the corrected scope in the exact JSON format
+            training_output = {
+                "summary": corrected_scope.get("summary", scope.get("summary", "Job scope")),
+                "tasks": corrected_scope.get("tasks", scope.get("tasks", [])),
+                "labor": corrected_scope.get("labor", scope.get("labor", {
+                    "estimated_hours": 0,
+                    "hourly_rate_range": {"low": 45, "high": 75}
+                })),
+                "materials_total": corrected_scope.get("materials_total", scope.get("materials_total", 0)),
+                "labor_total_range": corrected_scope.get("labor_total_range", scope.get("labor_total_range", {"low": 0, "high": 0})),
+                "total_estimate_range": {
+                    "low": actual * 0.9,  # Adjusted to actual with 10% buffer
+                    "high": actual * 1.1
+                },
+                "notes": corrected_scope.get("notes", scope.get("notes", [])),
+                "service_tags": corrected_scope.get("service_tags", scope.get("service_tags", [category.lower()]))
+            }
+            
             training_data.append({
-                "input": input_text,
-                "output": json.dumps(corrected_scope),
+                "input": training_input,
+                "output": json.dumps(training_output),
                 "category": category,
                 "actual_cost": actual,
                 "estimated_cost": estimated_mid,
