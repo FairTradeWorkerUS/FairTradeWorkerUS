@@ -699,6 +699,23 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guid
 
 ---
 
+## 🤖 Autonomous Improvement System
+
+FairTradeWorker includes an **autonomous AI agent** that continuously improves scope accuracy while you're away:
+
+- **Monitors accuracy** - Compares estimates to actual costs
+- **Auto-adjusts templates** - Updates pricing when errors > 10%
+- **Integrates with Intelligence API** - Uses learning feedback from all 50 endpoints
+- **Searches pricing data** - Finds current material costs automatically
+- **Cost: $0** - Uses free HuggingFace + Groq APIs
+
+**Quick Start:**
+1. Run `scripts/setup_improvement_agent.sql` in Supabase
+2. Set environment variables (HF_TOKEN, GROQ_API_KEY, SUPABASE_URL, SUPABASE_KEY)
+3. Deploy via GitHub Actions (`.github/workflows/improve-scopes.yml`) or run locally
+
+See `docs/AUTONOMOUS_IMPROVEMENT_SYSTEM.md` for full documentation.
+
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
