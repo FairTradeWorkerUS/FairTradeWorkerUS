@@ -7,7 +7,7 @@
 **Intelligence Platform Unlock**: June 1, 2026
 
 ## Overview
-Production-grade API platform with 38 intelligence endpoints (4 at launch, 34 unlock May 2026), self-learning capabilities, and enterprise monetization.
+Production-grade API platform with 50 intelligence endpoints (4 at launch, 46 unlock June 1, 2026), self-learning capabilities, and enterprise monetization.
 
 ## File Structure
 
@@ -106,9 +106,9 @@ src/
 | Instant Quote API | $499/mo | ✅ Available |
 | Contractor Match API | $299/mo | ✅ Available |
 | Demand Heatmap API | $199/mo | ✅ Available |
-| 34 Premium APIs | TBD | 🔒 Unlock May 2026 |
+| 46 Premium APIs | TBD | 🔒 Unlock June 1, 2026 |
 
-**Note**: Premium deterrent pricing for enterprise customers. 34 Premium APIs unlock June 1, 2026.
+**Note**: Premium deterrent pricing for enterprise customers. 46 Premium APIs unlock June 1, 2026.
 
 ## Learning Loop
 
