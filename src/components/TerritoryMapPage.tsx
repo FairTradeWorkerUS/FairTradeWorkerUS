@@ -203,7 +203,7 @@ function TerritoryLeafletMap({ territories, selectedTerritory, onTerritoryClick,
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
           
-          {/* Zip Code Boundaries - Circles representing territory areas */}
+          {/* County Boundaries - Circles representing territory areas */}
           {validTerritories.map(territory => {
             const isSelected = selectedTerritory?.zip === territory.zip;
             
@@ -301,7 +301,7 @@ function TerritoryLeafletMap({ territories, selectedTerritory, onTerritoryClick,
         
         {/* Legend */}
         <div className="absolute bottom-4 left-4 z-[1000] bg-white/95 backdrop-blur-sm rounded-lg p-4 shadow-lg border max-w-[200px]">
-          <p className="text-xs font-semibold mb-3">Zip Code Territories</p>
+          <p className="text-xs font-semibold mb-3">County Territories</p>
           <div className="space-y-2 text-xs">
             <div className="flex items-start gap-2">
               <div className="mt-0.5">
@@ -334,7 +334,7 @@ function TerritoryLeafletMap({ territories, selectedTerritory, onTerritoryClick,
               </div>
             </div>
             <div className="pt-2 mt-2 border-t text-[10px] text-muted-foreground">
-              Circles show approximate zip code boundaries
+              Circles show approximate county boundaries
             </div>
           </div>
         </div>
@@ -552,7 +552,7 @@ export function TerritoryMapPage() {
           <div>
             <h1 className="text-4xl font-bold tracking-tight mb-2">First Priority Territories</h1>
             <p className="text-lg text-muted-foreground">
-              Claim First Priority on every lead in your zip code
+              Claim First Priority on every lead in your county
             </p>
           </div>
           
@@ -629,7 +629,7 @@ export function TerritoryMapPage() {
         <div className="relative">
           <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <Input
-            placeholder="Search by zip code, city, county, or state..."
+            placeholder="Search by county, city, or state..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-12 h-12 text-base"
@@ -665,11 +665,9 @@ export function TerritoryMapPage() {
             exit={{ opacity: 0 }}
             className="space-y-4"
           >
-            <TerritoryLeafletMap
-              territories={filteredTerritories}
-              selectedTerritory={selectedTerritory}
-              onTerritoryClick={handleClaimTerritory}
-              selectedState={selectedState}
+            <RealTimeTerritoryMap
+              currentUser={currentUser}
+              onClaimClick={handleClaimTerritory}
             />
           </motion.div>
         ) : (
@@ -768,7 +766,7 @@ export function TerritoryMapPage() {
           <DialogHeader>
             <DialogTitle className="text-2xl">Claim First Priority</DialogTitle>
             <DialogDescription className="text-base">
-              Review the details before claiming First Priority on this zip code
+              Review the details before claiming First Priority on this county
             </DialogDescription>
           </DialogHeader>
           
@@ -823,8 +821,8 @@ export function TerritoryMapPage() {
               <Card className="bg-primary/5 border-primary/20">
                 <CardContent className="pt-4 space-y-2">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">ZIP Code:</span>
-                    <span className="font-semibold">{selectedTerritory.zip}</span>
+                    <span className="text-muted-foreground">County:</span>
+                    <span className="font-semibold">{selectedTerritory.county} County</span>
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Median Income:</span>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
   CurrencyDollar,
@@ -11,15 +11,21 @@ import {
   Clock,
   CheckCircle,
   XCircle,
+  TestTube,
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { dataStore } from '@/lib/store';
 import type { Job, User } from '@/lib/types';
 
+type DemoScale = 'actual' | '100k' | '250k' | '500k' | '1m';
+
 export function AdminRevenueDashboard() {
+  const [demoScale, setDemoScale] = useState<DemoScale>('actual');
   const [revenueData, setRevenueData] = useState({
     escrow: 0,
     totalJobs: 0,
@@ -35,9 +41,21 @@ export function AdminRevenueDashboard() {
   const [contractors, setContractors] = useState<User[]>([]);
   const [subcontractors, setSubcontractors] = useState<User[]>([]);
 
+  // Demo scale multipliers - calculate based on actual user count
+  const scaleMultipliers = useMemo(() => {
+    const actualUserCount = contractors.length + subcontractors.length || 1; // Avoid division by zero
+    return {
+      actual: 1,
+      '100k': 100000 / actualUserCount,
+      '250k': 250000 / actualUserCount,
+      '500k': 500000 / actualUserCount,
+      '1m': 1000000 / actualUserCount,
+    };
+  }, [contractors.length, subcontractors.length]);
+
   useEffect(() => {
     loadRevenueData();
-  }, []);
+  }, [demoScale, scaleMultipliers]);
 
   const loadRevenueData = async () => {
     setLoading(true);
@@ -53,11 +71,14 @@ export function AdminRevenueDashboard() {
       setContractors(contractorUsers);
       setSubcontractors(subcontractorUsers);
 
+      // Get multiplier for demo scale
+      const multiplier = scaleMultipliers[demoScale];
+
       // Calculate revenue metrics
       const totalJobValue = allJobs.reduce((sum, job) => {
         const cost = job.actualCost || job.estimatedCost?.max || 0;
         return sum + cost;
-      }, 0);
+      }, 0) * multiplier;
 
       // Escrow: Jobs that are in progress or completed but not paid out
       const escrowAmount = allJobs
@@ -65,7 +86,7 @@ export function AdminRevenueDashboard() {
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
           return sum + cost;
-        }, 0);
+        }, 0) * multiplier;
 
       // Owed to contractors: Completed jobs not yet paid
       const owedToContractors = allJobs
@@ -73,7 +94,7 @@ export function AdminRevenueDashboard() {
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
           return sum + cost;
-        }, 0) * 0.95; // 95% to contractor (5% platform fee for demo)
+        }, 0) * 0.95 * multiplier; // 95% to contractor (5% platform fee for demo)
 
       // Owed to subcontractors: Sub-jobs completed but not paid
       const subJobs = allJobs.filter(job => job.postedByContractor === true);
@@ -82,16 +103,16 @@ export function AdminRevenueDashboard() {
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
           return sum + cost;
-        }, 0) * 0.95; // 95% to subcontractor
+        }, 0) * 0.95 * multiplier; // 95% to subcontractor
 
       // Platform revenue: 5% of completed jobs + $20 posting fee per job
-      const platformRevenue = (allJobs.length * 20) + // $20 per job posting
+      const platformRevenue = (allJobs.length * 20 * multiplier) + // $20 per job posting
         (allJobs
           .filter(job => job.status === 'completed')
           .reduce((sum, job) => {
             const cost = job.actualCost || job.estimatedCost?.max || 0;
             return sum + (cost * 0.05); // 5% platform fee
-          }, 0));
+          }, 0) * multiplier);
 
       setRevenueData({
         escrow: escrowAmount,
@@ -99,9 +120,9 @@ export function AdminRevenueDashboard() {
         owedToContractors,
         owedToSubcontractors,
         platformRevenue,
-        completedJobs: allJobs.filter(j => j.status === 'completed').length,
-        activeJobs: allJobs.filter(j => j.status === 'in_progress').length,
-        pendingJobs: allJobs.filter(j => j.status === 'posted' || j.status === 'bidding').length,
+        completedJobs: Math.round(allJobs.filter(j => j.status === 'completed').length * multiplier),
+        activeJobs: Math.round(allJobs.filter(j => j.status === 'in_progress').length * multiplier),
+        pendingJobs: Math.round(allJobs.filter(j => j.status === 'posted' || j.status === 'bidding').length * multiplier),
       });
     } catch (error) {
       console.error('Failed to load revenue data:', error);
@@ -130,17 +151,53 @@ export function AdminRevenueDashboard() {
     );
   }
 
+  const scaledUsers = useMemo(() => {
+    const baseUsers = contractors.length + subcontractors.length;
+    return Math.round(baseUsers * scaleMultipliers[demoScale]);
+  }, [contractors.length, subcontractors.length, demoScale, scaleMultipliers]);
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>
-          Revenue Dashboard
-        </h2>
-        <p className="text-muted-foreground">
-          Track platform revenue, escrow, and payouts
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>
+            Revenue Dashboard
+          </h2>
+          <p className="text-muted-foreground">
+            Track platform revenue, escrow, and payouts
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <TestTube className="w-5 h-5 text-muted-foreground" />
+          <Select value={demoScale} onValueChange={(v) => setDemoScale(v as DemoScale)}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Select scale" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="actual">Actual Data</SelectItem>
+              <SelectItem value="100k">100,000 Users</SelectItem>
+              <SelectItem value="250k">250,000 Users</SelectItem>
+              <SelectItem value="500k">500,000 Users</SelectItem>
+              <SelectItem value="1m">1,000,000 Users</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
+
+      {demoScale !== 'actual' && (
+        <Card className="bg-blue-500/10 border-blue-500/20">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <TestTube className="w-5 h-5 text-blue-600" />
+              <p className="text-sm text-blue-600">
+                <strong>Demo Mode:</strong> Showing projected metrics for {demoScale === '100k' ? '100,000' : demoScale === '250k' ? '250,000' : demoScale === '500k' ? '500,000' : '1,000,000'} users
+                {scaledUsers > 0 && ` (~${scaledUsers.toLocaleString()} contractors/subcontractors)`}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -179,7 +236,7 @@ export function AdminRevenueDashboard() {
               {formatCurrency(revenueData.totalJobs)}
             </p>
             <p className="text-xs text-muted-foreground mt-2">
-              {jobs.length} total jobs
+              {demoScale === 'actual' ? jobs.length : Math.round(jobs.length * scaleMultipliers[demoScale]).toLocaleString()} total jobs
             </p>
           </CardContent>
         </Card>
@@ -199,7 +256,7 @@ export function AdminRevenueDashboard() {
               {formatCurrency(revenueData.owedToContractors)}
             </p>
             <p className="text-xs text-muted-foreground mt-2">
-              {contractors.length} contractors
+              {demoScale === 'actual' ? contractors.length : Math.round(contractors.length * scaleMultipliers[demoScale]).toLocaleString()} contractors
             </p>
           </CardContent>
         </Card>
@@ -219,7 +276,7 @@ export function AdminRevenueDashboard() {
               {formatCurrency(revenueData.owedToSubcontractors)}
             </p>
             <p className="text-xs text-muted-foreground mt-2">
-              {subcontractors.length} subcontractors
+              {demoScale === 'actual' ? subcontractors.length : Math.round(subcontractors.length * scaleMultipliers[demoScale]).toLocaleString()} subcontractors
             </p>
           </CardContent>
         </Card>
@@ -246,10 +303,10 @@ export function AdminRevenueDashboard() {
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Breakdown</p>
               <p className="text-xs text-muted-foreground">
-                Posting fees: {formatCurrency(jobs.length * 20)}
+                Posting fees: {formatCurrency(jobs.length * 20 * scaleMultipliers[demoScale])}
               </p>
               <p className="text-xs text-muted-foreground">
-                Platform fees: {formatCurrency(revenueData.platformRevenue - (jobs.length * 20))}
+                Platform fees: {formatCurrency(revenueData.platformRevenue - (jobs.length * 20 * scaleMultipliers[demoScale]))}
               </p>
             </div>
           </div>

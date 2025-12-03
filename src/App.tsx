@@ -80,6 +80,7 @@ import { ContractorDashboard } from '@/components/ContractorDashboard';
 import { ContractorBrowser } from '@/components/ContractorBrowser';
 import { AdminLearningDashboard } from '@/components/AdminDashboard/AdminLearningDashboard';
 import { AdminRevenueDashboard } from '@/components/AdminRevenueDashboard';
+import { AILearningDashboard } from '@/components/AILearningDashboard';
 import { TerritoryTeaser } from '@/components/TerritoryTeaser';
 import { PaymentModal } from '@/components/PaymentModal';
 import { PaymentScreen } from '@/components/PaymentScreen';
@@ -2580,7 +2581,7 @@ function App() {
             </div>
             
             <Tabs defaultValue="revenue" className="w-full">
-              <TabsList className="grid w-full max-w-2xl grid-cols-3 mb-6" style={{ backgroundColor: 'var(--card)' }}>
+              <TabsList className="grid w-full max-w-3xl grid-cols-4 mb-6" style={{ backgroundColor: 'var(--card)' }}>
                 <TabsTrigger value="revenue">
                   <CurrencyDollar className="w-4 h-4 mr-2" />
                   Revenue
@@ -2592,6 +2593,10 @@ function App() {
                 <TabsTrigger value="analytics">
                   <ChartBar className="w-4 h-4 mr-2" />
                   Analytics
+                </TabsTrigger>
+                <TabsTrigger value="ai-learning-live">
+                  <Brain className="w-4 h-4 mr-2" />
+                  AI Learning Live
                 </TabsTrigger>
               </TabsList>
 
@@ -2605,6 +2610,10 @@ function App() {
 
               <TabsContent value="analytics">
                 <AnalyticsDashboard analytics={mockAnalytics} />
+              </TabsContent>
+
+              <TabsContent value="ai-learning-live">
+                <AILearningDashboard />
               </TabsContent>
             </Tabs>
           </div>

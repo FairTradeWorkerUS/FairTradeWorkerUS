@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
 import { First300Counter } from '@/components/First300Counter';
-import { First300Map } from '@/components/First300Map';
+import { RealTimeTerritoryMap } from '@/components/RealTimeTerritoryMap';
 import { getFirst300Count, getFirst300ClaimedZips, FIRST_300_TOTAL, type First300Claim } from '@/lib/first300';
 import { toast } from 'sonner';
 
@@ -149,7 +149,7 @@ export function First300Page() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <First300Map claimedZips={claimedZips} />
+            <RealTimeTerritoryMap />
           </CardContent>
         </Card>
 
