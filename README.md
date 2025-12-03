@@ -16,11 +16,127 @@
 FairTradeWorker exists to **revolutionize the home services industry** by creating a fair, transparent, and efficient marketplace that benefits everyone:
 
 - **For Contractors**: Keep 100% of your earnings. Zero platform fees. Build your business without middlemen taking a cut.
-- **For Territory Operators**: Build your network for free. No recurring fees. First 10 territories are FREE. You BUILD, not pay.
-- **For Homeowners**: Get quality work done quickly with verified professionals. One simple $20 platform fee per job.
+- **For Territory Operators**: Build your network for free. First 300 territories are FREE forever. After that, FIPS-based pricing (starting at $69 one-time + $6.99/month). You BUILD, not pay.
+- **For Homeowners**: Get quality work done quickly with verified professionals. Free to post jobs. $20 platform fee only when job is paid.
 - **For the Industry**: Create a sustainable, ethical marketplace that values skilled tradespeople and rewards quality work.
 
 We believe that **tradespeople deserve to keep what they earn** and that **operators should build networks, not pay into them**. Our zero-fee model for contractors and operators is unprecedented in the industry, where competitors charge 15-30% of every job.
+
+---
+
+## 🎯 Our Purpose
+
+FairTradeWorker was founded on the principle that the home services industry needs fundamental change. Traditional platforms extract 15-30% from every job, leaving contractors with less than they deserve. We're building a platform where:
+
+- **Fairness Prevails**: Contractors keep 100% of their earnings
+- **Transparency Wins**: Clear pricing, no hidden fees, honest communication
+- **Quality Matters**: Verified contractors, secure payments, professional service
+- **Innovation Drives Growth**: AI-powered matching, route optimization, market intelligence
+- **Community Thrives**: Operators build networks, contractors grow businesses, homeowners get quality work
+
+---
+
+## 💎 Our Core Values
+
+### 1. **Fairness First**
+- Contractors keep 100% of job earnings
+- No percentage-based fees
+- Transparent pricing for all parties
+- Fair distribution of opportunities
+
+### 2. **Transparency Always**
+- Clear, upfront pricing
+- No hidden costs or surprise fees
+- Honest communication at every step
+- Open about our business model
+
+### 3. **Quality Commitment**
+- Verified contractor network
+- Secure escrow payments
+- Professional service standards
+- Continuous improvement
+
+### 4. **Innovation Driven**
+- AI-powered job matching
+- Route optimization technology
+- Market intelligence platform
+- Self-learning systems
+
+### 5. **Community Focused**
+- Operators build networks, not pay into them
+- Contractors support each other
+- Homeowners get quality service
+- Industry-wide transformation
+
+### 6. **Growth Mindset**
+- Sustainable business practices
+- Long-term value creation
+- Win-win-win relationships
+- Ecosystem development
+
+---
+
+## 🎯 Our Goals
+
+### Short-Term Goals (2025-2026)
+
+1. **Platform Launch** (November 27, 2025)
+   - Full marketplace functionality operational
+   - Zero-fee contractor model active
+   - Territory system with First 300 program
+   - Intelligence API platform (4 core APIs)
+
+2. **Network Growth** (Q1 2026)
+   - 3,500+ verified contractors nationwide
+   - 500+ active territories claimed
+   - 10,000+ job postings
+   - $1M+ in job value processed
+
+3. **Intelligence Platform Unlock** (June 1, 2026)
+   - 50 total Intelligence APIs live
+   - Enterprise partnerships established
+   - Capital Layer Portal operational
+   - Self-learning systems fully active
+
+### Medium-Term Goals (2026-2027)
+
+1. **Market Leadership**
+   - Largest zero-fee contractor network in the US
+   - Most comprehensive trade intelligence platform
+   - Preferred platform for enterprise partners
+   - Industry standard for fair contractor-marketplace relationships
+
+2. **Geographic Expansion**
+   - Coverage in all 50 US states
+   - 1,000+ active territories
+   - 10,000+ verified contractors
+   - 100,000+ completed jobs
+
+3. **Revenue Growth**
+   - $10M+ annual revenue from platform fees
+   - $5M+ annual revenue from Intelligence APIs
+   - $2M+ annual revenue from territory sales
+   - Profitable and sustainable operations
+
+### Long-Term Vision (2027+)
+
+1. **Industry Transformation**
+   - Eliminate percentage-based fees industry-wide
+   - Become the standard for fair contractor-marketplace relationships
+   - Create sustainable income for skilled tradespeople
+   - Transform how home services are delivered
+
+2. **Ecosystem Development**
+   - Partner with material suppliers, insurance companies, real estate platforms
+   - Build comprehensive trade infrastructure
+   - Enable data-driven decision making across the industry
+   - Create new revenue opportunities for all stakeholders
+
+3. **Global Expansion**
+   - Expand to international markets
+   - Adapt model for different regions
+   - Build global contractor network
+   - Create worldwide trade intelligence platform
 
 ---
 
@@ -29,7 +145,8 @@ We believe that **tradespeople deserve to keep what they earn** and that **opera
 ### Core Revenue Streams
 
 #### 1. Homeowner Platform Fees
-- **$20 one-time fee per job posted**
+- **Free to post jobs** - No cost to create a job posting
+- **$20 one-time fee per job** - Only charged when job is paid/completed
 - Transparent, upfront pricing
 - No hidden costs or percentage-based fees
 - Homeowners pay once, contractors keep 100% of job value
@@ -39,34 +156,59 @@ We believe that **tradespeople deserve to keep what they earn** and that **opera
 - Homeowner pays: $10,000 + $20 platform fee = $10,020
 - Territory operator pays: **$0** (zero recurring fees)
 
-#### 2. Territory Sales (One-Time Fees)
-- **First 10 territories: FREE** (early adopter incentive)
-- **#11**: $500
-- **#12**: $1,000
-- **#13**: $1,500
-- **#14**: $2,000
-- **#15+**: $2,500 per territory
+#### 2. Territory Sales (FIPS-Based Pricing)
+- **First 300 territories: FREE forever** (First Priority status)
+- **After First 300**: FIPS-based pricing (highly competitive)
+  - Low tier: $69 one-time + $6.99/month
+  - Medium tier: $129 one-time + $12.99/month
+  - High tier: $199 one-time + $19.99/month
+  - Premium tier: $249 one-time + $24.99/month
+- Pricing based on population and median income (FIPS score)
 - **ONE LICENSE PER INDIVIDUAL/LLC/CORPORATION** (prevents abuse)
-- Operators build networks, receive exclusive leads, pay $0 recurring fees
+- Operators build networks, receive exclusive leads, pay competitive monthly fees
 
-#### 3. Intelligence API Subscriptions
+#### 3. Payment Draw Fees
+- **First two draws**: $5 each (progress payments)
+- **Final draw**: $20 (completion payment)
+- Total: $30 per job with payment schedule
+- Transparent fee structure for installment payments
+
+#### 4. Warranty Sales
+- **1 Year Warranty**: FREE (basic protection included)
+- **2 Year Warranty**: $239 (extended coverage)
+- **3 Year Warranty**: $439 (premium coverage)
+- Optional protection for homeowners
+- Revenue from warranty sales
+
+#### 5. Intelligence API Subscriptions
 Enterprise-grade APIs for industry intelligence:
 
-- **AI Scope API**: $2,499/month (Enterprise premium pricing)
-- **Instant Quote API**: $499/month
-- **Contractor Match API**: $299/month
-- **Demand Heatmap API**: $199/month
-- **34 Premium APIs**: Unlock May 27, 2026 (pricing TBD)
+**Core APIs (Available Now)**:
+- **Job Scope API**: $2.49/call (Free tier: 1,000 calls/month)
+- **Instant Quote API**: $0.49/call (Free tier: 1,000 calls/month)
+- **Contractor Match API**: $0.29/call (Free tier: 1,000 calls/month)
+- **Demand Heatmap API**: $0.19/call (Free tier: 1,000 calls/month)
+
+**Subscription Tiers**:
+- **Starter**: Free - 1,000 API calls/month
+- **Professional**: $49/month - 10,000 API calls/month
+- **Enterprise**: $209/month - Unlimited calls
+
+**Premium APIs (Unlock June 1, 2026)**:
+- 46 additional intelligence endpoints
+- Pricing from $0.15/call to $10.00/call
+- Enterprise-grade market intelligence
+- Self-learning capabilities
 
 **Target Customers**: PE firms analyzing acquisitions, insurance companies, real estate platforms, material suppliers, SaaS platforms, competitors
 
-#### 4. Enterprise Contracts (Post-May 2026)
+#### 6. Enterprise Contracts (Post-June 2026)
 - Custom integrations
 - Dedicated infrastructure
 - White-label solutions
 - Capital Layer Portal (B2B data licensing)
 
-#### 5. Partner Revenue
+#### 7. Partner Revenue
 - Material suppliers (demand forecasting)
 - Insurance providers (damage assessment)
 - Real estate partners (renovation ROI analysis)
@@ -76,7 +218,8 @@ Enterprise-grade APIs for industry intelligence:
 **Zero-Fee Model for Contractors & Operators**:
 - Competitors charge 15-30% of every job
 - We charge contractors **$0** - they keep 100%
-- We charge operators **$0** recurring fees - they build networks for free
+- First 300 operators pay **$0** recurring fees - they build networks for free
+- After First 300, highly competitive FIPS-based pricing
 - This attracts top talent and creates network effects
 
 **Intelligence Platform**:
@@ -84,6 +227,30 @@ Enterprise-grade APIs for industry intelligence:
 - Compounding accuracy improvements
 - Proprietary market intelligence
 - Enterprise-grade data products
+- 50 total APIs (4 at launch, 46 unlock June 1, 2026)
+
+**Free Job Posting**:
+- Homeowners can post jobs for free
+- Only pay $20 when job is completed/paid
+- Lower barrier to entry
+- More job postings = more contractor opportunities
+
+---
+
+## 📊 Codebase Statistics
+
+| Category | Lines of Code | Files |
+|----------|---------------|-------|
+| **Web Application (src/)** | 80,432 | 292 |
+| **Mobile Application (mobile/src/)** | 11,368 | 66 |
+| **API Endpoints (api/)** | 5,766 | 104 |
+| **Total Lines of Code** | **97,566** | **462** |
+| **UI Components** | 176 | - |
+| **Mobile Screens** | 20 | - |
+| **API Endpoints** | 50+ | - |
+| **TypeScript Coverage** | 100% | - |
+| **Custom Hooks** | 8 | - |
+| **Service Layers** | 6 | - |
 
 ---
 
@@ -95,31 +262,10 @@ Enterprise-grade APIs for industry intelligence:
 | **Mobile App (iOS/Android)** | ✅ Production Ready | 100% |
 | **Backend Infrastructure** | ✅ Production Ready | 100% |
 | **Intelligence API Platform** | ✅ 4 APIs Live | Launch Ready |
-| **34 Premium APIs** | 🔒 Locked | Unlocks May 27, 2026 |
+| **50 Premium APIs** | 🔒 Locked | Unlocks June 1, 2026 |
 
 **Launch Date**: November 27, 2025  
-**Intelligence Platform Unlock**: May 27, 2026
-
----
-
-## 📊 Codebase Statistics
-
-**Run `npm run count-loc` to get exact line counts**
-
-| Category | Count |
-|----------|-------|
-| **Web Application (src/)** | 78,759 lines |
-| **Mobile Application (mobile/src/)** | 12,488 lines |
-| **API Endpoints (api/)** | 2,978 lines |
-| **Total Lines of Code** | **94,225 lines** |
-| **Total Source Files** | 200+ |
-| **UI Components** | 176 |
-| **Mobile Screens** | 20 |
-| **API Endpoints** | 22 |
-| **TypeScript Coverage** | 100% |
-| **Custom Hooks** | 8 |
-| **Service Layers** | 6 |
-| **Database Migrations** | 3 |
+**Intelligence Platform Unlock**: June 1, 2026
 
 ---
 
@@ -128,11 +274,13 @@ Enterprise-grade APIs for industry intelligence:
 ### For Homeowners 🏠
 
 #### Job Posting
+- **Free to post** - No cost to create job listings
 - **Video/Photo/Text** job creation
 - Upload 60-second videos or photos
 - AI-powered analysis (coming soon)
 - Manual text descriptions
 - Service category selection (10 main categories, 60+ subcategories)
+- **$20 platform fee only when job is paid**
 
 #### Service Categories (10 Main Categories)
 1. **Concrete** - Driveway, Walkway, Brick, Stone, Foundation Work, Walls, Steps, Pool, Other
@@ -156,7 +304,13 @@ Enterprise-grade APIs for industry intelligence:
 - Escrow-protected transactions
 - Stripe integration
 - Financing options
+- Payment draws: $5 for first two, $20 for final
 - One-time $20 platform fee (transparent)
+
+#### Warranties
+- **1 Year**: FREE (basic protection)
+- **2 Year**: $239 (extended coverage)
+- **3 Year**: $439 (premium coverage)
 
 ### For Contractors 🔧
 
@@ -168,7 +322,8 @@ Enterprise-grade APIs for industry intelligence:
 
 #### Territory System
 - Claim exclusive service areas
-- First 10 territories FREE
+- First 300 territories FREE forever
+- After First 300: FIPS-based pricing (starting at $69)
 - Build your network
 - Receive priority leads in your territory
 
@@ -187,11 +342,17 @@ Enterprise-grade APIs for industry intelligence:
 
 ### For Territory Operators 🗺️
 
-#### Zero-Fee Network Building
-- **Pay $0 recurring fees**
+#### Zero-Fee Network Building (First 300)
+- **First 300 territories: FREE forever**
+- **Pay $0 recurring fees** (First Priority status)
 - Build contractor networks
-- First 10 territories FREE
 - Exclusive lead access in claimed territories
+
+#### FIPS-Based Pricing (After First 300)
+- Highly competitive pricing based on population and income
+- Starting at $69 one-time + $6.99/month
+- Up to $249 one-time + $24.99/month for premium areas
+- Transparent, fair pricing structure
 
 #### Territory Management
 - Interactive map and list views
@@ -209,28 +370,33 @@ Enterprise-grade APIs for industry intelligence:
 ### Intelligence API Platform 🧠
 
 #### Available APIs (4 Live)
-1. **AI Scope API** - $2,499/month
-   - Enterprise-grade job analysis
-   - Premium pricing deterrent
-   - Advanced AI capabilities
+1. **Job Scope API** - $2.49/call
+   - AI-powered job analysis
+   - Detailed scope generation
+   - Materials and labor estimates
 
-2. **Instant Quote API** - $499/month
+2. **Instant Quote API** - $0.49/call
    - Real-time pricing estimates
    - Market-based quotes
    - Fast response times
 
-3. **Contractor Match API** - $299/month
+3. **Contractor Match API** - $0.29/call
    - Intelligent contractor matching
    - Skills-based recommendations
    - Location optimization
 
-4. **Demand Heatmap API** - $199/month
+4. **Demand Heatmap API** - $0.19/call
    - Market demand visualization
    - Geographic insights
    - Trend analysis
 
-#### Coming May 27, 2026
-- **34 Premium APIs** - Advanced market intelligence
+#### Subscription Tiers
+- **Starter**: Free - 1,000 calls/month
+- **Professional**: $49/month - 10,000 calls/month
+- **Enterprise**: $209/month - Unlimited calls
+
+#### Coming June 1, 2026
+- **46 Premium APIs** - Advanced market intelligence
 - **Capital Layer Portal** - Enterprise B2B data licensing
 - **Custom Enterprise Integrations** - White-label solutions
 
@@ -263,6 +429,7 @@ Enterprise-grade APIs for industry intelligence:
 - **Trueway Routing API** - Route optimization
 - **Supabase KV Proxy** - Key-value storage
 - **Custom Intelligence APIs** - Market intelligence
+- **Spark LLM** - AI-powered analysis
 
 ### DevOps & Testing
 - **Vitest** - Testing framework
@@ -276,17 +443,18 @@ Enterprise-grade APIs for industry intelligence:
 
 ```
 FTWUS/
-├── src/                    # Web application source
+├── src/                    # Web application source (80,432 LOC)
 │   ├── components/         # React components (176)
 │   │   ├── ui/            # shadcn/ui components
+│   │   ├── IntelligenceAPI/ # API management components
 │   │   └── ...            # Custom components
 │   ├── pages/              # Page components
 │   ├── hooks/              # Custom React hooks (8)
-│   ├── lib/                # Utility libraries (40)
+│   ├── lib/                # Utility libraries (40+)
 │   ├── types/              # TypeScript definitions
 │   ├── api/                # API client code
 │   └── styles/             # Global styles
-├── mobile/                 # Mobile application
+├── mobile/                 # Mobile application (11,368 LOC)
 │   └── src/
 │       ├── components/     # React Native components (18)
 │       ├── screens/        # Mobile screens (20)
@@ -294,13 +462,14 @@ FTWUS/
 │       ├── hooks/          # Custom hooks (8)
 │       ├── services/       # API services (7)
 │       └── lib/            # Utilities (4)
-├── api/                    # Backend API endpoints (22)
+├── api/                    # Backend API endpoints (5,766 LOC)
 │   ├── auth/              # Authentication routes
 │   ├── jobs/              # Job management
 │   ├── payments/          # Stripe integration
 │   ├── territories/       # Territory system
 │   ├── messages/          # Messaging system
 │   ├── notifications/     # Notification system
+│   ├── intelligence/      # Intelligence API endpoints (50)
 │   └── webhooks/          # Webhook handlers
 ├── supabase/               # Database & functions
 │   ├── migrations/        # SQL migrations (3)
@@ -400,6 +569,8 @@ See [QUICK_START.md](QUICK_START.md) for detailed setup instructions.
 | [SUPABASE_INTEGRATION.md](SUPABASE_INTEGRATION.md) | Complete Supabase setup and configuration |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Production deployment guide |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System architecture overview |
+| [INTELLIGENCE_API_ARCHITECTURE.md](INTELLIGENCE_API_ARCHITECTURE.md) | Intelligence API platform documentation |
+| [MARKETING_STRATEGY.md](MARKETING_STRATEGY.md) | Comprehensive marketing strategy |
 | [api/README.md](api/README.md) | API endpoint documentation |
 | [SECURITY.md](SECURITY.md) | Security practices and guidelines |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Common issues and solutions |
@@ -450,49 +621,6 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
 
 ---
 
-## 🎯 Company Goals & Vision
-
-### Short-Term Goals (2025-2026)
-1. **Launch Platform** (November 27, 2025)
-   - Full marketplace functionality
-   - Zero-fee contractor model operational
-   - Territory system active
-
-2. **Build Network** (Q1 2026)
-   - 1,000+ verified contractors
-   - 500+ active territories
-   - 10,000+ job postings
-
-3. **Intelligence Platform Unlock** (May 27, 2026)
-   - 34 Premium APIs go live
-   - Enterprise partnerships
-   - Capital Layer Portal launch
-
-### Long-Term Vision
-1. **Industry Transformation**
-   - Become the standard for fair contractor-marketplace relationships
-   - Eliminate percentage-based fees industry-wide
-   - Create sustainable income for skilled tradespeople
-
-2. **Market Leadership**
-   - Largest zero-fee contractor network
-   - Most comprehensive trade intelligence platform
-   - Preferred platform for enterprise partners
-
-3. **Ecosystem Growth**
-   - Partner with material suppliers, insurance companies, real estate platforms
-   - Build comprehensive trade infrastructure
-   - Enable data-driven decision making across the industry
-
-### Core Values
-- **Fairness**: Contractors keep 100% of earnings
-- **Transparency**: Clear pricing, no hidden fees
-- **Innovation**: AI-powered matching, route optimization, market intelligence
-- **Quality**: Verified contractors, secure payments, professional service
-- **Growth**: Operators build networks, not pay into them
-
----
-
 ## 💼 Business Model Details
 
 ### Zero-Fee Economics Explained
@@ -508,30 +636,29 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
 - Platform takes **$0** from contractor
 - Contractor receives **$10,000** (100%)
 - Homeowner pays $10,000 + $20 platform fee
-- Operator pays **$0** recurring fees
+- First 300 operators pay **$0** recurring fees
+- After First 300: FIPS-based pricing (starting at $6.99/month)
 
 **Why This Works**:
 1. **Attracts Top Talent**: Contractors prefer keeping 100% of earnings
 2. **Network Effects**: More contractors = more jobs = more homeowners
-3. **Operator Incentive**: Build networks for free, receive exclusive leads
-4. **Sustainable Revenue**: $20 per job + territory sales + API subscriptions
+3. **Operator Incentive**: First 300 build networks for free, receive exclusive leads
+4. **Sustainable Revenue**: $20 per job + territory sales + API subscriptions + warranty sales
 
 ### Territory Economics
 
-**Territory Operator Benefits**:
-- First 10 territories: **FREE**
+**First 300 Operators**:
+- Territories: **FREE forever**
 - Exclusive lead access in claimed territories
 - Recruit and manage local contractors
 - Zero recurring fees
 - Territory value appreciation
 
-**Territory Pricing**:
-- #1-10: FREE (early adopter incentive)
-- #11: $500
-- #12: $1,000
-- #13: $1,500
-- #14: $2,000
-- #15+: $2,500
+**After First 300**:
+- FIPS-based pricing (highly competitive)
+- Starting at $69 one-time + $6.99/month
+- Up to $249 one-time + $24.99/month for premium areas
+- Transparent, fair pricing structure
 
 **ONE LICENSE PER INDIVIDUAL/LLC/CORPORATION** - Prevents abuse and ensures fair distribution.
 
@@ -544,10 +671,11 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
 - Enterprise-grade data products
 
 **Pricing Strategy**:
-- Premium pricing for enterprise customers
-- AI Scope API at $2,499/month (deterrent pricing)
-- Lower-tier APIs for smaller customers
-- 34 Premium APIs unlock May 2026
+- Free tier: 1,000 calls/month
+- Professional tier: $49/month - 10,000 calls/month
+- Enterprise tier: $209/month - Unlimited calls
+- Pay-per-call pricing for individual APIs
+- 50 total APIs (4 at launch, 46 unlock June 1, 2026)
 
 **Target Markets**:
 - PE firms analyzing acquisitions
@@ -586,7 +714,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 **Launch Date**: November 27, 2025  
-**Intelligence Platform Unlock**: May 27, 2026
+**Intelligence Platform Unlock**: June 1, 2026
 
 **Built with ❤️ for the trade industry**
 
@@ -597,5 +725,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📝 Notes
 
 - All statistics are current as of latest commit
-- LOC counts calculated using `npm run count-loc` script
+- LOC counts: Web (80,432), Mobile (11,368), API (5,766) = **97,566 total lines**
 - Video-based job posting with AI analysis is planned for future implementation
+- All pricing is current as of latest update
