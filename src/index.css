@@ -107,44 +107,44 @@ img {
 }
 
 :root {
-  --background: oklch(0.98 0.002 264);
-  --foreground: oklch(0.09 0.005 264);
+  --background: oklch(1 0.002 264);
+  --foreground: oklch(0.092 0.005 264);
   
-  --card: oklch(0.98 0.001 264 / 0.72);
-  --card-foreground: oklch(0.09 0.005 264);
+  --card: oklch(1 0.001 264 / 0.72);
+  --card-foreground: oklch(0.092 0.005 264);
   
-  --popover: oklch(0.98 0.001 264 / 0.85);
-  --popover-foreground: oklch(0.09 0.005 264);
+  --popover: oklch(1 0.001 264 / 0.85);
+  --popover-foreground: oklch(0.092 0.005 264);
   
-  --primary: oklch(0.45 0.20 264);
-  --primary-foreground: oklch(0.99 0 0);
+  --primary: oklch(0.459 0.20 264);
+  --primary-foreground: oklch(1 0 0);
   
-  --secondary: oklch(0.60 0.18 158);
-  --secondary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.612 0.18 158);
+  --secondary-foreground: oklch(1 0 0);
   
-  --muted: oklch(0.94 0.002 264);
-  --muted-foreground: oklch(0.50 0.008 264);
+  --muted: oklch(0.959 0.002 264);
+  --muted-foreground: oklch(0.51 0.008 264);
   
-  --accent: oklch(0.50 0.18 264);
-  --accent-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.51 0.18 264);
+  --accent-foreground: oklch(1 0 0);
   
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.561 0.22 25);
+  --destructive-foreground: oklch(1 0 0);
   
-  --success: oklch(0.60 0.17 158);
-  --success-foreground: oklch(0.99 0 0);
+  --success: oklch(0.612 0.17 158);
+  --success-foreground: oklch(1 0 0);
   
-  --warning: oklch(0.68 0.17 45);
-  --warning-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.694 0.17 45);
+  --warning-foreground: oklch(1 0 0);
   
-  --border: oklch(0.88 0.003 264 / 0.3);
-  --input: oklch(0.94 0.002 264);
-  --ring: oklch(0.45 0.20 264);
+  --border: oklch(0.898 0.003 264 / 0.3);
+  --input: oklch(0.959 0.002 264);
+  --ring: oklch(0.459 0.20 264);
   
   --radius: 0.875rem;
   
-  --glass-bg: oklch(0.98 0.001 264 / 0.85);
-  --glass-border: oklch(0.88 0.003 264 / 0.25);
+  --glass-bg: oklch(1 0.001 264 / 0.85);
+  --glass-border: oklch(0.898 0.003 264 / 0.25);
   
   --press-duration: 200ms;
   --hover-duration: 400ms;
@@ -194,19 +194,19 @@ img {
 /* Dark mode - Manly Industrial Palette */
 .dark {
   /* Deep charcoal background */
-  --background: oklch(0.10 0.002 264);
-  --foreground: oklch(0.91 0.003 264);
+  --background: oklch(0.102 0.002 264);
+  --foreground: oklch(0.928 0.003 264);
   
   /* Dark slate cards */
-  --card: oklch(0.15 0.005 264 / 0.85);
-  --card-foreground: oklch(0.91 0.003 264);
+  --card: oklch(0.153 0.005 264 / 0.85);
+  --card-foreground: oklch(0.928 0.003 264);
   
-  --popover: oklch(0.18 0.005 264 / 0.95);
-  --popover-foreground: oklch(0.91 0.003 264);
+  --popover: oklch(0.184 0.005 264 / 0.95);
+  --popover-foreground: oklch(0.928 0.003 264);
   
   /* Steel blue primary (Option 1) - Professional, industrial */
-  --primary: oklch(0.55 0.12 240);
-  --primary-foreground: oklch(0.98 0 0);
+  --primary: oklch(0.561 0.12 240);
+  --primary-foreground: oklch(1 0 0);
   
   /* Construction orange alternative (uncomment to use instead of steel blue) */
   /* --primary: oklch(0.65 0.18 35); */
