@@ -53,9 +53,17 @@ export function AdminRevenueDashboard() {
     };
   }, [contractors.length, subcontractors.length]);
 
+  // Calculate scaled users - must be before early return to maintain hook order
+  const scaledUsers = useMemo(() => {
+    const baseUsers = contractors.length + subcontractors.length;
+    const multiplier = scaleMultipliers[demoScale];
+    return Math.round(baseUsers * multiplier);
+  }, [contractors.length, subcontractors.length, demoScale, scaleMultipliers]);
+
   useEffect(() => {
     loadRevenueData();
-  }, [demoScale, scaleMultipliers]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demoScale]);
 
   const loadRevenueData = async () => {
     setLoading(true);
@@ -71,8 +79,13 @@ export function AdminRevenueDashboard() {
       setContractors(contractorUsers);
       setSubcontractors(subcontractorUsers);
 
-      // Get multiplier for demo scale
-      const multiplier = scaleMultipliers[demoScale];
+      // Calculate multiplier for demo scale based on current user count
+      const actualUserCount = contractorUsers.length + subcontractorUsers.length || 1;
+      const multiplier = demoScale === 'actual' ? 1 :
+        demoScale === '100k' ? 100000 / actualUserCount :
+        demoScale === '250k' ? 250000 / actualUserCount :
+        demoScale === '500k' ? 500000 / actualUserCount :
+        1000000 / actualUserCount;
 
       // Calculate revenue metrics
       const totalJobValue = allJobs.reduce((sum, job) => {
@@ -150,11 +163,6 @@ export function AdminRevenueDashboard() {
       </div>
     );
   }
-
-  const scaledUsers = useMemo(() => {
-    const baseUsers = contractors.length + subcontractors.length;
-    return Math.round(baseUsers * scaleMultipliers[demoScale]);
-  }, [contractors.length, subcontractors.length, demoScale, scaleMultipliers]);
 
   return (
     <div className="space-y-6">
