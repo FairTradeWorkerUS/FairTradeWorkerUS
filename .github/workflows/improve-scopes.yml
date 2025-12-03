@@ -1,0 +1,48 @@
+# =============================================================================
+# FairTradeWorker Autonomous Improvement Agent - GitHub Actions
+# =============================================================================
+# This runs the improvement agent for FREE using GitHub Actions
+# 2000 minutes/month free for private repos, unlimited for public
+# =============================================================================
+
+name: Improve Scope Accuracy
+
+on:
+  schedule:
+    # Run every 6 hours
+    - cron: '0 */6 * * *'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  improve:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install smolagents supabase requests schedule
+      
+      - name: Run improvement agent
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          python scripts/improvement_agent.py --once
+      
+      - name: Upload logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: improvement-logs
+          path: agent_improvements.log
+          retention-days: 30
+
