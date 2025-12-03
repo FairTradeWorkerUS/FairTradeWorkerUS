@@ -574,11 +574,17 @@ export function PaymentScreen({
                     Platform Fee Breakdown
                   </h4>
                   <p className="text-muted-foreground">
-                    A one-time ${platformFee} platform fee per job helps maintain FairTradeWorker infrastructure, secure payments, and support services. Territory operators separately pay FIPS-based pricing (starting at $69 one-time + $6.99/month) for exclusive lead rights in their area.
+                    {selectedOption === 'full' ? (
+                      <>A one-time ${platformFee} platform fee per job helps maintain FairTradeWorker infrastructure, secure payments, and support services. Territory operators separately pay FIPS-based pricing (starting at $69 one-time + $6.99/month) for exclusive lead rights in their area.</>
+                    ) : (
+                      <>For payment schedules with installments: $5 platform fee for the first two draws, $20 for the final draw (total $30). This helps maintain FairTradeWorker infrastructure, secure payments, and support services. Territory operators separately pay FIPS-based pricing (starting at $69 one-time + $6.99/month) for exclusive lead rights in their area.</>
+                    )}
                   </p>
                   <div className="flex justify-between items-center pt-2 border-t border-primary/20">
                     <span className="font-medium">Your Platform Fee:</span>
-                    <span className="font-bold text-primary">${platformFee} one-time</span>
+                    <span className="font-bold text-primary">
+                      {selectedOption === 'full' ? `$${platformFee} one-time` : '$5 + $5 + $20 = $30 total'}
+                    </span>
                   </div>
                 </div>
 

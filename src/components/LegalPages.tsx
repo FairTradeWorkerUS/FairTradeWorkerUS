@@ -73,7 +73,7 @@ export function TermsOfService() {
               <section>
                 <h2 className="text-xl font-bold mb-4">4. Fees and Payments</h2>
                 <div className="space-y-4 text-muted-foreground">
-                  <p>4.1. <strong>Homeowners:</strong> $20 platform fee per job posted.</p>
+                  <p>4.1. <strong>Homeowners:</strong> Free to post jobs. $20 platform fee only when job is paid. For payment schedules with installments: $5 platform fee for the first two draws, $20 for the final draw (total $30).</p>
                   <p>4.2. <strong>Contractors:</strong> Zero platform fees. Keep 100% of earnings.</p>
                   <p>4.3. <strong>Territory Operators:</strong> First 300 territories FREE forever. After that, FIPS-based pricing (starting at $69 one-time + $6.99/month).</p>
                   <p>4.4. All payments are processed securely through our payment provider.</p>

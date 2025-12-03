@@ -670,6 +670,17 @@ function JobDetailModal({ job, user, onClose, formatCurrency, formatDate, getSta
                               <p className="text-sm text-muted-foreground">
                                 {draw.percentage}% of total
                               </p>
+                              {/* Platform fee for draws */}
+                              {index < 2 && (
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  + $5 platform fee
+                                </p>
+                              )}
+                              {index === 2 && (
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  + $20 platform fee
+                                </p>
+                              )}
                             </div>
                             <Badge className={getStatusColor(draw.status)} style={{ color: 'white' }}>
                               {draw.status}

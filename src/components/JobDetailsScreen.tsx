@@ -913,7 +913,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-2">
-                      {seedData.paymentSchedule.installments.length} payment installments • $20 platform fee per installment
+                      {seedData.paymentSchedule.installments.length} payment installments • $5 platform fee for first two draws, $20 for final draw
                     </p>
                   </div>
 
