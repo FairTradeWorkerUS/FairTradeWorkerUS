@@ -811,7 +811,7 @@ export function TerritoryMapPage() {
                       <p className="text-xs text-muted-foreground">
                         {first300Count !== null && first300Count > 0 
                           ? 'First Priority — Forever Free' 
-                          : 'FIPS-based pricing (starting at $69)'}
+                          : 'FIPS-based pricing (starting at $79)'}
                       </p>
                     </>
                   )}

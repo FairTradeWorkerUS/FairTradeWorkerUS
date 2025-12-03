@@ -11,8 +11,10 @@ import {
   Plus,
   X,
   Briefcase,
-  User
+  User,
+  AddressBook
 } from '@phosphor-icons/react';
+import { ContactBook } from '@/components/ContactBook';
 import { Input } from '@/components/ui/input';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -50,6 +52,7 @@ export function MessagesView({ userId }: MessagesViewProps) {
   const [selectedConversation, setSelectedConversation] = useState<number | null>(0);
   const [messageInput, setMessageInput] = useState('');
   const [showNewMessageDialog, setShowNewMessageDialog] = useState(false);
+  const [showContacts, setShowContacts] = useState(false);
   const [jobContacts, setJobContacts] = useState<Array<{ user: UserType; job: Job; role: string }>>([]);
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [conversations, setConversations] = useKV<Conversation[]>('conversations', [
@@ -207,6 +210,10 @@ export function MessagesView({ userId }: MessagesViewProps) {
     }
   };
 
+  if (showContacts) {
+    return <ContactBook currentUser={currentUser} onBack={() => setShowContacts(false)} />;
+  }
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-12rem)]">
       <motion.div
@@ -218,10 +225,16 @@ export function MessagesView({ userId }: MessagesViewProps) {
           <div className="p-6 border-b border-border/50">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-bold">Messages</h2>
-              <Button size="sm" onClick={() => setShowNewMessageDialog(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                New
-              </Button>
+              <div className="flex gap-2">
+                <Button size="sm" variant="outline" onClick={() => setShowContacts(true)}>
+                  <AddressBook className="w-4 h-4 mr-2" />
+                  Contacts
+                </Button>
+                <Button size="sm" onClick={() => setShowNewMessageDialog(true)}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  New
+                </Button>
+              </div>
             </div>
             <div className="relative">
               <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

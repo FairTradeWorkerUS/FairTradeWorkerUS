@@ -14,10 +14,12 @@ import {
   Star,
   Calendar,
   Clock,
+  ArrowLeft,
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dataStore } from '@/lib/store';
@@ -41,7 +43,7 @@ interface Contact {
   totalJobsTogether: number;
 }
 
-export function ContactBook({ currentUser }: { currentUser: User | null }) {
+export function ContactBook({ currentUser, onBack }: { currentUser: User | null; onBack?: () => void }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -284,6 +286,12 @@ export function ContactBook({ currentUser }: { currentUser: User | null }) {
               <AddressBook className="w-6 h-6" weight="fill" />
               <CardTitle className="text-2xl font-bold">Contact Book</CardTitle>
             </div>
+            {onBack && (
+              <Button variant="outline" onClick={onBack} className="flex items-center gap-2">
+                <ArrowLeft className="w-4 h-4" />
+                Back to Messages
+              </Button>
+            )}
             <Badge variant="outline" className="text-sm">
               {contacts.length} {contacts.length === 1 ? 'contact' : 'contacts'}
             </Badge>

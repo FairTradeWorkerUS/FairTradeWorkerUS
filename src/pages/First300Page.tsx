@@ -83,7 +83,7 @@ export function First300Page() {
             className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto"
           >
             The first 300 operators get First Priority on every lead in their county — forever free.
-            After that, pricing is FIPS-based and highly competitive (starting at $69 one-time + $6.99/month).
+            After that, pricing is FIPS-based and highly competitive (starting at $79 one-time + $7.99/month).
           </motion.p>
         </div>
 
@@ -272,7 +272,7 @@ export function First300Page() {
               <ul className="space-y-2">
                 <li className="flex items-start gap-2">
                   <WarningCircle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" weight="duotone" />
-                  <span className="text-muted-foreground">FIPS-based pricing (starting at $69 one-time)</span>
+                  <span className="text-muted-foreground">FIPS-based pricing (starting at $79 one-time)</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <WarningCircle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" weight="duotone" />

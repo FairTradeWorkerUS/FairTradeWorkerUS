@@ -63,7 +63,7 @@ export function TerritoryTeaser({ onExplore }: TerritoryTeaserProps) {
                   <span className="block text-2xl text-primary font-mono mt-2">First 300: FREE Forever</span>
                 </h2>
                 <p className="text-lg text-muted-foreground leading-relaxed">
-                  First Priority on every lead in your zip code. The first 300 operators get it forever free. After that, pricing is FIPS-based and highly competitive (starting at $69 one-time + $6.99/month).
+                  First Priority on every lead in your zip code. The first 300 operators get it forever free. After that, pricing is FIPS-based and highly competitive (starting at $79 one-time + $7.99/month).
                 </p>
               </div>
 
@@ -124,7 +124,7 @@ export function TerritoryTeaser({ onExplore }: TerritoryTeaserProps) {
                     <div className="space-y-1">
                       <h4 className="font-semibold">First 300 Launch</h4>
                       <p className="text-sm text-muted-foreground">
-                        First 300 operators get First Priority forever = FREE. After that, FIPS-based pricing (starting at $69 one-time + $6.99/month).
+                        First 300 operators get First Priority forever = FREE. After that, FIPS-based pricing (starting at $79 one-time + $7.99/month).
                       </p>
                     </div>
                   </div>

@@ -21,7 +21,7 @@ export interface TerritoryPricing {
 function calculateFIPSPricing(zip: string, territoryData?: TerritoryZip): { initialFee: number; monthlyFee: number } {
   // If territory data not found, use default competitive pricing
   if (!territoryData) {
-    return { initialFee: 129, monthlyFee: 12.99 }; // Highly competitive default
+    return { initialFee: 149, monthlyFee: 14.99 }; // Highly competitive default
   }
 
   // Calculate FIPS score based on population and median income
@@ -33,16 +33,16 @@ function calculateFIPSPricing(zip: string, territoryData?: TerritoryZip): { init
   // Lower scores = lower prices (more competitive)
   if (fipsScore < 5) {
     // Low population/income areas - most competitive
-    return { initialFee: 69, monthlyFee: 6.99 };
+    return { initialFee: 79, monthlyFee: 7.99 };
   } else if (fipsScore < 10) {
     // Medium areas
-    return { initialFee: 129, monthlyFee: 12.99 };
+    return { initialFee: 149, monthlyFee: 14.99 };
   } else if (fipsScore < 15) {
     // Higher value areas
-    return { initialFee: 199, monthlyFee: 19.99 };
+    return { initialFee: 229, monthlyFee: 22.99 };
   } else {
     // Premium areas - still competitive
-    return { initialFee: 249, monthlyFee: 24.99 };
+    return { initialFee: 299, monthlyFee: 29.99 };
   }
 }
 

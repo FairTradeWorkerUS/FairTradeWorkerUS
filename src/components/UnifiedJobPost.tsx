@@ -36,6 +36,8 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
   const [timeline, setTimeline] = useState('');
   const [budget, setBudget] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [videoPreview, setVideoPreview] = useState<string>('');
   const [isDragging, setIsDragging] = useState(false);
   const [serviceFields, setServiceFields] = useState<ServiceSpecificFields>({});
 
@@ -66,6 +68,26 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
         reader.readAsDataURL(file);
       }
     });
+  };
+
+  const handleVideoSelect = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const file = files[0];
+    
+    if (!file.type.startsWith('video/')) {
+      toast.error('Please select a video file');
+      return;
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+      toast.error('Video must be under 100MB');
+      return;
+    }
+
+    setVideoFile(file);
+    const previewUrl = URL.createObjectURL(file);
+    setVideoPreview(previewUrl);
+    toast.success('Video uploaded successfully');
   };
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -332,6 +354,10 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
       toast.error('Please upload at least one photo');
       return;
     }
+    if (activeTab === 'video' && !videoFile) {
+      toast.error('Please upload a video');
+      return;
+    }
 
     onJobCreated({
       title,
@@ -341,6 +367,8 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
       timeline,
       budget,
       photos: activeTab === 'photo' ? photos : [],
+      videoFile: activeTab === 'video' ? videoFile : null,
+      videoPreview: activeTab === 'video' ? videoPreview : '',
       createdAt: new Date(),
     });
   };
@@ -446,13 +474,68 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
 
             <TabsContent value="video" className="mt-0">
                 <Card style={{ backgroundColor: 'var(--card)' }}>
-                  <CardContent className="p-8 text-center">
-                    <VideoCamera className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="text-xl font-bold mb-2">Video Walkthrough</h3>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      Record a quick video walkthrough of your project
+                  <CardHeader>
+                    <h3 className="text-xl font-bold">Upload Video</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Upload a video walkthrough of your project (max 100MB)
                     </p>
-                    <Badge variant="secondary">Coming Soon</Badge>
+                  </CardHeader>
+                  <CardContent>
+                    <div
+                      className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
+                        isDragging
+                          ? 'border-primary bg-primary/5'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                      onDragOver={handleDragOver}
+                      onDragLeave={handleDragLeave}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setIsDragging(false);
+                        handleVideoSelect(e.dataTransfer.files);
+                      }}
+                    >
+                      <VideoCamera className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                      <p className="text-sm text-muted-foreground mb-2">
+                        Drag and drop video here, or click to browse
+                      </p>
+                      <input
+                        type="file"
+                        accept="video/*"
+                        onChange={(e) => handleVideoSelect(e.target.files)}
+                        className="hidden"
+                        id="video-upload"
+                      />
+                      <PushableButton size="md" color="#ffffff" className="border-2 border-primary text-primary cursor-pointer">
+                        <label htmlFor="video-upload" className="cursor-pointer">
+                          Choose Video File
+                        </label>
+                      </PushableButton>
+                    </div>
+                    {videoPreview && (
+                      <div className="mt-4">
+                        <Label>Uploaded Video</Label>
+                        <div className="mt-2 relative bg-black rounded-lg overflow-hidden">
+                          <video
+                            src={videoPreview}
+                            controls
+                            className="w-full max-h-64"
+                          />
+                          <PushableButton
+                            size="sm"
+                            className="absolute top-2 right-2 opacity-80 hover:opacity-100"
+                            onClick={() => {
+                              setVideoFile(null);
+                              setVideoPreview('');
+                              URL.revokeObjectURL(videoPreview);
+                            }}
+                            color="#dc2626"
+                          >
+                            <X className="w-4 h-4" />
+                          </PushableButton>
+                        </div>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
             </TabsContent>

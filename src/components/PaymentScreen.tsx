@@ -429,53 +429,53 @@ export function PaymentScreen({
             </h3>
             <Separator className="mb-4" />
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div
                 onClick={() => setSelectedWarranty('basic')}
-                className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                className={`p-5 rounded-xl border-2 cursor-pointer transition-all ${
                   selectedWarranty === 'basic'
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border hover:border-primary/50'
+                    ? 'border-primary bg-primary/10 shadow-md'
+                    : 'border-border hover:border-primary/50 hover:bg-muted/30'
                 }`}
               >
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-semibold">Basic Warranty</h4>
-                  <Badge variant={selectedWarranty === 'basic' ? 'default' : 'outline'}>Included</Badge>
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-lg font-bold">Basic Warranty</h4>
+                  <Badge variant={selectedWarranty === 'basic' ? 'default' : 'outline'} className="text-xs px-3 py-1">FREE</Badge>
                 </div>
-                <p className="text-xs text-muted-foreground mb-2">1-year workmanship guarantee</p>
-                <div className="text-sm font-bold">$75</div>
+                <p className="text-sm text-muted-foreground mb-3">1-year workmanship guarantee</p>
+                <div className="text-2xl font-bold text-primary">$0</div>
               </div>
 
               <div
                 onClick={() => setSelectedWarranty('extended')}
-                className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                className={`p-5 rounded-xl border-2 cursor-pointer transition-all ${
                   selectedWarranty === 'extended'
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border hover:border-primary/50'
+                    ? 'border-primary bg-primary/10 shadow-md'
+                    : 'border-border hover:border-primary/50 hover:bg-muted/30'
                 }`}
               >
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-semibold">Extended Warranty</h4>
-                  <Badge variant={selectedWarranty === 'extended' ? 'default' : 'outline'}>Popular</Badge>
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-lg font-bold">Extended Warranty</h4>
+                  <Badge variant={selectedWarranty === 'extended' ? 'default' : 'outline'} className="text-xs px-3 py-1">2 Years</Badge>
                 </div>
-                <p className="text-xs text-muted-foreground mb-2">3-year coverage with priority service</p>
-                <div className="text-sm font-bold">$299</div>
+                <p className="text-sm text-muted-foreground mb-3">2-year coverage with priority service</p>
+                <div className="text-2xl font-bold text-primary">$239</div>
               </div>
 
               <div
                 onClick={() => setSelectedWarranty('premium')}
-                className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                className={`p-5 rounded-xl border-2 cursor-pointer transition-all ${
                   selectedWarranty === 'premium'
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border hover:border-primary/50'
+                    ? 'border-primary bg-primary/10 shadow-md'
+                    : 'border-border hover:border-primary/50 hover:bg-muted/30'
                 }`}
               >
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="font-semibold">Premium Warranty</h4>
-                  <Badge variant={selectedWarranty === 'premium' ? 'default' : 'outline'}>Best Value</Badge>
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-lg font-bold">Premium Warranty</h4>
+                  <Badge variant={selectedWarranty === 'premium' ? 'default' : 'outline'} className="text-xs px-3 py-1">3 Years</Badge>
                 </div>
-                <p className="text-xs text-muted-foreground mb-2">5-year full coverage with 24/7 support</p>
-                <div className="text-sm font-bold">$499</div>
+                <p className="text-sm text-muted-foreground mb-3">3-year full coverage with 24/7 support</p>
+                <div className="text-2xl font-bold text-primary">$439</div>
               </div>
             </div>
           </Card>
@@ -483,81 +483,81 @@ export function PaymentScreen({
 
         <div className="space-y-6">
           <Card style={{ backgroundColor: 'var(--card)' }} className="p-6 sticky top-24">
-              <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
-                <Receipt className="w-6 h-6 text-primary" weight="fill" />
+              <h3 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                <Receipt className="w-7 h-7 text-primary" weight="fill" />
                 Payment Summary
               </h3>
-            <Separator className="mb-4" />
+            <Separator className="mb-6" />
 
-            <div className="space-y-4">
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Job Details</p>
-                <p className="font-semibold">{jobTitle}</p>
+            <div className="space-y-6">
+              <div className="bg-muted/30 rounded-lg p-4">
+                <p className="text-xs font-semibold text-muted-foreground mb-1 uppercase tracking-wide">Job Details</p>
+                <p className="text-lg font-bold mb-1">{jobTitle}</p>
                 <p className="text-xs text-muted-foreground">Job ID: {jobId}</p>
               </div>
 
-              <Separator />
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm">Job Amount</span>
-                  <span className="font-semibold">${amount.toLocaleString()}</span>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between py-2 border-b border-border/50">
+                  <span className="text-base font-medium">Job Amount</span>
+                  <span className="text-lg font-bold">${amount.toLocaleString()}</span>
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between py-2 border-b border-border/50">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-muted-foreground">Platform Fee</span>
+                    <span className="text-base font-medium">Platform Fee</span>
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Info className="w-3 h-3 text-muted-foreground cursor-help" />
+                          <Info className="w-4 h-4 text-muted-foreground cursor-help" />
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p className="text-xs">One-time platform fee that supports FairTradeWorker operations</p>
+                          <p className="text-sm">One-time platform fee that supports FairTradeWorker operations</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
                   </div>
-                  <span className="text-sm font-semibold text-accent">
+                  <span className="text-base font-bold text-accent">
                     +${platformFee.toLocaleString()}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">
+                <div className="flex items-center justify-between py-2 border-b border-border/50">
+                  <span className="text-base font-medium">
                     {selectedWarranty === 'basic' ? 'Basic' : selectedWarranty === 'extended' ? 'Extended' : 'Premium'} Warranty
                   </span>
-                  <span className="text-sm font-semibold text-accent">
+                  <span className="text-base font-bold text-accent">
                     ${warrantyPrice.toLocaleString()}
                   </span>
                 </div>
 
                 {selectedOption !== 'full' && selectedFinanceOption.fee && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Processing Fee</span>
-                    <span className="text-sm font-semibold text-accent">
+                  <div className="flex items-center justify-between py-2 border-b border-border/50">
+                    <span className="text-base font-medium">Processing Fee</span>
+                    <span className="text-base font-bold text-accent">
                       +${selectedFinanceOption.fee.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                     </span>
                   </div>
                 )}
 
-                <Separator />
+                <Separator className="my-4" />
 
-                <div className="flex items-center justify-between text-lg">
-                  <span className="font-semibold">Total Due Today</span>
-                  <span className="font-bold text-primary">
-                    ${(selectedFinanceOption.totalAmount ? selectedFinanceOption.totalAmount : totalAmount).toLocaleString()}
-                  </span>
-                </div>
-
-                {selectedOption !== 'full' && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">First Payment</span>
-                    <span className="text-sm font-semibold">
-                      ${selectedFinanceOption.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                <div className="bg-primary/10 rounded-xl p-4 border-2 border-primary/30">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-lg font-bold">Total Due Today</span>
+                    <span className="text-2xl font-extrabold text-primary">
+                      ${(selectedFinanceOption.totalAmount ? selectedFinanceOption.totalAmount : totalAmount).toLocaleString()}
                     </span>
                   </div>
-                )}
+
+                  {selectedOption !== 'full' && (
+                    <div className="flex items-center justify-between pt-2 border-t border-primary/20">
+                      <span className="text-sm text-muted-foreground">First Payment</span>
+                      <span className="text-sm font-semibold">
+                        ${selectedFinanceOption.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <Separator />
@@ -575,9 +575,9 @@ export function PaymentScreen({
                   </h4>
                   <p className="text-muted-foreground">
                     {selectedOption === 'full' ? (
-                      <>A one-time ${platformFee} platform fee per job helps maintain FairTradeWorker infrastructure, secure payments, and support services. Territory operators separately pay FIPS-based pricing (starting at $69 one-time + $6.99/month) for exclusive lead rights in their area.</>
+                      <>A one-time ${platformFee} platform fee per job helps maintain FairTradeWorker infrastructure, secure payments, and support services. Territory operators separately pay FIPS-based pricing (starting at $79 one-time + $7.99/month) for exclusive lead rights in their area.</>
                     ) : (
-                      <>For payment schedules with installments: $5 platform fee for the first two draws, $20 for the final draw (total $30). This helps maintain FairTradeWorker infrastructure, secure payments, and support services. Territory operators separately pay FIPS-based pricing (starting at $69 one-time + $6.99/month) for exclusive lead rights in their area.</>
+                      <>For payment schedules with installments: $5 platform fee for the first two draws, $20 for the final draw (total $30). This helps maintain FairTradeWorker infrastructure, secure payments, and support services. Territory operators separately pay FIPS-based pricing (starting at $79 one-time + $7.99/month) for exclusive lead rights in their area.</>
                     )}
                   </p>
                   <div className="flex justify-between items-center pt-2 border-t border-primary/20">

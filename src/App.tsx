@@ -114,7 +114,7 @@ import { PushableButton } from '@/components/PushableButton';
 import { AnimatedLoader } from '@/components/AnimatedLoader';
 import { ContactBook } from '@/components/ContactBook';
 
-type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'contacts' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin';
+type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
 
 function App() {
@@ -1032,15 +1032,6 @@ function App() {
                   <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
                 </PushableButton>
 
-                <PushableButton
-                  onClick={() => handleNavClick('contacts')}
-                  size="sm"
-                color={activeTab === 'contacts' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
-                className="button-interactive min-w-[100px] relative"
-                >
-                <AddressBook size={14} weight="fill" style={{ color: activeTab === 'contacts' ? '#ffffff' : (isDark ? '#ffffff' : '#000000') }} className="mr-1" />
-                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Contacts</span>
-                </PushableButton>
 
                 <PushableButton 
                   size="sm"
@@ -2267,7 +2258,7 @@ function App() {
                             <h3 className="text-2xl font-bold mb-2">Zero Fees for Contractors</h3>
                             <Badge variant="secondary" className="mb-4">100% Earnings Guarantee</Badge>
                             <p className="text-muted-foreground mb-6">
-                              Unlike other platforms that charge 15-30% fees, FairTradeWorker contractors keep 100% of their job earnings. The first 300 territory operators get First Priority forever = FREE. After that, pricing is FIPS-based and highly competitive (starting at $69 one-time + $6.99/month). Homeowners pay a one-time $20 platform fee per job.
+                              Unlike other platforms that charge 15-30% fees, FairTradeWorker contractors keep 100% of their job earnings. The first 300 territory operators get First Priority forever = FREE. After that, pricing is FIPS-based and highly competitive (starting at $79 one-time + $7.99/month). Homeowners pay a one-time $20 platform fee per job.
                             </p>
                             <div className="space-y-3">
                               <div className="flex items-center gap-3">
@@ -2337,7 +2328,7 @@ function App() {
                             </div>
                             <div className="mt-4 p-3 rounded-lg border" style={{ backgroundColor: 'var(--muted)', borderColor: 'var(--border)' }}>
                               <p className="text-xs text-muted-foreground">
-                                <span className="font-semibold text-foreground">Territory operators</span> get First Priority on every lead. The first 300 get it forever free. After that, pricing is FIPS-based and highly competitive (starting at $69 one-time + $6.99/month).
+                                <span className="font-semibold text-foreground">Territory operators</span> get First Priority on every lead. The first 300 get it forever free. After that, pricing is FIPS-based and highly competitive (starting at $79 one-time + $7.99/month).
                               </p>
                             </div>
                           </div>
@@ -2514,7 +2505,6 @@ function App() {
                   {activeTab === 'subcontractor' && <SubcontractorDashboard user={currentUser || undefined} subTab={activeSubTab} />}
                   {activeTab === 'dispatch' && <DispatchMap />}
                   {activeTab === 'messages' && <MessagesView userId={currentUser?.id || ''} />}
-                  {activeTab === 'contacts' && <ContactBook currentUser={currentUser} />}
                   {activeTab === 'api' && <IntelligenceAPIManager userId={currentUser?.id || ''} />}
                   {activeTab === 'partners' && <PartnerDashboard activeSubTab={activeSubTab} />}
                   {activeTab === 'warranty' && activeSubTab === 'file-claim' && <FileAClaim />}
