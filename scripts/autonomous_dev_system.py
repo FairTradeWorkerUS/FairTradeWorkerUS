@@ -650,6 +650,14 @@ class AutonomousDevelopmentSystem:
 
 async def main():
     """Main entry point"""
+    import argparse
+    
+    parser = argparse.ArgumentParser(description='Autonomous Development System')
+    parser.add_argument('--detect-only', action='store_true', help='Only detect bugs, do not generate fixes')
+    parser.add_argument('--deploy-approved', type=str, metavar='BATCH_ID', help='Deploy approved changes from batch')
+    parser.add_argument('--full-cycle', action='store_true', help='Run full cycle (default)')
+    
+    args = parser.parse_args()
     
     config = {
         "supabase_url": os.environ.get("SUPABASE_URL"),
@@ -658,12 +666,48 @@ async def main():
         "batch_interval_hours": 4
     }
     
-    system = AutonomousDevelopmentSystem(config)
-    result = await system.run_cycle()
+    if args.deploy_approved:
+        # Deploy approved changes
+        from supabase import create_client
+        
+        supabase = create_client(
+            config["supabase_url"],
+            config["supabase_key"]
+        )
+        
+        batch_id = args.deploy_approved
+        
+        response = supabase.table('approval_queue')\
+            .select('*')\
+            .eq('batch_id', batch_id)\
+            .eq('status', 'approved')\
+            .execute()
+        
+        print(f"Deploying {len(response.data) if response.data else 0} approved changes...")
+        
+        for item in (response.data or []):
+            change_id = item['change_id']
+            supabase.table('approval_queue')\
+                .update({
+                    'status': 'deployed',
+                    'deployed_at': datetime.now().isoformat()
+                })\
+                .eq('change_id', change_id)\
+                .execute()
+            print(f"✅ Deployed: {change_id}")
+        
+        print("Deployment complete!")
+        return
     
-    return result
-
-if __name__ == "__main__":
+    if args.detect_only:
+        # Only detect bugs
+        print("Running bug detection only...")
+        system = AutonomousDevelopmentSystem(config)
+        bugs = await system.bug_detector.detect_bugs()
+        print(f"Detected {len(bugs)} bugs")
+        return
+    
+    # Full cycle (default)
     print("""
 ╔══════════════════════════════════════════════════════════════════╗
 ║     FairTradeWorker Autonomous Development System                ║
@@ -685,5 +729,11 @@ if __name__ == "__main__":
 ╚══════════════════════════════════════════════════════════════════╝
     """)
     
+    system = AutonomousDevelopmentSystem(config)
+    result = await system.run_cycle()
+    
+    return result
+
+if __name__ == "__main__":
     asyncio.run(main())
 
