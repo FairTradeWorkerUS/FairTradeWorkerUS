@@ -52,6 +52,9 @@ const newAPIs = [
   { route: 'dynamic-pricing', function: 'dynamicPricingAPI', importPath: '@/api/intelligence/dynamic-pricing' },
   { route: 'contractor-performance', function: 'contractorPerformanceAPI', importPath: '@/api/intelligence/contractor-performance' },
   { route: 'permit-prediction', function: 'permitPredictionAPI', importPath: '@/api/intelligence/permit-prediction' },
+  { route: 'labor-forecast', function: 'laborForecastAPI', importPath: '@/api/intelligence/labor-forecast' },
+  { route: 'competitive-bid', function: 'competitiveBidAPI', importPath: '@/api/intelligence/competitive-bid' },
+  { route: 'renovation-roi', function: 'renovationROIAPI', importPath: '@/api/intelligence/renovation-roi' },
 ];
 
 const routeTemplate = (routeName, functionName, importPath) => `// Intelligence API: ${routeName}
