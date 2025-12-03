@@ -85,6 +85,7 @@ import { TerritoryTeaser } from '@/components/TerritoryTeaser';
 import { PaymentModal } from '@/components/PaymentModal';
 import { PaymentScreen } from '@/components/PaymentScreen';
 import { IntelligenceAPIManager } from '@/components/IntelligenceAPI/IntelligenceAPIManager';
+import { APIDocumentationScreen } from '@/components/IntelligenceAPI/APIDocumentationScreen';
 import { WarrantySection } from '@/components/WarrantySection';
 import { FileAClaim } from '@/components/FileAClaim';
 import { UnifiedJobPost } from '@/components/UnifiedJobPost';
@@ -2578,7 +2579,7 @@ function App() {
             </div>
             
             <Tabs defaultValue="revenue" className="w-full">
-              <TabsList className="grid w-full max-w-3xl grid-cols-4 mb-6" style={{ backgroundColor: 'var(--card)' }}>
+              <TabsList className="grid w-full max-w-4xl grid-cols-5 mb-6" style={{ backgroundColor: 'var(--card)' }}>
                 <TabsTrigger value="revenue">
                   <CurrencyDollar className="w-4 h-4 mr-2" />
                   Revenue
@@ -2590,6 +2591,10 @@ function App() {
                 <TabsTrigger value="analytics">
                   <ChartBar className="w-4 h-4 mr-2" />
                   Analytics
+                </TabsTrigger>
+                <TabsTrigger value="api-docs">
+                  <Lightning className="w-4 h-4 mr-2" />
+                  API Docs
                 </TabsTrigger>
               </TabsList>
 
@@ -2603,6 +2608,10 @@ function App() {
 
               <TabsContent value="analytics">
                 <AnalyticsDashboard analytics={mockAnalytics} />
+              </TabsContent>
+
+              <TabsContent value="api-docs">
+                <APIDocumentationScreen />
               </TabsContent>
             </Tabs>
           </div>
