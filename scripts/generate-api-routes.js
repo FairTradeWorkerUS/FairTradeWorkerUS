@@ -66,6 +66,11 @@ const newAPIs = [
   { route: 'change-order', function: 'changeOrderAPI', importPath: '@/api/intelligence/change-order' },
   { route: 'dispute-prediction', function: 'disputePredictionAPI', importPath: '@/api/intelligence/dispute-prediction' },
   { route: 'lead-scoring', function: 'leadScoringAPI', importPath: '@/api/intelligence/lead-scoring' },
+  { route: 'lumber-futures', function: 'lumberFuturesAPI', importPath: '@/api/intelligence/lumber-futures' },
+  { route: 'crew-efficiency', function: 'crewEfficiencyAPI', importPath: '@/api/intelligence/crew-efficiency' },
+  { route: 'warranty-claim', function: 'warrantyClaimAPI', importPath: '@/api/intelligence/warranty-claim' },
+  { route: 'energy-savings', function: 'energySavingsAPI', importPath: '@/api/intelligence/energy-savings' },
+  { route: 'real-estate-flip', function: 'realEstateFlipAPI', importPath: '@/api/intelligence/real-estate-flip' },
 ];
 
 const routeTemplate = (routeName, functionName, importPath) => `// Intelligence API: ${routeName}
