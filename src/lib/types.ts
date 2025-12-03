@@ -145,6 +145,9 @@ export interface Job {
   messages: Message[];
   milestones: Milestone[];
   rating?: Rating;
+  categoryId?: string; // Service category ID (e.g., 'concrete', 'plumbing')
+  serviceCategory?: string; // Legacy service category name
+  subcategoryId?: string; // Service subcategory ID
 }
 
 export interface JobScope {
