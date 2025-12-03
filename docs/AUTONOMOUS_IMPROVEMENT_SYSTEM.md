@@ -77,8 +77,10 @@ python scripts/improvement_agent.py --scheduled
    - `GROQ_API_KEY`
    - `SUPABASE_URL`
    - `SUPABASE_KEY`
-3. The workflow (`.github/workflows/improve-scopes.yml`) will run automatically every 6 hours
-4. Or trigger manually: Actions → "Improve Scope Accuracy" → Run workflow
+3. The workflow (`.github/workflows/autonomous-improvement.yml`) will run automatically every 6 hours
+4. Or trigger manually: Actions → "🤖 Autonomous Scope Improvement" → Run workflow
+   - Choose run type: `improvement`, `training`, or `full`
+5. Weekly reports run every Monday at 9am UTC (`.github/workflows/weekly-report.yml`)
 
 #### Option C: HuggingFace Spaces (FREE Web Interface)
 

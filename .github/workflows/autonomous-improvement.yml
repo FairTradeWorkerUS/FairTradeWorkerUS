@@ -1,0 +1,160 @@
+# .github/workflows/autonomous-improvement.yml
+# ============================================
+# This runs your AI improvement agents FOR FREE using GitHub Actions
+# 2000 minutes/month free for private repos, unlimited for public repos
+# 
+# Set up:
+# 1. Create this file in your repo: .github/workflows/autonomous-improvement.yml
+# 2. Add secrets in GitHub: Settings > Secrets > Actions > New secret
+#    - HF_TOKEN (your HuggingFace token)
+#    - GROQ_API_KEY (your Groq API key)
+#    - SUPABASE_URL (your Supabase project URL)
+#    - SUPABASE_KEY (your Supabase service role key)
+# 3. Push to main branch
+# 4. It will run automatically every 6 hours
+# ============================================
+
+name: 🤖 Autonomous Scope Improvement
+
+on:
+  # Run every 6 hours
+  schedule:
+    - cron: '0 */6 * * *'
+  
+  # Allow manual trigger from GitHub UI
+  workflow_dispatch:
+    inputs:
+      run_type:
+        description: 'Type of run'
+        required: true
+        default: 'improvement'
+        type: choice
+        options:
+          - improvement
+          - training
+          - full
+
+# Prevent multiple runs at once
+concurrency:
+  group: improvement-agent
+  cancel-in-progress: false
+
+jobs:
+  improve-scopes:
+    name: 🔧 Run Improvement Agent
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+      
+      - name: 🐍 Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: 📦 Install dependencies
+        run: |
+          pip install smolagents supabase requests schedule
+      
+      - name: 🤖 Run Improvement Agent
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          python << 'EOF'
+          import os
+          import sys
+          sys.path.insert(0, 'scripts')
+          
+          from improvement_agent import run_improvement_cycle
+          
+          print("Starting improvement cycle...")
+          run_improvement_cycle()
+          print("Improvement cycle complete!")
+          EOF
+      
+      - name: 📊 Upload logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: improvement-logs-${{ github.run_number }}
+          path: |
+            agent_improvements.log
+            *.json
+          retention-days: 30
+
+  train-models:
+    name: 🧠 Prepare Training Data
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: improve-scopes  # Run after improvement
+    if: github.event.inputs.run_type == 'training' || github.event.inputs.run_type == 'full' || github.event_name == 'schedule'
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+      
+      - name: 🐍 Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: 📦 Install dependencies
+        run: |
+          pip install smolagents supabase requests
+      
+      - name: 🧠 Run Training Agent
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          python << 'EOF'
+          import os
+          import sys
+          sys.path.insert(0, 'scripts')
+          
+          from training_agent import run_training_cycle
+          
+          print("Starting training data collection...")
+          run_training_cycle()
+          print("Training cycle complete!")
+          EOF
+      
+      - name: 📊 Upload training artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: training-data-${{ github.run_number }}
+          path: |
+            /tmp/*.json
+            /tmp/*.ipynb
+          retention-days: 30
+
+  notify-complete:
+    name: 📬 Notify Completion
+    runs-on: ubuntu-latest
+    needs: [improve-scopes, train-models]
+    if: always()
+    
+    steps:
+      - name: 📬 Create summary
+        run: |
+          echo "## 🤖 Autonomous Improvement Run Complete" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Run:** #${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Time:** $(date)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Status" >> $GITHUB_STEP_SUMMARY
+          echo "- Improvement: ${{ needs.improve-scopes.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Training: ${{ needs.train-models.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Check the Artifacts tab for logs and training data." >> $GITHUB_STEP_SUMMARY
+

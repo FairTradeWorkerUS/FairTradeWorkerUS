@@ -1,0 +1,135 @@
+# .github/workflows/weekly-report.yml
+# ============================================
+# Weekly comprehensive improvement report
+# Runs every Monday at 9am UTC
+# ============================================
+
+name: 📊 Weekly Improvement Report
+
+on:
+  schedule:
+    # Every Monday at 9am UTC
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+jobs:
+  generate-report:
+    name: 📊 Generate Weekly Report
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+      
+      - name: 🐍 Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: 📦 Install dependencies
+        run: pip install supabase
+      
+      - name: 📊 Generate Report
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          python << 'EOF'
+          from supabase import create_client
+          import os
+          from datetime import datetime, timedelta
+          
+          supabase = create_client(
+              os.environ["SUPABASE_URL"],
+              os.environ["SUPABASE_KEY"]
+          )
+          
+          week_ago = (datetime.now() - timedelta(days=7)).isoformat()
+          
+          # Get template changes
+          changes = supabase.table("template_changes")\
+              .select("*")\
+              .gte("changed_at", week_ago)\
+              .execute()
+          
+          # Get agent notes
+          notes = supabase.table("agent_notes")\
+              .select("*")\
+              .gte("created_at", week_ago)\
+              .execute()
+          
+          # Get accuracy stats from jobs
+          jobs = supabase.table("jobs")\
+              .select("scope, estimated_cost, actual_cost, service_category, created_at")\
+              .eq("status", "completed")\
+              .not_.is_("actual_cost", "null")\
+              .gte("created_at", week_ago)\
+              .execute()
+          
+          print("=" * 60)
+          print("WEEKLY IMPROVEMENT REPORT")
+          print("=" * 60)
+          print(f"\nPeriod: {week_ago[:10]} to {datetime.now().strftime('%Y-%m-%d')}")
+          
+          print(f"\n📝 Template Changes Made: {len(changes.data) if changes.data else 0}")
+          if changes.data:
+              for c in changes.data[:10]:
+                  print(f"   - {c.get('category', 'Unknown')}: {c.get('adjustment_type', 'Unknown')} {c.get('old_value', 0):.2f} → {c.get('new_value', 0):.2f}")
+          
+          print(f"\n📋 Agent Notes: {len(notes.data) if notes.data else 0}")
+          if notes.data:
+              for n in notes.data[:5]:
+                  note_text = n.get('note', '')[:60] if n.get('note') else ''
+                  print(f"   - [{n.get('improvement_type', 'N/A')}] {note_text}...")
+          
+          print(f"\n📊 Jobs Completed: {len(jobs.data) if jobs.data else 0}")
+          
+          # Calculate accuracy by category
+          if jobs.data:
+              by_cat = {}
+              
+              for job in jobs.data:
+                  cat = job.get('service_category', 'Unknown')
+                  if not cat:
+                      continue
+                      
+                  if cat not in by_cat:
+                      by_cat[cat] = []
+                  
+                  scope = job.get('scope', {})
+                  if isinstance(scope, str):
+                      try:
+                          import json
+                          scope = json.loads(scope)
+                      except:
+                          scope = {}
+                  
+                  actual = float(job.get('actual_cost', 0))
+                  estimated_cost = job.get('estimated_cost', {})
+                  
+                  if isinstance(estimated_cost, dict):
+                      est = (estimated_cost.get('min', 0) + estimated_cost.get('max', 0)) / 2
+                  else:
+                      est = float(estimated_cost) if estimated_cost else 0
+                  
+                  if actual > 0:
+                      error = ((est - actual) / actual * 100)
+                      by_cat[cat].append(error)
+              
+              print("\n📈 Accuracy by Category:")
+              for cat, errors in sorted(by_cat.items()):
+                  if errors:
+                      avg = sum(errors) / len(errors)
+                      print(f"   - {cat}: {avg:+.1f}% avg error ({len(errors)} jobs)")
+          
+          print("\n" + "=" * 60)
+          EOF
+      
+      - name: 📬 Post to Slack (optional)
+        if: false  # Set to true and add SLACK_WEBHOOK secret to enable
+        run: |
+          # curl -X POST -H 'Content-type: application/json' \
+          #   --data '{"text":"Weekly improvement report ready!"}' \
+          #   ${{ secrets.SLACK_WEBHOOK }}
+          echo "Slack notification would go here"
+
