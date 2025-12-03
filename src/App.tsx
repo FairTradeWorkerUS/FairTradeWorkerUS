@@ -87,6 +87,7 @@ import { PaymentModal } from '@/components/PaymentModal';
 import { PaymentScreen } from '@/components/PaymentScreen';
 import { IntelligenceAPIManager } from '@/components/IntelligenceAPI/IntelligenceAPIManager';
 import { APIDocumentationScreen } from '@/components/IntelligenceAPI/APIDocumentationScreen';
+import { ApprovalDashboard } from '@/components/ApprovalDashboard';
 import { WarrantySection } from '@/components/WarrantySection';
 import { FileAClaim } from '@/components/FileAClaim';
 import { UnifiedJobPost } from '@/components/UnifiedJobPost';
