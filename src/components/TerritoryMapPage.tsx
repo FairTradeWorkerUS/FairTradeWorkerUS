@@ -404,7 +404,7 @@ export function TerritoryMapPage() {
         currentUser.email,
         currentUser.id,
         taxId || undefined,
-        selectedZip
+        territory.zip
       );
       setPricing(territoryPricing);
     } catch (error) {
