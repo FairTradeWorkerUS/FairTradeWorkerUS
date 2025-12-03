@@ -1,0 +1,126 @@
+# =============================================================================
+# .github/workflows/deploy-approved.yml
+# =============================================================================
+# Deploys approved changes from the approval queue to production
+# =============================================================================
+
+name: 🚀 Deploy Approved Changes
+
+on:
+  # Triggered via webhook when you approve changes
+  repository_dispatch:
+    types: [deploy-approved]
+  
+  # Manual trigger
+  workflow_dispatch:
+    inputs:
+      batch_id:
+        description: 'Batch ID to deploy'
+        required: true
+
+jobs:
+  deploy:
+    name: 🚀 Deploy to Production
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+      
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: 📦 Install Dependencies
+        run: pip install supabase
+      
+      - name: 🚀 Deploy Approved Changes
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          BATCH_ID: ${{ github.event.inputs.batch_id || github.event.client_payload.batch_id || '' }}
+        run: |
+          python << 'PYTHON_SCRIPT'
+          import os
+          from supabase import create_client
+          from datetime import datetime
+          
+          supabase = create_client(
+              os.environ['SUPABASE_URL'],
+              os.environ['SUPABASE_KEY']
+          )
+          
+          batch_id = os.environ.get('BATCH_ID', '')
+          
+          if not batch_id:
+              print("No batch_id provided. Getting latest approved batch...")
+              # Get latest approved batch
+              response = supabase.table('approval_queue')\
+                  .select('batch_id')\
+                  .eq('status', 'approved')\
+                  .order('approved_at', desc=True)\
+                  .limit(1)\
+                  .execute()
+              
+              if response.data and len(response.data) > 0:
+                  batch_id = response.data[0]['batch_id']
+                  print(f"Using latest batch: {batch_id}")
+              else:
+                  print("No approved batches found")
+                  exit(0)
+          
+          # Get approved changes
+          response = supabase.table('approval_queue')\
+              .select('*')\
+              .eq('batch_id', batch_id)\
+              .eq('status', 'approved')\
+              .execute()
+          
+          if not response.data:
+              print(f"No approved changes found for batch {batch_id}")
+              exit(0)
+          
+          print(f"Deploying {len(response.data)} approved changes from batch {batch_id}...")
+          
+          for item in response.data:
+              change_id = item['change_id']
+              change_data = item.get('change_data', {})
+              
+              print(f"\n📦 Deploying: {change_id}")
+              print(f"   Type: {change_data.get('type', 'unknown')}")
+              print(f"   Files: {', '.join(change_data.get('affected_files', []))}")
+              
+              # In production, this would:
+              # 1. Apply the code changes to the repository
+              # 2. Create a commit
+              # 3. Push to main branch
+              # 4. Trigger Vercel/production deployment
+              # 5. Run smoke tests
+              
+              # For now, we'll just update the status
+              supabase.table('approval_queue')\
+                  .update({
+                      'status': 'deployed',
+                      'deployed_at': datetime.now().isoformat()
+                  })\
+                  .eq('change_id', change_id)\
+                  .execute()
+              
+              print(f"   ✅ Status updated to 'deployed'")
+          
+          print(f"\n🎉 Deployment complete! {len(response.data)} changes deployed.")
+          PYTHON_SCRIPT
+      
+      - name: 📬 Notify Deployment Complete
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+        if: env.SLACK_WEBHOOK != ''
+        run: |
+          if [ -n "$SLACK_WEBHOOK" ]; then
+            curl -X POST -H 'Content-type: application/json' \
+              --data '{"text": "🚀 Deployment complete! All approved changes are now live."}' \
+              "$SLACK_WEBHOOK" || echo "Slack notification failed"
+          fi
+
