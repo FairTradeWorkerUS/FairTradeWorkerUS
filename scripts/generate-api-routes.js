@@ -71,6 +71,11 @@ const newAPIs = [
   { route: 'warranty-claim', function: 'warrantyClaimAPI', importPath: '@/api/intelligence/warranty-claim' },
   { route: 'energy-savings', function: 'energySavingsAPI', importPath: '@/api/intelligence/energy-savings' },
   { route: 'real-estate-flip', function: 'realEstateFlipAPI', importPath: '@/api/intelligence/real-estate-flip' },
+  { route: 'insurance-risk', function: 'insuranceRiskAPI', importPath: '@/api/intelligence/insurance-risk' },
+  { route: 'subcontractor-gap', function: 'subcontractorGapAPI', importPath: '@/api/intelligence/subcontractor-gap' },
+  { route: 'seasonal-demand', function: 'seasonalDemandAPI', importPath: '@/api/intelligence/seasonal-demand' },
+  { route: 'hidden-damage', function: 'hiddenDamageAPI', importPath: '@/api/intelligence/hidden-damage' },
+  { route: 'optimal-start-date', function: 'optimalStartDateAPI', importPath: '@/api/intelligence/optimal-start-date' },
 ];
 
 const routeTemplate = (routeName, functionName, importPath) => `// Intelligence API: ${routeName}
