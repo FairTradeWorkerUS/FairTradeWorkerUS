@@ -82,6 +82,9 @@ export function AdminRevenueDashboard() {
   const loadRevenueData = async () => {
     setLoading(true);
     try {
+      // Year 1 projection: 500 territories sold total
+      const YEAR_1_TERRITORY_TARGET = 500;
+      
       // Load all jobs
       const allJobs = await dataStore.getJobs();
       setJobs(allJobs);
@@ -96,10 +99,8 @@ export function AdminRevenueDashboard() {
       // Load claimed territories
       // For demo: Show 500 territories sold in year 1
       const claims = await getFirst300ClaimedZips();
-      // Year 1 projection: 500 territories sold total
-      const year1TerritoryTarget = 500;
       // Use actual claimed or 500 for year 1 projection
-      const totalClaimed = demoScale === 'actual' ? claims.length : year1TerritoryTarget;
+      const totalClaimed = demoScale === 'actual' ? claims.length : YEAR_1_TERRITORY_TARGET;
       setClaimedTerritories(totalClaimed);
 
       // Calculate multiplier for demo scale based on current user count
@@ -172,9 +173,8 @@ export function AdminRevenueDashboard() {
       // Territory revenue: $20/month per territory after first 300
       // For year 1 projection: 500 territories sold total
       const first300Count = 300;
-      const year1TerritoryTarget = 500;
       // Use 500 for year 1 (500 sold), or actual claimed
-      const year1Territories = demoScale === 'actual' ? totalClaimed : year1TerritoryTarget;
+      const year1Territories = demoScale === 'actual' ? totalClaimed : YEAR_1_TERRITORY_TARGET;
       const paidTerritories = Math.max(0, year1Territories - first300Count);
       const territoryRevenue = paidTerritories * 20 * multiplier; // $20/month per paid territory
 
