@@ -43,12 +43,59 @@ serve(async (req) => {
     // 1. Get referrer details (for delivery address)
     const { data: referrer, error: referrerError } = await supabase
       .from("users")
-      .select("id, name, email, phone, address")
+      .select("id, name, email, phone, delivery_address, delivery_address_verified, pizza_delivery_consent")
       .eq("id", referrer_id)
       .single();
 
     if (referrerError || !referrer) {
       throw new Error(`Referrer not found: ${referrerError?.message}`);
+    }
+
+    // Validate delivery address exists and is verified
+    const deliveryAddress = referrer.delivery_address;
+    const hasConsent = referrer.pizza_delivery_consent === true;
+    const isVerified = referrer.delivery_address_verified === true;
+
+    // Check if address is valid
+    const isValidAddress = deliveryAddress && 
+      deliveryAddress.street && 
+      deliveryAddress.city && 
+      deliveryAddress.state && 
+      (deliveryAddress.zip || deliveryAddress.postal_code);
+
+    if (!hasConsent || !isValidAddress || !isVerified) {
+      // Address missing or not verified - send notification to add address
+      await supabase.from("notifications").insert({
+        user_id: referrer_id,
+        type: "referral_reward_address_needed",
+        title: "🎉 Referral Reward Ready - Add Delivery Address",
+        message: `Your referral just completed their first job! Add your delivery address in settings to receive your $${reward_amount} reward + pizza.`,
+        data: {
+          referral_id,
+          reward_type,
+          reward_amount,
+          needs_address: true,
+          has_consent: hasConsent,
+          has_address: !!deliveryAddress,
+          is_verified: isVerified,
+        },
+      });
+
+      // Still process cash reward
+      // But skip pizza until address is confirmed
+      return new Response(
+        JSON.stringify({
+          success: true,
+          cash_reward_processed: true,
+          pizza_pending: true,
+          reason: "Delivery address needed",
+          message: "Cash reward processed. Please add delivery address to receive pizza.",
+        }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
     }
 
     // 2. Check if pizza already sent (prevent duplicates)
@@ -145,28 +192,32 @@ serve(async (req) => {
     // 5. Order Domino's Pizza via Pizzaboy PHP Service
     const pizzaboyServiceUrl = Deno.env.get("PIZZABOY_SERVICE_URL") || "https://pizzaboy.fairtradeworker.com";
     
-    // Get referrer address - prompt if missing
-    let deliveryAddress = referrer.address;
-    
-    if (!deliveryAddress || !deliveryAddress.street || !deliveryAddress.postal_code) {
-      // Address missing - log for manual handling
-      console.warn(`⚠️ Referrer ${referrer_id} missing delivery address`);
+    // Use verified delivery address
+    const verifiedAddress = {
+      street: deliveryAddress.street,
+      city: deliveryAddress.city,
+      state: deliveryAddress.state,
+      postal_code: deliveryAddress.zip || deliveryAddress.postal_code,
+      apt: deliveryAddress.apt || deliveryAddress.unit || null,
+    };
+
+    // Double-check address is complete before ordering
+    if (!verifiedAddress.street || !verifiedAddress.city || !verifiedAddress.state || !verifiedAddress.postal_code) {
+      console.error(`⚠️ Invalid delivery address for referrer ${referrer_id}:`, verifiedAddress);
       
-      // Use fallback: send e-gift card instead
       await supabase.from("notifications").insert({
         user_id: referrer_id,
-        type: "referral_reward",
-        title: "🎉 Referral Reward - Address Needed",
-        message: "Your referral reward is ready! Please add your delivery address in settings to receive your pizza reward.",
+        type: "referral_reward_address_invalid",
+        title: "⚠️ Address Needed for Pizza Delivery",
+        message: "Your referral reward pizza needs a complete delivery address. Please update your address in settings.",
         data: {
           referral_id,
           reward_type,
           reward_amount,
-          needs_address: true,
+          address_issue: "incomplete",
         },
       });
       
-      // Still process cash reward, but skip pizza for now
       orderId = null;
     } else {
       // Call Pizzaboy PHP service
@@ -181,12 +232,7 @@ serve(async (req) => {
             referral_id,
             referrer_email: referrer.email,
             referrer_name: referrer.name,
-            referrer_address: {
-              street: deliveryAddress.street,
-              city: deliveryAddress.city || "",
-              state: deliveryAddress.state || "",
-              postal_code: deliveryAddress.postal_code || deliveryAddress.zip,
-            },
+            referrer_address: verifiedAddress,
             reward_type,
           }),
         });

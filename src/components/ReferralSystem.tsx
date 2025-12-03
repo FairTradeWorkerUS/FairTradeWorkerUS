@@ -16,6 +16,7 @@ import {
   Gift,
   QrCode,
   Pizza,
+  MapPin,
 } from '@phosphor-icons/react';
 import type { Referral } from '@/lib/types';
 import { toast } from 'sonner';
@@ -182,19 +183,43 @@ export function ReferralSystem({ userId, referrals, activeView = 'program' }: Re
 
             <Separator />
 
-            <div className="bg-warning/10 border border-warning/20 rounded-lg p-4">
-              <div className="flex items-start gap-3">
-                <input
-                  type="checkbox"
-                  id="pizza-consent"
-                  className="mt-1"
-                  defaultChecked
-                />
-                <label htmlFor="pizza-consent" className="text-sm">
-                  <strong>Pizza Delivery Consent:</strong> Cool if we order pizza to your address when your referral completes their first job? 
-                  (Unofficial API via Pizzaboy wrapper; delivery subject to Domino's availability and not guaranteed 100%. 
-                  We'll only use your address for pizza delivery rewards.)
-                </label>
+            <div className="space-y-4">
+              <div className="bg-primary/10 border border-primary/20 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-primary mt-0.5" weight="duotone" />
+                  <div className="flex-1">
+                    <p className="font-semibold text-sm mb-1">Delivery Address Required</p>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Add your delivery address to receive pizza rewards when your referrals complete their first job.
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        // Navigate to settings or open address modal
+                        window.location.href = '/settings?tab=delivery-address';
+                      }}
+                    >
+                      Add Delivery Address
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-warning/10 border border-warning/20 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    id="pizza-consent"
+                    className="mt-1"
+                    defaultChecked
+                    disabled
+                  />
+                  <label htmlFor="pizza-consent" className="text-sm">
+                    <strong>Pizza Delivery Consent:</strong> By adding a delivery address, you consent to receive pizza rewards. 
+                    (Unofficial API via Pizzaboy wrapper; delivery subject to Domino's availability and not guaranteed 100%.)
+                  </label>
+                </div>
               </div>
             </div>
           </div>
