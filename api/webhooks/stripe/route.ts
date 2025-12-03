@@ -41,11 +41,153 @@ export async function POST(request: NextRequest) {
         const paymentIntent = event.data.object as Stripe.PaymentIntent;
         
         // Update payment status in database
-        await supabaseAdmin!.from('payments')
+        const { data: payment } = await supabaseAdmin!.from('payments')
           .update({ status: 'completed' })
-          .eq('stripe_payment_intent_id', paymentIntent.id);
+          .eq('stripe_payment_intent_id', paymentIntent.id)
+          .select()
+          .single();
 
         console.log('Payment succeeded:', paymentIntent.id);
+
+        // Check if this triggers a referral reward (first paid job)
+        if (payment && payment.metadata?.job_id) {
+          try {
+            // Get job details
+            const { data: job } = await supabaseAdmin!
+              .from('jobs')
+              .select('id, homeowner_id, contractor_id, status')
+              .eq('id', payment.metadata.job_id)
+              .single();
+
+            if (job && job.status === 'completed') {
+              // Check if this is homeowner's first paid job
+              if (job.homeowner_id) {
+                const { data: existingPaidJobs } = await supabaseAdmin!
+                  .from('jobs')
+                  .select('id')
+                  .eq('homeowner_id', job.homeowner_id)
+                  .eq('status', 'completed')
+                  .neq('id', job.id)
+                  .limit(1);
+
+                // Check if there's a referral for this user
+                const { data: referral } = await supabaseAdmin!
+                  .from('referrals')
+                  .select('id, referrer_id, reward_type, status')
+                  .eq('referee_id', job.homeowner_id)
+                  .eq('status', 'pending')
+                  .single();
+
+                // If no other paid jobs AND referral exists, trigger reward
+                if (existingPaidJobs?.length === 0 && referral) {
+                  // Get user role to determine reward type
+                  const { data: user } = await supabaseAdmin!
+                    .from('users')
+                    .select('role')
+                    .eq('id', job.homeowner_id)
+                    .single();
+
+                  const rewardType = user?.role === 'contractor' ? 'contractor' : 'homeowner';
+                  const rewardAmount = rewardType === 'contractor' ? 100 : 50;
+
+                  // Update referral status
+                  await supabaseAdmin!
+                    .from('referrals')
+                    .update({
+                      status: 'completed',
+                      reward_type: rewardType,
+                      reward_amount: rewardAmount,
+                      first_job_id: job.id,
+                      completed_at: new Date().toISOString(),
+                    })
+                    .eq('id', referral.id);
+
+                  // Trigger Domino's reward function
+                  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+                  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+                  if (supabaseUrl && supabaseServiceKey) {
+                    await fetch(`${supabaseUrl}/functions/v1/send-dominos-reward`, {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${supabaseServiceKey}`,
+                      },
+                      body: JSON.stringify({
+                        referral_id: referral.id,
+                        job_id: job.id,
+                        referrer_id: referral.referrer_id,
+                        reward_type: rewardType,
+                        reward_amount: rewardAmount,
+                      }),
+                    }).catch((err) => {
+                      console.error('Failed to trigger Domino\'s reward:', err);
+                    });
+                  }
+                }
+              }
+
+              // Similar check for contractor's first paid job
+              if (job.contractor_id) {
+                const { data: existingPaidJobs } = await supabaseAdmin!
+                  .from('jobs')
+                  .select('id')
+                  .eq('contractor_id', job.contractor_id)
+                  .eq('status', 'completed')
+                  .neq('id', job.id)
+                  .limit(1);
+
+                const { data: referral } = await supabaseAdmin!
+                  .from('referrals')
+                  .select('id, referrer_id, reward_type, status')
+                  .eq('referee_id', job.contractor_id)
+                  .eq('status', 'pending')
+                  .single();
+
+                if (existingPaidJobs?.length === 0 && referral) {
+                  const rewardType = 'contractor';
+                  const rewardAmount = 100;
+
+                  await supabaseAdmin!
+                    .from('referrals')
+                    .update({
+                      status: 'completed',
+                      reward_type: rewardType,
+                      reward_amount: rewardAmount,
+                      first_job_id: job.id,
+                      completed_at: new Date().toISOString(),
+                    })
+                    .eq('id', referral.id);
+
+                  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+                  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+                  if (supabaseUrl && supabaseServiceKey) {
+                    await fetch(`${supabaseUrl}/functions/v1/send-dominos-reward`, {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${supabaseServiceKey}`,
+                      },
+                      body: JSON.stringify({
+                        referral_id: referral.id,
+                        job_id: job.id,
+                        referrer_id: referral.referrer_id,
+                        reward_type: rewardType,
+                        reward_amount: rewardAmount,
+                      }),
+                    }).catch((err) => {
+                      console.error('Failed to trigger Domino\'s reward:', err);
+                    });
+                  }
+                }
+              }
+            }
+          } catch (error) {
+            console.error('Error processing referral reward:', error);
+            // Don't fail the webhook if referral processing fails
+          }
+        }
         break;
       }
 

@@ -15,6 +15,7 @@ import {
   Clock,
   Gift,
   QrCode,
+  Pizza,
 } from '@phosphor-icons/react';
 import type { Referral } from '@/lib/types';
 import { toast } from 'sonner';
@@ -135,7 +136,7 @@ export function ReferralSystem({ userId, referrals, activeView = 'program' }: Re
             <div>
               <h3 className="text-xl font-bold mb-2">Your Referral Code</h3>
               <p className="text-sm text-muted-foreground">
-                Share this code with friends to earn $50 for each successful referral
+                Share this code. When they complete their first job, you get cash + hot Domino's pizza delivered. Zero budget, pure greed and cheese.
               </p>
             </div>
 
@@ -219,15 +220,34 @@ export function ReferralSystem({ userId, referrals, activeView = 'program' }: Re
                           <div>
                             <p className="font-medium">
                               Referral #{referral.id.slice(0, 8)}
+                              {referral.rewardType && (
+                                <span className="text-xs ml-2 text-muted-foreground">
+                                  ({referral.rewardType})
+                                </span>
+                              )}
                             </p>
                             <p className="text-sm text-muted-foreground">
                               {new Date(referral.createdAt).toLocaleDateString()}
                             </p>
+                            {referral.status === 'rewarded' && referral.pizzaSent && (
+                              <div className="flex items-center gap-1 mt-1">
+                                <Pizza className="w-4 h-4 text-accent" weight="fill" />
+                                <span className="text-xs text-accent">Pizza sent!</span>
+                              </div>
+                            )}
+                            {referral.status === 'completed' && !referral.pizzaSent && (
+                              <p className="text-xs text-warning mt-1">
+                                🍕 Your boy/girl just finished their first job. You're getting ${referral.rewardType === 'contractor' ? '100' : '50'} + a hot Domino's delivered with our URL sharpied on the box like a degenerate. Sit tight.
+                              </p>
+                            )}
                           </div>
                         </div>
                         <div className="text-right">
                           <p className="font-semibold">
                             ${referral.reward.toLocaleString()}
+                            {referral.status === 'rewarded' && referral.rewardType === 'contractor' && (
+                              <span className="text-xs text-muted-foreground block">+ $15 pizza</span>
+                            )}
                           </p>
                           <Badge
                             variant={
@@ -279,7 +299,11 @@ export function ReferralSystem({ userId, referrals, activeView = 'program' }: Re
                 <h4 className="font-semibold">Earn Rewards</h4>
               </div>
               <p className="text-sm text-muted-foreground">
-                Get $50 when they complete their first job
+                When they complete their first paid job:
+                <br />• Contractor referral: $100 cash + $15 Domino's pizza
+                <br />• Homeowner referral: $50 account credit + $15 Domino's pizza
+                <br />
+                <span className="text-xs italic">All funded from the $20 platform fee. Zero budget needed.</span>
               </p>
             </div>
           </div>

@@ -358,8 +358,14 @@ export interface Referral {
   refereeId: string;
   status: 'pending' | 'completed' | 'rewarded';
   reward: number;
+  rewardType?: 'contractor' | 'homeowner';
+  pizzaSent?: boolean;
+  pizzaOrderId?: string;
+  pizzaDeliveryStatus?: string;
+  firstJobId?: string;
   createdAt: Date;
   completedAt?: Date;
+  rewardedAt?: Date;
 }
 
 export interface Analytics {
