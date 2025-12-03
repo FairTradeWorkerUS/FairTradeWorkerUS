@@ -115,38 +115,45 @@ export function AdminRevenueDashboard() {
         return sum + cost;
       }, 0) * multiplier;
 
-      // Escrow: Jobs that are in progress or completed but not paid out
+      // Escrow: Jobs that are in progress (funds held in escrow, not yet released)
+      // Only count jobs where payment has been made but not yet released to contractor
       const escrowAmount = allJobs
-        .filter(job => job.status === 'in_progress' || (job.status === 'completed' && !job.completedAt))
+        .filter(job => job.status === 'in_progress' && job.contractorId)
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
           return sum + cost;
         }, 0) * multiplier;
 
-      // Estimated Escrow: All active and pending jobs (future escrow)
+      // Estimated Escrow: All active and pending jobs (future escrow when payment is made)
       const estimatedEscrowAmount = allJobs
-        .filter(job => job.status === 'posted' || job.status === 'bidding' || job.status === 'in_progress')
+        .filter(job => (job.status === 'posted' || job.status === 'bidding' || job.status === 'in_progress') && !job.contractorId)
         .reduce((sum, job) => {
           const cost = job.estimatedCost?.max || job.estimatedCost?.min || 0;
           return sum + cost;
         }, 0) * multiplier;
 
-      // Owed to contractors: Completed jobs not yet paid
-      const owedToContractors = allJobs
-        .filter(job => job.status === 'completed' && job.contractorId)
+      // Owed to contractors: Completed jobs not yet paid out (completed but payment not released)
+      // These are jobs that are completed but funds are still in escrow
+      const completedContractorJobs = allJobs.filter(job => 
+        job.status === 'completed' && job.contractorId && (!(job as any).paymentStatus || (job as any).paymentStatus === 'pending')
+      );
+      const owedToContractors = completedContractorJobs
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
-          return sum + cost;
-        }, 0) * 0.95 * multiplier; // 95% to contractor (5% platform fee for demo)
+          return sum + (cost * 0.95); // 95% to contractor (5% platform fee)
+        }, 0) * multiplier;
 
       // Owed to subcontractors: Sub-jobs completed but not paid
+      // These are jobs posted by contractors (sub-jobs) that are completed but not paid
       const subJobs = allJobs.filter(job => job.postedByContractor === true);
-      const owedToSubcontractors = subJobs
-        .filter(job => job.status === 'completed')
+      const completedSubJobs = subJobs.filter(job => 
+        job.status === 'completed' && (!(job as any).paymentStatus || (job as any).paymentStatus === 'pending')
+      );
+      const owedToSubcontractors = completedSubJobs
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
-          return sum + cost;
-        }, 0) * 0.95 * multiplier; // 95% to subcontractor
+          return sum + (cost * 0.95); // 95% to subcontractor
+        }, 0) * multiplier;
 
       // Platform revenue: 5% of completed jobs + $20 posting fee per job
       const platformRevenue = (allJobs.length * 20 * multiplier) + // $20 per job posting
@@ -162,8 +169,9 @@ export function AdminRevenueDashboard() {
       const paidTerritories = Math.max(0, totalClaimed - first300Count);
       const territoryRevenue = paidTerritories * 20 * multiplier; // $20/month per paid territory
 
-      // Partner earnings: Estimated from material suppliers, insurance, etc. (10% of platform revenue)
-      const partnerEarnings = platformRevenue * 0.1 * multiplier;
+      // Partner earnings: Revenue FROM partners (commissions, referral fees) - NOT money owed
+      // This is money the platform receives from partners, not money we owe them
+      const partnerEarnings = platformRevenue * 0.1 * multiplier; // 10% of platform revenue comes from partner commissions/referrals
 
       setRevenueData({
         escrow: escrowAmount,
@@ -430,7 +438,7 @@ export function AdminRevenueDashboard() {
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-muted-foreground">Breakdown</p>
+              <p className="text-sm text-muted-foreground">Current Status</p>
               <p className="text-xs text-muted-foreground">
                 Total claimed: {demoScale === 'actual' ? claimedTerritories : Math.round(claimedTerritories * scaleMultipliers[demoScale]).toLocaleString()}
               </p>
@@ -442,7 +450,7 @@ export function AdminRevenueDashboard() {
               </p>
             </div>
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2 mb-4">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">First 300 (Free)</span>
               <span className="font-semibold">
@@ -454,37 +462,69 @@ export function AdminRevenueDashboard() {
               className="h-2"
             />
           </div>
+          
+          {/* Projections */}
+          <div className="mt-6 pt-4 border-t">
+            <p className="text-sm font-semibold mb-3 text-muted-foreground">Revenue Projections</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[
+                { count: 500, label: '500 territories' },
+                { count: 1000, label: '1,000 territories' },
+                { count: 2000, label: '2,000 territories' },
+                { count: 5000, label: '5,000 territories' },
+              ].map((projection) => {
+                const paidCount = Math.max(0, projection.count - 300);
+                const monthlyRevenue = paidCount * 20 * (demoScale === 'actual' ? 1 : scaleMultipliers[demoScale]);
+                const annualRevenue = monthlyRevenue * 12;
+                return (
+                  <div key={projection.count} className="p-3 rounded-lg border bg-muted/30">
+                    <p className="text-xs text-muted-foreground mb-1">{projection.label}</p>
+                    <p className="text-lg font-bold text-indigo-600">{formatCurrency(monthlyRevenue)}/mo</p>
+                    <p className="text-xs text-muted-foreground">{formatCurrency(annualRevenue)}/yr</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </CardContent>
       </Card>
 
-      {/* Partner Earnings */}
+      {/* Partner Revenue (FROM Partners) */}
       <Card style={{ backgroundColor: 'var(--card)' }}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="w-5 h-5 text-amber-600" />
-            Estimated Partner Earnings
+            Partner Revenue (Income FROM Partners)
           </CardTitle>
         </CardHeader>
         <CardContent>
+          <div className="mb-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+            <p className="text-xs text-amber-600 font-medium">
+              💰 This is revenue the platform receives FROM partners (commissions, referral fees), NOT money owed to partners.
+            </p>
+          </div>
           <div className="flex items-center justify-between mb-4">
             <div>
               <p className="text-4xl font-bold text-amber-600">
                 {formatCurrency(revenueData.partnerEarnings)}
               </p>
               <p className="text-sm text-muted-foreground mt-1">
-                From material suppliers, insurance partners, and affiliates
+                Commission & referral revenue from partners
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-muted-foreground">Breakdown</p>
+              <p className="text-sm text-muted-foreground">Revenue Sources</p>
               <p className="text-xs text-muted-foreground">
-                Material suppliers: {formatCurrency(revenueData.partnerEarnings * 0.4)}
+                Material suppliers (commissions): {formatCurrency(revenueData.partnerEarnings * 0.4)}
               </p>
               <p className="text-xs text-muted-foreground">
-                Insurance partners: {formatCurrency(revenueData.partnerEarnings * 0.35)}
+                Insurance partners (referrals): {formatCurrency(revenueData.partnerEarnings * 0.35)}
               </p>
               <p className="text-xs text-muted-foreground">
-                Other affiliates: {formatCurrency(revenueData.partnerEarnings * 0.25)}
+                Real estate (referrals): {formatCurrency(revenueData.partnerEarnings * 0.15)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Other affiliates: {formatCurrency(revenueData.partnerEarnings * 0.1)}
               </p>
             </div>
           </div>

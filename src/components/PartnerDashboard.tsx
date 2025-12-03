@@ -638,13 +638,17 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <div className="flex items-center gap-2 mb-2">
-          <Handshake className="w-6 h-6" style={{ color: 'var(--primary)' }} weight="duotone" />
-                <h2 className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>Partner Dashboard</h2>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <Handshake className="w-6 h-6" style={{ color: 'var(--primary)' }} weight="duotone" />
+              <h2 className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>Partner Dashboard</h2>
+            </div>
+            <p style={{ color: 'var(--muted-foreground)' }}>
+              Manage partnerships, track commissions, and explore partnership opportunities
+            </p>
+          </div>
         </div>
-        <p style={{ color: 'var(--muted-foreground)' }}>
-          Manage partnerships and track commission earnings
-        </p>
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

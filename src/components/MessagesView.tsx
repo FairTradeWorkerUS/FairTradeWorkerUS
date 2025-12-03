@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useKV } from '@/hooks/useKV';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -8,7 +8,10 @@ import {
   Smiley,
   Paperclip,
   DotsThree,
-  Plus
+  Plus,
+  X,
+  Briefcase,
+  User
 } from '@phosphor-icons/react';
 import { Input } from '@/components/ui/input';
 import { PushableButton } from '@/components/PushableButton';
@@ -16,7 +19,11 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { dataStore } from '@/lib/store';
+import type { Job, User as UserType } from '@/lib/types';
 
 interface Message {
   id: string;
@@ -42,6 +49,9 @@ interface MessagesViewProps {
 export function MessagesView({ userId }: MessagesViewProps) {
   const [selectedConversation, setSelectedConversation] = useState<number | null>(0);
   const [messageInput, setMessageInput] = useState('');
+  const [showNewMessageDialog, setShowNewMessageDialog] = useState(false);
+  const [jobContacts, setJobContacts] = useState<Array<{ user: UserType; job: Job; role: string }>>([]);
+  const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [conversations, setConversations] = useKV<Conversation[]>('conversations', [
     {
       id: 0,
@@ -91,6 +101,82 @@ export function MessagesView({ userId }: MessagesViewProps) {
 
   const currentMessages = selectedConversation !== null ? ((messages || {})[selectedConversation] || []) : [];
 
+  // Load job contacts when dialog opens
+  useEffect(() => {
+    if (showNewMessageDialog) {
+      loadJobContacts();
+    }
+  }, [showNewMessageDialog, userId]);
+
+  const loadJobContacts = async () => {
+    try {
+      const user = await dataStore.getCurrentUser();
+      setCurrentUser(user);
+      if (!user) return;
+
+      const allJobs = await dataStore.getJobs();
+      const allUsers = await dataStore.getUsers();
+      const contacts: Array<{ user: UserType; job: Job; role: string }> = [];
+
+      if (user.role === 'homeowner') {
+        // Find contractors/subcontractors working on homeowner's jobs
+        const myJobs = allJobs.filter(j => j.homeownerId === user.id && j.contractorId);
+        myJobs.forEach(job => {
+          const contractor = allUsers.find(u => u.id === job.contractorId);
+          if (contractor && !contacts.find(c => c.user.id === contractor.id)) {
+            contacts.push({ user: contractor, job, role: 'contractor' });
+          }
+        });
+      } else if (user.role === 'contractor' || user.role === 'subcontractor') {
+        // Find homeowners and subcontractors
+        const myJobs = allJobs.filter(j => j.contractorId === user.id);
+        myJobs.forEach(job => {
+          // Add homeowner
+          if (job.homeownerId) {
+            const homeowner = allUsers.find(u => u.id === job.homeownerId);
+            if (homeowner && !contacts.find(c => c.user.id === homeowner.id)) {
+              contacts.push({ user: homeowner, job, role: 'homeowner' });
+            }
+          }
+        });
+
+        // Find subcontractors (jobs posted by this contractor)
+        const subJobs = allJobs.filter(j => j.postedByContractor === true && j.contractorId === user.id);
+        subJobs.forEach(job => {
+          // Subcontractor would be the one who accepted/bid on this sub-job
+          // For now, we'll show jobs where contractor posted them
+        });
+      }
+
+      setJobContacts(contacts);
+    } catch (error) {
+      console.error('Failed to load job contacts:', error);
+      toast.error('Failed to load contacts');
+    }
+  };
+
+  const handleNewMessage = (contact: { user: UserType; job: Job; role: string }) => {
+    // Create or find existing conversation
+    const existingConv = conversations.find(c => c.name === contact.user.name);
+    if (existingConv) {
+      setSelectedConversation(existingConv.id);
+    } else {
+      // Create new conversation
+      const newConv: Conversation = {
+        id: conversations.length,
+        name: contact.user.name,
+        lastMessage: `Job: ${contact.job.title || 'Untitled'}`,
+        timestamp: 'Just now',
+        unread: 0,
+        avatar: contact.user.name.charAt(0).toUpperCase(),
+        online: false,
+      };
+      setConversations([...conversations, newConv]);
+      setSelectedConversation(newConv.id);
+    }
+    setShowNewMessageDialog(false);
+  };
+
   const handleSend = () => {
     if (messageInput.trim() && selectedConversation !== null) {
       const now = new Date();
@@ -132,7 +218,7 @@ export function MessagesView({ userId }: MessagesViewProps) {
           <div className="p-6 border-b border-border/50">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-bold">Messages</h2>
-              <Button size="sm" onClick={() => toast.info('New message feature coming soon')}>
+              <Button size="sm" onClick={() => setShowNewMessageDialog(true)}>
                 <Plus className="w-4 h-4 mr-2" />
                 New
               </Button>
@@ -299,6 +385,66 @@ export function MessagesView({ userId }: MessagesViewProps) {
           )}
         </Card>
       </motion.div>
+
+      {/* New Message Dialog */}
+      <Dialog open={showNewMessageDialog} onOpenChange={setShowNewMessageDialog}>
+        <DialogContent className="max-w-2xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Plus className="w-5 h-5" />
+              New Message - Select Contact
+            </DialogTitle>
+          </DialogHeader>
+          <div className="mt-4">
+            {jobContacts.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Briefcase className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                <p>No active job contacts found.</p>
+                <p className="text-sm mt-2">Start working on a job to message with others.</p>
+              </div>
+            ) : (
+              <ScrollArea className="max-h-[60vh]">
+                <div className="space-y-2">
+                  {jobContacts.map((contact) => (
+                    <motion.button
+                      key={`${contact.user.id}-${contact.job.id}`}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => handleNewMessage(contact)}
+                      className="w-full p-4 rounded-lg border hover:bg-muted/50 text-left transition-all"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Avatar className="w-12 h-12">
+                          <AvatarFallback className="text-white" style={{ backgroundColor: 'var(--primary)' }}>
+                            {contact.user.name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <p className="font-semibold truncate">{contact.user.name}</p>
+                            <Badge variant="secondary" className="text-xs">
+                              {contact.role === 'homeowner' ? 'Homeowner' : contact.role === 'contractor' ? 'Contractor' : 'Subcontractor'}
+                            </Badge>
+                          </div>
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Briefcase className="w-4 h-4" />
+                            <span className="truncate">{contact.job.title || 'Untitled Job'}</span>
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {contact.job.status === 'in_progress' ? 'In Progress' : 
+                             contact.job.status === 'completed' ? 'Completed' : 
+                             contact.job.status === 'bidding' ? 'Bidding' : 'Posted'}
+                          </p>
+                        </div>
+                      </div>
+                    </motion.button>
+                  ))}
+                </div>
+              </ScrollArea>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
