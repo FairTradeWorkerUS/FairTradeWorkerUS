@@ -71,14 +71,14 @@ export function ServiceCategoriesShowcase({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="space-y-6 md:space-y-8"
+      className="space-y-4 md:space-y-5"
     >
       {/* Hero Section with Glassmorphism */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="rounded-2xl border-0 px-4 py-6 md:px-8 md:py-8 shadow-sm"
+        className="rounded-xl border-0 px-4 py-4 md:px-6 md:py-5 shadow-sm"
         style={{ 
           backgroundColor: isDark ? '#000000' : '#FFFFFF',
         }}
@@ -89,7 +89,7 @@ export function ServiceCategoriesShowcase({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="text-sm mb-2 font-medium"
+            className="text-xs mb-1.5 font-medium"
             style={{ color: isDark ? '#FFFFFF' : '#000000' }}
           >
             Trusted by 3,500+ contractors nationwide
@@ -100,7 +100,7 @@ export function ServiceCategoriesShowcase({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="text-2xl md:text-4xl lg:text-5xl font-extrabold mb-3 text-center leading-tight"
+            className="text-xl md:text-2xl lg:text-3xl font-extrabold mb-2 text-center leading-tight"
             style={{ color: isDark ? '#FFFFFF' : '#000000' }}
           >
             Get Free Quotes from Local Pros — Zero Platform Fees
@@ -111,7 +111,7 @@ export function ServiceCategoriesShowcase({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="text-base md:text-lg font-normal mb-6 text-center"
+            className="text-sm md:text-base font-normal mb-4 text-center"
             style={{ color: isDark ? '#FFFFFF' : '#000000' }}
           >
             Tap a category to start a job post.
@@ -120,15 +120,15 @@ export function ServiceCategoriesShowcase({
           {/* Search Bar */}
           <motion.form 
             onSubmit={handleSearch} 
-            className="flex justify-center mb-4"
+            className="flex justify-center"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
           >
-            <div className="relative w-full max-w-2xl">
+            <div className="relative w-full max-w-xl">
               <MagnifyingGlass 
-                className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10"
-                style={{ width: '20px', height: '20px', color: '#6b7280' }}
+                className="absolute left-3 top-1/2 transform -translate-y-1/2 z-10"
+                style={{ width: '16px', height: '16px', color: '#6b7280' }}
                 weight="regular"
               />
               <Input
@@ -136,18 +136,18 @@ export function ServiceCategoriesShowcase({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Describe your project or search for a service..."
-                className="pl-12 pr-4 transition-all duration-200 rounded-xl bg-white"
+                className="pl-10 pr-4 transition-all duration-200 rounded-lg bg-white"
                 style={{
-                  height: '48px',
-                  borderRadius: '12px',
+                  height: '40px',
+                  borderRadius: '8px',
                   border: '1px solid #d1d5db',
-                  padding: '0 20px 0 48px',
-                  fontSize: '14px',
+                  padding: '0 16px 0 36px',
+                  fontSize: '13px',
                   backgroundColor: '#ffffff',
                 }}
                 onFocus={(e) => {
                   e.target.style.borderColor = '#2563eb';
-                  e.target.style.boxShadow = '0 4px 12px rgba(37, 99, 235, 0.15)';
+                  e.target.style.boxShadow = '0 2px 8px rgba(37, 99, 235, 0.12)';
                 }}
                 onBlur={(e) => {
                   e.target.style.borderColor = '#d1d5db';
@@ -159,11 +159,11 @@ export function ServiceCategoriesShowcase({
         </div>
       </motion.div>
 
-      {/* All 6 category cards in one row */}
-      {/* Mobile: 2 columns (2x3), Tablet: 3 columns (3x2), Desktop: 6 columns (6x1) */}
+      {/* All 10 category cards in compact grid */}
+      {/* Mobile: 2 columns, Tablet: 3 columns, Desktop: 5 columns */}
       <div 
         ref={categoryCardsRef as React.RefObject<HTMLDivElement>}
-        className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5 animate-on-scroll ${categoryCardsVisible ? 'visible' : ''}`}
+        className={`grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-5 gap-2 md:gap-3 animate-on-scroll ${categoryCardsVisible ? 'visible' : ''}`}
       >
         {SERVICE_CATEGORIES.map((category, index) => {
           const iconConfig = iconMap[category.icon] || { icon: House, color: '#3b82f6' };
@@ -184,66 +184,67 @@ export function ServiceCategoriesShowcase({
               whileTap={{ scale: 0.98 }}
             >
               <Card 
-                className="border cursor-pointer text-center transition-all duration-300 p-4 md:p-5 hover:shadow-md"
+                className="border cursor-pointer text-center transition-all duration-300 p-2 md:p-3 hover:shadow-md"
                 style={{
                   border: 'none',
-                  borderRadius: '12px',
-                  boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+                  borderRadius: '8px',
+                  boxShadow: '0 1px 2px rgba(0, 0, 0, 0.1)',
                   backgroundColor: isDark ? '#000000' : '#FFFFFF',
                 }}
                 onClick={() => onCategoryClick?.(category.id)}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.15)';
+                  e.currentTarget.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.12)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.1)';
+                  e.currentTarget.style.boxShadow = '0 1px 2px rgba(0, 0, 0, 0.1)';
                 }}
               >
-                <div className="flex flex-col items-center gap-3 h-full">
-                  <div className="flex items-center justify-center rounded-xl w-12 h-12 md:w-14 md:h-14 mb-1">
+                <div className="flex flex-col items-center gap-1.5 h-full">
+                  <div className="flex items-center justify-center rounded-lg w-8 h-8 md:w-10 md:h-10">
                     <Icon 
-                      className="transition-transform duration-200 w-6 h-6 md:w-7 md:h-7" 
+                      className="transition-transform duration-200 w-4 h-4 md:w-5 md:h-5" 
                       weight="fill"
                       style={{ color: iconColor }}
                     />
                   </div>
-                  <div className="flex-1 flex flex-col justify-between w-full">
-                    <div>
+                  <div className="flex-1 flex flex-col justify-between w-full min-h-0">
+                    <div className="flex-1 min-h-0">
                       <h3 
-                        className="font-bold line-clamp-2 text-[13px] md:text-sm mb-1"
+                        className="font-bold line-clamp-2 text-[11px] md:text-xs mb-0.5"
                         style={{ color: isDark ? '#FFFFFF' : '#000000' }}
                       >
                         {category.title}
                       </h3>
-                      {/* Show subtitle on mobile and tablet */}
-                      <p 
-                        className="line-clamp-2 block sm:block lg:hidden text-xs mb-2"
-                        style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-                      >
-                        {category.description}
-                      </p>
-                      {/* Show all subcategories */}
-                      <div className="mt-2 space-y-1 max-h-[120px] overflow-y-auto">
-                        {category.subcategories.map((subcat, idx) => (
-                          <div key={subcat.id} className="flex items-center gap-1.5">
-                            <div className="w-1 h-1 rounded-full bg-current opacity-60 flex-shrink-0" style={{ color: iconColor }} />
+                      {/* Show only first 3 subcategories in compact view */}
+                      <div className="mt-1 space-y-0.5 max-h-[60px] overflow-y-auto">
+                        {category.subcategories.slice(0, 3).map((subcat, idx) => (
+                          <div key={subcat.id} className="flex items-center gap-1">
+                            <div className="w-0.5 h-0.5 rounded-full bg-current opacity-60 flex-shrink-0" style={{ color: iconColor }} />
                             <span 
-                              className="text-[10px] md:text-xs line-clamp-1"
+                              className="text-[9px] md:text-[10px] line-clamp-1"
                               style={{ color: isDark ? '#9CA3AF' : '#6B7280' }}
                             >
                               {subcat.title}
                             </span>
                           </div>
                         ))}
+                        {category.subcategories.length > 3 && (
+                          <span 
+                            className="text-[9px] md:text-[10px] font-medium"
+                            style={{ color: isDark ? '#9CA3AF' : '#6B7280' }}
+                          >
+                            +{category.subcategories.length - 3} more
+                          </span>
+                        )}
                       </div>
                     </div>
-                    {/* Footer line with pros count and subcategory count */}
-                    <div className="mt-2 pt-2 border-t" style={{ borderColor: isDark ? '#1F2937' : '#E5E7EB' }}>
+                    {/* Footer line with subcategory count */}
+                    <div className="mt-1 pt-1 border-t" style={{ borderColor: isDark ? '#1F2937' : '#E5E7EB' }}>
                       <p 
-                        className="text-xs"
+                        className="text-[9px] md:text-[10px]"
                         style={{ color: isDark ? '#9CA3AF' : '#6B7280' }}
                       >
-                        {category.subcategories.length} subcategories • 152 pros
+                        {category.subcategories.length} subcategories
                       </p>
                     </div>
                   </div>

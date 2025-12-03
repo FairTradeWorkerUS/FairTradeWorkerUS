@@ -30,11 +30,67 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     description: 'Concrete work and masonry services',
     subcategories: [
       {
-        id: 'masonry',
-        title: 'Masonry',
-        services: ['Brick', 'Stone', 'Concrete Driveways', 'Concrete Walkways', 'Foundation Repair', 'Stucco'],
+        id: 'driveway',
+        title: 'Driveway',
+        services: ['Driveway Installation', 'Driveway Repair', 'Driveway Resurfacing', 'Driveway Sealing'],
         requiredLicenses: ['General Contractor', 'Masonry License'],
-        avgJobValue: 8200
+        avgJobValue: 4500
+      },
+      {
+        id: 'walkway',
+        title: 'Walkway',
+        services: ['Walkway Installation', 'Walkway Repair', 'Pathway Construction'],
+        requiredLicenses: ['General Contractor', 'Masonry License'],
+        avgJobValue: 2800
+      },
+      {
+        id: 'brick',
+        title: 'Brick',
+        services: ['Brick Installation', 'Brick Repair', 'Brick Restoration', 'Brick Pointing'],
+        requiredLicenses: ['General Contractor', 'Masonry License'],
+        avgJobValue: 5200
+      },
+      {
+        id: 'stone',
+        title: 'Stone',
+        services: ['Stone Installation', 'Stone Repair', 'Stone Veneer', 'Natural Stone Work'],
+        requiredLicenses: ['General Contractor', 'Masonry License'],
+        avgJobValue: 6800
+      },
+      {
+        id: 'foundation-work',
+        title: 'Foundation Work',
+        services: ['Foundation Repair', 'Foundation Waterproofing', 'Foundation Inspection', 'Foundation Sealing'],
+        requiredLicenses: ['General Contractor', 'Structural Engineer'],
+        avgJobValue: 12000
+      },
+      {
+        id: 'walls',
+        title: 'Walls',
+        services: ['Retaining Wall', 'Garden Wall', 'Block Wall', 'Concrete Wall'],
+        requiredLicenses: ['General Contractor', 'Masonry License'],
+        avgJobValue: 6500
+      },
+      {
+        id: 'steps',
+        title: 'Steps',
+        services: ['Concrete Steps', 'Stair Installation', 'Step Repair', 'Step Replacement'],
+        requiredLicenses: ['General Contractor', 'Masonry License'],
+        avgJobValue: 1800
+      },
+      {
+        id: 'pool',
+        title: 'Pool',
+        services: ['Pool Deck', 'Pool Surround', 'Pool Coping', 'Pool Patio'],
+        requiredLicenses: ['General Contractor', 'Pool Contractor'],
+        avgJobValue: 8500
+      },
+      {
+        id: 'other',
+        title: 'Other',
+        services: ['Stucco', 'Concrete Stamping', 'Concrete Sealing', 'Concrete Resurfacing'],
+        requiredLicenses: ['General Contractor', 'Masonry License'],
+        avgJobValue: 3200
       }
     ]
   },
@@ -102,11 +158,67 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     description: 'Plumbing systems and water-related services',
     subcategories: [
       {
-        id: 'plumbing',
-        title: 'Plumbing',
-        services: ['Leaks', 'Drains', 'Toilets', 'Faucets', 'Water Heaters', 'Sump Pumps', 'Septic'],
+        id: 'leaks',
+        title: 'Leaks',
+        services: ['Pipe Leak Repair', 'Faucet Leak', 'Toilet Leak', 'Water Line Leak', 'Emergency Leak Repair'],
+        requiredLicenses: ['Licensed Plumber', 'Master Plumber'],
+        avgJobValue: 450
+      },
+      {
+        id: 'drains',
+        title: 'Drains',
+        services: ['Drain Cleaning', 'Drain Repair', 'Sewer Line', 'Drain Installation', 'Clog Removal'],
+        requiredLicenses: ['Licensed Plumber', 'Master Plumber'],
+        avgJobValue: 350
+      },
+      {
+        id: 'toilets',
+        title: 'Toilets',
+        services: ['Toilet Installation', 'Toilet Repair', 'Toilet Replacement', 'Toilet Unclog'],
+        requiredLicenses: ['Licensed Plumber', 'Master Plumber'],
+        avgJobValue: 280
+      },
+      {
+        id: 'faucets',
+        title: 'Faucets',
+        services: ['Faucet Installation', 'Faucet Repair', 'Faucet Replacement', 'Faucet Upgrade'],
+        requiredLicenses: ['Licensed Plumber', 'Master Plumber'],
+        avgJobValue: 220
+      },
+      {
+        id: 'showers',
+        title: 'Showers',
+        services: ['Shower Installation', 'Shower Repair', 'Shower Replacement', 'Shower Head Install'],
+        requiredLicenses: ['Licensed Plumber', 'Master Plumber'],
+        avgJobValue: 650
+      },
+      {
+        id: 'water-heater',
+        title: 'Water Heater',
+        services: ['Water Heater Installation', 'Water Heater Repair', 'Water Heater Replacement', 'Tankless Install'],
+        requiredLicenses: ['Licensed Plumber', 'Master Plumber'],
+        avgJobValue: 1200
+      },
+      {
+        id: 'sump-pump',
+        title: 'Sump Pump',
+        services: ['Sump Pump Installation', 'Sump Pump Repair', 'Sump Pump Replacement', 'Battery Backup'],
         requiredLicenses: ['Licensed Plumber', 'Master Plumber'],
         avgJobValue: 850
+      },
+      {
+        id: 'septic',
+        title: 'Septic',
+        services: ['Septic System Repair', 'Septic Pumping', 'Septic Inspection', 'Septic Installation'],
+        requiredLicenses: ['Licensed Plumber', 'Septic License'],
+        avgJobValue: 2800
+      },
+      {
+        id: 'other',
+        title: 'Other',
+        services: ['Pipe Replacement', 'Gas Line', 'Backflow Prevention', 'Water Filtration'],
+        requiredLicenses: ['Licensed Plumber', 'Master Plumber'],
+        avgJobValue: 650
       }
     ]
   },
@@ -117,18 +229,60 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     description: 'Electrical systems and power',
     subcategories: [
       {
-        id: 'electrical',
-        title: 'Electrical',
-        services: ['Wiring', 'Outlets', 'Panels', 'Generators', 'Ceiling Fans', 'Lighting Install'],
+        id: 'wiring',
+        title: 'Wiring',
+        services: ['Electrical Wiring', 'Rewiring', 'Circuit Installation', 'Wire Repair'],
         requiredLicenses: ['Licensed Electrician', 'Master Electrician'],
-        avgJobValue: 1200
+        avgJobValue: 1800
       },
       {
-        id: 'smart-home',
-        title: 'Smart Home',
-        services: ['Security Cameras', 'TV Mounting', 'Home Theater', 'Smart Locks', 'Wifi Setup'],
-        requiredLicenses: ['Low Voltage License', 'General Contractor'],
-        avgJobValue: 800
+        id: 'outlets',
+        title: 'Outlets',
+        services: ['Outlet Installation', 'Outlet Repair', 'GFCI Outlets', 'USB Outlets'],
+        requiredLicenses: ['Licensed Electrician', 'Master Electrician'],
+        avgJobValue: 250
+      },
+      {
+        id: 'panels',
+        title: 'Panels',
+        services: ['Panel Upgrade', 'Panel Installation', 'Panel Repair', 'Sub Panel Install'],
+        requiredLicenses: ['Licensed Electrician', 'Master Electrician'],
+        avgJobValue: 2200
+      },
+      {
+        id: 'generators',
+        title: 'Generators',
+        services: ['Generator Installation', 'Generator Repair', 'Transfer Switch', 'Standby Generator'],
+        requiredLicenses: ['Licensed Electrician', 'Master Electrician'],
+        avgJobValue: 4500
+      },
+      {
+        id: 'ceiling-fans',
+        title: 'Ceiling Fans',
+        services: ['Ceiling Fan Installation', 'Ceiling Fan Repair', 'Ceiling Fan Replacement'],
+        requiredLicenses: ['Licensed Electrician', 'Master Electrician'],
+        avgJobValue: 350
+      },
+      {
+        id: 'lighting',
+        title: 'Lighting',
+        services: ['Lighting Installation', 'Recessed Lighting', 'Chandelier Install', 'Outdoor Lighting'],
+        requiredLicenses: ['Licensed Electrician', 'Master Electrician'],
+        avgJobValue: 850
+      },
+      {
+        id: 'big-electrical-job',
+        title: 'Big Electrical Job',
+        services: ['Full Home Rewire', 'Electrical Upgrade', 'New Construction Wiring', 'Commercial Electrical'],
+        requiredLicenses: ['Licensed Electrician', 'Master Electrician'],
+        avgJobValue: 8500
+      },
+      {
+        id: 'other',
+        title: 'Other',
+        services: ['EV Charger', 'Smart Home Wiring', 'Security System', 'Low Voltage Work'],
+        requiredLicenses: ['Licensed Electrician', 'Low Voltage License'],
+        avgJobValue: 650
       }
     ]
   },
