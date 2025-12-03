@@ -61,6 +61,11 @@ const newAPIs = [
   { route: 'territory-valuation', function: 'territoryValuationAPI', importPath: '@/api/intelligence/territory-valuation' },
   { route: 'capacity-optimization', function: 'capacityOptimizationAPI', importPath: '@/api/intelligence/capacity-optimization' },
   { route: 'failure-prediction', function: 'failurePredictionAPI', importPath: '@/api/intelligence/failure-prediction' },
+  { route: 'market-saturation', function: 'marketSaturationAPI', importPath: '@/api/intelligence/market-saturation' },
+  { route: 'price-acceptance', function: 'priceAcceptanceAPI', importPath: '@/api/intelligence/price-acceptance' },
+  { route: 'change-order', function: 'changeOrderAPI', importPath: '@/api/intelligence/change-order' },
+  { route: 'dispute-prediction', function: 'disputePredictionAPI', importPath: '@/api/intelligence/dispute-prediction' },
+  { route: 'lead-scoring', function: 'leadScoringAPI', importPath: '@/api/intelligence/lead-scoring' },
 ];
 
 const routeTemplate = (routeName, functionName, importPath) => `// Intelligence API: ${routeName}
