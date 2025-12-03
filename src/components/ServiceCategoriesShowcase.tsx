@@ -31,6 +31,22 @@ const iconMap: Record<string, { icon: React.ComponentType<any>; color: string }>
   Bug: { icon: Bug, color: '#84cc16' },          // Lime
 };
 
+// Helper function to convert hex color to rgba with opacity
+function hexToRgba(hex: string, opacity: number): string {
+  // Remove # if present
+  const cleanHex = hex.replace('#', '');
+  
+  // Parse RGB values
+  const r = parseInt(cleanHex.substring(0, 2), 16);
+  const g = parseInt(cleanHex.substring(2, 4), 16);
+  const b = parseInt(cleanHex.substring(4, 6), 16);
+  
+  // Convert opacity percentage to decimal (e.g., 20 -> 0.2)
+  const alpha = opacity / 100;
+  
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 interface ServiceCategoriesShowcaseProps {
   onCategoryClick?: (categoryId: string) => void;
   onServiceSelect?: () => void;
@@ -186,27 +202,27 @@ export function ServiceCategoriesShowcase({
               <Card 
                 className="border cursor-pointer text-center transition-all duration-300 p-3 md:p-4 hover:shadow-lg"
                 style={{
-                  border: `2px solid ${iconColor}20`,
+                  border: `2px solid ${hexToRgba(iconColor, 20)}`,
                   borderRadius: '10px',
-                  boxShadow: `0 2px 8px ${iconColor}15, 0 1px 3px rgba(0, 0, 0, 0.1)`,
+                  boxShadow: `0 2px 8px ${hexToRgba(iconColor, 15)}, 0 1px 3px rgba(0, 0, 0, 0.1)`,
                   backgroundColor: isDark ? '#0a0a0a' : '#FFFFFF',
                 }}
                 onClick={() => onCategoryClick?.(category.id)}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.boxShadow = `0 4px 16px ${iconColor}25, 0 2px 8px rgba(0, 0, 0, 0.15)`;
+                  e.currentTarget.style.boxShadow = `0 4px 16px ${hexToRgba(iconColor, 25)}, 0 2px 8px rgba(0, 0, 0, 0.15)`;
                   e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.borderColor = `${iconColor}40`;
+                  e.currentTarget.style.borderColor = hexToRgba(iconColor, 40);
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.boxShadow = `0 2px 8px ${iconColor}15, 0 1px 3px rgba(0, 0, 0, 0.1)`;
+                  e.currentTarget.style.boxShadow = `0 2px 8px ${hexToRgba(iconColor, 15)}, 0 1px 3px rgba(0, 0, 0, 0.1)`;
                   e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.borderColor = `${iconColor}20`;
+                  e.currentTarget.style.borderColor = hexToRgba(iconColor, 20);
                 }}
               >
                 <div className="flex flex-col items-center gap-2 h-full">
                   <div 
                     className="flex items-center justify-center rounded-xl w-10 h-10 md:w-12 md:h-12 transition-transform duration-200"
-                    style={{ backgroundColor: `${iconColor}15` }}
+                    style={{ backgroundColor: hexToRgba(iconColor, 15) }}
                   >
                     <Icon 
                       className="transition-transform duration-200 w-5 h-5 md:w-6 md:h-6" 
