@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   AddressBook,
-  User,
+  User as UserIcon,
   Phone,
   Envelope,
   MapPin,
@@ -142,7 +142,7 @@ export function ContactBook({ currentUser }: { currentUser: User | null }) {
             } else {
               const contact = contactsMap.get(contactKey)!;
               contact.totalJobsTogether += 1;
-              if (job.updatedAt > contact.lastInteraction || !contact.lastInteraction) {
+              if (!contact.lastInteraction || job.updatedAt > contact.lastInteraction) {
                 contact.lastInteraction = job.updatedAt;
               }
             }
@@ -170,7 +170,7 @@ export function ContactBook({ currentUser }: { currentUser: User | null }) {
             } else {
               const contact = contactsMap.get(contactKey)!;
               contact.totalJobsTogether += 1;
-              if (job.updatedAt > contact.lastInteraction || !contact.lastInteraction) {
+              if (!contact.lastInteraction || job.updatedAt > contact.lastInteraction) {
                 contact.lastInteraction = job.updatedAt;
               }
             }
@@ -199,7 +199,7 @@ export function ContactBook({ currentUser }: { currentUser: User | null }) {
                 } else {
                   const contact = contactsMap.get(contactKey)!;
                   contact.totalJobsTogether += 1;
-                  if (subJob.updatedAt > contact.lastInteraction || !contact.lastInteraction) {
+                  if (!contact.lastInteraction || subJob.updatedAt > contact.lastInteraction) {
                     contact.lastInteraction = subJob.updatedAt;
                   }
                 }
