@@ -76,6 +76,11 @@ const newAPIs = [
   { route: 'seasonal-demand', function: 'seasonalDemandAPI', importPath: '@/api/intelligence/seasonal-demand' },
   { route: 'hidden-damage', function: 'hiddenDamageAPI', importPath: '@/api/intelligence/hidden-damage' },
   { route: 'optimal-start-date', function: 'optimalStartDateAPI', importPath: '@/api/intelligence/optimal-start-date' },
+  { route: 'customer-lifetime-value', function: 'customerLifetimeValueAPI', importPath: '@/api/intelligence/customer-lifetime-value' },
+  { route: 'compliance-check', function: 'complianceCheckAPI', importPath: '@/api/intelligence/compliance-check' },
+  { route: 'profitability-forecast', function: 'profitabilityForecastAPI', importPath: '@/api/intelligence/profitability-forecast' },
+  { route: 'macro-trend', function: 'macroTrendAPI', importPath: '@/api/intelligence/macro-trend' },
+  { route: 'benchmark', function: 'benchmarkAPI', importPath: '@/api/intelligence/benchmark' },
 ];
 
 const routeTemplate = (routeName, functionName, importPath) => `// Intelligence API: ${routeName}
