@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Upload, X, Camera, VideoCamera, Wrench, Plus, Trash } from '@phosphor-icons/react';
+import { VideoUploaderSupabase } from '@/components/VideoUploaderSupabase';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -38,6 +39,8 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
   const [photos, setPhotos] = useState<string[]>([]);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoPreview, setVideoPreview] = useState<string>('');
+  const [videoUrl, setVideoUrl] = useState<string>('');
+  const [thumbnailUrl, setThumbnailUrl] = useState<string>('');
   const [isDragging, setIsDragging] = useState(false);
   const [serviceFields, setServiceFields] = useState<ServiceSpecificFields>({});
 
@@ -354,8 +357,8 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
       toast.error('Please upload at least one photo');
       return;
     }
-    if (activeTab === 'video' && !videoFile) {
-      toast.error('Please upload a video');
+    if (activeTab === 'video' && !videoUrl) {
+      toast.error('Please upload a video first');
       return;
     }
 
@@ -367,8 +370,8 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
       timeline,
       budget,
       photos: activeTab === 'photo' ? photos : [],
-      videoFile: activeTab === 'video' ? videoFile : null,
-      videoPreview: activeTab === 'video' ? videoPreview : '',
+      videoUrl: activeTab === 'video' ? videoUrl : undefined,
+      thumbnailUrl: activeTab === 'video' ? thumbnailUrl : undefined,
       createdAt: new Date(),
     });
   };
@@ -473,71 +476,23 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
             </TabsContent>
 
             <TabsContent value="video" className="mt-0">
-                <Card style={{ backgroundColor: 'var(--card)' }}>
-                  <CardHeader>
-                    <h3 className="text-xl font-bold">Upload Video</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Upload a video walkthrough of your project (max 100MB)
-                    </p>
-                  </CardHeader>
-                  <CardContent>
-                    <div
-                      className={`border-2 border-dashed rounded-lg p-8 text-center transition-colors ${
-                        isDragging
-                          ? 'border-primary bg-primary/5'
-                          : 'border-border hover:border-primary/50'
-                      }`}
-                      onDragOver={handleDragOver}
-                      onDragLeave={handleDragLeave}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        setIsDragging(false);
-                        handleVideoSelect(e.dataTransfer.files);
-                      }}
-                    >
-                      <VideoCamera className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground mb-2">
-                        Drag and drop video here, or click to browse
-                      </p>
-                      <input
-                        type="file"
-                        accept="video/*"
-                        onChange={(e) => handleVideoSelect(e.target.files)}
-                        className="hidden"
-                        id="video-upload"
-                      />
-                      <PushableButton size="md" color="#ffffff" className="border-2 border-primary text-primary cursor-pointer">
-                        <label htmlFor="video-upload" className="cursor-pointer">
-                          Choose Video File
-                        </label>
-                      </PushableButton>
-                    </div>
-                    {videoPreview && (
-                      <div className="mt-4">
-                        <Label>Uploaded Video</Label>
-                        <div className="mt-2 relative bg-black rounded-lg overflow-hidden">
-                          <video
-                            src={videoPreview}
-                            controls
-                            className="w-full max-h-64"
-                          />
-                          <PushableButton
-                            size="sm"
-                            className="absolute top-2 right-2 opacity-80 hover:opacity-100"
-                            onClick={() => {
-                              setVideoFile(null);
-                              setVideoPreview('');
-                              URL.revokeObjectURL(videoPreview);
-                            }}
-                            color="#dc2626"
-                          >
-                            <X className="w-4 h-4" />
-                          </PushableButton>
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
+                <VideoUploaderSupabase
+                  category={serviceSelections[0]?.categoryId}
+                  onComplete={(uploadedVideoUrl, uploadedThumbnailUrl) => {
+                    setVideoUrl(uploadedVideoUrl);
+                    setVideoPreview(uploadedVideoUrl);
+                    if (uploadedThumbnailUrl) {
+                      setThumbnailUrl(uploadedThumbnailUrl);
+                    }
+                    toast.success('Video uploaded and ready for job posting');
+                  }}
+                  onError={(error) => {
+                    toast.error(error);
+                  }}
+                  maxSizeMB={50}
+                  minDurationSeconds={15}
+                  maxDurationSeconds={60}
+                />
             </TabsContent>
 
             <TabsContent value="text" className="mt-0">
