@@ -113,3 +113,67 @@ COMMENT ON TABLE scope_feedback IS 'User feedback on job scope accuracy';
 COMMENT ON TABLE intelligence_prompt_updates IS 'Prompt improvements suggested by the agent';
 COMMENT ON TABLE intelligence_learning_feedback IS 'Learning feedback from Intelligence API usage';
 
+-- =============================================================================
+-- Autonomous Development System Tables
+-- =============================================================================
+
+-- Error logs for bug detection
+CREATE TABLE IF NOT EXISTS error_logs (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    message TEXT NOT NULL,
+    stack_trace TEXT,
+    status TEXT DEFAULT 'new' CHECK (status IN ('new', 'processing', 'fixed', 'ignored')),
+    users_affected INTEGER DEFAULT 0,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    fixed_at TIMESTAMPTZ
+);
+
+-- User bug reports
+CREATE TABLE IF NOT EXISTS bug_reports (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID REFERENCES auth.users(id),
+    title TEXT NOT NULL,
+    description TEXT,
+    status TEXT DEFAULT 'new' CHECK (status IN ('new', 'processing', 'fixed', 'rejected')),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Crash reports (mobile app)
+CREATE TABLE IF NOT EXISTS crash_reports (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    crash_signature TEXT NOT NULL,
+    stack_trace TEXT,
+    device_info JSONB,
+    app_version TEXT,
+    status TEXT DEFAULT 'new' CHECK (status IN ('new', 'processing', 'fixed')),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Approval queue for batched changes
+CREATE TABLE IF NOT EXISTS approval_queue (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    change_id TEXT UNIQUE NOT NULL,
+    change_data JSONB NOT NULL,
+    status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected', 'deployed')),
+    batch_id TEXT NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    approved_at TIMESTAMPTZ,
+    approved_by UUID REFERENCES auth.users(id),
+    rejected_at TIMESTAMPTZ,
+    rejected_by UUID REFERENCES auth.users(id),
+    rejection_reason TEXT,
+    deployed_at TIMESTAMPTZ
+);
+
+-- Indexes for performance
+CREATE INDEX IF NOT EXISTS idx_error_logs_status ON error_logs(status);
+CREATE INDEX IF NOT EXISTS idx_bug_reports_status ON bug_reports(status);
+CREATE INDEX IF NOT EXISTS idx_crash_reports_signature ON crash_reports(crash_signature);
+CREATE INDEX IF NOT EXISTS idx_approval_queue_batch ON approval_queue(batch_id, status);
+CREATE INDEX IF NOT EXISTS idx_approval_queue_status ON approval_queue(status);
+
+COMMENT ON TABLE error_logs IS 'Application error logs for bug detection';
+COMMENT ON TABLE bug_reports IS 'User-submitted bug reports';
+COMMENT ON TABLE crash_reports IS 'Mobile app crash reports';
+COMMENT ON TABLE approval_queue IS 'Queue of changes awaiting batch approval';
+

@@ -1,0 +1,65 @@
+# =============================================================================
+# FairTradeWorker Autonomous Development System
+# =============================================================================
+# Runs bug detection, AI fix generation, testing, and queues for approval
+# =============================================================================
+
+name: 🤖 Autonomous Development
+
+on:
+  schedule:
+    # Run every 4 hours
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: autonomous-dev
+  cancel-in-progress: false
+
+jobs:
+  autonomous-dev:
+    name: 🔧 Run Autonomous Dev System
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+      
+      - name: 🐍 Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: 📦 Install dependencies
+        run: |
+          pip install smolagents supabase requests aiohttp
+      
+      - name: 🤖 Run Autonomous Dev System
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          python << 'EOF'
+          import os
+          import sys
+          sys.path.insert(0, 'scripts')
+          
+          from autonomous_dev_system import main
+          import asyncio
+          
+          print("Starting autonomous development cycle...")
+          result = asyncio.run(main())
+          print(f"Cycle complete: {result}")
+          EOF
+      
+      - name: 📊 Upload logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autonomous-dev-logs-${{ github.run_number }}
+          path: autonomous_dev.log
+          retention-days: 30
+

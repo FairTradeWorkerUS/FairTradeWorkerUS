@@ -1,8 +1,14 @@
-# FairTradeWorker Autonomous Improvement System
+# FairTradeWorker Autonomous Systems
 
 ## 🤖 Overview
 
-The Autonomous Improvement System continuously improves your video scoping pipeline while you're away. It uses AI agents to monitor accuracy, adjust templates, and learn from feedback - all for **$0** using free APIs.
+FairTradeWorker includes **three autonomous AI systems** that work continuously while you're away:
+
+1. **Improvement System** - Improves scope accuracy and pricing templates
+2. **Training System** - Prepares ML models for fine-tuning
+3. **Development System** - Detects bugs, generates fixes, and queues for approval
+
+All systems use **$0** using free APIs and run automatically.
 
 ## What It Does
 
@@ -355,14 +361,87 @@ When the training agent identifies a category that needs improvement:
 7. ✅ Run training in Colab when ready
 8. ✅ Adjust thresholds if needed
 
+## 🤖 Autonomous Development System
+
+### Overview
+
+The **Autonomous Development System** handles bugs, improvements, and scaling automatically. You approve batched changes every 4 hours with **ONE click**.
+
+### What It Does Automatically
+
+- **Monitors for bugs** - Error logs, user reports, crash analytics
+- **Generates fixes** - Uses AI (Groq) to analyze and fix bugs
+- **Runs tests** - Syntax checks, linting, unit tests
+- **Queues for approval** - Batches all changes for review
+- **Sends notifications** - Slack/Discord when batch is ready
+
+### What You Do
+
+1. Check your phone/Slack once every 4 hours
+2. Review summary: "5 bugs fixed, 2 improvements, all tests passing"
+3. Tap "Approve All" or review individually
+4. That's it!
+
+### Setup
+
+1. Run database setup SQL (includes new tables)
+2. Set environment variables:
+   ```bash
+   export GROQ_API_KEY="your_key"
+   export SUPABASE_URL="your_url"
+   export SUPABASE_KEY="your_key"
+   ```
+3. Deploy via GitHub Actions (`.github/workflows/autonomous-dev.yml`)
+
+### How It Works
+
+1. **Bug Detection** - Monitors:
+   - Error logs (`error_logs` table)
+   - User reports (`bug_reports` table)
+   - Crash analytics (`crash_reports` table)
+
+2. **AI Fix Generation** - For each bug:
+   - Analyzes root cause
+   - Generates minimal fix
+   - Provides explanation
+
+3. **Testing** - Runs:
+   - Syntax validation
+   - Linting
+   - Unit tests (if applicable)
+
+4. **Approval Queue** - Batches changes:
+   - Groups by 4-hour windows
+   - Prioritizes (Critical → High → Medium → Low)
+   - Queues for review
+
+5. **Notification** - Sends:
+   - Summary of changes
+   - Test results
+   - Approval link
+
+### Database Tables
+
+- `error_logs` - Application errors
+- `bug_reports` - User-submitted bugs
+- `crash_reports` - Mobile app crashes
+- `approval_queue` - Batched changes awaiting approval
+
+### Cost: $0
+
+- Bug detection: Free (Supabase)
+- AI fixes: Free (Groq API)
+- Testing: Free (GitHub Actions)
+- Notifications: Free (Slack/Discord webhooks)
+
 ## Support
 
-- Check logs: `agent_improvements.log`
-- Review database: `agent_notes` table
+- Check logs: `agent_improvements.log`, `autonomous_dev.log`
+- Review database: `agent_notes`, `approval_queue` tables
 - GitHub Actions: View workflow runs
 - HuggingFace Spaces: Use web interface
 
 ---
 
-**The agent is now working. Go take your break. 🤖**
+**All three systems are now working. Go take your break. 🤖**
 
