@@ -2583,7 +2583,7 @@ function App() {
             </div>
             
             <Tabs defaultValue="revenue" className="w-full">
-              <TabsList className="grid w-full max-w-4xl grid-cols-5 mb-6" style={{ backgroundColor: 'var(--card)' }}>
+              <TabsList className="grid w-full max-w-4xl grid-cols-6 mb-6" style={{ backgroundColor: 'var(--card)' }}>
                 <TabsTrigger value="revenue">
                   <CurrencyDollar className="w-4 h-4 mr-2" />
                   Revenue
@@ -2599,6 +2599,10 @@ function App() {
                 <TabsTrigger value="api-docs">
                   <Lightning className="w-4 h-4 mr-2" />
                   API Docs
+                </TabsTrigger>
+                <TabsTrigger value="approvals">
+                  <CheckCircle className="w-4 h-4 mr-2" />
+                  Approvals
                 </TabsTrigger>
               </TabsList>
 
