@@ -201,10 +201,13 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
     }
   };
 
-  const handleMakePayment = () => {
-    toast.info('Redirecting to payment page...');
-    // In a real app, this would navigate to the payment screen
-    // For now, we'll just show a toast
+  const handleMakePayment = (installmentNumber: number) => {
+    // Navigate to payment screen with job and payment details
+    if (onJobUpdated) {
+      onJobUpdated(); // This will trigger parent to show payment screen
+    }
+    // In a real app, this would navigate to the payment screen with job context
+    toast.info(`Processing Payment #${installmentNumber}...`);
   };
 
   return (
@@ -212,8 +215,9 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
       className="fixed inset-0 z-50 bg-background overflow-y-auto"
-      style={{ backgroundColor: 'var(--background)' }}
+      style={{ backgroundColor: 'var(--background)', willChange: 'opacity' }}
     >
       {/* Header */}
       <div className="border-b sticky top-0 z-10 bg-background backdrop-blur-sm" style={{ borderColor: 'var(--border)' }}>
@@ -249,7 +253,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 py-6">
+      <div className="max-w-[95vw] 2xl:max-w-[1600px] mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full max-w-3xl grid-cols-4 mb-6" style={{ backgroundColor: 'var(--card)' }}>
             <TabsTrigger value="details">
@@ -273,9 +277,9 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
           </TabsList>
 
           <TabsContent value="details" className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
               {/* Main Content */}
-              <div className="lg:col-span-2 space-y-6">
+              <div className="lg:col-span-3 space-y-6">
                 {/* Video & Media - Prominent Display */}
                 {(job.videoUrl || job.thumbnailUrl) && (
                   <Card style={{ backgroundColor: 'var(--card)' }} className="overflow-hidden">
@@ -647,7 +651,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
               </div>
 
               {/* Sidebar */}
-              <div className="space-y-6">
+              <div className="lg:col-span-2 space-y-6">
                 <Card style={{ backgroundColor: 'var(--card)' }}>
                   <div className="p-6 space-y-4">
                     <h3 className="text-lg font-semibold" style={{ color: 'var(--card-foreground)' }}>
@@ -918,7 +922,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                             <PushableButton
                               size="sm"
                               fullWidth
-                              onClick={handleMakePayment}
+                              onClick={() => handleMakePayment(installment.number)}
                               color="#008bf8"
                               className="mt-2"
                             >

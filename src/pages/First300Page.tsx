@@ -1,7 +1,7 @@
 // FIRST 300: Main launch page with countdown and claimed zips map
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, CheckCircle, WarningCircle, Clock } from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,9 +46,14 @@ export function First300Page() {
     window.location.href = '/#territories';
   };
 
+  // Memoize computed values for performance
+  const territoriesClaimed = useMemo(() => FIRST_300_TOTAL - (count || 0), [count]);
+  const statesCovered = useMemo(() => new Set(claimedZips.map(z => z.zip.substring(0, 2))).size, [claimedZips]);
+  const isComplete = useMemo(() => count !== null && count <= 0, [count]);
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--background)' }}>
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
           <p className="text-muted-foreground">Loading First Priority launch...</p>
@@ -57,27 +62,27 @@ export function First300Page() {
     );
   }
 
-  const isComplete = count !== null && count <= 0;
-
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--background)' }}>
       <div className="container max-w-7xl mx-auto px-4 py-12">
         {/* Header */}
         <div className="text-center mb-12">
           <motion.h1
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-5xl md:text-7xl font-black tracking-tight mb-4"
+            transition={{ duration: 0.3 }}
+            className="text-4xl md:text-6xl font-black tracking-tight mb-4"
+            style={{ color: 'var(--card-foreground)' }}
           >
             First Priority Launch
           </motion.h1>
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.2 }}
-            className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto"
+            transition={{ duration: 0.3, delay: 0.1 }}
+            className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto"
           >
-            The first 300 operators get First Priority on every lead in their zip code — forever free.
+            The first 300 operators get First Priority on every lead in their county — forever free.
             After that, it's $500 + $20/month to maintain First Priority status.
           </motion.p>
         </div>
@@ -89,10 +94,10 @@ export function First300Page() {
 
         {/* Main Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <Card>
+          <Card style={{ backgroundColor: 'var(--card)' }}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Clock className="w-5 h-5 text-primary" />
+              <CardTitle className="flex items-center gap-2" style={{ color: 'var(--card-foreground)' }}>
+                <Clock className="w-5 h-5 text-primary" weight="duotone" />
                 Spots Remaining
               </CardTitle>
             </CardHeader>
@@ -106,16 +111,16 @@ export function First300Page() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card style={{ backgroundColor: 'var(--card)' }}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <CheckCircle className="w-5 h-5 text-green-600" />
+              <CardTitle className="flex items-center gap-2" style={{ color: 'var(--card-foreground)' }}>
+                <CheckCircle className="w-5 h-5 text-green-600" weight="duotone" />
                 Territories Claimed
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-4xl font-black text-green-600">
-                {FIRST_300_TOTAL - (count || 0)}
+                {territoriesClaimed}
               </div>
               <p className="text-sm text-muted-foreground mt-2">
                 First Priority territories active
@@ -123,16 +128,16 @@ export function First300Page() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card style={{ backgroundColor: 'var(--card)' }}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-blue-600" />
+              <CardTitle className="flex items-center gap-2" style={{ color: 'var(--card-foreground)' }}>
+                <MapPin className="w-5 h-5 text-blue-600" weight="duotone" />
                 Coverage
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-4xl font-black text-blue-600">
-                {new Set(claimedZips.map(z => z.zip.substring(0, 2))).size}
+                {statesCovered}
               </div>
               <p className="text-sm text-muted-foreground mt-2">
                 States with First Priority territories
@@ -142,9 +147,9 @@ export function First300Page() {
         </div>
 
         {/* List View of Claimed Territories */}
-        <Card className="mb-12">
+        <Card className="mb-12" style={{ backgroundColor: 'var(--card)' }}>
           <CardHeader>
-            <CardTitle>First Priority Territories</CardTitle>
+            <CardTitle style={{ color: 'var(--card-foreground)' }}>First Priority Territories</CardTitle>
             <CardDescription>
               List of all claimed First Priority territories across the US
             </CardDescription>
@@ -162,11 +167,15 @@ export function First300Page() {
                   return (
                     <motion.div
                       key={claim.zip}
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 5 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.02 }}
+                      transition={{ duration: 0.2, delay: index * 0.01 }}
+                      style={{ willChange: 'opacity, transform' }}
                     >
-                      <Card className="p-4 hover:shadow-md transition-shadow">
+                      <Card 
+                        className="p-4 hover:shadow-md transition-shadow duration-200"
+                        style={{ backgroundColor: 'var(--card)' }}
+                      >
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-2">
@@ -177,7 +186,9 @@ export function First300Page() {
                             </div>
                             {territory && (
                               <div>
-                                <p className="font-semibold">{territory.city}, {territory.state}</p>
+                                <p className="font-semibold" style={{ color: 'var(--card-foreground)' }}>
+                                  {territory.city}, {territory.state}
+                                </p>
                                 <p className="text-sm text-muted-foreground">{territory.county} County</p>
                               </div>
                             )}
@@ -200,25 +211,30 @@ export function First300Page() {
         {/* CTA Section */}
         {!isComplete && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
             className="text-center"
           >
-            <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
+            <Card 
+              className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20"
+              style={{ backgroundColor: 'var(--card)' }}
+            >
               <CardContent className="pt-6">
-                <h3 className="text-2xl font-bold mb-4">
+                <h3 className="text-2xl font-bold mb-4" style={{ color: 'var(--card-foreground)' }}>
                   Claim Your First Priority Spot Now
                 </h3>
                 <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-                  Only {count} spots left nationwide. Drop your zip code below before your competitor gets first dibs forever.
+                  Only {count} spots left nationwide. Claim your county below before your competitor gets first dibs forever.
                 </p>
-                <Button
+                <PushableButton
                   size="lg"
                   onClick={handleClaimClick}
+                  color="#008bf8"
                   className="text-lg px-8 py-6"
                 >
                   Claim First Priority →
-                </Button>
+                </PushableButton>
               </CardContent>
             </Card>
           </motion.div>
@@ -226,45 +242,45 @@ export function First300Page() {
 
         {/* Pricing Info */}
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card>
+          <Card style={{ backgroundColor: 'var(--card)' }}>
             <CardHeader>
-              <CardTitle>First 300 Operators</CardTitle>
+              <CardTitle style={{ color: 'var(--card-foreground)' }}>First 300 Operators</CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>First Priority on every lead in your zip code</span>
+                  <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" weight="duotone" />
+                  <span className="text-muted-foreground">First Priority on every lead in your county</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>Forever free — no monthly fees</span>
+                  <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" weight="duotone" />
+                  <span className="text-muted-foreground">Forever free — no monthly fees</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" />
-                  <span>Exclusive access before Second Priority operators</span>
+                  <CheckCircle className="w-5 h-5 text-green-600 mt-0.5 flex-shrink-0" weight="duotone" />
+                  <span className="text-muted-foreground">Exclusive access before Second Priority operators</span>
                 </li>
               </ul>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card style={{ backgroundColor: 'var(--card)' }}>
             <CardHeader>
-              <CardTitle>After First 300</CardTitle>
+              <CardTitle style={{ color: 'var(--card-foreground)' }}>After First 300</CardTitle>
             </CardHeader>
             <CardContent>
               <ul className="space-y-2">
                 <li className="flex items-start gap-2">
-                  <WarningCircle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
-                  <span>$500 one-time fee to claim territory</span>
+                  <WarningCircle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" weight="duotone" />
+                  <span className="text-muted-foreground">$500 one-time fee to claim territory</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <WarningCircle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
-                  <span>$20/month to maintain First Priority status</span>
+                  <WarningCircle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" weight="duotone" />
+                  <span className="text-muted-foreground">$20/month to maintain First Priority status</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <WarningCircle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" />
-                  <span>If subscription lapses → automatically downgraded to Second Priority</span>
+                  <WarningCircle className="w-5 h-5 text-orange-600 mt-0.5 flex-shrink-0" weight="duotone" />
+                  <span className="text-muted-foreground">If subscription lapses → automatically downgraded to Second Priority</span>
                 </li>
               </ul>
             </CardContent>
@@ -274,4 +290,3 @@ export function First300Page() {
     </div>
   );
 }
-

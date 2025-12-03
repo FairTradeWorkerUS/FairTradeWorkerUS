@@ -216,8 +216,9 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
       className="fixed inset-0 z-50 bg-background overflow-y-auto"
-      style={{ backgroundColor: 'var(--background)' }}
+      style={{ backgroundColor: 'var(--background)', willChange: 'opacity' }}
     >
       {/* Header */}
       <div className="border-b sticky top-0 z-10 bg-background backdrop-blur-sm" style={{ borderColor: 'var(--border)' }}>
@@ -239,10 +240,10 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
       </div>
 
       {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="max-w-[95vw] 2xl:max-w-[1600px] mx-auto px-4 py-6">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
           {/* Main Form */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-3 space-y-6">
             {/* Bid Amount */}
             <Card style={{ backgroundColor: 'var(--card)' }}>
               <div className="p-6 space-y-6">
@@ -498,7 +499,7 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
+          <div className="lg:col-span-2 space-y-6">
             <Card style={{ backgroundColor: 'var(--card)' }}>
               <div className="p-6 space-y-4">
                 <h3 className="text-lg font-semibold" style={{ color: 'var(--card-foreground)' }}>

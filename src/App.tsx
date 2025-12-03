@@ -980,14 +980,6 @@ function App() {
                 {/* RIGHT SIDE NAVIGATION */}
                 <nav className="flex items-center gap-2 mr-4">
               <PushableButton
-                onClick={() => handleNavClick('learning')}
-                size="sm"
-                color={activeTab === 'learning' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
-                className="button-interactive min-w-[110px] px-3 py-1.5 rounded-full"
-              >
-                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.67rem' }}>AI Learning Live</span>
-              </PushableButton>
-              <PushableButton
                 onClick={() => handleNavClick('first300')}
                 size="sm"
                 color={activeTab === 'first300' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
@@ -2599,10 +2591,6 @@ function App() {
                   <ChartBar className="w-4 h-4 mr-2" />
                   Analytics
                 </TabsTrigger>
-                <TabsTrigger value="ai-learning-live">
-                  <Brain className="w-4 h-4 mr-2" />
-                  AI Learning Live
-                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="revenue">
@@ -2615,10 +2603,6 @@ function App() {
 
               <TabsContent value="analytics">
                 <AnalyticsDashboard analytics={mockAnalytics} />
-              </TabsContent>
-
-              <TabsContent value="ai-learning-live">
-                <AILearningDashboard />
               </TabsContent>
             </Tabs>
           </div>
@@ -2636,45 +2620,28 @@ function App() {
         />
       )}
       
-      {/* Mobile Bottom Navigation - Simple Home Button */}
-      {isMobile && (
-        <nav 
-          className="fixed bottom-0 left-0 right-0 z-50 md:hidden"
-          style={{
-            backgroundColor: 'var(--background)',
-            height: '60px',
-            boxShadow: '0 -2px 8px rgba(0, 0, 0, 0.05)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderTop: '1px solid var(--border)'
-          }}
-        >
-          <PushableButton
-            onClick={() => handleNavClick('home')}
-            size="sm"
-            color={activeTab === 'home' ? '#008bf8' : '#f3f4f6'}
-            className="flex flex-col items-center gap-1 h-full min-w-auto"
-          >
-            <House className="w-5 h-5" style={{ color: isDark ? '#f3f4f6' : '#111827' }} weight={activeTab === 'home' ? 'fill' : 'regular'} />
-            <span className="text-xs font-medium" style={{ color: isDark ? '#f3f4f6' : '#111827' }}>Home</span>
-          </PushableButton>
-        </nav>
-      )}
-      
-      {/* Add padding to main content on mobile to account for bottom nav */}
-      {isMobile && <div style={{ height: '60px' }} />}
 
       {/* Job Details Screen */}
       {selectedJob && currentUser && !showBidScreen && (
         <JobDetailsScreen
           job={selectedJob}
           user={currentUser}
-          onClose={() => setSelectedJob(null)}
-          onBidClick={() => setShowBidScreen(true)}
-          onJobUpdated={() => {
-            // Reload jobs if needed
+          onClose={() => {
             setSelectedJob(null);
+            setActiveTab('jobs');
+          }}
+          onBidClick={() => setShowBidScreen(true)}
+          onJobUpdated={async () => {
+            // Reload job data to get updated bid status
+            const updatedJob = await dataStore.getJobById(selectedJob.id);
+            if (updatedJob) {
+              setSelectedJob(updatedJob);
+              // If bid was accepted, show payment tab
+              const acceptedBid = updatedJob.bids.find(b => b.status === 'accepted');
+              if (acceptedBid && currentUser?.role === 'homeowner') {
+                toast.success('Bid accepted! Payment schedule is now available.');
+              }
+            }
           }}
         />
       )}
