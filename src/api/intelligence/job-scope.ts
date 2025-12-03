@@ -36,7 +36,7 @@ Respond with valid JSON in this exact format:
 {
   "jobTitle": "descriptive job title",
   "summary": "detailed summary of the work required",
-  "category": "specific service category",
+  "category": "specific service category name (must be one of: Concrete, Interior & Finish, Plumbing, Electrical, HVAC, Exterior & Lifestyle, Structural, Cleaning, Handyman, Pests)",
   "estimatedSquareFootage": 100,
   "materials": [
     {

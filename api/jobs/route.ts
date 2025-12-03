@@ -7,6 +7,7 @@ import { getAuthenticatedUser } from '@/api/lib/auth';
 import { supabaseAdmin } from '@/api/lib/db';
 import { publicApiLimiter, getClientIP, createRateLimitResponse, jobCreationLimiter } from '@/api/lib/rate-limiter';
 import { v4 as uuidv4 } from 'uuid';
+import { extractCategoryFromScope, getCategoryName } from '@/lib/category-mapper';
 
 export async function GET(request: NextRequest) {
   // Rate limiting
@@ -74,6 +75,8 @@ export async function GET(request: NextRequest) {
       predictionId: job.prediction_id,
       feedbackCollected: job.feedback_collected,
       feedbackCollectedAt: job.feedback_collected_at,
+      categoryId: job.category_id,
+      serviceCategory: job.service_category,
       createdAt: job.created_at,
       updatedAt: job.updated_at,
     })) || [];
@@ -127,6 +130,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Extract category from scope if available
+    let categoryId: string | undefined;
+    let serviceCategory: string | undefined;
+    
+    if (scope) {
+      categoryId = extractCategoryFromScope(scope);
+      if (categoryId) {
+        serviceCategory = getCategoryName(categoryId) || undefined;
+      }
+    }
+
     const jobId = uuidv4();
     const newJob = {
       id: jobId,
@@ -142,6 +156,8 @@ export async function POST(request: NextRequest) {
       estimated_cost: estimatedCost || null,
       labor_hours: laborHours || null,
       prediction_id: predictionId || null,
+      category_id: categoryId || null,
+      service_category: serviceCategory || null,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     };
@@ -180,6 +196,8 @@ export async function POST(request: NextRequest) {
       predictionId: job.prediction_id,
       feedbackCollected: job.feedback_collected,
       feedbackCollectedAt: job.feedback_collected_at,
+      categoryId: job.category_id,
+      serviceCategory: job.service_category,
       createdAt: job.created_at,
       updatedAt: job.updated_at,
     };

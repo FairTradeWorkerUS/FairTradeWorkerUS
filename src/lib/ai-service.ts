@@ -141,6 +141,7 @@ Respond with valid JSON in this exact format:
 {
   "jobTitle": "descriptive title",
   "summary": "detailed summary",
+  "category": "specific service category name (e.g., Concrete, Plumbing, Electrical, HVAC, Interior & Finish, Exterior & Lifestyle, Structural, Cleaning, Handyman, Pests)",
   "estimatedSquareFootage": 100,
   "materials": [
     {"name": "material name", "quantity": 10, "unit": "unit", "estimatedCost": 100}

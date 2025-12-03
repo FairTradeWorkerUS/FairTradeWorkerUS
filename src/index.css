@@ -56,12 +56,31 @@ img {
     /* Additional mobile-specific overflow prevention */
     body {
       position: relative;
+      font-size: 14px; /* Slightly reduced from 15px */
     }
     
     /* Prevent fixed width elements from causing overflow */
     [style*="width"] {
       max-width: 100vw !important;
     }
+    
+    /* Slightly reduce heading sizes on mobile (10-15% reduction) */
+    h1 { font-size: 2rem; } /* Reduced from 2.5rem */
+    h2 { font-size: 1.75rem; } /* Reduced from 2rem */
+    h3 { font-size: 1.375rem; } /* Reduced from 1.5rem */
+    h4 { font-size: 1.125rem; } /* Reduced from 1.25rem */
+    
+    /* Slightly reduce spacing on mobile - use scale factor */
+    .space-y-6 > * + * { margin-top: 1.25rem; } /* Reduced from 1.5rem */
+    .space-y-8 > * + * { margin-top: 1.5rem; } /* Reduced from 2rem */
+    .gap-6 { gap: 1.25rem; } /* Reduced from 1.5rem */
+    .gap-8 { gap: 1.5rem; } /* Reduced from 2rem */
+    
+    /* Slightly reduce padding on common components */
+    [class*="p-6"]:not([class*="md:p-"]) { padding: 1.25rem; }
+    [class*="p-8"]:not([class*="md:p-"]) { padding: 1.5rem; }
+    [class*="px-6"]:not([class*="md:px-"]) { padding-left: 1.25rem; padding-right: 1.25rem; }
+    [class*="px-8"]:not([class*="md:px-"]) { padding-left: 1.5rem; padding-right: 1.5rem; }
   }
   
   body {

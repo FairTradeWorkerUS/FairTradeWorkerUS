@@ -33,6 +33,14 @@ export const jobCreationLimiter = new Ratelimit({
   prefix: '@upstash/ratelimit/job-creation',
 });
 
+// Rate limiter for intelligence API: 1000 requests per hour per API key
+export const intelligenceRateLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(1000, '1 h'),
+  analytics: true,
+  prefix: '@upstash/ratelimit/intelligence-api',
+});
+
 // Helper to get client IP from request
 export function getClientIP(request: Request): string {
   // Check various headers for IP (Vercel, Cloudflare, etc.)

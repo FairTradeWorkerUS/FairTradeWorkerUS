@@ -153,6 +153,7 @@ export interface Job {
 export interface JobScope {
   jobTitle: string;
   summary: string;
+  category?: string; // Service category name from AI scope
   laborHours: number;
   estimatedCost: { min: number; max: number };
   materials: Material[];
