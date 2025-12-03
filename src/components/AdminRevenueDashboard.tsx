@@ -94,12 +94,12 @@ export function AdminRevenueDashboard() {
       setSubcontractors(subcontractorUsers);
 
       // Load claimed territories
-      // For demo: Show all territories sold in year 1
+      // For demo: Show 500 territories sold in year 1
       const claims = await getFirst300ClaimedZips();
-      // Get total territory count - assume all sold in year 1 for projections
-      const totalTerritoryCount = getTotalTerritoryCount();
-      // Use actual claimed or total count for year 1 projection
-      const totalClaimed = demoScale === 'actual' ? claims.length : totalTerritoryCount;
+      // Year 1 projection: 500 territories sold total
+      const year1TerritoryTarget = 500;
+      // Use actual claimed or 500 for year 1 projection
+      const totalClaimed = demoScale === 'actual' ? claims.length : year1TerritoryTarget;
       setClaimedTerritories(totalClaimed);
 
       // Calculate multiplier for demo scale based on current user count
@@ -170,11 +170,11 @@ export function AdminRevenueDashboard() {
           }, 0) * multiplier);
 
       // Territory revenue: $20/month per territory after first 300
-      // For year 1 projection: Assume all territories sold
+      // For year 1 projection: 500 territories sold total
       const first300Count = 300;
-      // Use total territory count for year 1 (all sold), or actual claimed
-      // totalTerritoryCount was already declared above
-      const year1Territories = demoScale === 'actual' ? totalClaimed : totalTerritoryCount;
+      const year1TerritoryTarget = 500;
+      // Use 500 for year 1 (500 sold), or actual claimed
+      const year1Territories = demoScale === 'actual' ? totalClaimed : year1TerritoryTarget;
       const paidTerritories = Math.max(0, year1Territories - first300Count);
       const territoryRevenue = paidTerritories * 20 * multiplier; // $20/month per paid territory
 
@@ -490,7 +490,7 @@ export function AdminRevenueDashboard() {
               <p className="text-sm text-muted-foreground">Current Status</p>
               <p className="text-xs text-muted-foreground">
                 Total claimed: {demoScale === 'actual' ? claimedTerritories : Math.round(claimedTerritories * scaleMultipliers[demoScale]).toLocaleString()}
-                {demoScale !== 'actual' && ' (Year 1: All Sold)'}
+                {demoScale !== 'actual' && ' (Year 1: 500 Sold)'}
               </p>
               <p className="text-xs text-muted-foreground">
                 Paid territories: {demoScale === 'actual' ? Math.max(0, claimedTerritories - 300) : Math.round(Math.max(0, claimedTerritories - 300) * scaleMultipliers[demoScale]).toLocaleString()}
@@ -516,9 +516,18 @@ export function AdminRevenueDashboard() {
           {/* Projections */}
           <div className="mt-6 pt-4 border-t">
             <p className="text-sm font-semibold mb-3 text-muted-foreground">Revenue Projections</p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="mb-3 p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
+              <p className="text-xs font-semibold text-indigo-600 mb-1">Year 1 Target</p>
+              <p className="text-sm text-muted-foreground">500 territories sold (300 free + 200 paid)</p>
+              <p className="text-lg font-bold text-indigo-600 mt-1">
+                {formatCurrency(200 * 20 * (demoScale === 'actual' ? 1 : scaleMultipliers[demoScale]))}/mo
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {formatCurrency(200 * 20 * 12 * (demoScale === 'actual' ? 1 : scaleMultipliers[demoScale]))}/yr
+              </p>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {[
-                { count: 500, label: '500 territories' },
                 { count: 1000, label: '1,000 territories' },
                 { count: 2000, label: '2,000 territories' },
                 { count: 5000, label: '5,000 territories' },
