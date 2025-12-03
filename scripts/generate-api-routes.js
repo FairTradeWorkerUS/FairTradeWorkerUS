@@ -55,6 +55,12 @@ const newAPIs = [
   { route: 'labor-forecast', function: 'laborForecastAPI', importPath: '@/api/intelligence/labor-forecast' },
   { route: 'competitive-bid', function: 'competitiveBidAPI', importPath: '@/api/intelligence/competitive-bid' },
   { route: 'renovation-roi', function: 'renovationROIAPI', importPath: '@/api/intelligence/renovation-roi' },
+  { route: 'supplier-inventory', function: 'supplierInventoryAPI', importPath: '@/api/intelligence/supplier-inventory' },
+  { route: 'homeowner-behavior', function: 'homeownerBehaviorAPI', importPath: '@/api/intelligence/homeowner-behavior' },
+  { route: 'contractor-recruitment', function: 'contractorRecruitmentAPI', importPath: '@/api/intelligence/contractor-recruitment' },
+  { route: 'territory-valuation', function: 'territoryValuationAPI', importPath: '@/api/intelligence/territory-valuation' },
+  { route: 'capacity-optimization', function: 'capacityOptimizationAPI', importPath: '@/api/intelligence/capacity-optimization' },
+  { route: 'failure-prediction', function: 'failurePredictionAPI', importPath: '@/api/intelligence/failure-prediction' },
 ];
 
 const routeTemplate = (routeName, functionName, importPath) => `// Intelligence API: ${routeName}
