@@ -388,6 +388,12 @@ export function TerritoryMapPage() {
       return;
     }
 
+    // Block homeowners from claiming territories
+    if (currentUser.role === 'homeowner') {
+      toast.error('Homeowners cannot claim territories. Territories are only available for contractors and operators.');
+      return;
+    }
+
     setSelectedTerritory(territory);
     setShowClaimDialog(true);
     setValidationError(null);
@@ -440,7 +446,7 @@ export function TerritoryMapPage() {
         email: email || currentUser.email,
         taxId: taxId || undefined,
         territoryId: selectedTerritory.zip
-      });
+      }, currentUser.role);
 
       if (!validation.valid) {
         setValidationError(validation.error || 'Validation failed');

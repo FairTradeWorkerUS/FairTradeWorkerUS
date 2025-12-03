@@ -17,7 +17,8 @@ import {
   Briefcase,
   Hammer,
   Lightning,
-  X
+  X,
+  Play,
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -122,16 +123,28 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
               <h2 className="text-2xl font-black uppercase tracking-tight">Urgent Jobs</h2>
               <Badge className="bg-[#0ea5e9] text-white border-0">{urgentJobs.length}</Badge>
             </div>
-            <div className="space-y-3">
-              {urgentJobs.map((job) => (
-                <JobCard 
-                  key={job.id} 
-                  job={job} 
+            <motion.div 
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
+              style={{ backgroundColor: 'transparent' }}
+              initial="hidden"
+              animate="visible"
+              variants={{
+                visible: {
+                  transition: {
+                    staggerChildren: 0.03
+                  }
+                }
+              }}
+            >
+              {urgentJobs.map((job, index) => (
+                <VideoJobThumbnail
+                  key={job.id}
+                  job={job}
                   onClick={() => setSelectedJob(job)}
-                  urgent
+                  index={index}
                 />
               ))}
-            </div>
+            </motion.div>
           </div>
         )}
 
@@ -151,15 +164,28 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
               </p>
             </Card>
           ) : (
-            <div className="space-y-3">
-              {regularJobs.map((job) => (
-                <JobCard 
-                  key={job.id} 
-                  job={job} 
+            <motion.div 
+              className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
+              style={{ backgroundColor: 'transparent' }}
+              initial="hidden"
+              animate="visible"
+              variants={{
+                visible: {
+                  transition: {
+                    staggerChildren: 0.03
+                  }
+                }
+              }}
+            >
+              {regularJobs.map((job, index) => (
+                <VideoJobThumbnail
+                  key={job.id}
+                  job={job}
                   onClick={() => setSelectedJob(job)}
+                  index={index}
                 />
               ))}
-            </div>
+            </motion.div>
           )}
         </div>
       </div>
@@ -255,47 +281,235 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
   );
 }
 
-function JobCard({ job, onClick, urgent }: { job: Job; onClick: () => void; urgent?: boolean }) {
+// VideoJobThumbnail component (same style as JobsTab and HomeownerDashboard)
+interface VideoJobThumbnailProps {
+  job: Job;
+  onClick: () => void;
+  index: number;
+}
+
+function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
+  const [imageError, setImageError] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  const getUrgencyBorderColor = (urgency: string) => {
+    switch (urgency) {
+      case 'emergency':
+        return '#ef4444';
+      case 'urgent':
+        return '#f59e0b';
+      default:
+        return 'transparent';
+    }
+  };
+
+  const formatBudget = (cost: { min: number; max: number }) => {
+    if (cost.max >= 1000000) {
+      return `$${(cost.max / 1000000).toFixed(1)}M`;
+    }
+    if (cost.max >= 1000) {
+      return `$${(cost.max / 1000).toFixed(0)}K`;
+    }
+    return `$${cost.max}`;
+  };
+
+  const generatePlaceholderGradient = () => {
+    const colors = [
+      ['#3b82f6', '#1d4ed8'],
+      ['#10b981', '#059669'],
+      ['#f59e0b', '#d97706'],
+      ['#8b5cf6', '#7c3aed'],
+      ['#ef4444', '#dc2626'],
+    ];
+    const hash = job.id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const colorPair = colors[hash % colors.length];
+    return `linear-gradient(135deg, ${colorPair[0]}, ${colorPair[1]})`;
+  };
+
+  const imageUrl = job.thumbnailUrl || job.videoUrl;
+  const hasImage = imageUrl && !imageError;
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.01 }}
-      transition={{ duration: 0.11, ease: [0.32, 0, 0.67, 0] }}
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ 
+        duration: 0.4, 
+        delay: index * 0.03, 
+        ease: [0.16, 1, 0.3, 1],
+        type: 'spring',
+        stiffness: 100,
+        damping: 15
+      }}
+      whileHover={{ 
+        scale: 1.05,
+        y: 0,
+        transition: { 
+          duration: 0.2, 
+          ease: [0.16, 1, 0.3, 1],
+          type: 'spring',
+          stiffness: 300,
+          damping: 20
+        }
+      }}
+      whileTap={{ scale: 0.95, y: 0 }}
+      onHoverStart={() => setIsHovered(true)}
+      onHoverEnd={() => setIsHovered(false)}
+      className="relative aspect-video cursor-pointer overflow-hidden"
+      style={{
+        border: job.urgency === 'emergency' || job.urgency === 'urgent' ? `2px solid ${getUrgencyBorderColor(job.urgency)}` : 'none',
+        boxShadow: 'none',
+        borderRadius: '0',
+        willChange: 'transform, opacity',
+        transform: 'translateZ(0)',
+        backfaceVisibility: 'hidden',
+        perspective: '1000px',
+        transformStyle: 'preserve-3d',
+      }}
+      onClick={onClick}
     >
-      <Card
-        className={`p-6 cursor-pointer transition-all duration-110 border-2 ${
-          urgent ? 'border-[#0ea5e9] bg-[#0ea5e9]/5' : 'border-black'
-        }`}
-        onClick={onClick}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex-1">
-            <h3 className="text-xl font-black uppercase mb-2">{job.title}</h3>
-            <p className="text-sm text-muted-foreground mb-4 line-clamp-2">{job.description}</p>
-            
-            <div className="flex items-center gap-4 text-sm">
-              <div className="flex items-center gap-1.5">
-                <MapPin className="w-4 h-4" weight="fill" />
-                <span className="font-bold">{job.address.city}, {job.address.state}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4" weight="fill" />
-                <span className="font-bold">{job.laborHours}h</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Hammer className="w-4 h-4" weight="fill" />
-                <span className="font-bold">{job.bids.length} bids</span>
-              </div>
-            </div>
-          </div>
+      {hasImage ? (
+        <>
+          <motion.img
+            src={imageUrl}
+            alt={job.title}
+            className="w-full h-full object-cover"
+            initial={{ scale: 1 }}
+            animate={{ scale: isHovered ? 1.08 : 1 }}
+            transition={{ 
+              duration: 0.12, 
+              ease: [0.16, 1, 0.3, 1],
+              type: 'tween'
+            }}
+            onLoad={() => setIsLoaded(true)}
+            onError={() => setImageError(true)}
+            style={{ 
+              willChange: 'transform',
+              transform: 'translateZ(0)',
+              backfaceVisibility: 'hidden',
+            }}
+            loading="lazy"
+          />
           
-          <div className="text-right flex-shrink-0">
-            <p className="text-xs font-bold uppercase mb-1">Budget</p>
-            <p className="text-3xl font-black">${((job.estimatedCost?.max || 0) / 1000).toFixed(1)}k</p>
+          <motion.div 
+            className="absolute inset-0 bg-black/20"
+            animate={{ opacity: isHovered ? 0 : 1 }}
+            transition={{ 
+              duration: 0.1, 
+              ease: [0.16, 1, 0.3, 1],
+              type: 'tween'
+            }}
+            style={{
+              willChange: 'opacity',
+              transform: 'translateZ(0)',
+              backfaceVisibility: 'hidden',
+            }}
+          />
+          
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <motion.div
+              initial={{ scale: 0.85, opacity: 0.6 }}
+              animate={{ 
+                scale: isHovered ? 1.1 : 0.85, 
+                opacity: isHovered ? 1 : 0.6 
+              }}
+              transition={{ 
+                duration: 0.08, 
+                ease: [0.16, 1, 0.3, 1],
+                type: 'tween'
+              }}
+              className="w-12 h-12 rounded-full flex items-center justify-center backdrop-blur-sm"
+              style={{ 
+                backgroundColor: 'rgba(0, 0, 0, 0.6)',
+                willChange: 'transform, opacity',
+                transform: 'translateZ(0)',
+                backfaceVisibility: 'hidden',
+              }}
+            >
+              <motion.div
+                animate={{ x: isHovered ? 2 : 0 }}
+                transition={{ 
+                  duration: 0.08, 
+                  ease: [0.16, 1, 0.3, 1],
+                  type: 'tween'
+                }}
+                style={{
+                  willChange: 'transform',
+                  transform: 'translateZ(0)',
+                }}
+              >
+                <Play className="w-6 h-6 text-white" weight="fill" />
+              </motion.div>
+            </motion.div>
+          </div>
+
+          {(job.urgency === 'emergency' || job.urgency === 'urgent') && (
+            <motion.div 
+              className="absolute top-2 left-2"
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ 
+                delay: index * 0.008 + 0.05, 
+                duration: 0.1,
+                ease: [0.16, 1, 0.3, 1],
+                type: 'tween'
+              }}
+              style={{
+                willChange: 'transform, opacity',
+                transform: 'translateZ(0)',
+                backfaceVisibility: 'hidden',
+              }}
+            >
+              <Badge 
+                className="text-xs px-2 py-0.5 border-0"
+                style={{ 
+                  backgroundColor: getUrgencyBorderColor(job.urgency),
+                  color: '#ffffff'
+                }}
+              >
+                {job.urgency.toUpperCase()}
+              </Badge>
+            </motion.div>
+          )}
+
+          <AnimatePresence>
+            {isHovered && (
+              <motion.div
+                initial={{ y: '100%', opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: '100%', opacity: 0 }}
+                transition={{ 
+                  duration: 0.15, 
+                  ease: [0.16, 1, 0.3, 1],
+                  type: 'tween'
+                }}
+                className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/90 via-black/80 to-transparent"
+                style={{
+                  willChange: 'transform, opacity',
+                  transform: 'translateZ(0)',
+                  backfaceVisibility: 'hidden',
+                }}
+              >
+                <p className="text-white text-sm font-bold mb-1 line-clamp-1">{job.title}</p>
+                <p className="text-white/90 text-xs font-semibold">
+                  {formatBudget(job.estimatedCost || { min: 0, max: 0 })}
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </>
+      ) : (
+        <div 
+          className="w-full h-full flex items-center justify-center"
+          style={{ background: generatePlaceholderGradient() }}
+        >
+          <div className="text-center text-white">
+            <Play className="w-12 h-12 mx-auto mb-2 opacity-80" weight="fill" />
+            <p className="text-xs font-semibold opacity-80">{job.title}</p>
           </div>
         </div>
-      </Card>
+      )}
     </motion.div>
   );
 }

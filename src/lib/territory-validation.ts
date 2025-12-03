@@ -78,13 +78,22 @@ export async function checkEntityOwnership(
  * Validate territory claim request
  */
 export async function validateTerritoryClaim(
-  request: TerritoryClaimRequest
+  request: TerritoryClaimRequest,
+  userRole?: string
 ): Promise<{
   valid: boolean;
   error?: string;
   entityHash?: string;
   existingOwnership?: TerritoryOwnership;
 }> {
+  // Block homeowners from claiming territories
+  if (userRole === 'homeowner') {
+    return {
+      valid: false,
+      error: 'Homeowners cannot claim territories. Territories are only available for contractors and operators.'
+    };
+  }
+
   // Validate required fields
   if (!request.email || !request.userId || !request.territoryId) {
     return {
