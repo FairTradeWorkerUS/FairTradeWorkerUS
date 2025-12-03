@@ -6,7 +6,6 @@ import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { QuickJobPost } from './QuickJobPost';
 import { HomeownerProfileForm } from './HomeownerProfileForm';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
@@ -118,7 +117,7 @@ const demoJobs: MockJob[] = [
 ];
 
 export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardProps) {
-  const [activeTab, setActiveTab] = useState(activeSubTab === 'profile' ? 'profile' : activeSubTab === 'post-job' ? 'post-job' : 'my-jobs');
+  const [activeTab, setActiveTab] = useState(activeSubTab === 'profile' ? 'profile' : 'my-jobs');
   const [jobs, setJobs] = useKV<MockJob[]>('homeowner-jobs', []);
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [showNewJobModal, setShowNewJobModal] = useState(false);
@@ -135,7 +134,6 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
   useEffect(() => {
     if (activeSubTab) {
       if (activeSubTab === 'profile') setActiveTab('profile');
-      else if (activeSubTab === 'post-job') setActiveTab('post-job');
       else if (activeSubTab === 'my-jobs') setActiveTab('my-jobs');
     }
   }, [activeSubTab]);
@@ -233,7 +231,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-2xl grid-cols-3 mb-8">
+          <TabsList className="grid w-full max-w-2xl grid-cols-2 mb-8">
             <TabsTrigger value="profile">
               <UserCircle className="w-4 h-4 mr-2" />
               Profile
@@ -241,10 +239,6 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
             <TabsTrigger value="my-jobs">
               <Package className="w-4 h-4 mr-2" />
               Job Status
-            </TabsTrigger>
-            <TabsTrigger value="post-job">
-              <Briefcase className="w-4 h-4 mr-2" />
-              Post a Job
             </TabsTrigger>
           </TabsList>
 
@@ -261,7 +255,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                     <p className="text-muted-foreground mb-6">
                       Start your first home improvement project. Upload a video and get instant AI-powered estimates from qualified contractors.
                     </p>
-                    <Button size="lg" onClick={() => setActiveTab('post-job')}>
+                    <Button size="lg" onClick={() => handleCreateJob('video')}>
                       <Plus className="w-5 h-5 mr-2" weight="bold" />
                       Create Your First Project
                     </Button>
@@ -340,9 +334,6 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
             )}
           </TabsContent>
 
-          <TabsContent value="post-job">
-            <QuickJobPost onCreateJob={handleCreateJob} />
-          </TabsContent>
         </Tabs>
       </motion.div>
 

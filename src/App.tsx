@@ -107,7 +107,7 @@ import { ActionCard } from '@/components/ActionCard';
 import { PushableButton } from '@/components/PushableButton';
 import { AnimatedLoader } from '@/components/AnimatedLoader';
 
-type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300';
+type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
 
 function App() {
@@ -133,7 +133,6 @@ function App() {
   const [showLogin, setShowLogin] = useState(false);
   const [activeTab, setActiveTab] = useState<MainTab>('home');
   const [activeSubTab, setActiveSubTab] = useState<SubTab | null>(null);
-  const [showAdminPanel, setShowAdminPanel] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showJobPost, setShowJobPost] = useState(false);
   const [showServiceMenu, setShowServiceMenu] = useState(false);
@@ -426,7 +425,6 @@ function App() {
   const handleNavClick = (tab: MainTab, subTab?: SubTab) => {
     setActiveTab(tab);
     setActiveSubTab(subTab || null);
-    setShowAdminPanel(false);
     setShowProfile(false);
     setShowJobPost(false);
     if (isMobile) {
@@ -1054,23 +1052,14 @@ function App() {
                 </PushableButton>
 
               {currentUser?.role === 'admin' && (
-                <motion.div 
-                  whileHover={{ scale: 1.02 }} 
-                  whileTap={{ scale: 0.96 }}
-                  transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+                <PushableButton
+                  onClick={() => handleNavClick('admin')}
+                  size="sm"
+                  color={activeTab === 'admin' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                  className="button-interactive min-w-[100px]"
                 >
-                  <PushableButton
-                    size="sm"
-                    color={showAdminPanel ? '#008bf8' : '#ffffff'}
-                    onClick={() => {
-                      setShowAdminPanel(!showAdminPanel);
-                      setShowProfile(false);
-                    }}
-                    className="button-interactive h-8 w-8 border-2 border-primary"
-                  >
-                    <ChartBar className="w-4 h-4" style={{ color: isDark ? '#f3f4f6' : '#111827' }} weight={showAdminPanel ? 'fill' : 'regular'} />
-                  </PushableButton>
-                </motion.div>
+                  <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Admin</span>
+                </PushableButton>
               )}
 
               <PushableButton
@@ -1078,7 +1067,6 @@ function App() {
                 onClick={() => {
                   setActiveTab('payment');
                   setActiveSubTab(null);
-                  setShowAdminPanel(false);
                   setShowProfile(false);
                 }}
                 color={activeTab === 'payment' ? '#008bf8' : (isDark ? '#1a1a1a' : '#f3f4f6')}
@@ -1150,7 +1138,6 @@ function App() {
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => {
                       setShowProfile(true);
-                      setShowAdminPanel(false);
                     }}>
                       <UserGear className="w-4 h-4 mr-2" />
                       Profile Settings
@@ -1159,7 +1146,6 @@ function App() {
                       setActiveTab('payment');
                       setActiveSubTab(null);
                       setShowProfile(false);
-                      setShowAdminPanel(false);
                     }}>
                       <CreditCard className="w-4 h-4 mr-2" />
                       Billing & Payments
@@ -1208,7 +1194,7 @@ function App() {
         <div className="max-w-7xl mx-auto px-4" style={{ maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
             <motion.div
-              key={`${activeTab}-${activeSubTab}-${showAdminPanel}-${showProfile}-${showJobPost}`}
+              key={`${activeTab}-${activeSubTab}-${showProfile}-${showJobPost}`}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
@@ -2574,7 +2560,7 @@ function App() {
           }}
         />
       )}
-      {showAdminPanel && currentUser?.role === 'admin' && (
+      {activeTab === 'admin' && currentUser?.role === 'admin' && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

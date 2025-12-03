@@ -1,14 +1,21 @@
 import { TwitterLogo, FacebookLogo, InstagramLogo, LinkedinLogo } from '@phosphor-icons/react';
 
 export function LegalFooter() {
+  const isDark = document.documentElement.classList.contains('dark');
+  const footerBg = isDark ? '#000000' : '#FFFFFF';
+  const footerText = isDark ? '#FFFFFF' : '#000000';
+  const footerTextMuted = isDark ? '#9CA3AF' : '#4B5563';
+  const borderColor = isDark ? '#4B5563' : '#E5E7EB';
+  
   return (
     <footer 
       className="mt-auto" 
       style={{ 
-        backgroundColor: '#1F2937', 
+        backgroundColor: footerBg, 
         padding: '64px 24px 40px 24px',
         width: '100%',
-        borderTop: 'none'
+        borderTop: 'none',
+        color: footerText
       }}
     >
       <div style={{ maxWidth: '1392px', margin: '0 auto' }}>
@@ -23,7 +30,7 @@ export function LegalFooter() {
         >
           {/* Logo/Brand Area */}
           <div style={{ height: '40px', marginBottom: '24px', width: '100%' }}>
-            <h3 style={{ fontSize: '20px', fontWeight: 700, color: '#FFFFFF', margin: 0 }}>
+            <h3 style={{ fontSize: '20px', fontWeight: 700, color: footerText, margin: 0 }}>
               FairTradeWorker
             </h3>
           </div>
@@ -42,7 +49,7 @@ export function LegalFooter() {
               style={{
                 fontSize: '15px',
                 fontWeight: 600,
-                color: '#FFFFFF',
+                color: footerText,
                 marginBottom: '8px',
                 margin: 0
               }}
@@ -56,12 +63,12 @@ export function LegalFooter() {
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
-                    color: '#D1D5DB',
+                    color: footerTextMuted,
                     textDecoration: 'none',
                     transition: 'color 0.2s ease'
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
                 >
                   About
                 </a>
@@ -72,12 +79,12 @@ export function LegalFooter() {
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
-                    color: '#D1D5DB',
+                    color: footerTextMuted,
                     textDecoration: 'none',
                     transition: 'color 0.2s ease'
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
                 >
                   Partners
                 </a>
@@ -88,12 +95,12 @@ export function LegalFooter() {
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
-                    color: '#D1D5DB',
+                    color: footerTextMuted,
                     textDecoration: 'none',
                     transition: 'color 0.2s ease'
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
                 >
                   Contact
                 </a>
@@ -115,7 +122,7 @@ export function LegalFooter() {
               style={{
                 fontSize: '15px',
                 fontWeight: 600,
-                color: '#FFFFFF',
+                color: footerText,
                 marginBottom: '8px',
                 margin: 0
               }}
@@ -129,12 +136,12 @@ export function LegalFooter() {
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
-                    color: '#D1D5DB',
+                    color: footerTextMuted,
                     textDecoration: 'none',
                     transition: 'color 0.2s ease'
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
                 >
                   How It Works
                 </a>
@@ -145,12 +152,12 @@ export function LegalFooter() {
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
-                    color: '#D1D5DB',
+                    color: footerTextMuted,
                     textDecoration: 'none',
                     transition: 'color 0.2s ease'
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
                 >
                   API Documentation
                 </a>
@@ -161,12 +168,12 @@ export function LegalFooter() {
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
-                    color: '#D1D5DB',
+                    color: footerTextMuted,
                     textDecoration: 'none',
                     transition: 'color 0.2s ease'
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
                 >
                   Help Center
                 </a>
@@ -188,7 +195,7 @@ export function LegalFooter() {
               style={{
                 fontSize: '15px',
                 fontWeight: 600,
-                color: '#FFFFFF',
+                color: footerText,
                 marginBottom: '8px',
                 margin: 0
               }}
@@ -202,12 +209,12 @@ export function LegalFooter() {
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
-                    color: '#D1D5DB',
+                    color: footerTextMuted,
                     textDecoration: 'none',
                     transition: 'color 0.2s ease'
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
                 >
                   Terms of Service
                 </a>
@@ -218,12 +225,12 @@ export function LegalFooter() {
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
-                    color: '#D1D5DB',
+                    color: footerTextMuted,
                     textDecoration: 'none',
                     transition: 'color 0.2s ease'
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
                 >
                   Privacy Policy
                 </a>
@@ -234,12 +241,12 @@ export function LegalFooter() {
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
-                    color: '#D1D5DB',
+                    color: footerTextMuted,
                     textDecoration: 'none',
                     transition: 'color 0.2s ease'
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.color = '#FFFFFF'}
-                  onMouseLeave={(e) => e.currentTarget.style.color = '#D1D5DB'}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
                 >
                   Cookie Policy
                 </a>
@@ -261,7 +268,7 @@ export function LegalFooter() {
               style={{
                 fontSize: '15px',
                 fontWeight: 600,
-                color: '#FFFFFF',
+                color: footerText,
                 marginBottom: '8px',
                 margin: 0
               }}
@@ -279,14 +286,14 @@ export function LegalFooter() {
                 href="#" 
                 aria-label="Twitter"
                 style={{
-                  color: '#9CA3AF',
+                  color: footerTextMuted,
                   transition: 'color 0.2s ease',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}
                 onMouseEnter={(e) => e.currentTarget.style.color = '#0066FF'}
-                onMouseLeave={(e) => e.currentTarget.style.color = '#9CA3AF'}
+                onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
               >
                 <TwitterLogo size={24} weight="duotone" />
               </a>
@@ -294,14 +301,14 @@ export function LegalFooter() {
                 href="#" 
                 aria-label="Facebook"
                 style={{
-                  color: '#9CA3AF',
+                  color: footerTextMuted,
                   transition: 'color 0.2s ease',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}
                 onMouseEnter={(e) => e.currentTarget.style.color = '#0066FF'}
-                onMouseLeave={(e) => e.currentTarget.style.color = '#9CA3AF'}
+                onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
               >
                 <FacebookLogo size={24} weight="duotone" />
               </a>
@@ -309,14 +316,14 @@ export function LegalFooter() {
                 href="#" 
                 aria-label="Instagram"
                 style={{
-                  color: '#9CA3AF',
+                  color: footerTextMuted,
                   transition: 'color 0.2s ease',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}
                 onMouseEnter={(e) => e.currentTarget.style.color = '#0066FF'}
-                onMouseLeave={(e) => e.currentTarget.style.color = '#9CA3AF'}
+                onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
               >
                 <InstagramLogo size={24} weight="duotone" />
               </a>
@@ -324,14 +331,14 @@ export function LegalFooter() {
                 href="#" 
                 aria-label="LinkedIn"
                 style={{
-                  color: '#9CA3AF',
+                  color: footerTextMuted,
                   transition: 'color 0.2s ease',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}
                 onMouseEnter={(e) => e.currentTarget.style.color = '#0066FF'}
-                onMouseLeave={(e) => e.currentTarget.style.color = '#9CA3AF'}
+                onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
               >
                 <LinkedinLogo size={24} weight="duotone" />
               </a>
@@ -343,7 +350,7 @@ export function LegalFooter() {
         <div 
           style={{
             marginTop: '48px',
-            borderTop: '1px solid #4B5563',
+            borderTop: `1px solid ${borderColor}`,
             paddingTop: '24px',
             textAlign: 'center'
           }}
@@ -351,7 +358,7 @@ export function LegalFooter() {
           <p 
             style={{
               fontSize: '13px',
-              color: '#9CA3AF',
+              color: footerTextMuted,
               margin: 0
             }}
           >
