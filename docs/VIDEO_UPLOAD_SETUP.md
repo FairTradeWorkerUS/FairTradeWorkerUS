@@ -2,7 +2,7 @@
 
 ## Overview
 
-The video upload feature allows users to upload job videos (15-60 seconds, max 50MB) to Supabase Storage. Videos are validated for duration and size before upload, and thumbnails are automatically generated.
+The video upload feature allows users to upload job videos (15 seconds - 3 minutes, max 200MB) to Supabase Storage. Videos are validated for duration and size before upload, and thumbnails are automatically generated.
 
 ## Prerequisites
 
@@ -51,8 +51,8 @@ VITE_SUPABASE_ANON_KEY=your-anon-key
 
 The `VideoUploaderSupabase` component is already integrated into `UnifiedJobPost`. It:
 
-- Validates video duration (15-60 seconds)
-- Validates file size (max 50MB)
+- Validates video duration (15 seconds - 3 minutes)
+- Validates file size (max 200MB)
 - Extracts and uploads thumbnail automatically
 - Uploads video to Supabase Storage
 - Returns public URL for use in job creation
@@ -82,8 +82,8 @@ Then uncomment the Edge Function call in `VideoUploaderSupabase.tsx`.
 
 ## Features
 
-✅ **Duration Validation**: Videos must be 15-60 seconds  
-✅ **Size Validation**: Videos must be under 50MB  
+✅ **Duration Validation**: Videos must be 15 seconds - 3 minutes (180 seconds)  
+✅ **Size Validation**: Videos must be under 200MB  
 ✅ **Automatic Thumbnail**: Extracts middle frame as thumbnail  
 ✅ **Drag & Drop**: User-friendly upload interface  
 ✅ **Progress Tracking**: Shows upload progress  
@@ -98,8 +98,25 @@ Then uncomment the Edge Function call in `VideoUploaderSupabase.tsx`.
 
 1. Navigate to job posting page
 2. Select "Video" tab
-3. Upload a video (15-60 seconds, <50MB)
+3. Upload a video (15 seconds - 3 minutes, <200MB)
 4. Verify upload to Supabase Storage
 5. Check that thumbnail is generated
 6. Verify video URL is included in job creation
+
+## Quick Setup Script
+
+For automated setup, use the provided SQL script:
+
+```bash
+# Option 1: Copy SQL script to Supabase Dashboard
+# Open scripts/setup-supabase-video-storage.sql and run in SQL Editor
+
+# Option 2: Use Supabase CLI (if installed)
+bash scripts/setup-supabase-video-storage.sh
+```
+
+The script will:
+- Create `job-videos` bucket with 200MB file size limit
+- Set up RLS policies for public read and authenticated upload
+- Configure allowed MIME types (MP4, MOV, AVI, WebM)
 

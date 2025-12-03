@@ -25,13 +25,18 @@ interface VideoUploaderSupabaseProps {
   maxDurationSeconds?: number;
 }
 
+// Default: 3 minutes (180 seconds), 200MB max file size
+const DEFAULT_MAX_SIZE_MB = 200;
+const DEFAULT_MIN_DURATION_SECONDS = 15;
+const DEFAULT_MAX_DURATION_SECONDS = 180; // 3 minutes
+
 export function VideoUploaderSupabase({
   category,
   onComplete,
   onError,
-  maxSizeMB = 50,
-  minDurationSeconds = 15,
-  maxDurationSeconds = 60,
+  maxSizeMB = DEFAULT_MAX_SIZE_MB,
+  minDurationSeconds = DEFAULT_MIN_DURATION_SECONDS,
+  maxDurationSeconds = DEFAULT_MAX_DURATION_SECONDS,
 }: VideoUploaderSupabaseProps) {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -305,7 +310,7 @@ export function VideoUploaderSupabase({
           Upload Video
         </CardTitle>
         <CardDescription>
-          Upload a video walkthrough of your project ({minDurationSeconds}-{maxDurationSeconds} seconds, max {maxSizeMB}MB)
+          Upload a video walkthrough of your project ({minDurationSeconds} seconds - {Math.floor(maxDurationSeconds / 60)} minutes, max {maxSizeMB}MB)
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -326,7 +331,7 @@ export function VideoUploaderSupabase({
               Drag and drop video here, or click to browse
             </p>
             <p className="text-xs text-muted-foreground mb-4">
-              MP4, MOV, or AVI • {minDurationSeconds}-{maxDurationSeconds} seconds • Max {maxSizeMB}MB
+              MP4, MOV, or AVI • {minDurationSeconds} seconds - {Math.floor(maxDurationSeconds / 60)} minutes • Max {maxSizeMB}MB
             </p>
             <input
               ref={fileInputRef}

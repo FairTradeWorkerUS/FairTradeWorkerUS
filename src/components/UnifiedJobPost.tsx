@@ -489,9 +489,9 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                   onError={(error) => {
                     toast.error(error);
                   }}
-                  maxSizeMB={50}
+                  maxSizeMB={200}
                   minDurationSeconds={15}
-                  maxDurationSeconds={60}
+                  maxDurationSeconds={180}
                 />
             </TabsContent>
 
