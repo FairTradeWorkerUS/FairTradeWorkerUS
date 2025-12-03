@@ -172,8 +172,8 @@ export function AdminRevenueDashboard() {
       // Territory revenue: $20/month per territory after first 300
       // For year 1 projection: Assume all territories sold
       const first300Count = 300;
-      const totalTerritoryCount = getTotalTerritoryCount();
       // Use total territory count for year 1 (all sold), or actual claimed
+      // totalTerritoryCount was already declared above
       const year1Territories = demoScale === 'actual' ? totalClaimed : totalTerritoryCount;
       const paidTerritories = Math.max(0, year1Territories - first300Count);
       const territoryRevenue = paidTerritories * 20 * multiplier; // $20/month per paid territory

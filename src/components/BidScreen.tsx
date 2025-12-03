@@ -15,7 +15,7 @@ import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
 import { dataStore } from '@/lib/store';
 import type { Job, User, Bid } from '@/lib/types';
-import { getServiceInfo } from '@/types/service-categories';
+import { getCategoryById } from '@/types/service-categories';
 import type { ServiceSelection } from '@/types/service-categories';
 
 interface BidScreenProps {
@@ -34,7 +34,14 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
 
   // Get service selection from job
   const jobService = (job as any).serviceSelection as ServiceSelection | undefined;
-  const serviceInfo = jobService ? getServiceInfo(jobService.categoryId, jobService.subcategoryId) : null;
+  // Get service info from category and subcategory IDs
+  const serviceInfo = jobService ? (() => {
+    const category = getCategoryById(jobService.categoryId);
+    if (!category) return null;
+    const subcategory = category.subcategories.find(s => s.id === jobService.subcategoryId);
+    if (!subcategory) return null;
+    return { category, subcategory, serviceName: subcategory.title };
+  })() : null;
 
   const handleSubmitBid = async () => {
     if (!bidAmount || parseFloat(bidAmount) <= 0) {
@@ -48,7 +55,12 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
         id: `bid-${Date.now()}`,
         jobId: job.id,
         contractorId: user.id,
-        contractorName: user.name,
+        contractor: {
+          name: user.name,
+          rating: user.contractorProfile?.rating || 0,
+          completedJobs: user.contractorProfile?.completedJobs || 0,
+          hourlyRate: user.contractorProfile?.hourlyRate || 0,
+        },
         amount: parseFloat(bidAmount),
         message: bidMessage,
         status: 'pending',
@@ -56,8 +68,10 @@ export function BidScreen({ job, user, onClose, onBidSubmitted }: BidScreenProps
         timeline: bidTimeline.start && bidTimeline.end ? {
           start: new Date(bidTimeline.start),
           end: new Date(bidTimeline.end),
-        } : undefined,
-        serviceFields: Object.keys(serviceBidFields).length > 0 ? serviceBidFields : undefined,
+        } : {
+          start: new Date(),
+          end: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // Default to 7 days from now
+        },
       };
 
       // Add bid to job

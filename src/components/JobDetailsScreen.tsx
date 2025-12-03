@@ -15,7 +15,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
 import type { Job, User as UserType, Bid } from '@/lib/types';
-import { getServiceInfo } from '@/types/service-categories';
+import { getCategoryById } from '@/types/service-categories';
 import type { ServiceSelection } from '@/types/service-categories';
 
 interface JobDetailsScreenProps {
@@ -35,7 +35,14 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
 
   // Get service selection from job
   const jobService = (job as any).serviceSelection as ServiceSelection | undefined;
-  const serviceInfo = jobService ? getServiceInfo(jobService.categoryId, jobService.subcategoryId) : null;
+  // Get service info from category and subcategory IDs
+  const serviceInfo = jobService ? (() => {
+    const category = getCategoryById(jobService.categoryId);
+    if (!category) return null;
+    const subcategory = category.subcategories.find(s => s.id === jobService.subcategoryId);
+    if (!subcategory) return null;
+    return { category, subcategory, serviceName: subcategory.title };
+  })() : null;
 
   const getUrgencyColor = (urgency: string) => {
     switch (urgency) {
@@ -160,15 +167,11 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                         </div>
                       )}
 
-                      {job.scope.labor.length > 0 && (
+                      {job.scope.laborHours && job.scope.laborHours > 0 && (
                         <div>
                           <p className="text-sm font-semibold mb-2">Labor Required:</p>
-                          <div className="space-y-1">
-                            {job.scope.labor.map((l, i) => (
-                              <div key={i} className="text-sm text-muted-foreground">
-                                • {l.role}: {l.hours} hours
-                              </div>
-                            ))}
+                          <div className="text-sm text-muted-foreground">
+                            • Estimated {job.scope.laborHours} hours
                           </div>
                         </div>
                       )}
@@ -342,11 +345,11 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                           <div className="flex items-center gap-3">
                             <Avatar className="w-12 h-12">
                               <AvatarFallback>
-                                {bid.contractorName?.charAt(0).toUpperCase() || 'C'}
+                                {bid.contractor?.name?.charAt(0).toUpperCase() || 'C'}
                               </AvatarFallback>
                             </Avatar>
                             <div>
-                              <p className="font-semibold">{bid.contractorName || 'Contractor'}</p>
+                              <p className="font-semibold">{bid.contractor?.name || 'Contractor'}</p>
                               <p className="text-sm text-muted-foreground">
                                 {new Date(bid.createdAt).toLocaleDateString()}
                               </p>
