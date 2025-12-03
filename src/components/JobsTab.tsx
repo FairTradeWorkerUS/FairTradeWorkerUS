@@ -354,9 +354,9 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     <div className="space-y-6" style={{ backgroundColor: 'transparent' }}>
       {/* Header */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
       >
         <div className="mb-6">
           <div className="text-center mb-6">
@@ -978,9 +978,9 @@ function JobCard({ job, onClick, index, formatBudget, getUrgencyColor, urgent, c
     
     return (
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: index * 0.05, ease: [0.4, 0, 0.2, 1] }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.15, delay: index * 0.02, ease: [0.4, 0, 0.2, 1] }}
         className="mb-4 mx-4"
         style={{ maxWidth: '100%' }}
       >
@@ -1149,9 +1149,9 @@ function JobCard({ job, onClick, index, formatBudget, getUrgencyColor, urgent, c
   // Desktop layout (existing)
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2, delay: index * 0.03 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.15, delay: index * 0.01 }}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
     >
@@ -1399,8 +1399,8 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.9, y: 20 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
+      initial={{ opacity: 0, scale: 0.98 }}
+      animate={{ opacity: 1, scale: 1 }}
       transition={{ 
         duration: 0.4, 
         delay: index * 0.03, 
@@ -1411,7 +1411,7 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
       }}
       whileHover={{ 
         scale: 1.05,
-        y: -4,
+        y: 0,
         transition: { 
           duration: 0.2, 
           ease: [0.16, 1, 0.3, 1],
@@ -1547,9 +1547,9 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
           <AnimatePresence>
             {isHovered && (
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 transition={{ 
                   duration: 0.1, 
                   ease: [0.16, 1, 0.3, 1],
@@ -1661,8 +1661,8 @@ function VideoJobThumbnail({ job, onClick, index }: VideoJobThumbnailProps) {
             </motion.div>
             <motion.p 
               className="text-white text-sm font-bold mb-1 line-clamp-2"
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               transition={{ 
                 delay: index * 0.008, 
                 duration: 0.1,

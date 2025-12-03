@@ -452,11 +452,10 @@ interface JobCardProps {
 function JobCard({ job, onClick, formatCurrency, formatDate, getStatusColor }: JobCardProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ scale: 1.01 }}
-      transition={{ duration: 0.2 }}
-    >
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      whileHover={{ scale: 1.005 }}
+      transition={{ duration: 0.15 }}
       <Card 
         className="cursor-pointer hover:shadow-lg transition-all"
         style={{ backgroundColor: 'var(--card)' }}
@@ -601,9 +600,9 @@ function JobDetailModal({ job, user, onClose, formatCurrency, formatDate, getSta
                 {job.customMilestones?.map((milestone, index) => (
                   <motion.div
                     key={milestone.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.15, delay: index * 0.05 }}
                   >
                     <Card style={{ backgroundColor: 'var(--background)' }}>
                       <CardContent className="p-4">
@@ -655,9 +654,9 @@ function JobDetailModal({ job, user, onClose, formatCurrency, formatDate, getSta
                   {job.paymentDraws.map((draw, index) => (
                     <motion.div
                       key={draw.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.15, delay: index * 0.05 }}
                     >
                       <Card style={{ backgroundColor: 'var(--background)' }}>
                         <CardContent className="p-4">

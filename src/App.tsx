@@ -500,8 +500,8 @@ function App() {
     <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%' }}>
       {!showServiceMenu && (
       <motion.header
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
         transition={{ type: "spring", damping: 30, stiffness: 300, mass: 0.8 }}
         className="sticky top-0 z-[1000] border-b border-border/50 transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
         style={{
@@ -1193,10 +1193,10 @@ function App() {
           <AnimatePresence mode="wait">
             <motion.div
               key={`${activeTab}-${activeSubTab}-${showProfile}-${showJobPost}`}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
             >
               {showProfile && <UserProfile user={currentUser} />}
               {showJobPost && (
@@ -2560,10 +2560,10 @@ function App() {
       )}
       {activeTab === 'admin' && currentUser?.role === 'admin' && (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
-          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
           className="border-t-2 border-primary/20 bg-muted/20"
         >
           <div className="max-w-7xl mx-auto px-4 py-8">
@@ -2652,12 +2652,16 @@ function App() {
           job={selectedJob}
           user={currentUser}
           onClose={() => setShowBidScreen(false)}
-          onBidSubmitted={() => {
+          onBidSubmitted={async () => {
             setShowBidScreen(false);
-            // Refresh job data
-            const updatedJob = { ...selectedJob };
-            setSelectedJob(updatedJob);
-            toast.success('Bid submitted successfully!');
+            // Reload job data to show the new bid
+            const updatedJob = await dataStore.getJobById(selectedJob.id);
+            if (updatedJob) {
+              setSelectedJob(updatedJob);
+              toast.success('Bid submitted successfully! Your bid is now visible.');
+            } else {
+              toast.success('Bid submitted successfully!');
+            }
           }}
         />
       )}

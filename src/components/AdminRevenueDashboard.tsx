@@ -140,13 +140,14 @@ export function AdminRevenueDashboard() {
 
       // Owed to contractors: Completed jobs not yet paid out (completed but payment not released)
       // These are jobs that are completed but funds are still in escrow
+      // Contractors get 100% of job amount (no platform fee deducted from them)
       const completedContractorJobs = allJobs.filter(job => 
         job.status === 'completed' && job.contractorId && (!(job as any).paymentStatus || (job as any).paymentStatus === 'pending')
       );
       const owedToContractors = completedContractorJobs
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
-          return sum + (cost * 0.95); // 95% to contractor (5% platform fee)
+          return sum + cost; // 100% to contractor (platform fee is separate, paid by homeowner per draw schedule)
         }, 0) * multiplier;
 
       // Owed to subcontractors: Sub-jobs completed but not paid
@@ -158,17 +159,18 @@ export function AdminRevenueDashboard() {
       const owedToSubcontractors = completedSubJobs
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
-          return sum + (cost * 0.95); // 95% to subcontractor
+          return sum + cost; // 100% to subcontractor
         }, 0) * multiplier;
 
-      // Platform revenue: 5% of completed jobs + $20 posting fee per job
-      const platformRevenue = (allJobs.length * 20 * multiplier) + // $20 per job posting
-        (allJobs
-          .filter(job => job.status === 'completed')
-          .reduce((sum, job) => {
-            const cost = job.actualCost || job.estimatedCost?.max || 0;
-            return sum + (cost * 0.05); // 5% platform fee
-          }, 0) * multiplier);
+      // Platform revenue: $20 per job posting + $20 per draw schedule (payment installment)
+      // Each job typically has 3 payment installments, so $20 per installment = $60 per job on average
+      const jobsWithPaymentSchedules = allJobs.filter(job => 
+        job.status === 'assigned' || job.status === 'in_progress' || job.status === 'completed'
+      );
+      const estimatedDrawSchedules = jobsWithPaymentSchedules.length * 3; // Average 3 installments per job
+      const drawScheduleRevenue = estimatedDrawSchedules * 20 * multiplier; // $20 per draw schedule
+      const jobPostingRevenue = allJobs.length * 20 * multiplier; // $20 per job posting
+      const platformRevenue = jobPostingRevenue + drawScheduleRevenue;
 
       // Territory revenue: $20/month per territory after first 300
       // For year 1 projection: 500 territories sold total
@@ -439,19 +441,19 @@ export function AdminRevenueDashboard() {
               <p className="text-4xl font-bold text-green-600">
                 {formatCurrency(revenueData.platformRevenue)}
               </p>
-              <p className="text-sm text-muted-foreground mt-1">
-                From job posting fees and platform fees
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm text-muted-foreground">Breakdown</p>
-              <p className="text-xs text-muted-foreground">
-                Posting fees: {formatCurrency(jobs.length * 20 * scaleMultipliers[demoScale])}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Platform fees: {formatCurrency(revenueData.platformRevenue - (jobs.length * 20 * scaleMultipliers[demoScale]))}
-              </p>
-            </div>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    From job posting fees ($20/job) and draw schedule fees ($20/installment)
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm text-muted-foreground">Breakdown</p>
+                  <p className="text-xs text-muted-foreground">
+                    Posting fees: {formatCurrency(jobs.length * 20 * scaleMultipliers[demoScale])}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Draw schedule fees: {formatCurrency(revenueData.platformRevenue - (jobs.length * 20 * scaleMultipliers[demoScale]))}
+                  </p>
+                </div>
           </div>
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">

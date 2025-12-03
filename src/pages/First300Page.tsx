@@ -68,9 +68,9 @@ export function First300Page() {
         {/* Header */}
         <div className="text-center mb-12">
           <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
             className="text-4xl md:text-6xl font-black tracking-tight mb-4"
             style={{ color: 'var(--card-foreground)' }}
           >
@@ -79,7 +79,7 @@ export function First300Page() {
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.3, delay: 0.1 }}
+            transition={{ duration: 0.15, delay: 0.05 }}
             className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto"
           >
             The first 300 operators get First Priority on every lead in their county — forever free.
@@ -167,10 +167,10 @@ export function First300Page() {
                   return (
                     <motion.div
                       key={claim.zip}
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2, delay: index * 0.01 }}
-                      style={{ willChange: 'opacity, transform' }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ duration: 0.15, delay: index * 0.01 }}
+                      style={{ willChange: 'opacity' }}
                     >
                       <Card 
                         className="p-4 hover:shadow-md transition-shadow duration-200"
@@ -211,9 +211,9 @@ export function First300Page() {
         {/* CTA Section */}
         {!isComplete && (
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.15 }}
             className="text-center"
           >
             <Card 

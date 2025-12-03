@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, MapPin, Clock, CurrencyDollar, ChatCircle, PaperPlane, Calendar, 
@@ -31,9 +31,9 @@ interface JobDetailsScreenProps {
 }
 
 // Seed data for demonstration
-const generateSeedData = (job: Job) => {
-  const acceptedBid = job.bids.find(b => b.status === 'accepted');
-  const baseAmount = acceptedBid?.amount || job.estimatedCost?.max || 10000;
+const generateSeedData = (currentJob: Job) => {
+  const acceptedBid = currentJob.bids.find(b => b.status === 'accepted');
+  const baseAmount = acceptedBid?.amount || currentJob.estimatedCost?.max || 10000;
   
   return {
     riskAssessment: {
@@ -54,11 +54,11 @@ const generateSeedData = (job: Job) => {
         },
         { 
           name: 'Permit Requirements', 
-          level: job.scope?.permitRequired ? 'high' : 'low',
-          description: job.scope?.permitRequired 
+          level: currentJob.scope?.permitRequired ? 'high' : 'low',
+          description: currentJob.scope?.permitRequired 
             ? 'Building permits required - may add 2-4 weeks to timeline'
             : 'No permits required for this project',
-          mitigation: job.scope?.permitRequired 
+          mitigation: currentJob.scope?.permitRequired 
             ? 'Submit permit applications immediately upon acceptance'
             : 'No action needed'
         },
@@ -111,10 +111,13 @@ const generateSeedData = (job: Job) => {
     paymentSchedule: acceptedBid ? {
       totalAmount: baseAmount,
       financeOption: 'installments' as 'full_payment' | 'installments' | 'financing',
+      platformFeePerInstallment: 20, // $20 per draw schedule
       installments: [
         {
           number: 1,
           amount: Math.round(baseAmount * 0.30),
+          platformFee: 20, // $20 per draw schedule
+          totalWithFee: Math.round(baseAmount * 0.30) + 20,
           dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days from now
           status: 'pending' as 'pending' | 'paid' | 'overdue',
           description: 'Initial deposit to secure materials and schedule'
@@ -122,6 +125,8 @@ const generateSeedData = (job: Job) => {
         {
           number: 2,
           amount: Math.round(baseAmount * 0.40),
+          platformFee: 20, // $20 per draw schedule
+          totalWithFee: Math.round(baseAmount * 0.40) + 20,
           dueDate: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000), // 21 days
           status: 'pending' as 'pending' | 'paid' | 'overdue',
           description: 'Progress payment at 50% completion'
@@ -129,6 +134,8 @@ const generateSeedData = (job: Job) => {
         {
           number: 3,
           amount: Math.round(baseAmount * 0.30),
+          platformFee: 20, // $20 per draw schedule
+          totalWithFee: Math.round(baseAmount * 0.30) + 20,
           dueDate: new Date(Date.now() + 35 * 24 * 60 * 60 * 1000), // 35 days
           status: 'pending' as 'pending' | 'paid' | 'overdue',
           description: 'Final payment upon completion and inspection'
@@ -157,7 +164,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
   })() : null;
 
   // Generate seed data
-  const seedData = useMemo(() => generateSeedData(job), [job]);
+  const seedData = useMemo(() => generateSeedData(currentJob), [currentJob]);
 
   const getUrgencyColor = (urgency: string) => {
     switch (urgency) {
@@ -184,15 +191,16 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
 
     try {
       const updatedJob: Job = {
-        ...job,
+        ...currentJob,
         contractorId: bid.contractorId,
         status: 'assigned' as Job['status'],
-        bids: job.bids.map(b =>
+        bids: currentJob.bids.map(b =>
           b.id === bid.id ? { ...b, status: 'accepted' as Bid['status'] } : { ...b, status: 'rejected' as Bid['status'] }
         ),
         updatedAt: new Date(),
       };
       await dataStore.saveJob(updatedJob);
+      setCurrentJob(updatedJob);
       toast.success(`Bid from ${bid.contractor.name} accepted!`);
       if (onJobUpdated) onJobUpdated();
     } catch (error) {
@@ -229,23 +237,23 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
               </PushableButton>
               <div>
                 <h1 className="text-2xl font-bold" style={{ color: 'var(--card-foreground)' }}>
-                  {job.title}
+                  {currentJob.title}
                 </h1>
                 <div className="flex items-center gap-2 mt-1">
                   <MapPin className="w-4 h-4 text-muted-foreground" />
                   <span className="text-sm text-muted-foreground">
-                    {job.address.street}, {job.address.city}, {job.address.state} {job.address.zip}
+                    {currentJob.address.street}, {currentJob.address.city}, {currentJob.address.state} {currentJob.address.zip}
                   </span>
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge className={getUrgencyColor(job.urgency)}>
-                {job.urgency === 'emergency' && '🚨 '}
-                {job.urgency}
+              <Badge className={getUrgencyColor(currentJob.urgency)}>
+                {currentJob.urgency === 'emergency' && '🚨 '}
+                {currentJob.urgency}
               </Badge>
               <Badge variant="outline">
-                {job.status.replace('_', ' ')}
+                {currentJob.status.replace('_', ' ')}
               </Badge>
             </div>
           </div>
@@ -262,7 +270,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
             </TabsTrigger>
             <TabsTrigger value="bids">
               <Briefcase className="w-4 h-4 mr-2" />
-              Bids ({job.bids.length})
+              Bids ({currentJob.bids.length})
             </TabsTrigger>
             {acceptedBid && seedData.paymentSchedule && (
               <TabsTrigger value="payment">
@@ -272,7 +280,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
             )}
             <TabsTrigger value="messages">
               <ChatCircle className="w-4 h-4 mr-2" />
-              Messages ({job.messages.length})
+              Messages ({currentJob.messages.length})
             </TabsTrigger>
           </TabsList>
 
@@ -281,13 +289,13 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
               {/* Main Content */}
               <div className="lg:col-span-3 space-y-6">
                 {/* Video & Media - Prominent Display */}
-                {(job.videoUrl || job.thumbnailUrl) && (
+                {(currentJob.videoUrl || currentJob.thumbnailUrl) && (
                   <Card style={{ backgroundColor: 'var(--card)' }} className="overflow-hidden">
                     <div className="p-0">
-                      {job.videoUrl ? (
+                      {currentJob.videoUrl ? (
                         <div className="relative">
                           <video 
-                            src={job.videoUrl} 
+                            src={currentJob.videoUrl} 
                             controls 
                             className="w-full"
                             style={{ maxHeight: '500px', objectFit: 'cover' }}
@@ -299,10 +307,10 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                             </div>
                           </div>
                         </div>
-                      ) : job.thumbnailUrl ? (
+                      ) : currentJob.thumbnailUrl ? (
                         <div className="relative">
                           <img 
-                            src={job.thumbnailUrl} 
+                            src={currentJob.thumbnailUrl} 
                             alt="Job thumbnail" 
                             className="w-full"
                             style={{ maxHeight: '500px', objectFit: 'cover' }}
@@ -328,12 +336,12 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                         Job Description
                       </h2>
                     </div>
-                    <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{job.description}</p>
+                    <p className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{currentJob.description}</p>
                   </div>
                 </Card>
 
                 {/* AI-Generated Scope - Enhanced */}
-                {job.scope && (
+                {currentJob.scope && (
                   <Card style={{ backgroundColor: 'var(--card)' }}>
                     <div className="p-6">
                       <div className="flex items-center gap-2 mb-4">
@@ -347,20 +355,20 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                       </div>
                       
                       <div className="mb-4">
-                        <p className="text-muted-foreground leading-relaxed">{job.scope.summary}</p>
+                        <p className="text-muted-foreground leading-relaxed">{currentJob.scope.summary}</p>
                       </div>
 
                       <Separator className="my-4" />
 
                       {/* Materials Breakdown */}
-                      {job.scope.materials && job.scope.materials.length > 0 && (
+                      {currentJob.scope.materials && currentJob.scope.materials.length > 0 && (
                         <div className="mb-6">
                           <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
                             <Package className="w-5 h-5 text-primary" />
                             Materials Required
                           </h3>
                           <div className="space-y-3">
-                            {job.scope.materials.map((m, i) => (
+                            {currentJob.scope.materials.map((m, i) => (
                               <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
                                 <div className="flex-1">
                                   <p className="font-medium">{m.name}</p>
@@ -380,10 +388,10 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                                 </div>
                               </div>
                             ))}
-                            <div className="flex items-center justify-between pt-2 border-t font-semibold">
+                              <div className="flex items-center justify-between pt-2 border-t font-semibold">
                               <span>Total Materials Cost</span>
                               <span>
-                                ${job.scope.materials.reduce((sum, m) => sum + m.estimatedCost, 0).toLocaleString()}
+                                ${currentJob.scope.materials.reduce((sum, m) => sum + m.estimatedCost, 0).toLocaleString()}
                               </span>
                             </div>
                           </div>
@@ -391,23 +399,23 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                       )}
 
                       {/* Labor Breakdown */}
-                      {(job.scope.laborHours || (job.scope as any).labor) && (
+                      {(currentJob.scope.laborHours || (currentJob.scope as any).labor) && (
                         <div className="mb-6">
                           <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
                             <Toolbox className="w-5 h-5 text-primary" />
                             Labor Requirements
                           </h3>
-                          {job.scope.laborHours && (
+                          {currentJob.scope.laborHours && (
                             <div className="p-3 rounded-lg bg-muted/30 mb-3">
                               <div className="flex items-center justify-between">
                                 <span className="text-muted-foreground">Total Estimated Hours</span>
-                                <span className="font-semibold">{job.scope.laborHours} hours</span>
+                                <span className="font-semibold">{currentJob.scope.laborHours} hours</span>
                               </div>
                             </div>
                           )}
-                          {(job.scope as any).labor && Array.isArray((job.scope as any).labor) && (
+                          {(currentJob.scope as any).labor && Array.isArray((currentJob.scope as any).labor) && (
                             <div className="space-y-2">
-                              {(job.scope as any).labor.map((l: any, i: number) => (
+                              {(currentJob.scope as any).labor.map((l: any, i: number) => (
                                 <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
                                   <span>{l.role}</span>
                                   <span className="font-semibold">{l.hours} hours</span>
@@ -419,14 +427,14 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                       )}
 
                       {/* Recommendations */}
-                      {job.scope.recommendations && job.scope.recommendations.length > 0 && (
+                      {currentJob.scope.recommendations && currentJob.scope.recommendations.length > 0 && (
                         <div className="mb-6">
-                        <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
-                          <CheckCircle className="w-5 h-5 text-green-600" />
-                          Recommendations
-                        </h3>
+                          <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+                            <CheckCircle className="w-5 h-5 text-green-600" />
+                            Recommendations
+                          </h3>
                           <ul className="space-y-2">
-                            {job.scope.recommendations.map((rec, i) => (
+                            {currentJob.scope.recommendations.map((rec, i) => (
                               <li key={i} className="flex items-start gap-2 text-muted-foreground">
                                 <CheckCircle className="w-4 h-4 mt-0.5 text-green-600 flex-shrink-0" />
                                 <span>{rec}</span>
@@ -437,14 +445,14 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                       )}
 
                       {/* Warnings & Risks */}
-                      {job.scope.warningsAndRisks && job.scope.warningsAndRisks.length > 0 && (
+                      {currentJob.scope.warningsAndRisks && currentJob.scope.warningsAndRisks.length > 0 && (
                         <div className="mb-6">
                           <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
                             <Warning className="w-5 h-5 text-orange-600" weight="duotone" />
                             Warnings & Risks
                           </h3>
                           <ul className="space-y-2">
-                            {job.scope.warningsAndRisks.map((warn, i) => (
+                            {currentJob.scope.warningsAndRisks.map((warn, i) => (
                               <li key={i} className="flex items-start gap-2 text-orange-600">
                                 <Warning className="w-4 h-4 mt-0.5 flex-shrink-0" />
                                 <span>{warn}</span>
@@ -455,7 +463,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                       )}
 
                       {/* Permit Required */}
-                      {job.scope.permitRequired && (
+                      {currentJob.scope.permitRequired && (
                         <div className="p-4 rounded-lg bg-orange-500/10 border border-orange-500/20">
                           <div className="flex items-center gap-2 mb-2">
                             <FileText className="w-5 h-5 text-orange-600" />
@@ -468,11 +476,11 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                       )}
 
                       {/* Estimated Square Footage */}
-                      {job.scope.estimatedSquareFootage && (
+                      {currentJob.scope.estimatedSquareFootage && (
                         <div className="mt-4 p-3 rounded-lg bg-muted/30">
                           <div className="flex items-center justify-between">
                             <span className="text-muted-foreground">Estimated Square Footage</span>
-                            <span className="font-semibold">{job.scope.estimatedSquareFootage.toLocaleString()} sq ft</span>
+                            <span className="font-semibold">{currentJob.scope.estimatedSquareFootage.toLocaleString()} sq ft</span>
                           </div>
                         </div>
                       )}
@@ -664,7 +672,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                         <div>
                           <p className="text-sm text-muted-foreground">Budget Range</p>
                           <p className="font-semibold">
-                            ${(job.estimatedCost?.min || 0).toLocaleString()} - ${(job.estimatedCost?.max || 0).toLocaleString()}
+                            ${(currentJob.estimatedCost?.min || 0).toLocaleString()} - ${(currentJob.estimatedCost?.max || 0).toLocaleString()}
                           </p>
                         </div>
                       </div>
@@ -673,7 +681,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                         <Clock className="w-5 h-5 text-muted-foreground" />
                         <div>
                           <p className="text-sm text-muted-foreground">Estimated Time</p>
-                          <p className="font-semibold">{job.laborHours || 0} hours</p>
+                          <p className="font-semibold">{currentJob.laborHours || 0} hours</p>
                         </div>
                       </div>
 
@@ -682,18 +690,18 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                         <div>
                           <p className="text-sm text-muted-foreground">Posted</p>
                           <p className="font-semibold">
-                            {new Date(job.createdAt).toLocaleDateString()}
+                            {new Date(currentJob.createdAt).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
 
-                      {job.scheduledStart && (
+                      {currentJob.scheduledStart && (
                         <div className="flex items-center gap-3">
                           <CheckCircle className="w-5 h-5 text-muted-foreground" />
                           <div>
                             <p className="text-sm text-muted-foreground">Scheduled Start</p>
                             <p className="font-semibold">
-                              {new Date(job.scheduledStart).toLocaleDateString()}
+                              {new Date(currentJob.scheduledStart).toLocaleDateString()}
                             </p>
                           </div>
                         </div>
@@ -703,7 +711,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                 </Card>
 
                 {/* Action Buttons */}
-                {isContractor && !hasMyBid && (job.status === 'posted' || job.status === 'bidding') && (
+                {isContractor && !hasMyBid && (currentJob.status === 'posted' || currentJob.status === 'bidding') && (
                   <Card style={{ backgroundColor: 'var(--card)' }}>
                     <div className="p-6">
                       <PushableButton
@@ -745,7 +753,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
           </TabsContent>
 
           <TabsContent value="bids" className="space-y-4">
-            {job.bids.length === 0 ? (
+            {currentJob.bids.length === 0 ? (
               <Card style={{ backgroundColor: 'var(--card)' }}>
                 <div className="p-12 text-center">
                   <Briefcase className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
@@ -753,7 +761,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                   <p className="text-muted-foreground mb-4">
                     Be the first contractor to submit a bid for this job
                   </p>
-                  {isContractor && !hasMyBid && (job.status === 'posted' || job.status === 'bidding') && (
+                  {isContractor && !hasMyBid && (currentJob.status === 'posted' || currentJob.status === 'bidding') && (
                     <PushableButton
                       onClick={() => {
                         if (onBidClick) {
@@ -771,7 +779,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
               </Card>
             ) : (
               <div className="space-y-4">
-                {job.bids
+                {currentJob.bids
                   .sort((a, b) => a.amount - b.amount)
                   .map((bid) => (
                     <Card key={bid.id} style={{ backgroundColor: 'var(--card)' }}>
@@ -843,7 +851,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                           </span>
                         </div>
 
-                        {isHomeowner && job.homeownerId === user.id && bid.status === 'pending' && (
+                        {isHomeowner && currentJob.homeownerId === user.id && bid.status === 'pending' && (
                           <div className="flex gap-2">
                             <Button
                               variant="outline"
@@ -881,13 +889,25 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
 
                   <div className="mb-6 p-4 rounded-lg bg-primary/10 border border-primary/20">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-muted-foreground">Total Amount</span>
+                      <span className="text-sm font-medium text-muted-foreground">Total Job Amount</span>
                       <span className="text-2xl font-bold text-primary">
                         ${seedData.paymentSchedule.totalAmount.toLocaleString()}
                       </span>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      {seedData.paymentSchedule.installments.length} payment installments
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-muted-foreground">Platform Fees</span>
+                      <span className="text-lg font-bold text-primary">
+                        ${(seedData.paymentSchedule.installments.length * (seedData.paymentSchedule.platformFeePerInstallment || 20)).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-primary/20">
+                      <span className="text-sm font-semibold">Total to Pay</span>
+                      <span className="text-xl font-bold text-primary">
+                        ${(seedData.paymentSchedule.totalAmount + (seedData.paymentSchedule.installments.length * (seedData.paymentSchedule.platformFeePerInstallment || 20))).toLocaleString()}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      {seedData.paymentSchedule.installments.length} payment installments • $20 platform fee per installment
                     </p>
                   </div>
 
@@ -911,8 +931,13 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
                             </div>
                             <div className="text-right">
                               <p className="text-xl font-bold text-primary">
-                                ${installment.amount.toLocaleString()}
+                                ${(installment as any).totalWithFee?.toLocaleString() || installment.amount.toLocaleString()}
                               </p>
+                              {(installment as any).platformFee && (
+                                <p className="text-xs text-muted-foreground">
+                                  Job: ${installment.amount.toLocaleString()} + Platform: ${(installment as any).platformFee}
+                                </p>
+                              )}
                               <p className="text-xs text-muted-foreground">
                                 Due: {new Date(installment.dueDate).toLocaleDateString()}
                               </p>
@@ -953,7 +978,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
           )}
 
           <TabsContent value="messages" className="space-y-4">
-            {job.messages.length === 0 ? (
+            {currentJob.messages.length === 0 ? (
               <Card style={{ backgroundColor: 'var(--card)' }}>
                 <div className="p-12 text-center">
                   <ChatCircle className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
@@ -965,7 +990,7 @@ export function JobDetailsScreen({ job, user, onClose, onBidClick, onJobUpdated 
               </Card>
             ) : (
               <div className="space-y-4">
-                {job.messages.map((message) => (
+                {currentJob.messages.map((message) => (
                   <Card key={message.id} style={{ backgroundColor: 'var(--card)' }}>
                     <div className="p-4">
                       <div className="flex items-center gap-3 mb-2">

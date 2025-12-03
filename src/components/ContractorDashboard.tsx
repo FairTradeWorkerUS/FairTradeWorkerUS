@@ -25,6 +25,7 @@ import { SERVICE_CATEGORIES, getCategoryById } from '@/types/service-categories'
 import { SubcontractorFinder } from './SubcontractorFinder';
 import { OwnedCountiesDashboard } from './OwnedCountiesDashboard';
 import { MyJobsTab } from './MyJobsTab';
+import { MyBidsTab } from './MyBidsTab';
 import { HireSubcontractors } from './HireSubcontractors';
 import { CrewManagement } from './CrewManagement';
 import { TestJobGenerator } from './TestJobGenerator';
@@ -484,10 +485,14 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-5xl grid-cols-9 mb-8" style={{ backgroundColor: 'var(--card)' }}>
+          <TabsList className="grid w-full max-w-5xl grid-cols-10 mb-8" style={{ backgroundColor: 'var(--card)' }}>
             <TabsTrigger value="my-jobs">
               <Briefcase className="w-4 h-4 mr-2" />
               My Jobs
+            </TabsTrigger>
+            <TabsTrigger value="my-bids">
+              <Briefcase className="w-4 h-4 mr-2" />
+              My Bids
             </TabsTrigger>
             <TabsTrigger value="active">Active ({activeJobs.length})</TabsTrigger>
             <TabsTrigger value="route">
@@ -516,6 +521,10 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
 
           <TabsContent value="my-jobs">
             <MyJobsTab user={user} />
+          </TabsContent>
+
+          <TabsContent value="my-bids">
+            <MyBidsTab user={user} />
           </TabsContent>
 
           <TabsContent value="active">
