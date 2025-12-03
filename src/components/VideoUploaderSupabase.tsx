@@ -259,14 +259,13 @@ export function VideoUploaderSupabase({
           let categoryTemplate: { labor_rate: number; material_markup: number; buffer_pct: number } | undefined;
           try {
             if (supabase && category) {
-              const { data } = await supabase
+              const { data, error } = await supabase
                 .from('category_templates')
                 .select('labor_rate, material_markup, buffer_pct')
                 .eq('category', category)
-                .single()
-                .execute();
+                .maybeSingle();
               
-              if (data) {
+              if (data && !error) {
                 categoryTemplate = {
                   labor_rate: data.labor_rate,
                   material_markup: data.material_markup,
