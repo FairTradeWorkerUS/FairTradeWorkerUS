@@ -81,6 +81,11 @@ const newAPIs = [
   { route: 'profitability-forecast', function: 'profitabilityForecastAPI', importPath: '@/api/intelligence/profitability-forecast' },
   { route: 'macro-trend', function: 'macroTrendAPI', importPath: '@/api/intelligence/macro-trend' },
   { route: 'benchmark', function: 'benchmarkAPI', importPath: '@/api/intelligence/benchmark' },
+  { route: 'capital-intelligence', function: 'capitalIntelligenceAPI', importPath: '@/api/intelligence/capital-intelligence' },
+  { route: 'batch-scope', function: 'batchScopeAPI', importPath: '@/api/intelligence/batch-scope' },
+  { route: 'voice-quote', function: 'voiceQuoteAPI', importPath: '@/api/intelligence/voice-quote' },
+  { route: 'ar-overlay', function: 'arOverlayAPI', importPath: '@/api/intelligence/ar-overlay' },
+  { route: 'master-intelligence', function: 'masterIntelligenceAPI', importPath: '@/api/intelligence/master-intelligence' },
 ];
 
 const routeTemplate = (routeName, functionName, importPath) => `// Intelligence API: ${routeName}
