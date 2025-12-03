@@ -11,30 +11,61 @@
 
 ---
 
-## 🚀 Project Status: 100% COMPLETE
+## 🚀 Quick Start
 
-| Platform | Status | Progress |
-|----------|--------|----------|
-| **Web Application** | ✅ Production Ready | 100% |
-| **Mobile App (iOS/Android)** | ✅ Production Ready | 100% |
-| **Backend Infrastructure** | ✅ Production Ready | 100% |
+### Prerequisites
+- Node.js 18+ and npm
+- Supabase account (free tier works)
+- Git
 
-**Launch Date**: November 27, 2025
+### Installation
+
+```bash
+# Clone repository
+git clone https://github.com/FairTradeWorkerUS/FairTradeWorkerUS.git
+cd FTWUS
+
+# Install dependencies
+npm install
+cd mobile && npm install && cd ..
+
+# Set up environment variables
+cp env.example .env
+# Edit .env with your Supabase credentials (see SUPABASE_INTEGRATION.md)
+```
+
+### Development
+
+```bash
+# Start web application
+npm run dev
+
+# Start mobile app (in separate terminal)
+cd mobile
+npm start
+```
+
+- **Web App**: http://localhost:5173
+- **Mobile**: Scan QR code with Expo Go app
+
+See [QUICK_START.md](QUICK_START.md) for detailed setup instructions.
 
 ---
 
-## 📊 Project Statistics
+## 📚 Documentation
 
-| Category | Count |
-|----------|-------|
-| **Total Files** | 200+ |
-| **Lines of Code** | 13,000+ |
-| **UI Components** | 164 |
-| **API Endpoints** | 22 |
-| **TypeScript Coverage** | 100% |
-| **Mobile Screens** | 13 |
-| **Custom Hooks** | 7 |
-| **Service Layers** | 6 |
+| Document | Description |
+|----------|-------------|
+| [QUICK_START.md](QUICK_START.md) | 5-minute setup guide |
+| [SUPABASE_INTEGRATION.md](SUPABASE_INTEGRATION.md) | Complete Supabase setup and configuration |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Production deployment guide |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System architecture overview |
+| [api/README.md](api/README.md) | API endpoint documentation |
+| [SECURITY.md](SECURITY.md) | Security practices and guidelines |
+| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Common issues and solutions |
+| [FAQ.md](FAQ.md) | Frequently asked questions |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution guidelines |
+| [CHANGELOG.md](CHANGELOG.md) | Version history |
 
 ---
 
@@ -44,14 +75,14 @@
 - **Video Job Posting** - Record 60-second job descriptions
 - **AI-Powered Estimates** - Get instant, accurate cost estimates
 - **Real-Time Bidding** - Watch contractors compete for your job
-- **Secure Payments** - Escrow-protected transactions
+- **Secure Payments** - Escrow-protected transactions via Stripe
 - **Verified Contractors** - Background-checked professionals
 
 ### For Contractors 🔧
 - **Territory System** - Claim exclusive service areas
 - **Route Optimization** - AI-optimized job scheduling
 - **Instant Notifications** - Never miss a job opportunity
-- **Fair Pricing** - No platform markup
+- **Fair Pricing** - Zero platform markup on earnings
 - **Earnings Dashboard** - Track income and analytics
 
 ### For Territory Operators 🗺️
@@ -71,112 +102,86 @@
 ## 🛠️ Technology Stack
 
 ### Frontend
-- **React** 19.0.0
-- **TypeScript** 5.7.2
-- **Vite** 6.4.1
-- **Tailwind CSS** 4.1.11
-- **shadcn/ui** components
-- **Framer Motion** animations
+- **React** 19.0.0 - UI framework
+- **TypeScript** 5.7.2 - Type safety
+- **Vite** 6.4.1 - Build tool
+- **Tailwind CSS** 4.1.11 - Styling
+- **shadcn/ui** - Component library
+- **Framer Motion** - Animations
 
 ### Mobile
 - **React Native** 0.73.2
 - **Expo** SDK 50
-- **NativeWind** (Tailwind for React Native)
+- **NativeWind** - Tailwind for React Native
 - **React Navigation** 6.x
 
 ### Backend
-- **Supabase** - Database & Authentication
-- **Stripe** - Payment Processing
-- **Upstash Redis** - Rate Limiting & Caching
-- **Vercel** - Serverless Functions
+- **Supabase** - Database, Authentication, Storage
+- **Stripe** - Payment processing
+- **Upstash Redis** - Rate limiting & caching
+- **Vercel** - Serverless functions & hosting
 
 ### DevOps
-- **Vitest** - Testing Framework
-- **ESLint** - Code Linting
+- **Vitest** - Testing framework
+- **ESLint** - Code linting
 - **GitHub Actions** - CI/CD
 
 ---
 
-## 🚀 Quick Start
+## 📁 Project Structure
 
-### Web Application
-
-```bash
-# Clone repository
-git clone https://github.com/FairTradeWorker/fairtradeworker.git
-cd fairtradeworker
-
-# Install dependencies
-npm install
-
-# Configure environment
-cp env.example .env
-# Edit .env with your credentials
-
-# Start development server
-npm run dev
 ```
-
-Visit `http://localhost:5173` to see the app.
-
-### Mobile Application
-
-```bash
-# Navigate to mobile directory
-cd mobile
-
-# Install dependencies
-npm install
-
-# Start Expo development server
-npm start
-
-# Run on iOS simulator
-npm run ios
-
-# Run on Android emulator
-npm run android
+FTWUS/
+├── src/                    # Web application source
+│   ├── components/         # React components (176)
+│   ├── pages/              # Page components
+│   ├── hooks/              # Custom React hooks
+│   ├── lib/                # Utility libraries
+│   └── types/              # TypeScript definitions
+├── mobile/                 # Mobile application
+│   └── src/
+│       ├── components/     # React Native components
+│       ├── screens/        # Mobile screens (20)
+│       └── navigation/     # Navigation setup
+├── api/                    # Backend API endpoints (22)
+│   ├── auth/               # Authentication routes
+│   ├── jobs/               # Job management
+│   ├── payments/           # Stripe integration
+│   └── territories/        # Territory system
+├── supabase/               # Database migrations
+│   ├── migrations/         # SQL migration files
+│   └── functions/          # Edge functions
+├── public/                 # Static assets
+└── docs/                   # Additional documentation
 ```
 
 ---
 
-## ⚙️ Environment Setup
+## ⚙️ Environment Variables
 
-Create a `.env` file with the following variables:
+Required environment variables (see `env.example`):
 
 ```bash
-# Supabase Configuration
+# Supabase Configuration (Required)
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 
-# JWT Configuration
+# JWT Configuration (Required)
 JWT_SECRET=your-jwt-secret-key
 
-# Stripe Configuration (Optional)
+# Stripe Configuration (Optional - for payments)
 VITE_STRIPE_PUBLISHABLE_KEY=pk_test_xxx
 STRIPE_SECRET_KEY=sk_test_xxx
 
-# Upstash Redis (Optional)
+# Upstash Redis (Optional - for rate limiting)
 UPSTASH_REDIS_REST_URL=https://xxx.upstash.io
 UPSTASH_REDIS_REST_TOKEN=xxx
+
+# KV Proxy (Optional - for Supabase KV)
+VITE_USE_KV_PROXY=true
 ```
 
----
-
-## 📚 Documentation
-
-| Document | Description |
-|----------|-------------|
-| [QUICK_START.md](QUICK_START.md) | 5-minute setup guide |
-| [DEPLOYMENT.md](DEPLOYMENT.md) | Production deployment guide |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | System architecture overview |
-| [api/README.md](api/README.md) | API documentation |
-| [SECURITY.md](SECURITY.md) | Security practices |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution guidelines |
-| [CHANGELOG.md](CHANGELOG.md) | Version history |
-| [FAQ.md](FAQ.md) | Frequently asked questions |
-| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Common issues and solutions |
-| [STATUS.md](STATUS.md) | Project status overview |
+See [SUPABASE_INTEGRATION.md](SUPABASE_INTEGRATION.md) for detailed Supabase setup.
 
 ---
 
@@ -216,36 +221,22 @@ netlify login
 netlify deploy --prod
 ```
 
-### GitHub Pages
-
-```bash
-npm run deploy:gh-pages
-```
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed instructions.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed deployment instructions.
 
 ---
 
-## 📁 Project Structure
+## 📊 Project Statistics
 
-```
-fairtradeworker/
-├── src/                    # Web application source
-│   ├── components/         # React components (164)
-│   ├── pages/              # Page components
-│   ├── hooks/              # Custom React hooks
-│   ├── lib/                # Utility libraries
-│   └── types/              # TypeScript definitions
-├── mobile/                 # Mobile application
-│   └── src/
-│       ├── components/     # React Native components
-│       ├── screens/        # Mobile screens (13)
-│       └── navigation/     # Navigation setup
-├── api/                    # Backend API endpoints (22)
-├── supabase/               # Database migrations
-├── public/                 # Static assets
-└── docs/                   # Additional documentation
-```
+| Category | Count |
+|----------|-------|
+| **Total Files** | 200+ |
+| **Lines of Code** | 13,000+ |
+| **UI Components** | 176 |
+| **API Endpoints** | 22 |
+| **TypeScript Coverage** | 100% |
+| **Mobile Screens** | 20 |
+| **Custom Hooks** | 8 |
+| **Service Layers** | 6 |
 
 ---
 
@@ -270,12 +261,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🔗 Links
 
 - **Website**: [fairtradeworker.com](https://fairtradeworker.com)
-- **Documentation**: [docs.fairtradeworker.com](https://docs.fairtradeworker.com)
+- **Documentation**: See `/docs` directory
 - **Support**: support@fairtradeworker.com
 
 ---
-
-**Launch Date**: November 27, 2025
 
 **Built with ❤️ for the trade industry**
 
