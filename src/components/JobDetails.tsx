@@ -18,6 +18,8 @@ import { dataStore } from '@/lib/store';
 import { JobFeedbackModal } from '@/components/JobFeedbackModal';
 import { InvoiceUploader } from '@/components/InvoiceUploader';
 import { JobUpdatesPanel } from '@/components/JobUpdatesPanel';
+import { JobInsightsCard } from '@/components/JobInsightsCard';
+import { SimilarJobsCard } from '@/components/SimilarJobsCard';
 import type { Job, User, Bid, Message } from '@/lib/types';
 import { getServiceInfo } from '@/types/service-categories';
 import type { ServiceSelection } from '@/types/service-categories';
@@ -27,9 +29,10 @@ interface JobDetailsProps {
   user: User;
   onClose: () => void;
   onJobUpdated: () => void;
+  onJobSelect?: (job: Job) => void;
 }
 
-export function JobDetails({ job, user, onClose, onJobUpdated }: JobDetailsProps) {
+export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: JobDetailsProps) {
   const [activeTab, setActiveTab] = useState('details');
   const [bidAmount, setBidAmount] = useState((job.estimatedCost?.min || 0).toString());
   const [bidMessage, setBidMessage] = useState('');
@@ -252,6 +255,9 @@ export function JobDetails({ job, user, onClose, onJobUpdated }: JobDetailsProps
           </TabsList>
 
           <TabsContent value="details" className="space-y-6">
+            {/* Market Insights Card */}
+            <JobInsightsCard job={job} />
+
             <div>
               <h3 className="text-lg font-semibold mb-2">Description</h3>
               <p className="text-muted-foreground">{job.description}</p>
@@ -547,6 +553,17 @@ export function JobDetails({ job, user, onClose, onJobUpdated }: JobDetailsProps
                     </div>
                   </div>
                 </Card>
+              </>
+            )}
+
+            {/* Similar Jobs - Only show if we have a way to select them */}
+            {onJobSelect && (
+              <>
+                <Separator />
+                <SimilarJobsCard job={job} onJobSelect={(similarJob) => {
+                  onClose();
+                  setTimeout(() => onJobSelect(similarJob), 100);
+                }} />
               </>
             )}
           </TabsContent>

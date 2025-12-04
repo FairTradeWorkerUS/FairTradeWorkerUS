@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Star, CheckCircle, MapPin, CurrencyDollar, Briefcase, ShieldCheck, Certificate, Phone, EnvelopeSimple, Calendar } from '@phosphor-icons/react';
+import { X, Star, CheckCircle, MapPin, CurrencyDollar, Briefcase, ShieldCheck, Certificate, Phone, EnvelopeSimple, Calendar, Images, TrendingUp, Clock, Award } from '@phosphor-icons/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -136,13 +136,40 @@ export function ContractorProfileModal({ contractor, open, onClose, onContact }:
           <Separator />
 
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
               <TabsTrigger value="ratings">Ratings</TabsTrigger>
               <TabsTrigger value="credentials">Credentials</TabsTrigger>
             </TabsList>
 
             <TabsContent value="overview" className="space-y-4 mt-4">
+              {/* Enhanced Stats Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <Card className="p-4 text-center">
+                  <Briefcase className="w-6 h-6 mx-auto mb-2 text-primary" />
+                  <p className="text-2xl font-bold">{profile.completedJobs}</p>
+                  <p className="text-xs text-muted-foreground">Jobs Completed</p>
+                </Card>
+                <Card className="p-4 text-center">
+                  <Star className="w-6 h-6 mx-auto mb-2 text-accent" />
+                  <p className="text-2xl font-bold">{profile.rating}</p>
+                  <p className="text-xs text-muted-foreground">Rating</p>
+                </Card>
+                <Card className="p-4 text-center">
+                  <MapPin className="w-6 h-6 mx-auto mb-2 text-primary" />
+                  <p className="text-2xl font-bold">{profile.serviceRadius}</p>
+                  <p className="text-xs text-muted-foreground">Miles Radius</p>
+                </Card>
+                <Card className="p-4 text-center">
+                  <Clock className="w-6 h-6 mx-auto mb-2 text-primary" />
+                  <p className="text-2xl font-bold">
+                    {profile.serviceSpecialties?.[0]?.yearsExperience || '5+'}
+                  </p>
+                  <p className="text-xs text-muted-foreground">Years Experience</p>
+                </Card>
+              </div>
+
               <div>
                 <h3 className="text-lg font-semibold mb-3">Specialties</h3>
                 <div className="flex flex-wrap gap-2">

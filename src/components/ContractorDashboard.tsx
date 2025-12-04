@@ -29,6 +29,7 @@ import { MyBidsTab } from './MyBidsTab';
 import { HireSubcontractors } from './HireSubcontractors';
 import { CrewManagement } from './CrewManagement';
 import { TestJobGenerator } from './TestJobGenerator';
+import { DashboardInsightsPanel } from './DashboardInsightsPanel';
 import { ContractorWarrantyAwareness } from '@/components/ContractorWarrantyAwareness';
 
 interface ContractorDashboardProps {
@@ -483,6 +484,11 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
               ${earnings?.pendingBalance.toLocaleString() || 0}
             </p>
           </Card>
+        </div>
+
+        {/* Insights Panel */}
+        <div className="mb-8">
+          <DashboardInsightsPanel user={user} userRole="contractor" />
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>

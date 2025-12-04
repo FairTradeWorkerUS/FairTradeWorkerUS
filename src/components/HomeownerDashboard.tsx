@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HomeownerProfileForm } from './HomeownerProfileForm';
+import { DashboardInsightsPanel } from './DashboardInsightsPanel';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import type { User } from '@/lib/types';
@@ -244,6 +245,9 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
             <p className="text-3xl font-bold text-foreground font-mono">{myJobs.length}</p>
           </Card>
         </div>
+
+        {/* Insights Panel */}
+        <DashboardInsightsPanel user={user} userRole="homeowner" />
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full max-w-2xl grid-cols-2 mb-8">
