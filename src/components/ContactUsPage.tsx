@@ -5,9 +5,9 @@ import {
   Phone, 
   MapPin, 
   Clock,
-  Send,
+  PaperPlaneTilt,
   CheckCircle,
-  MessageCircle
+  ChatCircle
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -169,7 +169,7 @@ export function ContactUsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <MessageCircle className="w-5 h-5" />
+                  <ChatCircle className="w-5 h-5" />
                   Send us a Message
                 </CardTitle>
               </CardHeader>
@@ -278,7 +278,7 @@ export function ContactUsPage() {
                         'Sending...'
                       ) : (
                         <>
-                          <Send className="w-4 h-4 mr-2" />
+                          <PaperPlaneTilt className="w-4 h-4 mr-2" />
                           Send Message
                         </>
                       )}

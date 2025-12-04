@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Shield, Warning, CheckCircle, XCircle, Clock, AlertTriangle } from '@phosphor-icons/react';
+import { Shield, Warning, CheckCircle, XCircle, Clock, WaveTriangle } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
@@ -87,7 +87,7 @@ export function ContractorWarrantyAwareness({
             {/* Warning Alert */}
             {isAtRisk && !isTerminated && (
               <Alert variant="destructive">
-                <AlertTriangle className="h-4 w-4" />
+                <WaveTriangle className="h-4 w-4" />
                 <AlertTitle>Final Warning</AlertTitle>
                 <AlertDescription>
                   You have {strikesRemaining} strike(s) remaining. One more warranty claim that isn't properly resolved will result in permanent platform removal.

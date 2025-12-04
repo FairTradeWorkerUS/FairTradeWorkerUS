@@ -114,6 +114,7 @@ import { ActionCard } from '@/components/ActionCard';
 import { PushableButton } from '@/components/PushableButton';
 import { AnimatedLoader } from '@/components/AnimatedLoader';
 import { ContactBook } from '@/components/ContactBook';
+import { ContactUsPage } from '@/components/ContactUsPage';
 
 type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
