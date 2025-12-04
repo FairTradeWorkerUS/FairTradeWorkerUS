@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ServiceCategoryMegaMenu } from '@/components/ServiceCategoryMegaMenu';
+import { JobPostingSuggestions } from '@/components/JobPostingSuggestions';
 import type { ServiceSelection } from '@/types/service-categories';
 import { getServiceInfo } from '@/types/service-categories';
 
@@ -651,6 +652,15 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
           </div>
 
           <div className="space-y-6">
+            {/* Smart Suggestions */}
+            {serviceSelections.length > 0 && (
+              <JobPostingSuggestions
+                selectedService={serviceSelections[0]}
+                selectedCategory={serviceSelections[0]?.categoryId}
+                budget={budget ? (budget === 'custom' ? parseFloat(customBudget.replace(/[^0-9.]/g, '')) || undefined : parseFloat(budget.split('-')[0].replace(/[^0-9.]/g, '')) || undefined) : undefined}
+              />
+            )}
+
             <Card style={{ backgroundColor: 'var(--card)' }}>
                 <CardHeader>
                   <h3 className="text-lg font-bold">How it Works</h3>

@@ -15,6 +15,8 @@ import {
   AddressBook
 } from '@phosphor-icons/react';
 import { ContactBook } from '@/components/ContactBook';
+import { MessageTemplates } from '@/components/MessageTemplates';
+import { ConversationAnalytics } from '@/components/ConversationAnalytics';
 import { Input } from '@/components/ui/input';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -23,6 +25,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { dataStore } from '@/lib/store';
 import type { Job, User as UserType } from '@/lib/types';
@@ -53,6 +56,8 @@ export function MessagesView({ userId }: MessagesViewProps) {
   const [messageInput, setMessageInput] = useState('');
   const [showNewMessageDialog, setShowNewMessageDialog] = useState(false);
   const [showContacts, setShowContacts] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [activeTab, setActiveTab] = useState<'messages' | 'analytics'>('messages');
   const [jobContacts, setJobContacts] = useState<Array<{ user: UserType; job: Job; role: string }>>([]);
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [conversations, setConversations] = useKV<Conversation[]>('conversations', [
@@ -215,27 +220,35 @@ export function MessagesView({ userId }: MessagesViewProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-[calc(100vh-12rem)]">
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="md:col-span-1"
-      >
-        <Card className="glass-card rounded-3xl h-full flex flex-col">
-          <div className="p-6 border-b border-border/50">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-bold">Messages</h2>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => setShowContacts(true)}>
-                  <AddressBook className="w-4 h-4 mr-2" />
-                  Contacts
-                </Button>
-                <Button size="sm" onClick={() => setShowNewMessageDialog(true)}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  New
-                </Button>
-              </div>
-            </div>
+    <div className="space-y-6 h-[calc(100vh-12rem)]">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
+        <TabsList className="grid w-full grid-cols-2 mb-6">
+          <TabsTrigger value="messages">Messages</TabsTrigger>
+          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="messages" className="mt-0">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="md:col-span-1"
+            >
+              <Card className="glass-card rounded-3xl h-full flex flex-col">
+                <div className="p-6 border-b border-border/50">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-2xl font-bold">Messages</h2>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" onClick={() => setShowContacts(true)}>
+                        <AddressBook className="w-4 h-4 mr-2" />
+                        Contacts
+                      </Button>
+                      <Button size="sm" onClick={() => setShowNewMessageDialog(true)}>
+                        <Plus className="w-4 h-4 mr-2" />
+                        New
+                      </Button>
+                    </div>
+                  </div>
             <div className="relative">
               <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
@@ -367,6 +380,17 @@ export function MessagesView({ userId }: MessagesViewProps) {
                       <Paperclip className="w-5 h-5" />
                     </Button>
                   </motion.div>
+                  <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="rounded-full"
+                      onClick={() => setShowTemplates(true)}
+                      title="Message Templates"
+                    >
+                      <FileText className="w-5 h-5" />
+                    </Button>
+                  </motion.div>
                   <Input
                     placeholder="Type a message..."
                     value={messageInput}
@@ -398,6 +422,8 @@ export function MessagesView({ userId }: MessagesViewProps) {
           )}
         </Card>
       </motion.div>
+          </div>
+        </TabsContent>
 
       {/* New Message Dialog */}
       <Dialog open={showNewMessageDialog} onOpenChange={setShowNewMessageDialog}>
@@ -458,6 +484,37 @@ export function MessagesView({ userId }: MessagesViewProps) {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Templates Dialog */}
+      <Dialog open={showTemplates} onOpenChange={setShowTemplates}>
+        <DialogContent className="max-w-3xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="w-5 h-5" />
+              Message Templates
+            </DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="max-h-[60vh]">
+            <MessageTemplates
+              onSelectTemplate={(template) => {
+                setMessageInput(template.content);
+                setShowTemplates(false);
+                toast.success('Template loaded! Customize as needed.');
+              }}
+            />
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
+
+      {/* Analytics Tab */}
+      <TabsContent value="analytics" className="mt-0">
+        <ConversationAnalytics
+          conversations={conversations || []}
+          messages={messages || {}}
+          userId={userId}
+        />
+      </TabsContent>
+      </Tabs>
     </div>
   );
 }

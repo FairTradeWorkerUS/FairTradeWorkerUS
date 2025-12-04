@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { toast } from 'sonner';
 import { dataStore } from '@/lib/store';
 import type { Earnings, User, Payout } from '@/lib/types';
+import { PaymentAnalytics } from '@/components/PaymentAnalytics';
 
 interface EarningsDashboardProps {
   earnings: Earnings | null;
@@ -257,6 +258,9 @@ export function EarningsDashboard({ earnings, user, onUpdate }: EarningsDashboar
           </div>
         </Card>
       )}
+
+      {/* Payment Analytics */}
+      <PaymentAnalytics userId={user.id} userRole="contractor" earnings={earnings} />
     </div>
   );
 }
