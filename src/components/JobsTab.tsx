@@ -1,5 +1,5 @@
 // Jobs Tab - Full functionality with state-based organization and Post a Job integration
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useKV } from '@/hooks/useKV';
 import { 
@@ -255,16 +255,16 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     }
   };
 
-  // Categorize jobs by size (needed before filtering)
-  const getJobSize = (cost: { min: number; max: number }) => {
+  // Categorize jobs by size (needed before filtering) - memoized
+  const getJobSize = useCallback((cost: { min: number; max: number }) => {
     if (cost.max >= 50000) return 'extra-large';
     if (cost.max >= 20000) return 'large';
     if (cost.max >= 10000) return 'medium';
     return 'small';
-  };
+  }, []);
 
-  // Filter jobs
-  const filteredJobs = jobs.filter(job => {
+  // Filter jobs - memoized for performance
+  const filteredJobs = useMemo(() => jobs.filter(job => {
     const matchesSearch = searchTerm === '' || 
       job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       job.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -313,69 +313,83 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     })();
     
     return matchesSearch && matchesState && matchesUrgency && matchesSize && matchesService;
-  });
+  }), [jobs, searchTerm, selectedState, selectedCategory, selectedUrgency, selectedSize]);
 
-  // Group jobs by state
-  const jobsByState: Record<string, Job[]> = {};
-  filteredJobs.forEach(job => {
-    const state = job.address.state;
-    if (!jobsByState[state]) {
-      jobsByState[state] = [];
-    }
-    jobsByState[state].push(job);
-  });
+  // Group jobs by state - memoized
+  const jobsByState = useMemo(() => {
+    const grouped: Record<string, Job[]> = {};
+    filteredJobs.forEach(job => {
+      const state = job.address.state;
+      if (!grouped[state]) {
+        grouped[state] = [];
+      }
+      grouped[state].push(job);
+    });
+    return grouped;
+  }, [filteredJobs]);
 
-  // Get unique states from jobs
-  const statesWithJobs = Object.keys(jobsByState).sort();
+  // Get unique states from jobs - memoized
+  const statesWithJobs = useMemo(() => Object.keys(jobsByState).sort(), [jobsByState]);
 
-  // Group jobs by urgency, state, and size
-  const jobsByUrgency = {
+  // Group jobs by urgency - memoized
+  const jobsByUrgency = useMemo(() => ({
     emergency: filteredJobs.filter(j => j.urgency === 'emergency'),
     urgent: filteredJobs.filter(j => j.urgency === 'urgent'),
     normal: filteredJobs.filter(j => j.urgency === 'normal'),
-  };
+  }), [filteredJobs]);
 
-  const jobsBySize = {
+  // Group jobs by size - memoized
+  const jobsBySize = useMemo(() => ({
     'extra-large': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'extra-large'),
     'large': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'large'),
     'medium': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'medium'),
     'small': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'small'),
-  };
+  }), [filteredJobs, getJobSize]);
 
-  // Group jobs by service category - use comprehensive category extraction
-  const jobsByService: Record<string, Job[]> = {};
-  filteredJobs.forEach(job => {
-    // Use same comprehensive logic as filter to extract category
-    const jobCategoryId = (job as any).categoryId || (job as any).serviceCategory || null;
-    const serviceSelection = (job as any).serviceSelection;
-    let serviceCategoryId: string | null = null;
-    
-    if (serviceSelection) {
-      if (Array.isArray(serviceSelection) && serviceSelection.length > 0) {
-        serviceCategoryId = serviceSelection[0]?.categoryId || null;
-      } else if (typeof serviceSelection === 'object' && serviceSelection.categoryId) {
-        serviceCategoryId = serviceSelection.categoryId;
+  // Group jobs by service category - memoized
+  const jobsByService = useMemo(() => {
+    const grouped: Record<string, Job[]> = {};
+    filteredJobs.forEach(job => {
+      // Use same comprehensive logic as filter to extract category
+      const jobCategoryId = (job as any).categoryId || (job as any).serviceCategory || null;
+      const serviceSelection = (job as any).serviceSelection;
+      let serviceCategoryId: string | null = null;
+      
+      if (serviceSelection) {
+        if (Array.isArray(serviceSelection) && serviceSelection.length > 0) {
+          serviceCategoryId = serviceSelection[0]?.categoryId || null;
+        } else if (typeof serviceSelection === 'object' && serviceSelection.categoryId) {
+          serviceCategoryId = serviceSelection.categoryId;
+        }
       }
-    }
-    
-    const scopeCategory = (job as any).scope?.category;
-    const allCategoryIds = [jobCategoryId, serviceCategoryId, scopeCategory].filter(Boolean);
-    
-    // Group by first available category, or 'other' if none
-    const categoryId = allCategoryIds[0] || 'other';
-    if (!jobsByService[categoryId]) {
-      jobsByService[categoryId] = [];
-    }
-    jobsByService[categoryId].push(job);
-  });
+      
+      const scopeCategory = (job as any).scope?.category;
+      const allCategoryIds = [jobCategoryId, serviceCategoryId, scopeCategory].filter(Boolean);
+      
+      // Group by first available category, or 'other' if none
+      const categoryId = allCategoryIds[0] || 'other';
+      if (!grouped[categoryId]) {
+        grouped[categoryId] = [];
+      }
+      grouped[categoryId].push(job);
+    });
+    return grouped;
+  }, [filteredJobs]);
 
-  // Get categories with jobs
-  const categoriesWithJobs = SERVICE_CATEGORIES.filter(cat => 
+  // Get categories with jobs - memoized
+  const categoriesWithJobs = useMemo(() => SERVICE_CATEGORIES.filter(cat => 
     jobsByService[cat.id] && jobsByService[cat.id].length > 0
-  );
+  ), [jobsByService]);
 
-  const urgentJobs = filteredJobs.filter(j => j.urgency === 'emergency' || j.urgency === 'urgent');
-  const regularJobs = filteredJobs.filter(j => j.urgency === 'normal');
+  // Memoized filtered job lists
+  const urgentJobs = useMemo(() => 
+    filteredJobs.filter(j => j.urgency === 'emergency' || j.urgency === 'urgent'),
+    [filteredJobs]
+  );
+  const regularJobs = useMemo(() => 
+    filteredJobs.filter(j => j.urgency === 'normal'),
+    [filteredJobs]
+  );
 
   const getUrgencyColor = (urgency: string) => {
     switch (urgency) {
