@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
-  TrendingUp,
-  TrendingDown,
+  TrendUp,
+  TrendDown,
   ChartBar,
   Users,
   Briefcase,
@@ -189,7 +189,7 @@ export function TerritoryMarketInsights({ territoryId, countyName, state }: Terr
               <p className="text-xs text-muted-foreground">Avg Job Value</p>
             </div>
             <div className="text-center p-4 rounded-lg bg-background/50">
-              <TrendingUp className="w-6 h-6 mx-auto mb-2 text-green-500" />
+              <TrendUp className="w-6 h-6 mx-auto mb-2 text-green-500" />
               <p className="text-2xl font-bold">
                 {metrics.marketGrowthRate >= 0 ? '+' : ''}{metrics.marketGrowthRate.toFixed(0)}%
               </p>
@@ -341,7 +341,7 @@ export function TerritoryMarketInsights({ territoryId, countyName, state }: Terr
           {metrics.demandLevel === 'high' && (
             <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
               <div className="flex items-start gap-2">
-                <TrendingUp className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" weight="duotone" />
+                <TrendUp className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" weight="duotone" />
                 <div>
                   <p className="text-sm font-medium text-blue-700 dark:text-blue-400 mb-1">
                     High Demand Market
@@ -357,7 +357,7 @@ export function TerritoryMarketInsights({ territoryId, countyName, state }: Terr
           {metrics.marketGrowthRate > 20 && (
             <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
               <div className="flex items-start gap-2">
-                <TrendingUp className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" weight="duotone" />
+                <TrendUp className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" weight="duotone" />
                 <div>
                   <p className="text-sm font-medium text-purple-700 dark:text-purple-400 mb-1">
                     Rapidly Growing Market

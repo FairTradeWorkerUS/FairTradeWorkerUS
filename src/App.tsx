@@ -115,8 +115,9 @@ import { PushableButton } from '@/components/PushableButton';
 import { AnimatedLoader } from '@/components/AnimatedLoader';
 import { ContactBook } from '@/components/ContactBook';
 import { ContactUsPage } from '@/components/ContactUsPage';
+import { HelpCenter } from '@/components/HelpCenter';
 
-type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact';
+type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
 
 function App() {
@@ -802,6 +803,15 @@ function App() {
                                 style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
                               >
                                 Contact
+                              </button>
+                              
+                              {/* Help Center */}
+                              <button
+                                onClick={() => handleNavClick('help')}
+                                className="w-full text-left py-4 text-lg border-b"
+                                style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
+                              >
+                                Help Center
                               </button>
                               
                               {/* Spacer */}
@@ -2532,6 +2542,7 @@ function App() {
                     <WarrantySection onFileClaimClick={() => handleNavClick('warranty', 'file-claim')} />
                   )}
                   {activeTab === 'contact' && <ContactUsPage />}
+                  {activeTab === 'help' && <HelpCenter />}
                   {activeTab === 'learning' && (
                     <div className="min-h-screen bg-background -m-8 p-8">
                       <div className="container max-w-6xl mx-auto px-4 py-12">

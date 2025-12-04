@@ -11,7 +11,7 @@ import {
   ArrowRight,
   MapPin,
   Clock,
-  User,
+  User as UserIcon,
   Building,
   Briefcase
 } from '@phosphor-icons/react';

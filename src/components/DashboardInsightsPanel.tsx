@@ -1,13 +1,13 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect, useMemo } from 'react';
 import {
-  TrendingUp,
-  TrendingDown,
+  TrendUp,
+  TrendDown,
   Lightbulb,
   Target,
   ChartLine,
   Calendar,
-  AlertCircle,
+  Warning,
   CheckCircle,
   ArrowRight,
   Sparkle,
@@ -156,7 +156,7 @@ export function DashboardInsightsPanel({ user, userRole }: DashboardInsightsPane
           title: 'High Workload Alert',
           description: `You currently have ${activeJobs.length} active jobs. Make sure you can maintain quality standards with this workload.`,
           priority: 'high',
-          icon: <AlertCircle className="w-5 h-5" />,
+          icon: <Warning className="w-5 h-5" />,
         });
       } else if (activeJobs.length === 0 && pendingJobs.length > 0) {
         insights.push({
@@ -178,7 +178,7 @@ export function DashboardInsightsPanel({ user, userRole }: DashboardInsightsPane
           title: 'Recent Completion Rate',
           description: `You've completed ${recentCompleted} job${recentCompleted !== 1 ? 's' : ''} in the last 30 days. ${recentCompleted >= 3 ? 'Excellent productivity!' : 'Keep up the great work!'}`,
           priority: 'low',
-          icon: <TrendingUp className="w-5 h-5" />,
+          icon: <TrendUp className="w-5 h-5" />,
           trend: {
             direction: recentCompleted >= 3 ? 'up' : 'stable',
             percentage: (recentCompleted / 3) * 100,

@@ -6,7 +6,7 @@ import {
   Clock, 
   CurrencyDollar,
   Briefcase,
-  TrendingUp
+  TrendUp
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -117,7 +117,7 @@ export function SimilarJobsCard({ job, onJobSelect, maxJobs = 5 }: SimilarJobsCa
     <Card className="glass-card border-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-primary" weight="duotone" />
+          <TrendUp className="w-5 h-5 text-primary" weight="duotone" />
           Similar Jobs ({similarJobs.length})
         </CardTitle>
       </CardHeader>

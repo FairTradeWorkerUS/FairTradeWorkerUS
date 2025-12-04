@@ -13,11 +13,11 @@ import {
   Briefcase,
   CheckCircle,
   Clock,
-  TrendingUp,
+  TrendUp,
   Calendar,
   ChartBar,
-  Award,
-  MessageCircle,
+  Medal,
+  ChatCircle,
   CurrencyDollar,
   Building,
   Users,
@@ -103,7 +103,7 @@ export function UserProfile({ user }: UserProfileProps) {
       // Calculate average rating
       const ratings = userJobs
         .filter(j => j.rating)
-        .map(j => j.rating!.rating);
+        .map(j => j.rating!.overallScore);
       const averageRating = ratings.length > 0 
         ? ratings.reduce((a, b) => a + b, 0) / ratings.length 
         : 0;
@@ -330,11 +330,10 @@ export function UserProfile({ user }: UserProfileProps) {
                     {user.phone}
                   </p>
                 )}
-                {user.contractorProfile?.serviceAreas && user.contractorProfile.serviceAreas.length > 0 && (
+                {user.contractorProfile?.serviceRadius && (
                   <p className="text-muted-foreground flex items-center gap-2 mt-1">
                     <MapPin className="w-4 h-4" />
-                    {user.contractorProfile.serviceAreas.slice(0, 3).join(', ')}
-                    {user.contractorProfile.serviceAreas.length > 3 && ` +${user.contractorProfile.serviceAreas.length - 3} more`}
+                    Service Radius: {user.contractorProfile.serviceRadius} miles
                   </p>
                 )}
               </div>
@@ -354,7 +353,7 @@ export function UserProfile({ user }: UserProfileProps) {
                 )}
                 {stats.completionRate >= 90 && (
                   <Badge className="rounded-full bg-green-500">
-                    <Award className="w-3 h-3 mr-1" />
+                    <Medal className="w-3 h-3 mr-1" />
                     Top Performer
                   </Badge>
                 )}
@@ -369,7 +368,7 @@ export function UserProfile({ user }: UserProfileProps) {
                 </motion.div>
                 {user.role === 'contractor' && (
                   <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <PushableButton onClick={() => {}} size="md" variant="outline" className="rounded-full">
+                    <PushableButton onClick={() => {}} size="md" color="#f3f4f6" className="rounded-full border-2 border-border">
                       <ChartBar className="w-4 h-4 mr-2" />
                       View Analytics
                     </PushableButton>
@@ -425,7 +424,7 @@ export function UserProfile({ user }: UserProfileProps) {
               </p>
             </div>
             <div className={`p-4 rounded-2xl ${monthTrend > 0 ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
-              <TrendingUp className={`w-8 h-8 ${monthTrend > 0 ? 'text-green-600' : 'text-red-600'}`} weight="duotone" />
+              <TrendUp className={`w-8 h-8 ${monthTrend > 0 ? 'text-green-600' : 'text-red-600'}`} weight="duotone" />
             </div>
           </div>
         </Card>

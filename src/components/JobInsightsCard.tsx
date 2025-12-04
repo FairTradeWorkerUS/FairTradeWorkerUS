@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { 
-  TrendingUp, 
-  TrendingDown, 
+  TrendUp, 
+  TrendDown, 
   ChartBar, 
   Users, 
   Clock, 
@@ -177,9 +177,9 @@ export function JobInsightsCard({ job, allJobs }: JobInsightsCardProps) {
               className="flex items-center gap-1"
             >
               {insights.priceComparison === 'above' ? (
-                <TrendingUp className="w-3 h-3" />
+                <TrendUp className="w-3 h-3" />
               ) : insights.priceComparison === 'below' ? (
-                <TrendingDown className="w-3 h-3" />
+                <TrendDown className="w-3 h-3" />
               ) : (
                 <Target className="w-3 h-3" />
               )}
@@ -258,12 +258,12 @@ export function JobInsightsCard({ job, allJobs }: JobInsightsCardProps) {
             >
               {insights.marketTrend === 'rising' ? (
                 <>
-                  <TrendingUp className="w-3 h-3" />
+                  <TrendUp className="w-3 h-3" />
                   Rising
                 </>
               ) : insights.marketTrend === 'falling' ? (
                 <>
-                  <TrendingDown className="w-3 h-3" />
+                  <TrendDown className="w-3 h-3" />
                   Falling
                 </>
               ) : (
