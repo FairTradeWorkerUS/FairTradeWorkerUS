@@ -76,8 +76,9 @@ export function PaymentAnalytics({ userId, userRole, earnings }: PaymentAnalytic
       const now = new Date();
       
       userJobs.forEach(job => {
-        if (job.status === 'completed' && job.budget) {
-          const jobValue = typeof job.budget === 'number' ? job.budget : parseFloat(job.budget || '0');
+        if (job.status === 'completed' && job.estimatedCost) {
+          const cost = job.estimatedCost;
+          const jobValue = typeof cost === 'object' ? (cost.min + cost.max) / 2 : (typeof cost === 'number' ? cost : parseFloat(String(cost || '0')));
           
           if (userRole === 'homeowner') {
             // Payment transaction

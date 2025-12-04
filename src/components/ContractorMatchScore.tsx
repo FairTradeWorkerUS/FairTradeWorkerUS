@@ -7,8 +7,8 @@ import {
   MapPin,
   Clock,
   ShieldCheck,
-  TrendingUp,
-  Award,
+  TrendUp,
+  Medal,
   Briefcase
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -247,7 +247,7 @@ export function ContractorMatchScore({
                 experience: Briefcase,
                 rating: Star,
                 availability: Clock,
-                specialties: Award
+                specialties: Medal
               };
               const labels: Record<string, string> = {
                 location: 'Location',
@@ -282,7 +282,7 @@ export function ContractorMatchScore({
         {matchScore.factors.length > 0 && (
           <div>
             <h4 className="text-sm font-semibold mb-2 flex items-center gap-2">
-              <TrendingUp className="w-4 h-4" />
+              <TrendUp className="w-4 h-4" />
               Why This Match Works
             </h4>
             <div className="space-y-1">

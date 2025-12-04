@@ -15,7 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { dataStore } from '@/lib/store';
-import type { Job, ServiceSelection } from '@/lib/types';
+import type { Job } from '@/lib/types';
+import type { ServiceSelection } from '@/types/service-categories';
 
 interface JobPostingSuggestionsProps {
   selectedService?: ServiceSelection;
@@ -75,8 +76,13 @@ export function JobPostingSuggestions({
 
       // Calculate market data
       const budgets = similarJobs
-        .filter(j => j.budget)
-        .map(j => typeof j.budget === 'number' ? j.budget : parseFloat(j.budget || '0'))
+        .filter(j => j.estimatedCost)
+        .map(j => {
+          const cost = j.estimatedCost;
+          if (!cost) return 0;
+          const avgCost = typeof cost === 'object' ? (cost.min + cost.max) / 2 : cost;
+          return typeof avgCost === 'number' ? avgCost : parseFloat(String(avgCost || '0'));
+        })
         .filter(b => b > 0);
 
       const avgBudget = budgets.length > 0

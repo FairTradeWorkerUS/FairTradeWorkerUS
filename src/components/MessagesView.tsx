@@ -12,7 +12,8 @@ import {
   X,
   Briefcase,
   User,
-  AddressBook
+  AddressBook,
+  FileText
 } from '@phosphor-icons/react';
 import { ContactBook } from '@/components/ContactBook';
 import { MessageTemplates } from '@/components/MessageTemplates';

@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import {
   Calculator,
   CurrencyDollar,
-  TrendingUp,
+  TrendUp,
   Info,
   Lightbulb,
   ChartBar,
@@ -69,7 +69,7 @@ export function BudgetEstimateHelper({
       if (serviceCategory) {
         similarJobs = allJobs.filter(job => {
           const jobService = (job as any).serviceSelection;
-          return jobService?.categoryId === serviceCategory;
+          return jobService?.categoryId === serviceCategory || job.categoryId === serviceCategory;
         });
       }
 
@@ -79,10 +79,12 @@ export function BudgetEstimateHelper({
 
       // Calculate market averages
       const budgets = similarJobs
-        .filter(j => j.budget)
+        .filter(j => j.estimatedCost)
         .map(j => {
-          const budget = typeof j.budget === 'number' ? j.budget : parseFloat(j.budget || '0');
-          return budget;
+          const cost = j.estimatedCost;
+          if (!cost) return 0;
+          const avgCost = typeof cost === 'object' ? (cost.min + cost.max) / 2 : cost;
+          return typeof avgCost === 'number' ? avgCost : parseFloat(String(avgCost || '0'));
         })
         .filter(b => b > 0);
 
@@ -188,7 +190,7 @@ export function BudgetEstimateHelper({
         <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium text-primary">Estimated Budget Range</span>
-            <TrendingUp className="w-5 h-5 text-primary" />
+            <TrendUp className="w-5 h-5 text-primary" />
           </div>
           <div className="flex items-baseline gap-3">
             <div>
