@@ -42,14 +42,15 @@ export function MarketplaceHero() {
         animate={{ opacity: 1, y: 0 }}
         className="text-center px-4 py-8 md:py-12 relative overflow-hidden rounded-2xl"
         style={{
-          backgroundImage: 'url(/hero-background.png)',
+          backgroundImage: `url('/hero-background.png')`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
+          minHeight: '500px',
         }}
       >
-        {/* Overlay for better text readability */}
-        <div className="absolute inset-0 bg-white/60 dark:bg-gray-900/60 backdrop-blur-sm" />
+        {/* Overlay for better text readability - lighter overlay to show background image */}
+        <div className="absolute inset-0 bg-white/20 dark:bg-gray-900/20" />
         
         {/* Content with relative positioning */}
         <div className="relative z-10">
