@@ -4,9 +4,16 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { MapPin, CheckCircle, AlertCircle } from '@phosphor-icons/react';
+import { MapPin, CheckCircle, WarningCircle } from '@phosphor-icons/react';
 import { toast } from 'sonner';
-import { useSupabase } from '@/hooks/useSupabase';
+import { createClient } from '@supabase/supabase-js';
+
+// Initialize Supabase client
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const supabase = supabaseUrl && supabaseAnonKey
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;
 
 interface DeliveryAddressFormProps {
   userId: string;
@@ -23,7 +30,6 @@ interface DeliveryAddressFormProps {
 }
 
 export function DeliveryAddressForm({ userId, currentAddress, onSave }: DeliveryAddressFormProps) {
-  const { supabase } = useSupabase();
   const [saving, setSaving] = useState(false);
   const [formData, setFormData] = useState({
     street: currentAddress?.street || '',
@@ -70,6 +76,11 @@ export function DeliveryAddressForm({ userId, currentAddress, onSave }: Delivery
   const handleSave = async () => {
     if (!validateAddress()) {
       toast.error('Please fix the errors below');
+      return;
+    }
+
+    if (!supabase) {
+      toast.error('Supabase is not configured. Please check your environment variables.');
       return;
     }
 
@@ -138,7 +149,7 @@ export function DeliveryAddressForm({ userId, currentAddress, onSave }: Delivery
             />
             {errors.street && (
               <p className="text-sm text-destructive flex items-center gap-1">
-                <AlertCircle className="w-4 h-4" />
+                <WarningCircle className="w-4 h-4" />
                 {errors.street}
               </p>
             )}
@@ -171,7 +182,7 @@ export function DeliveryAddressForm({ userId, currentAddress, onSave }: Delivery
               />
               {errors.city && (
                 <p className="text-sm text-destructive flex items-center gap-1">
-                  <AlertCircle className="w-4 h-4" />
+                  <WarningCircle className="w-4 h-4" />
                   {errors.city}
                 </p>
               )}
@@ -194,7 +205,7 @@ export function DeliveryAddressForm({ userId, currentAddress, onSave }: Delivery
               />
               {errors.state && (
                 <p className="text-sm text-destructive flex items-center gap-1">
-                  <AlertCircle className="w-4 h-4" />
+                  <WarningCircle className="w-4 h-4" />
                   {errors.state}
                 </p>
               )}
@@ -217,7 +228,7 @@ export function DeliveryAddressForm({ userId, currentAddress, onSave }: Delivery
             />
             {errors.postal_code && (
               <p className="text-sm text-destructive flex items-center gap-1">
-                <AlertCircle className="w-4 h-4" />
+                <WarningCircle className="w-4 h-4" />
                 {errors.postal_code}
               </p>
             )}

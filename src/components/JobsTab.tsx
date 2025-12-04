@@ -255,6 +255,14 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     }
   };
 
+  // Categorize jobs by size (needed before filtering)
+  const getJobSize = (cost: { min: number; max: number }) => {
+    if (cost.max >= 50000) return 'extra-large';
+    if (cost.max >= 20000) return 'large';
+    if (cost.max >= 10000) return 'medium';
+    return 'small';
+  };
+
   // Filter jobs
   const filteredJobs = jobs.filter(job => {
     const matchesSearch = searchTerm === '' || 
@@ -267,7 +275,44 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     const matchesUrgency = selectedUrgency === 'all' || job.urgency === selectedUrgency;
     const matchesSize = selectedSize === 'all' || getJobSize(job.estimatedCost || { min: 0, max: 0 }) === selectedSize;
     
-    return matchesSearch && matchesState && matchesUrgency && matchesSize;
+    // Filter by service category
+    const matchesService = selectedCategory === 'all' || (() => {
+      // Check multiple possible service fields where category info might be stored
+      const jobCategoryId = (job as any).categoryId || 
+                            (job as any).serviceCategory ||
+                            null;
+      
+      // Check serviceSelection array/object
+      const serviceSelection = (job as any).serviceSelection;
+      let serviceCategoryId: string | null = null;
+      
+      if (serviceSelection) {
+        // If it's an array, check first item
+        if (Array.isArray(serviceSelection) && serviceSelection.length > 0) {
+          serviceCategoryId = serviceSelection[0]?.categoryId || null;
+        } 
+        // If it's an object with categoryId
+        else if (typeof serviceSelection === 'object' && serviceSelection.categoryId) {
+          serviceCategoryId = serviceSelection.categoryId;
+        }
+      }
+      
+      // Check scope.category if it exists
+      const scopeCategory = (job as any).scope?.category;
+      
+      // Combine all possible category identifiers
+      const allCategoryIds = [jobCategoryId, serviceCategoryId, scopeCategory].filter(Boolean);
+      
+      // If job has no category info, exclude it when filtering by category
+      if (allCategoryIds.length === 0) {
+        return false; // Don't show jobs without category when filtering by category
+      }
+      
+      // Check if any category matches
+      return allCategoryIds.some(id => id === selectedCategory);
+    })();
+    
+    return matchesSearch && matchesState && matchesUrgency && matchesSize && matchesService;
   });
 
   // Group jobs by state
@@ -282,14 +327,6 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
 
   // Get unique states from jobs
   const statesWithJobs = Object.keys(jobsByState).sort();
-  
-  // Categorize jobs by size
-  const getJobSize = (cost: { min: number; max: number }) => {
-    if (cost.max >= 50000) return 'extra-large';
-    if (cost.max >= 20000) return 'large';
-    if (cost.max >= 10000) return 'medium';
-    return 'small';
-  };
 
   // Group jobs by urgency, state, and size
   const jobsByUrgency = {
@@ -777,8 +814,26 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               return categoryJobs.length > 0 && (
                 <div key={category.id}>
                   <div className="flex items-center gap-3 mb-4">
-                    <Badge variant="outline" className="text-lg px-3 py-1" style={{ borderColor: 'var(--border)' }}>{category.title}</Badge>
+                    <Badge 
+                      variant={selectedCategory === category.id ? "default" : "outline"} 
+                      className="text-lg px-3 py-1 cursor-pointer hover:bg-primary/10 transition-colors" 
+                      style={{ borderColor: 'var(--border)' }}
+                      onClick={() => {
+                        if (selectedCategory === category.id) {
+                          setSelectedCategory('all');
+                          setActiveTab('all');
+                        } else {
+                          setSelectedCategory(category.id);
+                          setActiveTab('all');
+                        }
+                      }}
+                    >
+                      {category.title}
+                    </Badge>
                     <span style={{ color: 'var(--muted-foreground)' }}>{categoryJobs.length} job{categoryJobs.length !== 1 ? 's' : ''}</span>
+                    {selectedCategory === category.id && (
+                      <span className="text-xs text-muted-foreground">(filtered)</span>
+                    )}
                   </div>
                   <motion.div 
                     className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
