@@ -40,8 +40,19 @@ export function MarketplaceHero() {
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-center px-4 py-8 md:py-12"
+        className="text-center px-4 py-8 md:py-12 relative overflow-hidden rounded-2xl"
+        style={{
+          backgroundImage: 'url(/hero-background.png)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
       >
+        {/* Overlay for better text readability */}
+        <div className="absolute inset-0 bg-white/60 dark:bg-gray-900/60 backdrop-blur-sm" />
+        
+        {/* Content with relative positioning */}
+        <div className="relative z-10">
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -96,6 +107,7 @@ export function MarketplaceHero() {
             <span className="text-gray-700">Post a Job</span>
           </PushableButton>
         </motion.div>
+        </div>
       </motion.div>
 
       {/* Stats Section */}
