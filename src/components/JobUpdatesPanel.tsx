@@ -217,7 +217,7 @@ export function JobUpdatesPanel({ job, user, onUpdate }: JobUpdatesPanelProps) {
       
       setProgressReport({
         hoursWorked: '',
-        progressPercentage: report.progressPercentage.toString(),
+        progressPercentage: (report.progressPercentage ?? 0).toString(),
         workCompleted: '',
         challenges: '',
         nextSteps: '',
