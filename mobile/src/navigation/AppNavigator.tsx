@@ -20,6 +20,12 @@ import RouteScreen from '@/screens/RouteScreen';
 import SettingsScreen from '@/screens/SettingsScreen';
 import ReferralSystemScreen from '@/screens/ReferralSystemScreen';
 import IntelligenceAPIManagerScreen from '@/screens/IntelligenceAPIManagerScreen';
+import WarrantyScreen from '@/screens/WarrantyScreen';
+import FileAClaimScreen from '@/screens/FileAClaimScreen';
+import ContractorBrowserScreen from '@/screens/ContractorBrowserScreen';
+import AnalyticsDashboardScreen from '@/screens/AnalyticsDashboardScreen';
+import First300Screen from '@/screens/First300Screen';
+import PartnerDashboardScreen from '@/screens/PartnerDashboardScreen';
 
 export type RootStackParamList = {
   MainTabs: undefined;
@@ -39,6 +45,12 @@ export type RootStackParamList = {
   };
   ReferralSystem: undefined;
   IntelligenceAPI: undefined;
+  Warranty: undefined;
+  FileAClaim: undefined;
+  ContractorBrowser: undefined;
+  Analytics: undefined;
+  First300: undefined;
+  PartnerDashboard: undefined;
 };
 
 export type MainTabParamList = {
@@ -210,6 +222,36 @@ function AppNavigator() {
           name="IntelligenceAPI"
           component={IntelligenceAPIManagerScreen}
           options={{ headerTitle: 'Intelligence API' }}
+        />
+        <Stack.Screen
+          name="Warranty"
+          component={WarrantyScreen}
+          options={{ headerTitle: 'Warranty Protection' }}
+        />
+        <Stack.Screen
+          name="FileAClaim"
+          component={FileAClaimScreen}
+          options={{ headerTitle: 'File a Claim' }}
+        />
+        <Stack.Screen
+          name="ContractorBrowser"
+          component={ContractorBrowserScreen}
+          options={{ headerTitle: 'Find Contractors' }}
+        />
+        <Stack.Screen
+          name="Analytics"
+          component={AnalyticsDashboardScreen}
+          options={{ headerTitle: 'Analytics' }}
+        />
+        <Stack.Screen
+          name="First300"
+          component={First300Screen}
+          options={{ headerTitle: 'First Priority' }}
+        />
+        <Stack.Screen
+          name="PartnerDashboard"
+          component={PartnerDashboardScreen}
+          options={{ headerTitle: 'Partner Dashboard' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
