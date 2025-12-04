@@ -255,7 +255,7 @@ export function DeliveryAddressForm({ userId, currentAddress, onSave }: Delivery
           </div>
           {errors.consent && (
             <p className="text-sm text-destructive flex items-center gap-1 mt-2">
-              <AlertCircle className="w-4 h-4" />
+              <WarningCircle className="w-4 h-4" />
               {errors.consent}
             </p>
           )}
