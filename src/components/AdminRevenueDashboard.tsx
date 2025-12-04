@@ -607,7 +607,7 @@ export function AdminRevenueDashboard() {
             )}
             {demoScale !== 'actual' && (
               <div className="pt-2 border-t text-xs text-muted-foreground">
-                Example: {Math.round(200 * scaleMultipliers[demoScale]).toLocaleString()} paid territories = {formatCurrency(200 * 12.99 * (demoScale === 'actual' ? 1 : scaleMultipliers[demoScale]))}/mo = {formatCurrency(200 * 12.99 * 12 * (demoScale === 'actual' ? 1 : scaleMultipliers[demoScale]))}/yr
+                Example: {Math.round(200 * scaleMultipliers[demoScale]).toLocaleString()} paid territories = {formatCurrency(200 * 12.99 * scaleMultipliers[demoScale])}/mo = {formatCurrency(200 * 12.99 * 12 * scaleMultipliers[demoScale])}/yr
               </div>
             )}
           </div>

@@ -294,9 +294,9 @@ export function DashboardInsightsPanel({ user, userRole }: DashboardInsightsPane
                 {insight.trend && (
                   <div className="flex items-center gap-2 mt-2">
                     {insight.trend.direction === 'up' ? (
-                      <TrendingUp className="w-4 h-4 text-green-500" />
+                      <TrendUp className="w-4 h-4 text-green-500" />
                     ) : insight.trend.direction === 'down' ? (
-                      <TrendingDown className="w-4 h-4 text-red-500" />
+                      <TrendDown className="w-4 h-4 text-red-500" />
                     ) : (
                       <ChartLine className="w-4 h-4 text-muted-foreground" />
                     )}

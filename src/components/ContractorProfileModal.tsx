@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Star, CheckCircle, MapPin, CurrencyDollar, Briefcase, ShieldCheck, Certificate, Phone, EnvelopeSimple, Calendar, Images, TrendingUp, Clock, Award } from '@phosphor-icons/react';
+import { X, Star, CheckCircle, MapPin, CurrencyDollar, Briefcase, ShieldCheck, Certificate, Phone, EnvelopeSimple, Calendar, Images, TrendUp, Clock, Medal } from '@phosphor-icons/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
