@@ -434,7 +434,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             </Card>
           ))}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-4 gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <Card key={i} className="overflow-hidden">
               <div className="aspect-video bg-muted animate-pulse" />
@@ -451,7 +451,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   }
 
   return (
-    <div className="space-y-6" style={{ backgroundColor: 'transparent' }}>
+    <div className="space-y-6 md:space-y-6 space-y-8" style={{ backgroundColor: 'transparent' }}>
       {/* Header */}
       <motion.div
         initial={{ opacity: 0 }}

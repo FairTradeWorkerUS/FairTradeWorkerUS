@@ -24,6 +24,7 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
         '30-day callback service',
         'Email support',
       ],
+      rewards: ['$25 Platform Credit'],
       color: 'bg-muted',
       popular: true,
     },
@@ -39,6 +40,7 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
         'Annual inspection included',
         'Phone support',
       ],
+      rewards: ['$50 Platform Credit', 'Free Annual Maintenance Check', 'Priority Contractor Matching'],
       color: 'bg-primary',
       popular: false,
     },
@@ -55,8 +57,27 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
         'Transferable warranty',
         'Dedicated warranty manager',
       ],
+      rewards: ['$100 Platform Credit', 'Free Bi-Annual Inspections', 'VIP Support Line', 'Contractor Performance Bonus Pool Access'],
       color: 'bg-accent',
       popular: false,
+    },
+    {
+      name: 'Platinum Warranty',
+      price: 699,
+      duration: '5 Years',
+      description: 'Ultimate protection with exclusive rewards',
+      features: [
+        'Everything in Premium',
+        'Full 5-year coverage',
+        'Quarterly inspections',
+        'Full replacement guarantee',
+        'White-glove service',
+        'Concierge support',
+      ],
+      rewards: ['$200 Platform Credit', 'Free Quarterly Inspections', 'Exclusive Contractor Access', 'Lifetime Platform Discount (10%)', 'Early Access to New Features'],
+      color: 'bg-gradient-to-br from-purple-500 to-pink-500',
+      popular: false,
+      spicy: true,
     },
   ];
 
@@ -64,22 +85,42 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
     {
       icon: House,
       name: 'Roofing',
-      description: 'Leaks, shingle damage, structural issues',
+      description: 'Leaks, shingle damage, structural issues, gutter repairs, flashing issues',
     },
     {
       icon: Lightning,
       name: 'Electrical',
-      description: 'Wiring, fixtures, circuit problems',
+      description: 'Wiring, fixtures, circuit problems, panel upgrades, outlet installation',
     },
     {
       icon: Wrench,
       name: 'Plumbing',
-      description: 'Pipes, fixtures, drainage systems',
+      description: 'Pipes, fixtures, drainage systems, water heater installation, sewer line repairs',
     },
     {
       icon: Hammer,
       name: 'General Repairs',
-      description: 'Drywall, painting, carpentry work',
+      description: 'Drywall, painting, carpentry work, door installation, window repairs',
+    },
+    {
+      icon: House,
+      name: 'HVAC Systems',
+      description: 'Heating, cooling, ductwork, thermostat installation, system maintenance',
+    },
+    {
+      icon: House,
+      name: 'Flooring',
+      description: 'Hardwood, tile, carpet installation, subfloor repairs, refinishing',
+    },
+    {
+      icon: House,
+      name: 'Exterior Work',
+      description: 'Siding, painting, deck construction, fence installation, landscaping',
+    },
+    {
+      icon: House,
+      name: 'Kitchen & Bath',
+      description: 'Cabinetry, countertops, fixture installation, tile work, remodeling',
     },
   ];
 
@@ -157,6 +198,20 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
                       <span className="text-sm">{feature}</span>
                     </div>
                   ))}
+                  {tier.rewards && tier.rewards.length > 0 && (
+                    <>
+                      <Separator className="my-3" />
+                      <div className="space-y-2">
+                        <div className="text-xs font-semibold text-primary uppercase tracking-wide">Exclusive Rewards</div>
+                        {tier.rewards.map((reward, i) => (
+                          <div key={i} className="flex items-start gap-2">
+                            <span className="text-lg">🎁</span>
+                            <span className="text-sm font-medium">{reward}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
                 </div>
                 <Button
                   className="w-full mt-6"

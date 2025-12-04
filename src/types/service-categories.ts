@@ -273,7 +273,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       {
         id: 'big-electrical-job',
         title: 'Big Electrical Job',
-        services: ['Full Home Rewire', 'Electrical Upgrade', 'New Construction Wiring', 'Commercial Electrical'],
+        services: ['Full Home Rewire', 'Electrical Upgrade', 'New Construction Wiring', 'Panel Upgrade'],
         requiredLicenses: ['Licensed Electrician', 'Master Electrician'],
         avgJobValue: 8500
       },

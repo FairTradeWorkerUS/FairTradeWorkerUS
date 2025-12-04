@@ -43,10 +43,37 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
     message: '',
   });
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast.success('Your inquiry has been submitted! We\'ll contact you within 24 hours.');
-    setContactForm({ name: '', email: '', phone: '', company: '', message: '' });
+    
+    try {
+      // Save to Supabase
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+      
+      if (supabaseUrl && supabaseAnonKey) {
+        const { createClient } = await import('@supabase/supabase-js');
+        const supabase = createClient(supabaseUrl, supabaseAnonKey);
+        
+        const { error } = await supabase.from('partner_signups').insert({
+          name: contactForm.name,
+          email: contactForm.email,
+          phone: contactForm.phone,
+          company: contactForm.company,
+          message: contactForm.message,
+          status: 'pending',
+          created_at: new Date().toISOString(),
+        });
+
+        if (error) throw error;
+      }
+      
+      toast.success('Your partnership inquiry has been submitted! We\'ll contact you within 24 hours.');
+      setContactForm({ name: '', email: '', phone: '', company: '', message: '' });
+    } catch (error) {
+      console.error('Error submitting partner signup:', error);
+      toast.error('Failed to submit. Please try again.');
+    }
   };
 
   const stats = [
@@ -237,7 +264,6 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               { type: 'General Liability', contractors: '3,542', premium: '$1M-$2M' },
               { type: 'Workers Compensation', contractors: '2,890', premium: 'State Minimum+' },
               { type: 'Professional Liability', contractors: '1,245', premium: '$500K-$1M' },
-              { type: 'Commercial Auto', contractors: '2,156', premium: '$500K-$1M' },
               { type: 'Tool & Equipment', contractors: '1,876', premium: '$50K-$200K' },
             ].map((coverage, index) => (
               <motion.div
@@ -690,6 +716,24 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 title: 'Financial Partners',
                 description: 'Provide financing options, investment opportunities, or financial services to contractors and homeowners. Explore territory acquisitions.',
                 color: '#8b5cf6',
+              },
+              {
+                icon: Brain,
+                title: 'Technology Partners',
+                description: 'Integrate AI tools, software solutions, and automation platforms. Build on our Intelligence API and access contractor data.',
+                color: '#06b6d4',
+              },
+              {
+                icon: Users,
+                title: 'Training Partners',
+                description: 'Offer certification programs, continuing education, and skills development. Connect with contractors seeking professional growth.',
+                color: '#f97316',
+              },
+              {
+                icon: TrendUp,
+                title: 'Marketing Partners',
+                description: 'Help contractors grow their businesses with digital marketing, SEO, and lead generation services. Access verified contractor network.',
+                color: '#ec4899',
               },
             ].map((partnership, index) => {
               const Icon = partnership.icon;

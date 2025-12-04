@@ -32,6 +32,8 @@ export function AdminRevenueDashboard() {
     const stored = localStorage.getItem('admin-demo-scale');
     return (stored as DemoScale) || 'actual';
   });
+  const [demoMode, setDemoMode] = useState(false);
+  const [demoSpeed, setDemoSpeed] = useState(100); // 100x speed
   const [revenueData, setRevenueData] = useState({
     escrow: 0,
     estimatedEscrow: 0,
@@ -237,6 +239,27 @@ export function AdminRevenueDashboard() {
           </p>
         </div>
         <div className="flex items-center gap-3">
+          <Button
+            variant={demoMode ? 'default' : 'outline'}
+            onClick={() => setDemoMode(!demoMode)}
+            className="flex items-center gap-2"
+          >
+            <TestTube className="w-4 h-4" />
+            {demoMode ? 'Stop Demo' : 'Live Demo'}
+          </Button>
+          {demoMode && (
+            <Select value={demoSpeed.toString()} onValueChange={(v) => setDemoSpeed(parseInt(v))}>
+              <SelectTrigger className="w-[120px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10x Speed</SelectItem>
+                <SelectItem value="50">50x Speed</SelectItem>
+                <SelectItem value="100">100x Speed</SelectItem>
+                <SelectItem value="500">500x Speed</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
           <TestTube className="w-5 h-5 text-muted-foreground" />
           <Select value={demoScale} onValueChange={(v) => {
             const scale = v as DemoScale;

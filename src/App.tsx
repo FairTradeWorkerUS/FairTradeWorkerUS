@@ -115,7 +115,7 @@ import { PushableButton } from '@/components/PushableButton';
 import { AnimatedLoader } from '@/components/AnimatedLoader';
 import { ContactBook } from '@/components/ContactBook';
 
-type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin';
+type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
 
 function App() {
@@ -2512,6 +2512,7 @@ function App() {
                   {activeTab === 'warranty' && activeSubTab !== 'file-claim' && (
                     <WarrantySection onFileClaimClick={() => handleNavClick('warranty', 'file-claim')} />
                   )}
+                  {activeTab === 'contact' && <ContactUsPage />}
                   {activeTab === 'learning' && (
                     <div className="min-h-screen bg-background -m-8 p-8">
                       <div className="container max-w-6xl mx-auto px-4 py-12">

@@ -39,7 +39,7 @@ interface HomeownerProfile {
     city: string;
     state: string;
     zipCode: string;
-    propertyType: 'single-family' | 'condo' | 'townhouse' | 'multi-family' | 'commercial';
+    propertyType: 'single-family' | 'condo' | 'townhouse' | 'multi-family';
     yearBuilt: string;
     squareFootage: string;
   };
@@ -55,7 +55,6 @@ const propertyTypes = [
   { value: 'condo', label: 'Condo/Apartment', icon: House },
   { value: 'townhouse', label: 'Townhouse', icon: House },
   { value: 'multi-family', label: 'Multi-Family', icon: House },
-  { value: 'commercial', label: 'Commercial', icon: House },
 ];
 
 const usStates = [

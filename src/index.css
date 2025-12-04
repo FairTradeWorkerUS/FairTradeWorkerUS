@@ -88,7 +88,7 @@ img {
     font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     font-weight: 500;
     min-height: 100vh;
-    font-size: 15.3px; /* Increased by 2% (15 * 1.02) */
+    font-size: 15.76px; /* Increased by 5% total (15 * 1.02 * 1.03 = 15.759) */
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -113,12 +113,12 @@ img {
     letter-spacing: -0.02em;
   }
   
-  h1 { font-size: 2.55rem; } /* Increased by 2% */
-  h2 { font-size: 2.04rem; } /* Increased by 2% */
-  h3 { font-size: 1.53rem; } /* Increased by 2% */
-  h4 { font-size: 1.275rem; } /* Increased by 2% */
-  h5 { font-size: 1.1475rem; } /* Increased by 2% */
-  h6 { font-size: 1.02rem; } /* Increased by 2% */
+  h1 { font-size: 2.6265rem; } /* Increased by 5% total (2.55 * 1.03) */
+  h2 { font-size: 2.1012rem; } /* Increased by 5% total (2.04 * 1.03) */
+  h3 { font-size: 1.5759rem; } /* Increased by 5% total (1.53 * 1.03) */
+  h4 { font-size: 1.31325rem; } /* Increased by 5% total (1.275 * 1.03) */
+  h5 { font-size: 1.181925rem; } /* Increased by 5% total (1.1475 * 1.03) */
+  h6 { font-size: 1.0506rem; } /* Increased by 5% total (1.02 * 1.03) */
   
   code, pre {
     font-family: 'Space Mono', 'Courier New', monospace;
@@ -166,14 +166,18 @@ img {
   --glass-border: oklch(0.898 0.003 264 / 0.25);
   
   --press-duration: 200ms;
-  --hover-duration: 400ms;
+  --hover-duration: 500ms;
+  
+  /* Ultra-smooth animation easing */
+  --ease-ultra-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-liquid: cubic-bezier(0.25, 0.1, 0.25, 1);
   --success-duration: 500ms;
   --map-zoom-duration: 500ms;
   
   /* Liquid, smooth easing curves for 100% fluid animations */
-  --ease-mechanical: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smooth, liquid ease */
-  --ease-lift: cubic-bezier(0.23, 1, 0.32, 1); /* Ultra-smooth lift */
-  --ease-map-zoom: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smooth zoom */
+  --ease-mechanical: cubic-bezier(0.16, 1, 0.3, 1); /* Ultra-smooth, liquid ease */
+  --ease-lift: cubic-bezier(0.16, 1, 0.3, 1); /* Ultra-smooth lift */
+  --ease-map-zoom: cubic-bezier(0.16, 1, 0.3, 1); /* Smooth zoom */
 
   /* Design System Variables - Matching Partners Page */
   --primary-bg: #FFFFFF;

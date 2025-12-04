@@ -1,17 +1,38 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { TrendUp, Brain, ChartLine, Lightning, Target, Rocket } from '@phosphor-icons/react';
+import { TrendUp, Brain, ChartLine, Lightning, Target, Rocket, TestTube } from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { intelligenceDB } from '@/lib/intelligence-db';
 
 export function AdminLearningDashboard() {
   const [metrics, setMetrics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [demoMode, setDemoMode] = useState(false);
+  const [demoSpeed, setDemoSpeed] = useState(100);
 
   useEffect(() => {
     loadMetrics();
   }, []);
+
+  // Live demo mode - simulate at 100x speed
+  useEffect(() => {
+    if (!demoMode || !metrics) return;
+    
+    const interval = setInterval(() => {
+      setMetrics((prev: any) => ({
+        ...prev,
+        totalPredictions: prev.totalPredictions + Math.floor(Math.random() * 5 * (demoSpeed / 100)),
+        averageAccuracy: Math.min(0.99, prev.averageAccuracy + (Math.random() * 0.001 * (demoSpeed / 100))),
+        improvementRate: prev.improvementRate + (Math.random() * 0.1 * (demoSpeed / 100)),
+        compoundingFactor: prev.compoundingFactor + (Math.random() * 0.01 * (demoSpeed / 100)),
+      }));
+    }, 1000 / demoSpeed);
+
+    return () => clearInterval(interval);
+  }, [demoMode, demoSpeed, metrics]);
 
   const loadMetrics = async () => {
     try {

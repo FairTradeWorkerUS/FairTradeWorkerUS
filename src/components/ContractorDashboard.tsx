@@ -29,6 +29,7 @@ import { MyBidsTab } from './MyBidsTab';
 import { HireSubcontractors } from './HireSubcontractors';
 import { CrewManagement } from './CrewManagement';
 import { TestJobGenerator } from './TestJobGenerator';
+import { ContractorWarrantyAwareness } from '@/components/ContractorWarrantyAwareness';
 
 interface ContractorDashboardProps {
   user?: User;
@@ -485,7 +486,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-5xl grid-cols-10 mb-8" style={{ backgroundColor: 'var(--card)' }}>
+          <TabsList className="grid w-full max-w-5xl grid-cols-11 mb-8" style={{ backgroundColor: 'var(--card)' }}>
             <TabsTrigger value="my-jobs">
               <Briefcase className="w-4 h-4 mr-2" />
               My Jobs
@@ -516,6 +517,10 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
             <TabsTrigger value="territories">
               <MapTrifold className="w-4 h-4 mr-2" />
               My Territories
+            </TabsTrigger>
+            <TabsTrigger value="warranty">
+              <WarningCircle className="w-4 h-4 mr-2" />
+              Warranty
             </TabsTrigger>
           </TabsList>
 
@@ -796,6 +801,14 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
 
           <TabsContent value="territories">
             {user && <OwnedCountiesDashboard user={user} />}
+          </TabsContent>
+
+          <TabsContent value="warranty">
+            <ContractorWarrantyAwareness 
+              contractorId={user.id}
+              warrantyStrikes={0} // TODO: Load from user profile
+              forgivenessWeeksRemaining={0} // TODO: Load from user profile
+            />
           </TabsContent>
 
           <TabsContent value="test-jobs">

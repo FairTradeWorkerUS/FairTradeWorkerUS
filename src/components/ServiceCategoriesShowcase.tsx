@@ -38,16 +38,16 @@ const iconMap: Record<string, { icon: React.ComponentType<any>; color: string }>
 
 // Unique hover background colors for each category - no repeats, all distinct
 const categoryHoverColors: Record<string, string> = {
-  'concrete': '#fef3c7',      // Soft yellow/amber
-  'interior-finish': '#e0e7ff', // Soft indigo
+  'concrete': '#e0e7ff',      // Soft indigo (removed yellow)
+  'interior-finish': '#f3e8ff', // Soft purple
   'plumbing': '#d1fae5',      // Soft mint green
   'electrical': '#fce7f3',    // Soft pink
   'hvac': '#fee2e2',          // Soft red/coral
   'exterior-lifestyle': '#ecfdf5', // Soft emerald
-  'structural': '#f3e8ff',    // Soft purple
-  'cleaning': '#e0f2fe',      // Soft sky blue
-  'handyman': '#fef9c3',      // Soft lemon
-  'pests': '#dcfce7',         // Soft lime
+  'structural': '#e0f2fe',    // Soft sky blue
+  'cleaning': '#dcfce7',      // Soft lime
+  'handyman': '#f3e8ff',      // Soft purple (removed yellow)
+  'pests': '#d1fae5',         // Soft mint green
 };
 
 // Helper function to convert hex color to rgba with opacity
