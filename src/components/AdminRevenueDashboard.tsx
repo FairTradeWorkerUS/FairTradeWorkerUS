@@ -81,13 +81,35 @@ export function AdminRevenueDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demoScale]);
 
-  // Live demo mode - update data in real-time when enabled
+  // Live demo mode - simulate changing numbers in real-time
   useEffect(() => {
     if (!demoMode) return;
     
     const interval = setInterval(() => {
-      loadRevenueData();
-    }, 2000 / demoSpeed); // Update based on demo speed (100x = every 20ms)
+      setRevenueData(prev => {
+        // Simulate incremental changes to simulate a live system
+        const changeRate = demoSpeed / 100; // Higher speed = bigger changes
+        
+        return {
+          escrow: prev.escrow + (Math.random() * 5000 * changeRate),
+          estimatedEscrow: prev.estimatedEscrow + (Math.random() * 10000 * changeRate),
+          totalJobs: prev.totalJobs + (Math.random() * 15000 * changeRate),
+          owedToContractors: prev.owedToContractors + (Math.random() * 3000 * changeRate),
+          owedToSubcontractors: prev.owedToSubcontractors + (Math.random() * 2000 * changeRate),
+          platformRevenue: prev.platformRevenue + (Math.random() * 200 * changeRate),
+          territoryRevenue: prev.territoryRevenue + (Math.random() * 100 * changeRate),
+          partnerEarnings: prev.partnerEarnings + (Math.random() * 20 * changeRate),
+          completedJobs: prev.completedJobs + Math.floor(Math.random() * 3 * changeRate),
+          activeJobs: prev.activeJobs + Math.floor((Math.random() - 0.3) * 2 * changeRate), // Can go up or down
+          pendingJobs: prev.pendingJobs + Math.floor((Math.random() - 0.2) * 3 * changeRate), // Can go up or down
+        };
+      });
+      
+      // Occasionally reload base data to keep it fresh
+      if (Math.random() > 0.95) {
+        loadRevenueData();
+      }
+    }, 1000 / demoSpeed); // Update based on demo speed (100x = every 10ms)
 
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps

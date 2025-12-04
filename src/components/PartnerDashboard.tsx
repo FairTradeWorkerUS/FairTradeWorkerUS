@@ -29,12 +29,15 @@ import {
 import { toast } from 'sonner';
 import { useState } from 'react';
 import { AILearningDashboard } from '@/components/AILearningDashboard';
+import { PartnerSignupModal } from '@/components/PartnerSignupModal';
 
 interface PartnerDashboardProps {
   activeSubTab?: string | null;
 }
 
 export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
+  const [showSignupModal, setShowSignupModal] = useState(false);
+  const [selectedPartnerType, setSelectedPartnerType] = useState<'materials' | 'insurance' | 'real_estate' | 'financial' | 'technology' | 'training' | 'marketing' | null>(null);
   const [contactForm, setContactForm] = useState({
     name: '',
     email: '',
@@ -42,6 +45,11 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
     company: '',
     message: '',
   });
+  
+  const handlePartnerSignupClick = (type: 'materials' | 'insurance' | 'real_estate' | 'financial' | 'technology' | 'training' | 'marketing') => {
+    setSelectedPartnerType(type);
+    setShowSignupModal(true);
+  };
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,6 +108,14 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
       trend: '+12.5%',
       color: 'text-secondary',
       bgColor: 'bg-secondary/10',
+    },
+    {
+      label: 'Total Partners',
+      value: '756',
+      icon: Users,
+      trend: '+24',
+      color: 'text-primary',
+      bgColor: 'bg-primary/10',
     },
   ];
 
@@ -204,7 +220,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
               </motion.div>
             ))}
-            <Button className="w-full mt-4" size="lg">
+            <Button className="w-full mt-4" size="lg" onClick={() => handlePartnerSignupClick('materials')}>
               <Package className="w-5 h-5 mr-2" weight="duotone" />
               Become a Vendor Partner
             </Button>
@@ -309,7 +325,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
               </motion.div>
             ))}
-            <Button className="w-full mt-4" size="lg">
+            <Button className="w-full mt-4" size="lg" onClick={() => handlePartnerSignupClick('insurance')}>
               <Shield className="w-5 h-5 mr-2" weight="duotone" />
               Become an Insurance Partner
             </Button>
@@ -558,7 +574,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               </motion.div>
             ))}
           </div>
-          <Button className="w-full mt-4" size="lg">
+          <Button className="w-full mt-4" size="lg" onClick={() => handlePartnerSignupClick('real_estate')}>
             <Buildings className="w-5 h-5 mr-2" weight="duotone" />
             Become a Real Estate Partner
           </Button>
@@ -659,7 +675,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
   );
 
   const renderOverview = () => (
-    <div className="space-y-6">
+    <div className="space-y-6 max-w-7xl mx-auto px-4">
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -684,10 +700,10 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
         transition={{ delay: 0.1 }}
       >
         <Card className="glass-card p-6 mb-6">
-          <h3 className="text-2xl font-bold mb-4" style={{ color: 'var(--card-foreground)' }}>
+          <h3 className="text-2xl font-bold mb-4 text-center" style={{ color: 'var(--card-foreground)' }}>
             What Are Partnerships?
           </h3>
-          <p className="text-sm mb-6" style={{ color: 'var(--muted-foreground)' }}>
+          <p className="text-sm mb-6 text-center max-w-3xl mx-auto" style={{ color: 'var(--muted-foreground)' }}>
             FairTradeWorker partners with businesses that serve our contractor and homeowner network. Each partnership type offers unique benefits and revenue opportunities.
           </p>
           
@@ -773,11 +789,11 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             <p className="text-lg mb-6 text-white/90 max-w-2xl mx-auto">
               Join our partner network and unlock new revenue streams. Choose your partnership type and get started today.
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 max-w-5xl mx-auto">
               <PushableButton
                 size="lg"
                 color="#ffffff"
-                onClick={() => {}}
+                onClick={() => handlePartnerSignupClick('materials')}
                 className="text-primary"
               >
                 <Package className="w-5 h-5 mr-2" />
@@ -786,7 +802,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               <PushableButton
                 size="lg"
                 color="#ffffff"
-                onClick={() => {}}
+                onClick={() => handlePartnerSignupClick('insurance')}
                 className="text-primary"
               >
                 <Shield className="w-5 h-5 mr-2" />
@@ -795,7 +811,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               <PushableButton
                 size="lg"
                 color="#ffffff"
-                onClick={() => {}}
+                onClick={() => handlePartnerSignupClick('real_estate')}
                 className="text-primary"
               >
                 <Buildings className="w-5 h-5 mr-2" />
@@ -804,7 +820,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               <PushableButton
                 size="lg"
                 color="#ffffff"
-                onClick={() => {}}
+                onClick={() => handlePartnerSignupClick('financial')}
                 className="text-primary"
               >
                 <Bank className="w-5 h-5 mr-2" />
@@ -812,13 +828,13 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               </PushableButton>
             </div>
             <p className="text-sm mt-4 text-white/80">
-              Or <button className="underline font-semibold" onClick={() => {}}>contact us</button> to discuss custom partnerships
+              Or <button className="underline font-semibold" onClick={() => handlePartnerSignupClick('marketing')}>contact us</button> to discuss custom partnerships
             </p>
           </div>
         </Card>
       </motion.div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
@@ -847,7 +863,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
         })}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
         {[
           { icon: Package, label: 'Materials Vendors', count: '42', color: 'from-primary to-secondary' },
           { icon: Shield, label: 'Insurance Partners', count: '18', color: 'from-secondary to-accent' },
@@ -971,6 +987,15 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
           <AILearningDashboard />
         </div>
       )}
+      
+      <PartnerSignupModal
+        isOpen={showSignupModal}
+        onClose={() => {
+          setShowSignupModal(false);
+          setSelectedPartnerType(null);
+        }}
+        partnerType={selectedPartnerType}
+      />
     </motion.div>
   );
 }
