@@ -14,6 +14,9 @@ export interface User {
   avatar?: string;
   phone?: string;
   createdAt: Date;
+  delivery_address?: Address;
+  delivery_address_verified?: boolean;
+  pizza_delivery_consent?: boolean;
   contractorProfile?: ContractorProfile;
   homeownerProfile?: HomeownerProfile;
   legalConsents?: LegalConsents;
@@ -310,6 +313,10 @@ export interface Referral {
   refereeId: string;
   status: 'pending' | 'completed' | 'rewarded';
   reward: number;
+  rewardType?: 'contractor' | 'homeowner';
+  pizzaSent?: boolean;
+  pizzaOrderId?: string;
+  pizzaDeliveryStatus?: string;
   createdAt: Date;
   completedAt?: Date;
 }

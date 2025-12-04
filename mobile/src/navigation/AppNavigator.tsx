@@ -18,6 +18,8 @@ import MessagesScreen from '@/screens/MessagesScreen';
 import ProfileScreen from '@/screens/ProfileScreen';
 import RouteScreen from '@/screens/RouteScreen';
 import SettingsScreen from '@/screens/SettingsScreen';
+import ReferralSystemScreen from '@/screens/ReferralSystemScreen';
+import IntelligenceAPIManagerScreen from '@/screens/IntelligenceAPIManagerScreen';
 
 export type RootStackParamList = {
   MainTabs: undefined;
@@ -35,6 +37,8 @@ export type RootStackParamList = {
     zipCode?: string; 
     type: 'territory_claim' | 'subscription' 
   };
+  ReferralSystem: undefined;
+  IntelligenceAPI: undefined;
 };
 
 export type MainTabParamList = {
@@ -196,6 +200,16 @@ function AppNavigator() {
           name="Settings"
           component={SettingsScreen}
           options={{ headerTitle: 'Settings' }}
+        />
+        <Stack.Screen
+          name="ReferralSystem"
+          component={ReferralSystemScreen}
+          options={{ headerTitle: 'Referral Program' }}
+        />
+        <Stack.Screen
+          name="IntelligenceAPI"
+          component={IntelligenceAPIManagerScreen}
+          options={{ headerTitle: 'Intelligence API' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

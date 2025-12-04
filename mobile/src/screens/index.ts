@@ -12,3 +12,5 @@ export { default as ContractorVerificationScreen } from './ContractorVerificatio
 export { default as JobDetailsScreen } from './JobDetailsScreen';
 export { default as PaymentScreenMobile } from './PaymentScreenMobile';
 export { default as ComplianceDashboardScreen } from './ComplianceDashboardScreen';
+export { default as ReferralSystemScreen } from './ReferralSystemScreen';
+export { default as IntelligenceAPIManagerScreen } from './IntelligenceAPIManagerScreen';

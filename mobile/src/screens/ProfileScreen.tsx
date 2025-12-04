@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { 
   User, Edit2, Camera, Shield, CreditCard, Bell, LogOut, 
-  CheckCircle, MapPin, Phone, Mail, Briefcase, Star
+  CheckCircle, MapPin, Phone, Mail, Briefcase, Star, Gift
 } from 'lucide-react-native';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@fairtradeworker/shared';
@@ -298,12 +298,27 @@ export default function ProfileScreen() {
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity className="flex-row items-center justify-between py-4">
+          <TouchableOpacity className="flex-row items-center justify-between py-4 border-b border-gray-100">
             <View className="flex-row items-center flex-1">
               <CreditCard size={20} color="#6b7280" />
               <View className="ml-3">
                 <Text className="text-base text-gray-900">Payment Methods</Text>
                 <Text className="text-sm text-gray-500">Manage payment options</Text>
+              </View>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            className="flex-row items-center justify-between py-4"
+            onPress={() => {
+              (navigation as any).navigate('ReferralSystem');
+            }}
+          >
+            <View className="flex-row items-center flex-1">
+              <Gift size={20} color="#6b7280" />
+              <View className="ml-3">
+                <Text className="text-base text-gray-900">Referral Program</Text>
+                <Text className="text-sm text-gray-500">Earn rewards by referring friends</Text>
               </View>
             </View>
           </TouchableOpacity>
