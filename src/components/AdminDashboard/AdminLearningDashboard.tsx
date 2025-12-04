@@ -11,28 +11,51 @@ export function AdminLearningDashboard() {
   const [metrics, setMetrics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [demoMode, setDemoMode] = useState(true); // Enable by default
-  const [demoSpeed, setDemoSpeed] = useState(100);
+  const [demoSpeed, setDemoSpeed] = useState(5);
+  const [baseMetrics, setBaseMetrics] = useState<any>(null);
 
   useEffect(() => {
     loadMetrics();
   }, []);
 
-  // Live demo mode - simulate at 100x speed
+  // Store base metrics when demo starts
   useEffect(() => {
-    if (!demoMode || !metrics) return;
+    if (demoMode && metrics && !baseMetrics) {
+      setBaseMetrics({ ...metrics });
+    } else if (!demoMode) {
+      setBaseMetrics(null);
+    }
+  }, [demoMode, metrics, baseMetrics]);
+  
+  // Live demo mode - continuous growth
+  useEffect(() => {
+    if (!demoMode || !metrics || !baseMetrics) return;
+    
+    const updateInterval = Math.max(500, 2000 / demoSpeed);
     
     const interval = setInterval(() => {
-      setMetrics((prev: any) => ({
-        ...prev,
-        totalPredictions: prev.totalPredictions + Math.floor(Math.random() * 5 * (demoSpeed / 100)),
-        averageAccuracy: Math.min(0.99, prev.averageAccuracy + (Math.random() * 0.001 * (demoSpeed / 100))),
-        improvementRate: prev.improvementRate + (Math.random() * 0.1 * (demoSpeed / 100)),
-        compoundingFactor: prev.compoundingFactor + (Math.random() * 0.01 * (demoSpeed / 100)),
-      }));
-    }, 1000 / demoSpeed);
+      setMetrics((prev: any) => {
+        const speedMultiplier = demoSpeed;
+        const intervalSeconds = updateInterval / 1000;
+        
+        // Incremental growth per cycle
+        const predictionsPerCycle = (1 + Math.random()) * speedMultiplier;
+        const accuracyIncreasePerCycle = 0.00005 * speedMultiplier;
+        const improvementPerCycle = 0.005 * speedMultiplier;
+        const compoundingPerCycle = 0.0005 * speedMultiplier;
+        
+        return {
+          ...prev,
+          totalPredictions: prev.totalPredictions + Math.floor(predictionsPerCycle),
+          averageAccuracy: Math.min(0.99, prev.averageAccuracy + accuracyIncreasePerCycle),
+          improvementRate: prev.improvementRate + improvementPerCycle,
+          compoundingFactor: prev.compoundingFactor + compoundingPerCycle,
+        };
+      });
+    }, updateInterval);
 
     return () => clearInterval(interval);
-  }, [demoMode, demoSpeed, metrics]);
+  }, [demoMode, demoSpeed, metrics, baseMetrics]);
 
   const loadMetrics = async () => {
     try {
@@ -95,9 +118,14 @@ export function AdminLearningDashboard() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="1">1x Speed (Real-time)</SelectItem>
+                <SelectItem value="2">2x Speed</SelectItem>
+                <SelectItem value="5">5x Speed</SelectItem>
                 <SelectItem value="10">10x Speed</SelectItem>
+                <SelectItem value="25">25x Speed</SelectItem>
                 <SelectItem value="50">50x Speed</SelectItem>
                 <SelectItem value="100">100x Speed</SelectItem>
+                <SelectItem value="250">250x Speed</SelectItem>
                 <SelectItem value="500">500x Speed</SelectItem>
               </SelectContent>
             </Select>

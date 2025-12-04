@@ -28,12 +28,11 @@ type DemoScale = 'actual' | '100' | '1k' | '10k' | '50k' | '100k' | '250k' | '50
 
 export function AdminRevenueDashboard() {
   const [demoScale, setDemoScale] = useState<DemoScale>(() => {
-    // Get from localStorage to sync with AnalyticsDashboard
     const stored = localStorage.getItem('admin-demo-scale');
     return (stored as DemoScale) || 'actual';
   });
-  const [demoMode, setDemoMode] = useState(true); // Enable by default
-  const [demoSpeed, setDemoSpeed] = useState(100); // 100x speed
+  const [demoMode, setDemoMode] = useState(true);
+  const [demoSpeed, setDemoSpeed] = useState(5);
   const [revenueData, setRevenueData] = useState({
     escrow: 0,
     estimatedEscrow: 0,
@@ -52,10 +51,10 @@ export function AdminRevenueDashboard() {
   const [contractors, setContractors] = useState<User[]>([]);
   const [subcontractors, setSubcontractors] = useState<User[]>([]);
   const [claimedTerritories, setClaimedTerritories] = useState(0);
+  const [baseData, setBaseData] = useState<typeof revenueData | null>(null);
 
-  // Demo scale multipliers - calculate based on actual user count
   const scaleMultipliers = useMemo(() => {
-    const actualUserCount = contractors.length + subcontractors.length || 1; // Avoid division by zero
+    const actualUserCount = contractors.length + subcontractors.length || 1;
     return {
       actual: 1,
       '100': 100 / actualUserCount,
@@ -69,7 +68,6 @@ export function AdminRevenueDashboard() {
     };
   }, [contractors.length, subcontractors.length]);
 
-  // Calculate scaled users - must be before early return to maintain hook order
   const scaledUsers = useMemo(() => {
     const baseUsers = contractors.length + subcontractors.length;
     const multiplier = scaleMultipliers[demoScale];
@@ -81,65 +79,80 @@ export function AdminRevenueDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demoScale]);
 
-  // Live demo mode - simulate changing numbers in real-time
+  // Store base data when demo starts
   useEffect(() => {
-    if (!demoMode) return;
+    if (demoMode && revenueData.escrow > 0 && !baseData) {
+      setBaseData({ ...revenueData });
+    } else if (!demoMode) {
+      setBaseData(null);
+    }
+  }, [demoMode, revenueData, baseData]);
+
+  // Live demo mode - incremental growth that accumulates continuously
+  useEffect(() => {
+    if (!demoMode || !baseData) return;
+    
+    const updateInterval = Math.max(500, 2000 / demoSpeed); // Slower speeds = longer intervals
+    const multiplier = scaleMultipliers[demoScale];
+    const avgJobValue = 8500;
+    const platformFeePerJob = 50;
     
     const interval = setInterval(() => {
       setRevenueData(prev => {
-        // Simulate incremental changes to simulate a live system
-        const changeRate = demoSpeed / 100; // Higher speed = bigger changes
+        // Calculate incremental changes based on speed and interval
+        const speedFactor = demoSpeed / 10; // Normalize speed
+        const intervalSeconds = updateInterval / 1000;
         
+        // Growth rates - incremental additions per update cycle
+        const newJobsPosted = (0.2 + Math.random() * 0.3) * speedFactor; // 0.2-0.5 jobs per cycle
+        const newJobsCompleted = newJobsPosted * 0.6; // 60% complete
+        const newJobsActive = newJobsPosted * 0.25; // 25% become active
+        const newJobsPending = newJobsPosted * 0.15; // 15% stay pending
+        
+        // Escrow flow: new jobs → escrow → completed → paid out
+        const jobsMovingToEscrow = newJobsActive * 0.85; // 85% of active move to escrow
+        const escrowIncrease = jobsMovingToEscrow * avgJobValue;
+        const escrowReleased = newJobsCompleted * avgJobValue * 0.92; // 92% released to contractors
+        
+        // Incremental additions - always growing
         return {
-          escrow: prev.escrow + (Math.random() * 5000 * changeRate),
-          estimatedEscrow: prev.estimatedEscrow + (Math.random() * 10000 * changeRate),
-          totalJobs: prev.totalJobs + (Math.random() * 15000 * changeRate),
-          owedToContractors: prev.owedToContractors + (Math.random() * 3000 * changeRate),
-          owedToSubcontractors: prev.owedToSubcontractors + (Math.random() * 2000 * changeRate),
-          platformRevenue: prev.platformRevenue + (Math.random() * 200 * changeRate),
-          territoryRevenue: prev.territoryRevenue + (Math.random() * 100 * changeRate),
-          partnerEarnings: prev.partnerEarnings + (Math.random() * 20 * changeRate),
-          completedJobs: prev.completedJobs + Math.floor(Math.random() * 3 * changeRate),
-          activeJobs: prev.activeJobs + Math.floor((Math.random() - 0.3) * 2 * changeRate), // Can go up or down
-          pendingJobs: prev.pendingJobs + Math.floor((Math.random() - 0.2) * 3 * changeRate), // Can go up or down
+          escrow: prev.escrow + Math.max(0, (escrowIncrease * multiplier) - (escrowReleased * 0.1 * multiplier)),
+          estimatedEscrow: prev.estimatedEscrow + (newJobsPending * avgJobValue * multiplier),
+          totalJobs: prev.totalJobs + (newJobsPosted * avgJobValue * multiplier),
+          owedToContractors: prev.owedToContractors + (escrowReleased * multiplier),
+          owedToSubcontractors: prev.owedToSubcontractors + (escrowReleased * 0.12 * multiplier),
+          platformRevenue: prev.platformRevenue + (newJobsCompleted * platformFeePerJob * multiplier),
+          territoryRevenue: prev.territoryRevenue + (intervalSeconds * 1.5 * speedFactor * multiplier),
+          partnerEarnings: prev.partnerEarnings + (newJobsCompleted * platformFeePerJob * 0.1 * multiplier),
+          completedJobs: prev.completedJobs + Math.floor(newJobsCompleted),
+          activeJobs: Math.max(0, Math.floor(prev.activeJobs + newJobsActive - newJobsCompleted)),
+          pendingJobs: Math.max(0, Math.floor(prev.pendingJobs + newJobsPosted - newJobsActive)),
         };
       });
-      
-      // Occasionally reload base data to keep it fresh
-      if (Math.random() > 0.95) {
-        loadRevenueData();
-      }
-    }, 1000 / demoSpeed); // Update based on demo speed (100x = every 10ms)
+    }, updateInterval);
 
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demoMode, demoSpeed]);
+  }, [demoMode, demoSpeed, demoScale, baseData, scaleMultipliers]);
 
   const loadRevenueData = async () => {
     setLoading(true);
     try {
-      // Year 1 projection: 500 territories sold total
       const YEAR_1_TERRITORY_TARGET = 500;
       
-      // Load all jobs
       const allJobs = await dataStore.getJobs();
       setJobs(allJobs);
 
-      // Load all users
       const allUsers = await dataStore.getUsers();
       const contractorUsers = allUsers.filter(u => u.role === 'contractor');
       const subcontractorUsers = allUsers.filter(u => u.role === 'subcontractor');
       setContractors(contractorUsers);
       setSubcontractors(subcontractorUsers);
 
-      // Load claimed territories
-      // For demo: Show 500 territories sold in year 1
       const claims = await getFirst300ClaimedZips();
-      // Use actual claimed or 500 for year 1 projection
       const totalClaimed = demoScale === 'actual' ? claims.length : YEAR_1_TERRITORY_TARGET;
       setClaimedTerritories(totalClaimed);
 
-      // Calculate multiplier for demo scale based on current user count
       const actualUserCount = contractorUsers.length + subcontractorUsers.length || 1;
       const multiplier = demoScale === 'actual' ? 1 :
         demoScale === '100' ? 100 / actualUserCount :
@@ -151,14 +164,11 @@ export function AdminRevenueDashboard() {
         demoScale === '500k' ? 500000 / actualUserCount :
         1000000 / actualUserCount;
 
-      // Calculate revenue metrics
       const totalJobValue = allJobs.reduce((sum, job) => {
         const cost = job.actualCost || job.estimatedCost?.max || 0;
         return sum + cost;
       }, 0) * multiplier;
 
-      // Escrow: Jobs that are in progress (funds held in escrow, not yet released)
-      // Only count jobs where payment has been made but not yet released to contractor
       const escrowAmount = allJobs
         .filter(job => job.status === 'in_progress' && job.contractorId)
         .reduce((sum, job) => {
@@ -166,7 +176,6 @@ export function AdminRevenueDashboard() {
           return sum + cost;
         }, 0) * multiplier;
 
-      // Estimated Escrow: All active and pending jobs (future escrow when payment is made)
       const estimatedEscrowAmount = allJobs
         .filter(job => (job.status === 'posted' || job.status === 'bidding' || job.status === 'in_progress') && !job.contractorId)
         .reduce((sum, job) => {
@@ -174,20 +183,15 @@ export function AdminRevenueDashboard() {
           return sum + cost;
         }, 0) * multiplier;
 
-      // Owed to contractors: Completed jobs not yet paid out (completed but payment not released)
-      // These are jobs that are completed but funds are still in escrow
-      // Contractors get 100% of job amount (no platform fee deducted from them)
       const completedContractorJobs = allJobs.filter(job => 
         job.status === 'completed' && job.contractorId && (!(job as any).paymentStatus || (job as any).paymentStatus === 'pending')
       );
       const owedToContractors = completedContractorJobs
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
-          return sum + cost; // 100% to contractor (platform fee is separate, paid by homeowner per draw schedule)
+          return sum + cost;
         }, 0) * multiplier;
 
-      // Owed to subcontractors: Sub-jobs completed but not paid
-      // These are jobs posted by contractors (sub-jobs) that are completed but not paid
       const subJobs = allJobs.filter(job => job.postedByContractor === true);
       const completedSubJobs = subJobs.filter(job => 
         job.status === 'completed' && (!(job as any).paymentStatus || (job as any).paymentStatus === 'pending')
@@ -195,32 +199,24 @@ export function AdminRevenueDashboard() {
       const owedToSubcontractors = completedSubJobs
         .reduce((sum, job) => {
           const cost = job.actualCost || job.estimatedCost?.max || 0;
-          return sum + cost; // 100% to subcontractor
+          return sum + cost;
         }, 0) * multiplier;
 
-      // Platform revenue: $20 per job posting + $5 for first two draws, $20 for last draw
-      // Each job typically has 3 payment installments: $5 + $5 + $20 = $30 per job on average
       const jobsWithPaymentSchedules = allJobs.filter(job => 
         job.status === 'assigned' || job.status === 'in_progress' || job.status === 'completed'
       );
-      const estimatedDrawSchedules = jobsWithPaymentSchedules.length * 3; // Average 3 installments per job
-      const drawScheduleRevenue = (jobsWithPaymentSchedules.length * 2 * 5 + jobsWithPaymentSchedules.length * 20) * multiplier; // $5 for first two, $20 for last
-      const jobPostingRevenue = allJobs.length * 20 * multiplier; // $20 per job posting
+      const drawScheduleRevenue = (jobsWithPaymentSchedules.length * 2 * 5 + jobsWithPaymentSchedules.length * 20) * multiplier;
+      const jobPostingRevenue = allJobs.length * 20 * multiplier;
       const platformRevenue = jobPostingRevenue + drawScheduleRevenue;
 
-      // Territory revenue: FIPS-based pricing (highly competitive) - average $12.99/month per territory after first 300
-      // For year 1 projection: 500 territories sold total
       const first300Count = 300;
-      // Use 500 for year 1 (500 sold), or actual claimed
       const year1Territories = demoScale === 'actual' ? totalClaimed : YEAR_1_TERRITORY_TARGET;
       const paidTerritories = Math.max(0, year1Territories - first300Count);
-      const territoryRevenue = paidTerritories * 12.99 * multiplier; // Average $12.99/month per paid territory (FIPS-based)
+      const territoryRevenue = paidTerritories * 12.99 * multiplier;
 
-      // Partner earnings: Revenue FROM partners (commissions, referral fees) - NOT money owed
-      // This is money the platform receives from partners, not money we owe them
-      const partnerEarnings = platformRevenue * 0.1 * multiplier; // 10% of platform revenue comes from partner commissions/referrals
+      const partnerEarnings = platformRevenue * 0.1 * multiplier;
 
-      setRevenueData({
+      const newData = {
         escrow: escrowAmount,
         estimatedEscrow: estimatedEscrowAmount,
         totalJobs: totalJobValue,
@@ -232,7 +228,12 @@ export function AdminRevenueDashboard() {
         completedJobs: Math.round(allJobs.filter(j => j.status === 'completed').length * multiplier),
         activeJobs: Math.round(allJobs.filter(j => j.status === 'in_progress').length * multiplier),
         pendingJobs: Math.round(allJobs.filter(j => j.status === 'posted' || j.status === 'bidding').length * multiplier),
-      });
+      };
+      
+      setRevenueData(newData);
+      if (!baseData && demoMode) {
+        setBaseData(newData);
+      }
     } catch (error) {
       console.error('Failed to load revenue data:', error);
     } finally {
@@ -263,7 +264,7 @@ export function AdminRevenueDashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h2 className="text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>
             Revenue Dashboard
@@ -272,11 +273,11 @@ export function AdminRevenueDashboard() {
             Track platform revenue, escrow, and payouts {demoMode && <span className="text-green-600 font-semibold">• LIVE</span>}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <Button
             variant={demoMode ? 'default' : 'outline'}
             onClick={() => setDemoMode(!demoMode)}
-            className="flex items-center gap-2"
+            className={`flex items-center gap-2 ${demoMode ? 'bg-green-600 hover:bg-green-700' : ''}`}
           >
             <TestTube className="w-4 h-4" />
             {demoMode ? '🟢 LIVE DEMO' : 'Start Live Demo'}
@@ -284,18 +285,23 @@ export function AdminRevenueDashboard() {
           {demoMode && (
             <>
               <Select value={demoSpeed.toString()} onValueChange={(v) => setDemoSpeed(parseInt(v))}>
-                <SelectTrigger className="w-[120px]">
+                <SelectTrigger className="w-[140px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="1">1x Speed (Real-time)</SelectItem>
+                  <SelectItem value="2">2x Speed</SelectItem>
+                  <SelectItem value="5">5x Speed</SelectItem>
                   <SelectItem value="10">10x Speed</SelectItem>
+                  <SelectItem value="25">25x Speed</SelectItem>
                   <SelectItem value="50">50x Speed</SelectItem>
                   <SelectItem value="100">100x Speed</SelectItem>
+                  <SelectItem value="250">250x Speed</SelectItem>
                   <SelectItem value="500">500x Speed</SelectItem>
                 </SelectContent>
               </Select>
               <Badge className="bg-green-500 text-white animate-pulse">
-                Updating every {Math.round(2000 / demoSpeed)}ms
+                {demoSpeed === 1 ? 'Real-time' : `${demoSpeed}x speed`} • Updates every {Math.max(500, Math.round(1000 / demoSpeed))}ms
               </Badge>
             </>
           )}
@@ -329,7 +335,7 @@ export function AdminRevenueDashboard() {
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
               <p className="text-sm text-green-700 dark:text-green-400 font-semibold">
-                <strong>LIVE DEMO MODE ACTIVE:</strong> Revenue metrics updating in real-time at {demoSpeed}x speed. Watch the numbers change!
+                <strong>LIVE DEMO MODE ACTIVE:</strong> Revenue metrics growing continuously at {demoSpeed}x speed. Watch numbers increase in real-time!
               </p>
             </div>
           </CardContent>
@@ -358,359 +364,255 @@ export function AdminRevenueDashboard() {
         </Card>
       )}
 
-      {/* Key Metrics */}
+      {/* Revenue Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card style={{ backgroundColor: 'var(--card)' }}>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Bank className="w-4 h-4" />
-                <span>In Escrow</span>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <Card className="glass-card border-2 border-primary/20">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3 mb-2">
+                <Wallet className="w-5 h-5 text-primary" weight="duotone" />
+                <p className="text-sm text-muted-foreground">Current Escrow</p>
               </div>
-              <Badge variant="outline" className="bg-blue-500/10 text-blue-600 border-blue-500/20">
-                Held
-              </Badge>
-            </div>
-            <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>
-              {formatCurrency(revenueData.escrow)}
-            </p>
-            <p className="text-xs text-muted-foreground mt-2">
-              {revenueData.activeJobs} active jobs
-            </p>
-          </CardContent>
-        </Card>
+              <p className="text-3xl font-bold">{formatCurrency(revenueData.escrow)}</p>
+              <p className="text-xs text-muted-foreground mt-1">Funds held in escrow</p>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card style={{ backgroundColor: 'var(--card)' }}>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Bank className="w-4 h-4" />
-                <span>Estimated Escrow</span>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, delay: 0.1 }}
+        >
+          <Card className="glass-card border-2 border-blue-500/20">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3 mb-2">
+                <TrendUp className="w-5 h-5 text-blue-600" weight="duotone" />
+                <p className="text-sm text-muted-foreground">Estimated Escrow</p>
               </div>
-              <Badge variant="outline" className="bg-purple-500/10 text-purple-600 border-purple-500/20">
-                Projected
-              </Badge>
-            </div>
-            <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>
-              {formatCurrency(revenueData.estimatedEscrow)}
-            </p>
-            <p className="text-xs text-muted-foreground mt-2">
-              {revenueData.pendingJobs + revenueData.activeJobs} pending + active jobs
-            </p>
-          </CardContent>
-        </Card>
+              <p className="text-3xl font-bold">{formatCurrency(revenueData.estimatedEscrow)}</p>
+              <p className="text-xs text-muted-foreground mt-1">Pending job value</p>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card style={{ backgroundColor: 'var(--card)' }}>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Briefcase className="w-4 h-4" />
-                <span>Total Job Value</span>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, delay: 0.2 }}
+        >
+          <Card className="glass-card border-2 border-green-500/20">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3 mb-2">
+                <CurrencyDollar className="w-5 h-5 text-green-600" weight="duotone" />
+                <p className="text-sm text-muted-foreground">Platform Revenue</p>
               </div>
-              <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">
-                All Time
-              </Badge>
-            </div>
-            <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>
-              {formatCurrency(revenueData.totalJobs)}
-            </p>
-            <p className="text-xs text-muted-foreground mt-2">
-              {demoScale === 'actual' ? jobs.length : Math.round(jobs.length * scaleMultipliers[demoScale]).toLocaleString()} total jobs
-            </p>
-          </CardContent>
-        </Card>
+              <p className="text-3xl font-bold">{formatCurrency(revenueData.platformRevenue)}</p>
+              <p className="text-xs text-muted-foreground mt-1">Total platform earnings</p>
+            </CardContent>
+          </Card>
+        </motion.div>
 
-        <Card style={{ backgroundColor: 'var(--card)' }}>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Users className="w-4 h-4" />
-                <span>Owed to Contractors</span>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, delay: 0.3 }}
+        >
+          <Card className="glass-card border-2 border-purple-500/20">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3 mb-2">
+                <Bank className="w-5 h-5 text-purple-600" weight="duotone" />
+                <p className="text-sm text-muted-foreground">Territory Revenue</p>
               </div>
-              <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-500/20">
-                Pending
-              </Badge>
+              <p className="text-3xl font-bold">{formatCurrency(revenueData.territoryRevenue)}</p>
+              <p className="text-xs text-muted-foreground mt-1">Monthly recurring</p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+
+      {/* Detailed Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="glass-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Briefcase className="w-5 h-5 text-primary" weight="duotone" />
+              Job Metrics
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Total Job Value</span>
+              <span className="text-lg font-semibold">{formatCurrency(revenueData.totalJobs)}</span>
             </div>
-            <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>
-              {formatCurrency(revenueData.owedToContractors)}
-            </p>
-            <p className="text-xs text-muted-foreground mt-2">
-              {demoScale === 'actual' ? contractors.length : Math.round(contractors.length * scaleMultipliers[demoScale]).toLocaleString()} contractors
-            </p>
-            {/* Projections */}
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Completed Jobs</span>
+              <span className="text-lg font-semibold">{revenueData.completedJobs.toLocaleString()}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Active Jobs</span>
+              <span className="text-lg font-semibold">{revenueData.activeJobs.toLocaleString()}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Pending Jobs</span>
+              <span className="text-lg font-semibold">{revenueData.pendingJobs.toLocaleString()}</span>
+            </div>
             {demoScale === 'actual' && (
-              <div className="mt-4 pt-4 border-t">
-                <p className="text-xs font-semibold mb-2 text-muted-foreground">Projected at Scale</p>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <p className="text-muted-foreground">100k users:</p>
-                    <p className="font-semibold">
-                      {formatCurrency((revenueData.owedToContractors / (contractors.length || 1)) * 100000)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">1M users:</p>
-                    <p className="font-semibold">
-                      {formatCurrency((revenueData.owedToContractors / (contractors.length || 1)) * 1000000)}
-                    </p>
-                  </div>
-                </div>
+              <div className="pt-2 border-t">
+                <p className="text-xs text-muted-foreground">
+                  {jobs.length} total jobs in system
+                </p>
+              </div>
+            )}
+            {demoScale !== 'actual' && (
+              <div className="pt-2 border-t">
+                <p className="text-xs text-muted-foreground">
+                  {Math.round(jobs.length * scaleMultipliers[demoScale]).toLocaleString()} total jobs (projected)
+                </p>
               </div>
             )}
           </CardContent>
         </Card>
 
-        <Card style={{ backgroundColor: 'var(--card)' }}>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Users className="w-4 h-4" />
-                <span>Owed to Subcontractors</span>
-              </div>
-              <Badge variant="outline" className="bg-purple-500/10 text-purple-600 border-purple-500/20">
-                Pending
-              </Badge>
+        <Card className="glass-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-primary" weight="duotone" />
+              Payouts & Earnings
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Owed to Contractors</span>
+              <span className="text-lg font-semibold">{formatCurrency(revenueData.owedToContractors)}</span>
             </div>
-            <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>
-              {formatCurrency(revenueData.owedToSubcontractors)}
-            </p>
-            <p className="text-xs text-muted-foreground mt-2">
-              {demoScale === 'actual' ? subcontractors.length : Math.round(subcontractors.length * scaleMultipliers[demoScale]).toLocaleString()} subcontractors
-            </p>
-            {/* Projections */}
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Owed to Subcontractors</span>
+              <span className="text-lg font-semibold">{formatCurrency(revenueData.owedToSubcontractors)}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Partner Earnings</span>
+              <span className="text-lg font-semibold">{formatCurrency(revenueData.partnerEarnings)}</span>
+            </div>
+            <div className="pt-2 border-t">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold">Total Payables</span>
+                <span className="text-xl font-bold text-primary">
+                  {formatCurrency(revenueData.owedToContractors + revenueData.owedToSubcontractors)}
+                </span>
+              </div>
+            </div>
             {demoScale === 'actual' && (
-              <div className="mt-4 pt-4 border-t">
-                <p className="text-xs font-semibold mb-2 text-muted-foreground">Projected at Scale</p>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <p className="text-muted-foreground">100k users:</p>
-                    <p className="font-semibold">
-                      {formatCurrency((revenueData.owedToSubcontractors / (subcontractors.length || 1)) * 100000)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-muted-foreground">1M users:</p>
-                    <p className="font-semibold">
-                      {formatCurrency((revenueData.owedToSubcontractors / (subcontractors.length || 1)) * 1000000)}
-                    </p>
-                  </div>
-                </div>
+              <div className="pt-2 border-t">
+                <p className="text-xs text-muted-foreground">
+                  {contractors.length} contractors, {subcontractors.length} subcontractors
+                </p>
+              </div>
+            )}
+            {demoScale !== 'actual' && (
+              <div className="pt-2 border-t">
+                <p className="text-xs text-muted-foreground">
+                  {Math.round(contractors.length * scaleMultipliers[demoScale]).toLocaleString()} contractors (projected)
+                </p>
               </div>
             )}
           </CardContent>
         </Card>
       </div>
 
-      {/* Platform Revenue */}
-      <Card style={{ backgroundColor: 'var(--card)' }}>
+      {/* Revenue Breakdown */}
+      <Card className="glass-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <TrendUp className="w-5 h-5 text-green-600" />
-            Platform Revenue
+            <ChartBar className="w-5 h-5 text-primary" weight="duotone" />
+            Revenue Breakdown
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between mb-4">
+          <div className="space-y-4">
             <div>
-              <p className="text-4xl font-bold text-green-600">
-                {formatCurrency(revenueData.platformRevenue)}
-              </p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    From job posting fees ($20/job) and draw schedule fees ($5 for first two, $20 for final)
-                  </p>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium">Platform Revenue Sources</span>
+              </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Job Posting Fees</span>
+                  <span className="text-sm font-semibold">
+                    {formatCurrency(revenueData.platformRevenue * 0.67)}
+                  </span>
                 </div>
-                <div className="text-right">
-                  <p className="text-sm text-muted-foreground">Breakdown</p>
-                  <p className="text-xs text-muted-foreground">
-                    Posting fees: {formatCurrency(jobs.length * 20 * scaleMultipliers[demoScale])}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Draw schedule fees: {formatCurrency(revenueData.platformRevenue - (jobs.length * 20 * scaleMultipliers[demoScale]))}
-                  </p>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Draw Schedule Fees</span>
+                  <span className="text-sm font-semibold">
+                    {formatCurrency(revenueData.platformRevenue * 0.33)}
+                  </span>
                 </div>
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Revenue Progress</span>
-              <span className="font-semibold">
-                {((revenueData.platformRevenue / (revenueData.totalJobs * 0.1)) * 100).toFixed(1)}%
-              </span>
+              </div>
+              {demoScale === 'actual' && (
+                <div className="mt-2 pt-2 border-t text-xs text-muted-foreground">
+                  Posting fees: {formatCurrency(jobs.length * 20 * scaleMultipliers[demoScale])}
+                  <br />
+                  Draw schedule fees: {formatCurrency(revenueData.platformRevenue - (jobs.length * 20 * scaleMultipliers[demoScale]))}
+                </div>
+              )}
             </div>
-            <Progress 
-              value={(revenueData.platformRevenue / (revenueData.totalJobs * 0.1)) * 100} 
-              className="h-2"
-            />
           </div>
         </CardContent>
       </Card>
 
-      {/* Territory Analytics Pricing */}
-      <Card style={{ backgroundColor: 'var(--card)' }}>
+      {/* Territory Stats */}
+      <Card className="glass-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <ChartBar className="w-5 h-5 text-indigo-600" />
-            Territory Analytics Pricing
+            <Briefcase className="w-5 h-5 text-primary" weight="duotone" />
+            Territory Revenue
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <p className="text-4xl font-bold text-indigo-600">
-                {formatCurrency(revenueData.territoryRevenue)}
-              </p>
-              <p className="text-sm text-muted-foreground mt-1">
-                Monthly recurring revenue from territory subscriptions
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm text-muted-foreground">Current Status</p>
-              <p className="text-xs text-muted-foreground">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">
                 Total claimed: {demoScale === 'actual' ? claimedTerritories : Math.round(claimedTerritories * scaleMultipliers[demoScale]).toLocaleString()}
                 {demoScale !== 'actual' && ' (Year 1: 500 Sold)'}
-              </p>
-              <p className="text-xs text-muted-foreground">
+              </span>
+              <span className="text-sm font-semibold">
                 Paid territories: {demoScale === 'actual' ? Math.max(0, claimedTerritories - 300) : Math.round(Math.max(0, claimedTerritories - 300) * scaleMultipliers[demoScale]).toLocaleString()}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Rate: FIPS-based pricing (avg $12.99/month)
-              </p>
-            </div>
-          </div>
-          <div className="space-y-2 mb-4">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">First 300 (Free)</span>
-              <span className="font-semibold">
-                {Math.min(claimedTerritories, 300)} territories
               </span>
             </div>
-            <Progress 
-              value={(Math.min(claimedTerritories, 300) / 300) * 100} 
-              className="h-2"
-            />
-          </div>
-          
-          {/* Projections */}
-          <div className="mt-6 pt-4 border-t">
-            <p className="text-sm font-semibold mb-3 text-muted-foreground">Revenue Projections</p>
-            <div className="mb-3 p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
-              <p className="text-xs font-semibold text-indigo-600 mb-1">Year 1 Target</p>
-              <p className="text-sm text-muted-foreground">500 territories sold (300 free + 200 paid)</p>
-              <p className="text-lg font-bold text-indigo-600 mt-1">
-                {formatCurrency(200 * 20 * (demoScale === 'actual' ? 1 : scaleMultipliers[demoScale]))}/mo
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {formatCurrency(200 * 20 * 12 * (demoScale === 'actual' ? 1 : scaleMultipliers[demoScale]))}/yr
-              </p>
+            <div className="pt-2 border-t">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Monthly Recurring Revenue (MRR)</span>
+                <span className="text-lg font-bold text-primary">{formatCurrency(revenueData.territoryRevenue)}</span>
+              </div>
+              {demoScale !== 'actual' && (
+                <div className="mt-2 text-xs text-muted-foreground">
+                  Based on {Math.round(Math.max(0, claimedTerritories - 300) * scaleMultipliers[demoScale]).toLocaleString()} paid territories × $12.99/month
+                </div>
+              )}
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {[
-                { count: 1000, label: '1,000 territories' },
-                { count: 2000, label: '2,000 territories' },
-                { count: 5000, label: '5,000 territories' },
-              ].map((projection) => {
-                const paidCount = Math.max(0, projection.count - 300);
-                const monthlyRevenue = paidCount * 20 * (demoScale === 'actual' ? 1 : scaleMultipliers[demoScale]);
-                const annualRevenue = monthlyRevenue * 12;
-                return (
-                  <div key={projection.count} className="p-3 rounded-lg border bg-muted/30">
-                    <p className="text-xs text-muted-foreground mb-1">{projection.label}</p>
-                    <p className="text-lg font-bold text-indigo-600">{formatCurrency(monthlyRevenue)}/mo</p>
-                    <p className="text-xs text-muted-foreground">{formatCurrency(annualRevenue)}/yr</p>
-                  </div>
-                );
-              })}
+            <div className="pt-2 border-t">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Projected Annual Revenue</span>
+                <span className="text-lg font-bold">{formatCurrency(revenueData.territoryRevenue * 12)}</span>
+              </div>
             </div>
+            {demoScale === 'actual' && (
+              <div className="pt-2 border-t text-xs text-muted-foreground">
+                Example: 200 paid territories = {formatCurrency(200 * 12.99)}/mo = {formatCurrency(200 * 12.99 * 12)}/yr
+              </div>
+            )}
+            {demoScale !== 'actual' && (
+              <div className="pt-2 border-t text-xs text-muted-foreground">
+                Example: {Math.round(200 * scaleMultipliers[demoScale]).toLocaleString()} paid territories = {formatCurrency(200 * 12.99 * (demoScale === 'actual' ? 1 : scaleMultipliers[demoScale]))}/mo = {formatCurrency(200 * 12.99 * 12 * (demoScale === 'actual' ? 1 : scaleMultipliers[demoScale]))}/yr
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
-
-      {/* Partner Revenue (FROM Partners) */}
-      <Card style={{ backgroundColor: 'var(--card)' }}>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="w-5 h-5 text-amber-600" />
-            Partner Revenue (Income FROM Partners)
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="mb-4 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-            <p className="text-xs text-amber-600 font-medium">
-              💰 This is revenue the platform receives FROM partners (commissions, referral fees), NOT money owed to partners.
-            </p>
-          </div>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <p className="text-4xl font-bold text-amber-600">
-                {formatCurrency(revenueData.partnerEarnings)}
-              </p>
-              <p className="text-sm text-muted-foreground mt-1">
-                Commission & referral revenue from partners
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm text-muted-foreground">Revenue Sources</p>
-              <p className="text-xs text-muted-foreground">
-                Material suppliers (commissions): {formatCurrency(revenueData.partnerEarnings * 0.4)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Insurance partners (referrals): {formatCurrency(revenueData.partnerEarnings * 0.35)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Real estate (referrals): {formatCurrency(revenueData.partnerEarnings * 0.15)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Other affiliates: {formatCurrency(revenueData.partnerEarnings * 0.1)}
-              </p>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Partner Revenue Share</span>
-              <span className="font-semibold">
-                10% of platform revenue
-              </span>
-            </div>
-            <Progress 
-              value={10} 
-              className="h-2"
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Job Status Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card style={{ backgroundColor: 'var(--card)' }}>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <Clock className="w-5 h-5 text-yellow-500" />
-              <span className="text-sm font-medium text-muted-foreground">Pending Jobs</span>
-            </div>
-            <p className="text-2xl font-bold">{revenueData.pendingJobs}</p>
-          </CardContent>
-        </Card>
-
-        <Card style={{ backgroundColor: 'var(--card)' }}>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <TrendUp className="w-5 h-5 text-blue-500" />
-              <span className="text-sm font-medium text-muted-foreground">Active Jobs</span>
-            </div>
-            <p className="text-2xl font-bold">{revenueData.activeJobs}</p>
-          </CardContent>
-        </Card>
-
-        <Card style={{ backgroundColor: 'var(--card)' }}>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3 mb-2">
-              <CheckCircle className="w-5 h-5 text-green-500" />
-              <span className="text-sm font-medium text-muted-foreground">Completed Jobs</span>
-            </div>
-            <p className="text-2xl font-bold">{revenueData.completedJobs}</p>
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 }
-
