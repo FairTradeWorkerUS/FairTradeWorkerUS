@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { createClient } from '@supabase/supabase-js';
@@ -86,10 +87,22 @@ export function ContactUsPage() {
       >
         {/* Header */}
         <div className="text-center space-y-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex items-center justify-center mb-4"
+          >
+            <div className="p-4 rounded-2xl bg-primary/10">
+              <ChatCircle className="w-12 h-12 text-primary" weight="fill" />
+            </div>
+          </motion.div>
           <h1 className="text-4xl md:text-5xl font-bold">Contact Us</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Have a question? We're here to help. Get in touch with our team.
           </p>
+          <Badge variant="secondary" className="mt-2">
+            11 Contact Categories Available
+          </Badge>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

@@ -795,6 +795,15 @@ function App() {
                                 Warranty
                               </button>
                               
+                              {/* Contact */}
+                              <button
+                                onClick={() => handleNavClick('contact')}
+                                className="w-full text-left py-4 text-lg border-b"
+                                style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
+                              >
+                                Contact
+                              </button>
+                              
                               {/* Spacer */}
                               <div className="h-6" />
                               
@@ -1021,6 +1030,15 @@ function App() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              <PushableButton
+                onClick={() => handleNavClick('contact')}
+                size="sm"
+                color={activeTab === 'contact' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                className="button-interactive min-w-[100px]"
+              >
+                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Contact</span>
+              </PushableButton>
                 </nav>
 
             <div className="flex items-center gap-2">

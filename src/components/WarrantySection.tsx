@@ -160,13 +160,22 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
           >
             <Card
               className={`relative h-full ${
-                tier.popular ? 'border-2 border-primary shadow-xl' : 'border-2'
+                tier.popular ? 'border-2 border-primary shadow-xl' : 
+                tier.spicy ? 'border-2 border-purple-500 shadow-2xl bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20' : 
+                'border-2'
               }`}
             >
               {tier.popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
                   <Badge className="bg-primary text-white px-4 py-1.5">
                     Most Popular
+                  </Badge>
+                </div>
+              )}
+              {tier.spicy && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+                  <Badge className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-1.5 shadow-lg">
+                    ⭐ Premium Tier
                   </Badge>
                 </div>
               )}

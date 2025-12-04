@@ -32,7 +32,7 @@ export function AdminRevenueDashboard() {
     const stored = localStorage.getItem('admin-demo-scale');
     return (stored as DemoScale) || 'actual';
   });
-  const [demoMode, setDemoMode] = useState(false);
+  const [demoMode, setDemoMode] = useState(true); // Enable by default
   const [demoSpeed, setDemoSpeed] = useState(100); // 100x speed
   const [revenueData, setRevenueData] = useState({
     escrow: 0,
@@ -80,6 +80,18 @@ export function AdminRevenueDashboard() {
     loadRevenueData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demoScale]);
+
+  // Live demo mode - update data in real-time when enabled
+  useEffect(() => {
+    if (!demoMode) return;
+    
+    const interval = setInterval(() => {
+      loadRevenueData();
+    }, 2000 / demoSpeed); // Update based on demo speed (100x = every 20ms)
+
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demoMode, demoSpeed]);
 
   const loadRevenueData = async () => {
     setLoading(true);
@@ -235,7 +247,7 @@ export function AdminRevenueDashboard() {
             Revenue Dashboard
           </h2>
           <p className="text-muted-foreground">
-            Track platform revenue, escrow, and payouts
+            Track platform revenue, escrow, and payouts {demoMode && <span className="text-green-600 font-semibold">• LIVE</span>}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -245,20 +257,25 @@ export function AdminRevenueDashboard() {
             className="flex items-center gap-2"
           >
             <TestTube className="w-4 h-4" />
-            {demoMode ? 'Stop Demo' : 'Live Demo'}
+            {demoMode ? '🟢 LIVE DEMO' : 'Start Live Demo'}
           </Button>
           {demoMode && (
-            <Select value={demoSpeed.toString()} onValueChange={(v) => setDemoSpeed(parseInt(v))}>
-              <SelectTrigger className="w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10x Speed</SelectItem>
-                <SelectItem value="50">50x Speed</SelectItem>
-                <SelectItem value="100">100x Speed</SelectItem>
-                <SelectItem value="500">500x Speed</SelectItem>
-              </SelectContent>
-            </Select>
+            <>
+              <Select value={demoSpeed.toString()} onValueChange={(v) => setDemoSpeed(parseInt(v))}>
+                <SelectTrigger className="w-[120px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="10">10x Speed</SelectItem>
+                  <SelectItem value="50">50x Speed</SelectItem>
+                  <SelectItem value="100">100x Speed</SelectItem>
+                  <SelectItem value="500">500x Speed</SelectItem>
+                </SelectContent>
+              </Select>
+              <Badge className="bg-green-500 text-white animate-pulse">
+                Updating every {Math.round(2000 / demoSpeed)}ms
+              </Badge>
+            </>
           )}
           <TestTube className="w-5 h-5 text-muted-foreground" />
           <Select value={demoScale} onValueChange={(v) => {
@@ -284,13 +301,25 @@ export function AdminRevenueDashboard() {
         </div>
       </div>
 
+      {demoMode && (
+        <Card className="bg-green-500/10 border-green-500/30 border-2">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
+              <p className="text-sm text-green-700 dark:text-green-400 font-semibold">
+                <strong>LIVE DEMO MODE ACTIVE:</strong> Revenue metrics updating in real-time at {demoSpeed}x speed. Watch the numbers change!
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
       {demoScale !== 'actual' && (
         <Card className="bg-blue-500/10 border-blue-500/20">
           <CardContent className="p-4">
             <div className="flex items-center gap-2">
               <TestTube className="w-5 h-5 text-blue-600" />
               <p className="text-sm text-blue-600">
-                <strong>Demo Mode:</strong> Showing projected metrics for {
+                <strong>Demo Scale:</strong> Showing projected metrics for {
                   demoScale === '100' ? '100' :
                   demoScale === '1k' ? '1,000' :
                   demoScale === '10k' ? '10,000' :

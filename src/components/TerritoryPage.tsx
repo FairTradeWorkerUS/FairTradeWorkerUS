@@ -368,6 +368,17 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
           <p className="text-lg md:text-xl" style={{ color: 'var(--muted-foreground)' }}>
             Browse and claim exclusive service territories by county
           </p>
+          {counties.filter(c => c.state === 'TX').length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-4 inline-block"
+            >
+              <Badge className="bg-green-500 text-white px-4 py-2 text-sm font-semibold">
+                🎯 Texas Pilot: {counties.filter(c => c.state === 'TX').length} Counties Available
+              </Badge>
+            </motion.div>
+          )}
         </div>
 
         {/* Simple Filter Buttons */}

@@ -10,7 +10,7 @@ import { intelligenceDB } from '@/lib/intelligence-db';
 export function AdminLearningDashboard() {
   const [metrics, setMetrics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [demoMode, setDemoMode] = useState(false);
+  const [demoMode, setDemoMode] = useState(true); // Enable by default
   const [demoSpeed, setDemoSpeed] = useState(100);
 
   useEffect(() => {
@@ -70,7 +70,7 @@ export function AdminLearningDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h2 className="text-3xl font-bold flex items-center gap-3">
             <Brain className="w-8 h-8 text-primary" weight="fill" />
@@ -80,11 +80,47 @@ export function AdminLearningDashboard() {
             Real-time accuracy metrics and improvement tracking
           </p>
         </div>
-        <Badge className="bg-primary text-white px-6 py-3 text-lg">
-          <Rocket className="w-5 h-5 mr-2" weight="fill" />
-          Compounding: {metrics.compoundingFactor.toFixed(1)}x
-        </Badge>
+        <div className="flex items-center gap-3">
+          <Button
+            variant={demoMode ? 'default' : 'outline'}
+            onClick={() => setDemoMode(!demoMode)}
+            className="flex items-center gap-2"
+          >
+            <TestTube className="w-4 h-4" />
+            {demoMode ? 'Stop Demo' : 'Live Demo'}
+          </Button>
+          {demoMode && (
+            <Select value={demoSpeed.toString()} onValueChange={(v) => setDemoSpeed(parseInt(v))}>
+              <SelectTrigger className="w-[120px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="10">10x Speed</SelectItem>
+                <SelectItem value="50">50x Speed</SelectItem>
+                <SelectItem value="100">100x Speed</SelectItem>
+                <SelectItem value="500">500x Speed</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+          <Badge className="bg-primary text-white px-6 py-3 text-lg">
+            <Rocket className="w-5 h-5 mr-2" weight="fill" />
+            Compounding: {metrics.compoundingFactor.toFixed(1)}x
+          </Badge>
+        </div>
       </div>
+      
+      {demoMode && (
+        <Card className="bg-blue-500/10 border-blue-500/20">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2">
+              <TestTube className="w-5 h-5 text-blue-600" />
+              <p className="text-sm text-blue-600">
+                <strong>Live Demo Mode Active:</strong> Metrics updating in real-time at {demoSpeed}x speed. Watch the numbers change!
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-4 gap-4">
         <motion.div
