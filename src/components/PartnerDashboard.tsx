@@ -638,7 +638,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
       >
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <Handshake className="w-6 h-6" style={{ color: 'var(--primary)' }} weight="duotone" />
@@ -649,6 +649,129 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             </p>
           </div>
         </div>
+      </motion.div>
+
+      {/* Partnership Types Explanation Section */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+      >
+        <Card className="glass-card p-6 mb-6">
+          <h3 className="text-2xl font-bold mb-4" style={{ color: 'var(--card-foreground)' }}>
+            What Are Partnerships?
+          </h3>
+          <p className="text-sm mb-6" style={{ color: 'var(--muted-foreground)' }}>
+            FairTradeWorker partners with businesses that serve our contractor and homeowner network. Each partnership type offers unique benefits and revenue opportunities.
+          </p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                icon: Package,
+                title: 'Materials Vendors',
+                description: 'Supply building materials, tools, and supplies to our contractor network. Get access to 3,500+ verified contractors with automated ordering.',
+                color: '#3b82f6',
+              },
+              {
+                icon: Shield,
+                title: 'Insurance Partners',
+                description: 'Provide insurance coverage to contractors. Offer policies, manage enrollments, and earn commissions on premiums through our platform.',
+                color: '#22c55e',
+              },
+              {
+                icon: Buildings,
+                title: 'Real Estate Agents',
+                description: 'Connect your clients with trusted contractors for pre-sale staging, inspection repairs, and move-in services. Earn commissions on referrals.',
+                color: '#f59e0b',
+              },
+              {
+                icon: Bank,
+                title: 'Financial Partners',
+                description: 'Provide financing options, investment opportunities, or financial services to contractors and homeowners. Explore territory acquisitions.',
+                color: '#8b5cf6',
+              },
+            ].map((partnership, index) => {
+              const Icon = partnership.icon;
+              return (
+                <motion.div
+                  key={partnership.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 + index * 0.1 }}
+                >
+                  <Card className="p-5 h-full" style={{ backgroundColor: 'var(--card)', border: `2px solid ${partnership.color}20` }}>
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2 rounded-lg" style={{ backgroundColor: `${partnership.color}15` }}>
+                        <Icon className="w-6 h-6" style={{ color: partnership.color }} weight="duotone" />
+                      </div>
+                      <h4 className="font-bold text-lg" style={{ color: 'var(--card-foreground)' }}>{partnership.title}</h4>
+                    </div>
+                    <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{partnership.description}</p>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+        </Card>
+      </motion.div>
+
+      {/* Partner Signup Section */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3 }}
+      >
+        <Card className="glass-card p-8 mb-6" style={{ backgroundColor: 'var(--primary)', border: 'none' }}>
+          <div className="text-center">
+            <Handshake className="w-16 h-16 mx-auto mb-4 text-white" weight="fill" />
+            <h3 className="text-3xl font-bold mb-3 text-white">Become a Partner</h3>
+            <p className="text-lg mb-6 text-white/90 max-w-2xl mx-auto">
+              Join our partner network and unlock new revenue streams. Choose your partnership type and get started today.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <PushableButton
+                size="lg"
+                color="#ffffff"
+                onClick={() => {}}
+                className="text-primary"
+              >
+                <Package className="w-5 h-5 mr-2" />
+                Materials Vendor Signup
+              </PushableButton>
+              <PushableButton
+                size="lg"
+                color="#ffffff"
+                onClick={() => {}}
+                className="text-primary"
+              >
+                <Shield className="w-5 h-5 mr-2" />
+                Insurance Partner Signup
+              </PushableButton>
+              <PushableButton
+                size="lg"
+                color="#ffffff"
+                onClick={() => {}}
+                className="text-primary"
+              >
+                <Buildings className="w-5 h-5 mr-2" />
+                Real Estate Partner Signup
+              </PushableButton>
+              <PushableButton
+                size="lg"
+                color="#ffffff"
+                onClick={() => {}}
+                className="text-primary"
+              >
+                <Bank className="w-5 h-5 mr-2" />
+                Financial Partner Signup
+              </PushableButton>
+            </div>
+            <p className="text-sm mt-4 text-white/80">
+              Or <button className="underline font-semibold" onClick={() => {}}>contact us</button> to discuss custom partnerships
+            </p>
+          </div>
+        </Card>
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -734,25 +857,37 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             </div>
           </Card>
 
-        <Card className="glass-card p-6 border-0 bg-transparent">
+        <Card className="glass-card p-6 border-0" style={{ backgroundColor: 'var(--card)' }}>
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <Bank className="w-5 h-5 text-secondary" weight="duotone" />
+                <Bank className="w-5 h-5" style={{ color: 'var(--primary)' }} weight="duotone" />
                 <h3 className="text-xl font-bold" style={{ color: 'var(--card-foreground)' }}>Finance Options</h3>
               </div>
               <Separator />
               <div className="space-y-3">
-              <Button variant="outline" className="w-full justify-start glass-hover">
-                <CurrencyDollar className="w-5 h-5 mr-2" weight="duotone" />
-                Request Payout
+              <Button variant="outline" className="w-full justify-start glass-hover" style={{ 
+                borderColor: 'var(--border)',
+                color: 'var(--card-foreground)',
+                backgroundColor: 'var(--card)'
+              }}>
+                <CurrencyDollar className="w-5 h-5 mr-2" style={{ color: 'var(--primary)' }} weight="duotone" />
+                <span style={{ color: 'var(--card-foreground)' }}>Request Payout</span>
               </Button>
-              <Button variant="outline" className="w-full justify-start glass-hover">
-                <ChartLine className="w-5 h-5 mr-2" weight="duotone" />
-                View Payment History
+              <Button variant="outline" className="w-full justify-start glass-hover" style={{ 
+                borderColor: 'var(--border)',
+                color: 'var(--card-foreground)',
+                backgroundColor: 'var(--card)'
+              }}>
+                <ChartLine className="w-5 h-5 mr-2" style={{ color: 'var(--primary)' }} weight="duotone" />
+                <span style={{ color: 'var(--card-foreground)' }}>View Payment History</span>
               </Button>
-              <Button variant="outline" className="w-full justify-start glass-hover">
-                <Percent className="w-5 h-5 mr-2" weight="duotone" />
-                Commission Settings
+              <Button variant="outline" className="w-full justify-start glass-hover" style={{ 
+                borderColor: 'var(--border)',
+                color: 'var(--card-foreground)',
+                backgroundColor: 'var(--card)'
+              }}>
+                <Percent className="w-5 h-5 mr-2" style={{ color: 'var(--primary)' }} weight="duotone" />
+                <span style={{ color: 'var(--card-foreground)' }}>Commission Settings</span>
               </Button>
             </div>
           </div>

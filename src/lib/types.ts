@@ -148,6 +148,15 @@ export interface Job {
   categoryId?: string; // Service category ID (e.g., 'concrete', 'plumbing')
   serviceCategory?: string; // Legacy service category name
   subcategoryId?: string; // Service subcategory ID
+  // Real-time job tracking fields
+  contractorArrivedAt?: Date;
+  contractorLastDeparture?: Date;
+  currentProgressPercentage?: number;
+  totalDrawPayments?: number;
+  lastProgressReportDate?: Date;
+  updates?: JobUpdate[];
+  drawPaymentRequests?: DrawPaymentRequest[];
+  progressReports?: DailyProgressReport[];
 }
 
 export interface JobScope {
@@ -298,12 +307,70 @@ export interface Payout {
 export interface Notification {
   id: string;
   userId: string;
-  type: 'job_posted' | 'bid_received' | 'bid_accepted' | 'message' | 'milestone_completed' | 'payment_received' | 'rating_received';
+  type: 'job_posted' | 'bid_received' | 'bid_accepted' | 'message' | 'milestone_completed' | 'payment_received' | 'rating_received' | 'job_update' | 'job_photo' | 'job_progress' | 'payment_request';
   title: string;
   message: string;
   data?: any;
   read: boolean;
   createdAt: Date;
+}
+
+// Real-Time Job Updates System Types
+export type JobUpdateType = 'arrival' | 'departure' | 'photo_upload' | 'progress_report' | 'draw_payment_request' | 'draw_payment_approved' | 'draw_payment_rejected' | 'milestone_complete' | 'status_change' | 'note';
+
+export interface JobUpdate {
+  id: string;
+  jobId: string;
+  contractorId: string;
+  updateType: JobUpdateType;
+  title: string;
+  description?: string;
+  photos?: string[];
+  metadata?: {
+    progressPercentage?: number;
+    drawAmount?: number;
+    hoursWorked?: number;
+    [key: string]: any;
+  };
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface DrawPaymentRequest {
+  id: string;
+  jobId: string;
+  contractorId: string;
+  homeownerId: string;
+  amount: number;
+  description: string;
+  photos?: string[];
+  status: 'pending' | 'approved' | 'rejected' | 'paid';
+  homeownerNotes?: string;
+  contractorNotes?: string;
+  approvedAt?: Date;
+  approvedBy?: string;
+  rejectedAt?: Date;
+  rejectedReason?: string;
+  paidAt?: Date;
+  paymentTransactionId?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface DailyProgressReport {
+  id: string;
+  jobId: string;
+  contractorId: string;
+  reportDate: Date;
+  hoursWorked: number;
+  progressPercentage?: number;
+  workCompleted: string;
+  materialsUsed?: Material[];
+  photos?: string[];
+  challengesEncountered?: string;
+  nextSteps?: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Territory {

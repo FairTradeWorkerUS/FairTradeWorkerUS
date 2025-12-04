@@ -37,6 +37,13 @@ interface Notification {
   read: boolean;
   actionLabel?: string;
   actionUrl?: string;
+  details?: string; // Additional informative details
+  priority?: 'low' | 'medium' | 'high'; // Priority level
+  relatedEntity?: {
+    type: 'job' | 'bid' | 'payment' | 'message';
+    id: string;
+    name?: string;
+  };
 }
 
 const initialNotifications: Notification[] = [
@@ -284,11 +291,32 @@ export function NotificationsPage() {
                                 </DropdownMenu>
                               </div>
                             </div>
-                            <p className="text-sm text-muted-foreground mb-3">
+                                            <p className="text-sm text-muted-foreground mb-2">
                               {notification.message}
                             </p>
+                            {notification.details && (
+                              <p className="text-xs text-muted-foreground mb-3 italic">
+                                {notification.details}
+                              </p>
+                            )}
+                            {notification.relatedEntity && (
+                              <div className="flex items-center gap-2 mb-3">
+                                <Badge variant="outline" className="text-xs">
+                                  {notification.relatedEntity.type === 'job' && '📋'}
+                                  {notification.relatedEntity.type === 'bid' && '💰'}
+                                  {notification.relatedEntity.type === 'payment' && '💳'}
+                                  {notification.relatedEntity.type === 'message' && '💬'}
+                                  {notification.relatedEntity.name || notification.relatedEntity.type}
+                                </Badge>
+                              </div>
+                            )}
+                            {notification.priority && notification.priority === 'high' && !notification.read && (
+                              <Badge variant="destructive" className="mb-2 text-xs">
+                                High Priority
+                              </Badge>
+                            )}
                             {notification.actionLabel && (
-                              <Button variant="outline" size="sm">
+                              <Button variant="outline" size="sm" className="mt-2">
                                 {notification.actionLabel}
                               </Button>
                             )}

@@ -342,10 +342,27 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     'small': filteredJobs.filter(j => getJobSize(j.estimatedCost || { min: 0, max: 0 }) === 'small'),
   };
 
-  // Group jobs by service category
+  // Group jobs by service category - use comprehensive category extraction
   const jobsByService: Record<string, Job[]> = {};
   filteredJobs.forEach(job => {
-    const categoryId = job.categoryId || job.serviceCategory || 'other';
+    // Use same comprehensive logic as filter to extract category
+    const jobCategoryId = (job as any).categoryId || (job as any).serviceCategory || null;
+    const serviceSelection = (job as any).serviceSelection;
+    let serviceCategoryId: string | null = null;
+    
+    if (serviceSelection) {
+      if (Array.isArray(serviceSelection) && serviceSelection.length > 0) {
+        serviceCategoryId = serviceSelection[0]?.categoryId || null;
+      } else if (typeof serviceSelection === 'object' && serviceSelection.categoryId) {
+        serviceCategoryId = serviceSelection.categoryId;
+      }
+    }
+    
+    const scopeCategory = (job as any).scope?.category;
+    const allCategoryIds = [jobCategoryId, serviceCategoryId, scopeCategory].filter(Boolean);
+    
+    // Group by first available category, or 'other' if none
+    const categoryId = allCategoryIds[0] || 'other';
     if (!jobsByService[categoryId]) {
       jobsByService[categoryId] = [];
     }

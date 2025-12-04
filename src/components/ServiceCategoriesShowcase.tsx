@@ -36,6 +36,20 @@ const iconMap: Record<string, { icon: React.ComponentType<any>; color: string }>
   Bug: { icon: Bug, color: '#84cc16' },          // Lime
 };
 
+// Unique hover background colors for each category - no repeats, all distinct
+const categoryHoverColors: Record<string, string> = {
+  'concrete': '#fef3c7',      // Soft yellow/amber
+  'interior-finish': '#e0e7ff', // Soft indigo
+  'plumbing': '#d1fae5',      // Soft mint green
+  'electrical': '#fce7f3',    // Soft pink
+  'hvac': '#fee2e2',          // Soft red/coral
+  'exterior-lifestyle': '#ecfdf5', // Soft emerald
+  'structural': '#f3e8ff',    // Soft purple
+  'cleaning': '#e0f2fe',      // Soft sky blue
+  'handyman': '#fef9c3',      // Soft lemon
+  'pests': '#dcfce7',         // Soft lime
+};
+
 // Helper function to convert hex color to rgba with opacity
 function hexToRgba(hex: string, opacity: number): string {
   // Remove # if present
@@ -192,11 +206,14 @@ export function ServiceCategoriesShowcase({
                 }}
                 onClick={() => onCategoryClick?.(category.id)}
                 onMouseEnter={(e) => {
+                  const hoverBgColor = categoryHoverColors[category.id] || '#f9fafb';
+                  e.currentTarget.style.backgroundColor = hoverBgColor;
                   e.currentTarget.style.boxShadow = `0 4px 16px ${hexToRgba(iconColor, 25)}, 0 2px 8px rgba(0, 0, 0, 0.15)`;
-                  e.currentTarget.style.transform = 'translateY(-0.5px)';
+                  e.currentTarget.style.transform = 'translateY(-0.25px)'; // Reduced by 50% more
                   e.currentTarget.style.borderColor = hexToRgba(iconColor, 40);
                 }}
                 onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = isDark ? '#0a0a0a' : '#FFFFFF';
                   e.currentTarget.style.boxShadow = `0 2px 8px ${hexToRgba(iconColor, 15)}, 0 1px 3px rgba(0, 0, 0, 0.1)`;
                   e.currentTarget.style.transform = 'translateY(0)';
                   e.currentTarget.style.borderColor = hexToRgba(iconColor, 20);

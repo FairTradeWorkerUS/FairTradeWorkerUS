@@ -235,7 +235,7 @@ export function JobDetails({ job, user, onClose, onJobUpdated }: JobDetailsProps
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="details">Details</TabsTrigger>
             <TabsTrigger value="bids">
               Bids ({job.bids.length})
@@ -243,6 +243,11 @@ export function JobDetails({ job, user, onClose, onJobUpdated }: JobDetailsProps
             <TabsTrigger value="messages">
               Messages ({job.messages.length})
             </TabsTrigger>
+            {(isMyJob || isHomeowner) && job.status === 'in_progress' && (
+              <TabsTrigger value="updates">
+                Updates
+              </TabsTrigger>
+            )}
           </TabsList>
 
           <TabsContent value="details" className="space-y-6">

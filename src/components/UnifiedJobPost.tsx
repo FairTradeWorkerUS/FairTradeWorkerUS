@@ -36,6 +36,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
   const [showServiceMenu, setShowServiceMenu] = useState(false);
   const [timeline, setTimeline] = useState('');
   const [budget, setBudget] = useState('');
+  const [customBudget, setCustomBudget] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoPreview, setVideoPreview] = useState<string>('');
@@ -368,7 +369,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
       serviceSelections, // Changed to array
       serviceFields,
       timeline,
-      budget,
+      budget: budget === 'custom' ? customBudget : budget,
       photos: activeTab === 'photo' ? photos : [],
       videoUrl: activeTab === 'video' ? videoUrl : undefined,
       thumbnailUrl: activeTab === 'video' ? thumbnailUrl : undefined,
@@ -615,14 +616,34 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                   </div>
 
                   <div>
-                    <Label htmlFor="budget">Budget (Optional)</Label>
-                    <Input
-                      id="budget"
-                      type="text"
-                      placeholder="e.g., $5,000 - $8,000"
-                      value={budget}
-                      onChange={(e) => setBudget(e.target.value)}
-                    />
+                    <Label htmlFor="budget">Budget Range (Optional)</Label>
+                    <Select value={budget} onValueChange={setBudget}>
+                      <SelectTrigger id="budget">
+                        <SelectValue placeholder="Select budget range" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="under-500">Under $500</SelectItem>
+                        <SelectItem value="500-1000">$500 - $1,000</SelectItem>
+                        <SelectItem value="1000-2500">$1,000 - $2,500</SelectItem>
+                        <SelectItem value="2500-5000">$2,500 - $5,000</SelectItem>
+                        <SelectItem value="5000-10000">$5,000 - $10,000</SelectItem>
+                        <SelectItem value="10000-25000">$10,000 - $25,000</SelectItem>
+                        <SelectItem value="25000-50000">$25,000 - $50,000</SelectItem>
+                        <SelectItem value="50000-100000">$50,000 - $100,000</SelectItem>
+                        <SelectItem value="100000-plus">$100,000+</SelectItem>
+                        <SelectItem value="custom">Custom Range</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {budget === 'custom' && (
+                      <Input
+                        id="custom-budget"
+                        type="text"
+                        placeholder="e.g., $5,000 - $8,000"
+                        value={customBudget}
+                        onChange={(e) => setCustomBudget(e.target.value)}
+                        className="mt-2"
+                      />
+                    )}
                   </div>
                 </div>
               </CardContent>

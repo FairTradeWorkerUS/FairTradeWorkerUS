@@ -450,7 +450,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
 
         {/* Map/List View */}
         <div className="w-full">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex items-center justify-center">
               <div className="flex gap-2">
                 <PushableButton
                   onClick={() => setView('map')}

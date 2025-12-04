@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { EnvelopeSimple, Lock, Eye, EyeSlash, UserCircle, Hammer, HardHat, House, MapTrifold, X, Question } from '@phosphor-icons/react';
+import { EnvelopeSimple, Lock, Eye, EyeSlash, UserCircle, Hammer, HardHat, House, MapTrifold, X, Question, Gift } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { toast } from 'sonner';
 
 interface LoginModalProps {
   onLogin: (email: string, password: string, role: 'homeowner' | 'contractor' | 'subcontractor') => void;
@@ -413,6 +414,30 @@ export function LoginModal({ onLogin, onSignUp, onDemoLogin, onClose, initialMod
                   {isLogin ? 'Sign In' : 'Create Account'}
                 </PushableButton>
               </form>
+
+              {/* Referral Button for Sign Up */}
+              {!isLogin && (
+                <div className="mt-6 pt-6 border-t">
+                  <PushableButton
+                    type="button"
+                    size="sm"
+                    fullWidth
+                    color="#f3f4f6"
+                    className="text-xs"
+                    textColor="#000000"
+                    onClick={() => {
+                      // Navigate to referral system or open referral modal
+                      toast.info('Share your referral code after signing up to earn rewards!');
+                    }}
+                  >
+                    <Gift className="w-4 h-4 mr-2" />
+                    Have a Referral Code? Earn Rewards When Friends Join
+                  </PushableButton>
+                  <p className="text-xs text-center text-muted-foreground mt-2">
+                    Refer friends and earn $100 (contractors) or $50 (homeowners) + pizza rewards!
+                  </p>
+                </div>
+              )}
 
               {/* Demo Mode Section */}
               {onDemoLogin && (

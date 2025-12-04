@@ -163,8 +163,8 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                   transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                   className="w-full"
                 >
-                  {/* Two-column grid layout */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                  {/* Wider multi-column grid layout */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
                     {SERVICE_CATEGORIES.map((category, index) => {
                       const Icon = iconMap[category.icon] || House;
                       return (
@@ -324,7 +324,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                     {selectedSubcategory.services.map((service, index) => (
                       <motion.div
                         key={service}

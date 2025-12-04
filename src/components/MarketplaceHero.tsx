@@ -40,24 +40,28 @@ export function MarketplaceHero() {
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 100, damping: 20 }}
         className="text-center px-4 py-8 md:py-12 relative overflow-hidden rounded-2xl"
         style={{
-          backgroundImage: `url('/hero-background.png')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
           minHeight: '500px',
         }}
       >
-        {/* Overlay for better text readability - lighter overlay to show background image */}
-        <div className="absolute inset-0 bg-white/20 dark:bg-gray-900/20" />
+        {/* Background Image */}
+        <img
+          src="/hero-background.png"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ zIndex: 0 }}
+        />
+        {/* Overlay for better text readability - minimal overlay to show background image */}
+        <div className="absolute inset-0 bg-white/10 dark:bg-gray-900/10" style={{ zIndex: 1 }} />
         
         {/* Content with relative positioning */}
         <div className="relative z-10">
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 0.2 }}
+          transition={{ delay: 0.2, type: "spring", stiffness: 300, damping: 25 }}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4 backdrop-blur-md bg-white/80 dark:bg-gray-900/80 border border-gray-200/50 dark:border-gray-700/50"
         >
           <Sparkle className="w-4 h-4" style={{ color: '#1a56db' }} weight="regular" />
@@ -67,7 +71,7 @@ export function MarketplaceHero() {
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
+          transition={{ delay: 0.3, type: "spring", stiffness: 300, damping: 25 }}
           className="text-4xl md:text-6xl lg:text-7xl font-bold mb-4 text-foreground"
         >
           Find Perfect Services
@@ -78,7 +82,7 @@ export function MarketplaceHero() {
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
+          transition={{ delay: 0.4, type: "spring", stiffness: 300, damping: 25 }}
           className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-6"
         >
           Connect with verified service professionals, get instant quotes, and book with confidence
@@ -87,7 +91,7 @@ export function MarketplaceHero() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: 0.5, type: "spring", stiffness: 300, damping: 25 }}
           className="flex flex-col sm:flex-row gap-4 justify-center px-4"
         >
           <PushableButton 
@@ -115,7 +119,7 @@ export function MarketplaceHero() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
+          transition={{ delay: 0.6, type: "spring", stiffness: 300, damping: 25 }}
         className="grid grid-cols-1 sm:grid-cols-3 gap-4 px-4"
       >
         {stats.map((stat, index) => (
@@ -123,8 +127,8 @@ export function MarketplaceHero() {
             key={stat.label}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 + index * 0.1 }}
-            whileHover={{ y: -4 }}
+            transition={{ delay: 0.7 + index * 0.1, type: "spring", stiffness: 300, damping: 25 }}
+            whileHover={{ y: -2, transition: { type: "spring", stiffness: 400, damping: 25 } }}
           >
             <Card className="backdrop-blur-md bg-white/80 dark:bg-gray-900/80 border border-gray-200/50 dark:border-gray-700/50 rounded-2xl p-6 text-center">
               <stat.icon 
@@ -143,7 +147,7 @@ export function MarketplaceHero() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.9 }}
+          transition={{ delay: 0.9, type: "spring", stiffness: 300, damping: 25 }}
         className="grid grid-cols-1 md:grid-cols-3 gap-4 px-4"
       >
         {features.map((feature, index) => (
@@ -151,8 +155,8 @@ export function MarketplaceHero() {
             key={feature.title}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.0 + index * 0.1 }}
-            whileHover={{ y: -8, transition: { duration: 0.2 } }}
+            transition={{ delay: 1.0 + index * 0.1, type: "spring", stiffness: 300, damping: 25 }}
+            whileHover={{ y: -4, transition: { type: "spring", stiffness: 400, damping: 25 } }}
           >
             <Card className="backdrop-blur-md bg-white/80 dark:bg-gray-900/80 border border-gray-200/50 dark:border-gray-700/50 rounded-2xl p-6 md:p-8 h-full">
               <div className="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center mb-4">

@@ -88,7 +88,7 @@ img {
     font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     font-weight: 500;
     min-height: 100vh;
-    font-size: 15px;
+    font-size: 15.3px; /* Increased by 2% (15 * 1.02) */
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -113,12 +113,12 @@ img {
     letter-spacing: -0.02em;
   }
   
-  h1 { font-size: 2.5rem; }
-  h2 { font-size: 2rem; }
-  h3 { font-size: 1.5rem; }
-  h4 { font-size: 1.25rem; }
-  h5 { font-size: 1.125rem; }
-  h6 { font-size: 1rem; }
+  h1 { font-size: 2.55rem; } /* Increased by 2% */
+  h2 { font-size: 2.04rem; } /* Increased by 2% */
+  h3 { font-size: 1.53rem; } /* Increased by 2% */
+  h4 { font-size: 1.275rem; } /* Increased by 2% */
+  h5 { font-size: 1.1475rem; } /* Increased by 2% */
+  h6 { font-size: 1.02rem; } /* Increased by 2% */
   
   code, pre {
     font-family: 'Space Mono', 'Courier New', monospace;
@@ -170,9 +170,10 @@ img {
   --success-duration: 500ms;
   --map-zoom-duration: 500ms;
   
-  --ease-mechanical: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-lift: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-map-zoom: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Liquid, smooth easing curves for 100% fluid animations */
+  --ease-mechanical: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smooth, liquid ease */
+  --ease-lift: cubic-bezier(0.23, 1, 0.32, 1); /* Ultra-smooth lift */
+  --ease-map-zoom: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smooth zoom */
 
   /* Design System Variables - Matching Partners Page */
   --primary-bg: #FFFFFF;
@@ -363,7 +364,7 @@ img {
 }
 
 .glass-hover:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px); /* Reduced by 50% more (was -2px, now -1px) */
   box-shadow: 
     0 0 0 0.5px oklch(1 0 0 / 0.08) inset,
     0 4px 12px -2px oklch(0 0 0 / 0.12),
@@ -504,7 +505,7 @@ button.success-pulse {
 }
 
 .card-interactive:hover {
-  transform: translateY(-1.5px);
+  transform: translateY(-0.75px); /* Reduced by 50% more */
   box-shadow: 
     0 0 0 1px var(--glass-border),
     0 8px 16px -4px oklch(0 0 0 / 0.12),
@@ -512,7 +513,7 @@ button.success-pulse {
 }
 
 .card-interactive:active {
-  transform: translateY(-0.5px) scale(0.99);
+  transform: translateY(-0.25px) scale(0.99); /* Reduced by 50% more */
 }
 
 /* Form input focus animation */
