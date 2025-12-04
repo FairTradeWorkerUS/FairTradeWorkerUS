@@ -17,6 +17,7 @@ import { toast } from 'sonner';
 import { dataStore } from '@/lib/store';
 import { JobFeedbackModal } from '@/components/JobFeedbackModal';
 import { InvoiceUploader } from '@/components/InvoiceUploader';
+import { JobUpdatesPanel } from '@/components/JobUpdatesPanel';
 import type { Job, User, Bid, Message } from '@/lib/types';
 import { getServiceInfo } from '@/types/service-categories';
 import type { ServiceSelection } from '@/types/service-categories';
@@ -235,7 +236,7 @@ export function JobDetails({ job, user, onClose, onJobUpdated }: JobDetailsProps
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className={`grid w-full ${(isMyJob || isHomeowner) && job.status === 'in_progress' ? 'grid-cols-4' : 'grid-cols-3'}`}>
             <TabsTrigger value="details">Details</TabsTrigger>
             <TabsTrigger value="bids">
               Bids ({job.bids.length})
@@ -680,6 +681,12 @@ export function JobDetails({ job, user, onClose, onJobUpdated }: JobDetailsProps
               </div>
             </Card>
           </TabsContent>
+
+          {(isMyJob || isHomeowner) && job.status === 'in_progress' && (
+            <TabsContent value="updates">
+              <JobUpdatesPanel job={job} user={user} onUpdate={onJobUpdated} />
+            </TabsContent>
+          )}
         </Tabs>
       </DialogContent>
 

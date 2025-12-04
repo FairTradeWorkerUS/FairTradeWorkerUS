@@ -1,4 +1,4 @@
-import type { User, Job, Bid, Message, Earnings, Notification, Territory, Rating } from './types';
+import type { User, Job, Bid, Message, Earnings, Notification, Territory, Rating, JobUpdate, DrawPaymentRequest, DailyProgressReport } from './types';
 import { kvWrapper } from './spark-kv-wrapper';
 
 const STORAGE_KEYS = {
@@ -183,6 +183,95 @@ export class DataStore {
       territories.push(territory);
     }
     await kvWrapper.set(STORAGE_KEYS.TERRITORIES, territories);
+  }
+
+  // Job Updates System Methods
+  async addJobUpdate(jobId: string, update: JobUpdate): Promise<void> {
+    const job = await this.getJobById(jobId);
+    if (!job) throw new Error('Job not found');
+    
+    if (!job.updates) {
+      job.updates = [];
+    }
+    job.updates.unshift(update);
+    
+    // Update job tracking fields based on update type
+    if (update.updateType === 'arrival') {
+      job.contractorArrivedAt = update.createdAt;
+    } else if (update.updateType === 'departure') {
+      job.contractorLastDeparture = update.createdAt;
+    } else if (update.updateType === 'progress_report' && update.metadata?.progressPercentage) {
+      job.currentProgressPercentage = update.metadata.progressPercentage;
+      job.lastProgressReportDate = update.createdAt;
+    }
+    
+    job.updatedAt = new Date();
+    await this.saveJob(job);
+    
+    // Notify homeowner
+    if (job.homeownerId) {
+      await this.addNotification({
+        id: `notif-${Date.now()}`,
+        userId: job.homeownerId,
+        type: update.updateType === 'photo_upload' ? 'job_photo' : 
+              update.updateType === 'progress_report' ? 'job_progress' :
+              update.updateType === 'draw_payment_request' ? 'payment_request' : 'job_update',
+        title: update.title,
+        message: update.description || update.title,
+        data: { jobId, updateId: update.id, updateType: update.updateType },
+        read: false,
+        createdAt: new Date(),
+      });
+    }
+  }
+
+  async addDrawPaymentRequest(jobId: string, request: DrawPaymentRequest): Promise<void> {
+    const job = await this.getJobById(jobId);
+    if (!job) throw new Error('Job not found');
+    
+    if (!job.drawPaymentRequests) {
+      job.drawPaymentRequests = [];
+    }
+    job.drawPaymentRequests.push(request);
+    
+    if (!job.totalDrawPayments) {
+      job.totalDrawPayments = 0;
+    }
+    if (request.status === 'paid') {
+      job.totalDrawPayments = (job.totalDrawPayments || 0) + request.amount;
+    }
+    
+    job.updatedAt = new Date();
+    await this.saveJob(job);
+  }
+
+  async addDailyProgressReport(jobId: string, report: DailyProgressReport): Promise<void> {
+    const job = await this.getJobById(jobId);
+    if (!job) throw new Error('Job not found');
+    
+    if (!job.progressReports) {
+      job.progressReports = [];
+    }
+    
+    // Remove existing report for same date if exists
+    const reportDateStr = new Date(report.reportDate).toDateString();
+    const existingIndex = job.progressReports.findIndex(
+      r => new Date(r.reportDate).toDateString() === reportDateStr
+    );
+    if (existingIndex >= 0) {
+      job.progressReports[existingIndex] = report;
+    } else {
+      job.progressReports.push(report);
+    }
+    
+    // Update job progress
+    if (report.progressPercentage !== undefined) {
+      job.currentProgressPercentage = report.progressPercentage;
+      job.lastProgressReportDate = report.reportDate;
+    }
+    
+    job.updatedAt = new Date();
+    await this.saveJob(job);
   }
 }
 
