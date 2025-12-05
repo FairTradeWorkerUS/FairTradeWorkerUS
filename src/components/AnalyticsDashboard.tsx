@@ -1,402 +1,471 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { TestTube } from '@phosphor-icons/react';
 import {
+  ChartBar,
+  TrendingUp,
+  TrendingDown,
   Users,
   Briefcase,
   CurrencyDollar,
-  TrendUp,
-  TrendDown,
-  ChartBar,
+  Calendar,
   MapPin,
   Star,
-  Info,
+  Clock,
+  Target,
+  ArrowUp,
+  ArrowDown,
+  Download,
+  Filter,
+  CheckCircle
 } from '@phosphor-icons/react';
-import type { Analytics } from '@/lib/types';
+import { Card } from '@/components/ui/card';
+import { PushableButton } from '@/components/PushableButton';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-type DemoScale = 'actual' | '100' | '1k' | '10k' | '50k' | '100k' | '250k' | '500k' | '1m';
-
-interface AnalyticsDashboardProps {
-  analytics: Analytics;
+interface Metric {
+  label: string;
+  value: string | number;
+  change: number;
+  trend: 'up' | 'down';
+  icon: any;
 }
 
-export function AnalyticsDashboard({ analytics }: AnalyticsDashboardProps) {
-  const [demoScale, setDemoScale] = useState<DemoScale>(() => {
-    // Get from localStorage to sync with AdminRevenueDashboard
-    const stored = localStorage.getItem('admin-demo-scale');
-    return (stored as DemoScale) || 'actual';
-  });
+interface ChartData {
+  month: string;
+  value: number;
+  previousValue: number;
+}
 
-  // Calculate multiplier based on demo scale
-  const multiplier = useMemo(() => {
-    const baseUsers = analytics.totalUsers || 1;
-    return demoScale === 'actual' ? 1 :
-      demoScale === '100' ? 100 / baseUsers :
-      demoScale === '1k' ? 1000 / baseUsers :
-      demoScale === '10k' ? 10000 / baseUsers :
-      demoScale === '50k' ? 50000 / baseUsers :
-      demoScale === '100k' ? 100000 / baseUsers :
-      demoScale === '250k' ? 250000 / baseUsers :
-      demoScale === '500k' ? 500000 / baseUsers :
-      1000000 / baseUsers;
-  }, [demoScale, analytics.totalUsers]);
+export function AnalyticsDashboard() {
+  const [timeRange, setTimeRange] = useState('30d');
+  const [selectedMetric, setSelectedMetric] = useState('overview');
 
-  // Scale analytics data
-  const scaledAnalytics = useMemo(() => {
-    return {
-      ...analytics,
-      totalUsers: Math.round(analytics.totalUsers * multiplier),
-      totalContractors: Math.round(analytics.totalContractors * multiplier),
-      totalHomeowners: Math.round(analytics.totalHomeowners * multiplier),
-      totalOperators: Math.round(analytics.totalOperators * multiplier),
-      totalJobs: Math.round(analytics.totalJobs * multiplier),
-      completedJobs: Math.round(analytics.completedJobs * multiplier),
-      totalRevenue: analytics.totalRevenue * multiplier,
-      topStates: analytics.topStates.map(s => ({ ...s, jobs: Math.round(s.jobs * multiplier) })),
-      topServices: analytics.topServices.map(s => ({ ...s, count: Math.round(s.count * multiplier) })),
-      revenueByMonth: analytics.revenueByMonth.map(m => ({ ...m, revenue: m.revenue * multiplier })),
-      learningMetrics: {
-        ...analytics.learningMetrics,
-        totalPredictions: Math.round(analytics.learningMetrics.totalPredictions * multiplier),
-      },
-    };
-  }, [analytics, multiplier]);
-
-  const handleScaleChange = (scale: DemoScale) => {
-    setDemoScale(scale);
-    localStorage.setItem('admin-demo-scale', scale);
-  };
-  const stats = [
-    {
-      label: 'Total Users',
-      value: scaledAnalytics.totalUsers.toLocaleString(),
-      icon: Users,
-      color: 'text-primary',
-      bgColor: 'bg-primary/10',
-      trend: '+12.5%',
-      trendUp: true,
-    },
-    {
-      label: 'Active Contractors',
-      value: scaledAnalytics.totalContractors.toLocaleString(),
-      icon: Star,
-      color: 'text-secondary',
-      bgColor: 'bg-secondary/10',
-      trend: '+8.3%',
-      trendUp: true,
-    },
-    {
-      label: 'Total Jobs',
-      value: scaledAnalytics.totalJobs.toLocaleString(),
-      icon: Briefcase,
-      color: 'text-accent',
-      bgColor: 'bg-accent/10',
-      trend: '+15.7%',
-      trendUp: true,
-    },
+  const metrics: Metric[] = [
     {
       label: 'Total Revenue',
-      value: `$${(scaledAnalytics.totalRevenue / 1000000).toFixed(2)}M`,
+      value: '$124,500',
+      change: 12.5,
+      trend: 'up',
       icon: CurrencyDollar,
-      color: 'text-primary',
-      bgColor: 'bg-primary/10',
-      trend: '+23.4%',
-      trendUp: true,
+    },
+    {
+      label: 'Active Jobs',
+      value: 45,
+      change: 8.3,
+      trend: 'up',
+      icon: Briefcase,
+    },
+    {
+      label: 'Completed Jobs',
+      value: 234,
+      change: 15.2,
+      trend: 'up',
+      icon: CheckCircle,
+    },
+    {
+      label: 'Average Rating',
+      value: 4.8,
+      change: 0.3,
+      trend: 'up',
+      icon: Star,
+    },
+    {
+      label: 'Response Time',
+      value: '2.4h',
+      change: -5.1,
+      trend: 'down',
+      icon: Clock,
+    },
+    {
+      label: 'New Clients',
+      value: 28,
+      change: 22.1,
+      trend: 'up',
+      icon: Users,
     },
   ];
 
-  return (
-    <div className="space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex items-center justify-between"
-      >
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-3xl font-bold">Analytics Dashboard</h2>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button className="text-muted-foreground hover:text-foreground transition-colors" aria-label="Analytics help">
-                    <Info className="w-5 h-5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p className="max-w-xs">
-                    View real-time platform metrics including user growth, job completion rates, and revenue trends
-                  </p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-          <p className="text-muted-foreground">Platform performance and insights</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <TestTube className="w-5 h-5 text-muted-foreground" />
-          <Select value={demoScale} onValueChange={(v) => handleScaleChange(v as DemoScale)}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Select scale" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="actual">Actual Data</SelectItem>
-              <SelectItem value="100">100 Users</SelectItem>
-              <SelectItem value="1k">1,000 Users</SelectItem>
-              <SelectItem value="10k">10,000 Users</SelectItem>
-              <SelectItem value="50k">50,000 Users</SelectItem>
-              <SelectItem value="100k">100,000 Users</SelectItem>
-              <SelectItem value="250k">250,000 Users</SelectItem>
-              <SelectItem value="500k">500,000 Users</SelectItem>
-              <SelectItem value="1m">1,000,000 Users</SelectItem>
-            </SelectContent>
-          </Select>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Badge variant="secondary" className="text-sm px-4 py-2 cursor-help">
-                  Last updated: {new Date().toLocaleDateString()}
-                </Badge>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Data refreshes automatically every hour</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-      </motion.div>
+  const revenueData: ChartData[] = [
+    { month: 'Jul', value: 85000, previousValue: 78000 },
+    { month: 'Aug', value: 92000, previousValue: 85000 },
+    { month: 'Sep', value: 98000, previousValue: 92000 },
+    { month: 'Oct', value: 105000, previousValue: 98000 },
+    { month: 'Nov', value: 112000, previousValue: 105000 },
+    { month: 'Dec', value: 118000, previousValue: 112000 },
+    { month: 'Jan', value: 124500, previousValue: 118000 },
+  ];
 
-      {demoScale !== 'actual' && (
-        <Card className="bg-blue-500/10 border-blue-500/20">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2">
-              <TestTube className="w-5 h-5 text-blue-600" />
-              <p className="text-sm text-blue-600">
-                <strong>Demo Mode:</strong> Showing projected metrics for {
-                  demoScale === '100' ? '100' :
-                  demoScale === '1k' ? '1,000' :
-                  demoScale === '10k' ? '10,000' :
-                  demoScale === '50k' ? '50,000' :
-                  demoScale === '100k' ? '100,000' :
-                  demoScale === '250k' ? '250,000' :
-                  demoScale === '500k' ? '500,000' :
-                  '1,000,000'
-                } users
+  const topServices = [
+    { service: 'Kitchen Remodel', jobs: 45, revenue: 2025000, growth: 15.2 },
+    { service: 'Roofing', jobs: 38, revenue: 456000, growth: 8.5 },
+    { service: 'Bathroom Renovation', jobs: 32, revenue: 896000, growth: 12.3 },
+    { service: 'Electrical', jobs: 28, revenue: 196000, growth: 5.8 },
+    { service: 'Plumbing', jobs: 24, revenue: 144000, growth: 9.1 },
+  ];
+
+  const topLocations = [
+    { location: 'Austin, TX', jobs: 89, revenue: 4450000, growth: 18.5 },
+    { location: 'Dallas, TX', jobs: 76, revenue: 3800000, growth: 12.3 },
+    { location: 'Houston, TX', jobs: 65, revenue: 3250000, growth: 9.8 },
+    { location: 'San Antonio, TX', jobs: 52, revenue: 2600000, growth: 15.6 },
+  ];
+
+  const performanceMetrics = [
+    { metric: 'Job Completion Rate', value: 98.5, target: 95, status: 'exceeded' },
+    { metric: 'On-Time Delivery', value: 94.2, target: 90, status: 'exceeded' },
+    { metric: 'Customer Satisfaction', value: 4.8, target: 4.5, status: 'exceeded' },
+    { metric: 'Response Rate', value: 96.8, target: 95, status: 'exceeded' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <ChartBar className="w-10 h-10 text-primary" weight="duotone" />
+                <h1 className="text-4xl font-bold">Analytics Dashboard</h1>
+              </div>
+              <p className="text-muted-foreground">
+                Comprehensive insights into your business performance
               </p>
             </div>
-          </CardContent>
-        </Card>
-      )}
+            <div className="flex gap-2">
+              <Select value={timeRange} onValueChange={setTimeRange}>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="7d">Last 7 days</SelectItem>
+                  <SelectItem value="30d">Last 30 days</SelectItem>
+                  <SelectItem value="90d">Last 90 days</SelectItem>
+                  <SelectItem value="1y">Last year</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="outline">
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+            </div>
+          </div>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {stats.map((stat, index) => {
-          const Icon = stat.icon;
-          const TrendIcon = stat.trendUp ? TrendUp : TrendDown;
+        {/* Key Metrics */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          {metrics.map((metric, index) => (
+            <Card key={index} className="p-6">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-muted-foreground">{metric.label}</span>
+                <metric.icon className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex items-end justify-between">
+                <p className="text-3xl font-bold">{metric.value}</p>
+                <div className={`flex items-center gap-1 text-sm ${
+                  metric.trend === 'up' ? 'text-green-600' : 'text-red-600'
+                }`}>
+                  {metric.trend === 'up' ? (
+                    <ArrowUp className="w-4 h-4" />
+                  ) : (
+                    <ArrowDown className="w-4 h-4" />
+                  )}
+                  <span>{Math.abs(metric.change)}%</span>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
 
-          return (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-            >
-              <Card className="glass-card p-6 border-0 bg-transparent">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className={`p-2 rounded-lg ${stat.bgColor}`}>
-                      <Icon className={`w-6 h-6 ${stat.color}`} weight="duotone" />
+        <Tabs value={selectedMetric} onValueChange={setSelectedMetric} className="space-y-6">
+          <TabsList>
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="revenue">Revenue</TabsTrigger>
+            <TabsTrigger value="services">Services</TabsTrigger>
+            <TabsTrigger value="locations">Locations</TabsTrigger>
+            <TabsTrigger value="performance">Performance</TabsTrigger>
+          </TabsList>
+
+          {/* Overview Tab */}
+          <TabsContent value="overview">
+            <div className="grid lg:grid-cols-2 gap-6">
+              {/* Revenue Chart */}
+              <Card className="p-6">
+                <h2 className="text-2xl font-bold mb-6">Revenue Trend</h2>
+                <div className="space-y-4">
+                  {revenueData.map((data, index) => {
+                    const maxValue = Math.max(...revenueData.map(d => d.value));
+                    const percentage = (data.value / maxValue) * 100;
+                    return (
+                      <div key={index}>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-sm font-semibold">{data.month}</span>
+                          <div className="flex items-center gap-4">
+                            <span className="text-sm text-muted-foreground">
+                              ${data.previousValue.toLocaleString()}
+                            </span>
+                            <span className="text-sm font-bold">
+                              ${data.value.toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="w-full bg-muted rounded-full h-3">
+                          <div
+                            className="bg-primary h-3 rounded-full transition-all"
+                            style={{ width: `${percentage}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+
+              {/* Performance Metrics */}
+              <Card className="p-6">
+                <h2 className="text-2xl font-bold mb-6">Performance Metrics</h2>
+                <div className="space-y-4">
+                  {performanceMetrics.map((perf, index) => (
+                    <div key={index} className="p-4 border rounded-lg">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-semibold">{perf.metric}</span>
+                        <Badge className={perf.status === 'exceeded' ? 'bg-green-500' : 'bg-yellow-500'}>
+                          {perf.status === 'exceeded' ? 'Exceeded' : 'On Track'}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="w-full bg-muted rounded-full h-2 mb-1">
+                            <div
+                              className={`h-2 rounded-full ${
+                                perf.status === 'exceeded' ? 'bg-green-500' : 'bg-primary'
+                              }`}
+                              style={{ width: `${(perf.value / perf.target) * 100}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-muted-foreground">Target: {perf.target}</span>
+                            <span className="font-bold">Current: {perf.value}</span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <TrendIcon
-                        className={`w-4 h-4 ${
-                          stat.trendUp ? 'text-accent' : 'text-destructive'
-                        }`}
-                        weight="bold"
-                      />
-                      <span
-                        className={`text-sm font-medium ${
-                          stat.trendUp ? 'text-accent' : 'text-destructive'
-                        }`}
-                      >
-                        {stat.trend}
-                      </span>
+                  ))}
+                </div>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Revenue Tab */}
+          <TabsContent value="revenue">
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card className="p-6">
+                <h2 className="text-2xl font-bold mb-4">Revenue Breakdown</h2>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 border rounded-lg">
+                    <div>
+                      <p className="font-semibold">Job Revenue</p>
+                      <p className="text-sm text-muted-foreground">From completed projects</p>
                     </div>
+                    <p className="text-2xl font-bold">$118,000</p>
                   </div>
-
-                  <div>
-                    <p className="text-sm text-muted-foreground">{stat.label}</p>
-                    <p className="text-3xl font-bold">{stat.value}</p>
+                  <div className="flex items-center justify-between p-4 border rounded-lg">
+                    <div>
+                      <p className="font-semibold">Recurring Revenue</p>
+                      <p className="text-sm text-muted-foreground">Territory subscriptions</p>
+                    </div>
+                    <p className="text-2xl font-bold">$4,500</p>
+                  </div>
+                  <div className="flex items-center justify-between p-4 border rounded-lg">
+                    <div>
+                      <p className="font-semibold">Other Revenue</p>
+                      <p className="text-sm text-muted-foreground">Referrals, etc.</p>
+                    </div>
+                    <p className="text-2xl font-bold">$2,000</p>
                   </div>
                 </div>
               </Card>
-            </motion.div>
-          );
-        })}
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <Card className="glass-card p-6 border-0 bg-transparent">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-5 h-5 text-primary" weight="duotone" />
-                <h3 className="text-xl font-bold">Top States by Jobs</h3>
-              </div>
-
-              <div className="space-y-3">
-                {scaledAnalytics.topStates.map((state, index) => (
-                  <div key={state.state} className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Badge variant="secondary" className="w-8 h-8 flex items-center justify-center">
-                        {index + 1}
-                      </Badge>
-                      <span className="font-medium">{state.state}</span>
+              <Card className="p-6">
+                <h2 className="text-2xl font-bold mb-4">Revenue Forecast</h2>
+                <div className="space-y-3">
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm">Next Month</span>
+                      <span className="font-bold">$132,000</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <div className="w-32 bg-muted rounded-full h-2">
-                        <div
-                          className="bg-primary h-2 rounded-full"
-                          style={{
-                            width: `${(state.jobs / scaledAnalytics.topStates[0].jobs) * 100}%`,
-                          }}
-                        />
-                      </div>
-                      <span className="text-sm font-semibold w-16 text-right">
-                        {state.jobs.toLocaleString()}
-                      </span>
+                    <div className="w-full bg-muted rounded-full h-2">
+                      <div className="bg-primary h-2 rounded-full" style={{ width: '85%' }} />
                     </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          </Card>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          <Card className="glass-card p-6 border-0 bg-transparent">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <ChartBar className="w-5 h-5 text-secondary" weight="duotone" />
-                <h3 className="text-xl font-bold">Top Services</h3>
-              </div>
-
-              <div className="space-y-3">
-                {scaledAnalytics.topServices.map((service, index) => (
-                  <div key={service.service} className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Badge variant="secondary" className="w-8 h-8 flex items-center justify-center">
-                        {index + 1}
-                      </Badge>
-                      <span className="font-medium">{service.service}</span>
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm">Next Quarter</span>
+                      <span className="font-bold">$395,000</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <div className="w-32 bg-muted rounded-full h-2">
-                        <div
-                          className="bg-secondary h-2 rounded-full"
-                          style={{
-                            width: `${(service.count / scaledAnalytics.topServices[0].count) * 100}%`,
-                          }}
-                        />
-                      </div>
-                      <span className="text-sm font-semibold w-16 text-right">
-                        {service.count.toLocaleString()}
-                      </span>
+                    <div className="w-full bg-muted rounded-full h-2">
+                      <div className="bg-primary h-2 rounded-full" style={{ width: '78%' }} />
                     </div>
                   </div>
-                ))}
-              </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm">Next Year</span>
+                      <span className="font-bold">$1.58M</span>
+                    </div>
+                    <div className="w-full bg-muted rounded-full h-2">
+                      <div className="bg-primary h-2 rounded-full" style={{ width: '65%' }} />
+                    </div>
+                  </div>
+                </div>
+              </Card>
             </div>
-          </Card>
-        </motion.div>
-      </div>
+          </TabsContent>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-      >
-        <Card className="glass-card p-6 border-0 bg-transparent">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <CurrencyDollar className="w-5 h-5 text-accent" weight="duotone" />
-              <h3 className="text-xl font-bold">Revenue by Month</h3>
-            </div>
-
-            <div className="space-y-2">
-              {scaledAnalytics.revenueByMonth.map((month) => (
-                <div key={month.month} className="flex items-center justify-between">
-                  <span className="font-medium w-24">{month.month}</span>
-                  <div className="flex-1 mx-4">
-                    <div className="w-full bg-muted rounded-full h-3">
+          {/* Services Tab */}
+          <TabsContent value="services">
+            <Card className="p-6">
+              <h2 className="text-2xl font-bold mb-6">Top Performing Services</h2>
+              <div className="space-y-4">
+                {topServices.map((service, index) => (
+                  <div key={index} className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-3">
+                      <div>
+                        <h3 className="text-xl font-bold">{service.service}</h3>
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
+                          <span>{service.jobs} jobs</span>
+                          <span>${service.revenue.toLocaleString()} revenue</span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="flex items-center gap-1 text-green-600">
+                          <TrendingUp className="w-4 h-4" />
+                          <span className="font-bold">+{service.growth}%</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="w-full bg-muted rounded-full h-2">
                       <div
-                        className="bg-accent h-3 rounded-full transition-all duration-500"
-                        style={{
-                          width: `${
-                            (month.revenue / Math.max(...scaledAnalytics.revenueByMonth.map((m) => m.revenue))) *
-                            100
-                          }%`,
-                        }}
+                        className="bg-primary h-2 rounded-full"
+                        style={{ width: `${(service.jobs / topServices[0].jobs) * 100}%` }}
                       />
                     </div>
                   </div>
-                  <span className="text-sm font-semibold w-24 text-right">
-                    ${(month.revenue / 1000).toFixed(1)}K
-                  </span>
+                ))}
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* Locations Tab */}
+          <TabsContent value="locations">
+            <Card className="p-6">
+              <h2 className="text-2xl font-bold mb-6">Performance by Location</h2>
+              <div className="grid md:grid-cols-2 gap-4">
+                {topLocations.map((location, index) => (
+                  <Card key={index} className="p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <MapPin className="w-5 h-5 text-primary" />
+                      <h3 className="text-lg font-bold">{location.location}</h3>
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Jobs</span>
+                        <span className="font-semibold">{location.jobs}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Revenue</span>
+                        <span className="font-semibold">${location.revenue.toLocaleString()}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm text-muted-foreground">Growth</span>
+                        <div className="flex items-center gap-1 text-green-600">
+                          <TrendingUp className="w-4 h-4" />
+                          <span className="font-semibold">+{location.growth}%</span>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </Card>
+          </TabsContent>
+
+          {/* Performance Tab */}
+          <TabsContent value="performance">
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card className="p-6">
+                <h2 className="text-2xl font-bold mb-4">Efficiency Metrics</h2>
+                <div className="space-y-4">
+                  <div className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <span>Average Job Duration</span>
+                      <span className="font-bold">4.2 days</span>
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Industry average: 5.5 days
+                    </div>
+                  </div>
+                  <div className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <span>Jobs per Month</span>
+                      <span className="font-bold">15.2</span>
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Target: 12 jobs/month
+                    </div>
+                  </div>
+                  <div className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <span>Revenue per Job</span>
+                      <span className="font-bold">$2,767</span>
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Up 8.3% from last month
+                    </div>
+                  </div>
                 </div>
-              ))}
+              </Card>
+
+              <Card className="p-6">
+                <h2 className="text-2xl font-bold mb-4">Quality Metrics</h2>
+                <div className="space-y-4">
+                  <div className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <span>Customer Satisfaction</span>
+                      <div className="flex items-center gap-1">
+                        <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />
+                        <span className="font-bold">4.8/5</span>
+                      </div>
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Based on 234 reviews
+                    </div>
+                  </div>
+                  <div className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <span>Repeat Customer Rate</span>
+                      <span className="font-bold">42%</span>
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Industry average: 28%
+                    </div>
+                  </div>
+                  <div className="p-4 border rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <span>Referral Rate</span>
+                      <span className="font-bold">35%</span>
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      Customers who refer others
+                    </div>
+                  </div>
+                </div>
+              </Card>
             </div>
-          </div>
-        </Card>
-      </motion.div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card className="glass-card p-6 border-0 bg-transparent">
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">Completion Rate</p>
-            <p className="text-3xl font-bold">
-              {((scaledAnalytics.completedJobs / scaledAnalytics.totalJobs) * 100).toFixed(1)}%
-            </p>
-            <div className="w-full bg-muted rounded-full h-2">
-              <div
-                className="bg-accent h-2 rounded-full"
-                style={{ width: `${(scaledAnalytics.completedJobs / scaledAnalytics.totalJobs) * 100}%` }}
-              />
-            </div>
-          </div>
-        </Card>
-
-        <Card className="glass-card p-6 border-0 bg-transparent">
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">Average Job Value</p>
-            <p className="text-3xl font-bold">
-              ${scaledAnalytics.averageJobValue.toLocaleString()}
-            </p>
-            <p className="text-sm text-accent">+18% from last month</p>
-          </div>
-        </Card>
-
-        <Card className="glass-card p-6 border-0 bg-transparent">
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">Homeowner to Contractor Ratio</p>
-            <p className="text-3xl font-bold">
-              {scaledAnalytics.totalContractors > 0 ? (scaledAnalytics.totalHomeowners / scaledAnalytics.totalContractors).toFixed(1) : '0.0'}:1
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {scaledAnalytics.totalHomeowners.toLocaleString()} homeowners
-            </p>
-          </div>
-        </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

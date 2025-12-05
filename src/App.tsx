@@ -128,8 +128,16 @@ import { CompareContractors } from '@/components/CompareContractors';
 import { PriceEstimator } from '@/components/PriceEstimator';
 import { ProjectGallery } from '@/components/ProjectGallery';
 import { InvoiceGenerator } from '@/components/InvoiceGenerator';
+import { ExpenseTracker } from '@/components/ExpenseTracker';
+import { TaxHelper } from '@/components/TaxHelper';
+import { TrainingAcademy } from '@/pages/TrainingAcademy';
+import { SuccessStories } from '@/pages/SuccessStories';
+import { CommunityForum } from '@/components/CommunityForum';
+import { ReviewsTestimonials } from '@/components/ReviewsTestimonials';
+import { ContractorNetwork } from '@/components/ContractorNetwork';
+import { AnalyticsDashboard } from '@/components/AnalyticsDashboard';
 
-type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help' | 'settings' | 'resources' | 'blog' | 'compare' | 'estimator' | 'gallery' | 'invoice';
+type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help' | 'settings' | 'resources' | 'blog' | 'compare' | 'estimator' | 'gallery' | 'invoice' | 'expenses' | 'tax' | 'training' | 'success' | 'forum' | 'reviews' | 'network' | 'analytics' | 'projects' | 'portal' | 'equipment' | 'time' | 'quote' | 'directory';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
 
 function App() {
@@ -2585,6 +2593,20 @@ function App() {
                   {activeTab === 'estimator' && <PriceEstimator />}
                   {activeTab === 'gallery' && <ProjectGallery />}
                   {activeTab === 'invoice' && <InvoiceGenerator />}
+                  {activeTab === 'expenses' && <ExpenseTracker />}
+                  {activeTab === 'tax' && <TaxHelper />}
+                  {activeTab === 'training' && <TrainingAcademy />}
+                  {activeTab === 'success' && <SuccessStories />}
+                  {activeTab === 'forum' && <CommunityForum />}
+                  {activeTab === 'reviews' && <ReviewsTestimonials />}
+                  {activeTab === 'network' && <ContractorNetwork />}
+                  {activeTab === 'analytics' && <AnalyticsDashboard />}
+                  {activeTab === 'projects' && <ProjectManager />}
+                  {activeTab === 'portal' && <ClientPortal />}
+                  {activeTab === 'equipment' && <EquipmentInventory />}
+                  {activeTab === 'time' && <TimeTracker />}
+                  {activeTab === 'quote' && <QuoteBuilder />}
+                  {activeTab === 'directory' && <ContractorDirectory />}
                   {legalPage === 'terms' && <TermsOfService />}
                   {legalPage === 'privacy' && <PrivacyPolicy />}
                   {legalPage === 'cookies' && <CookiePolicy />}

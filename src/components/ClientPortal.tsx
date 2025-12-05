@@ -1,635 +1,404 @@
-/**
- * Client Portal System
- * Allow clients to view project progress, documents, and communicate
- */
-
-import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  House,
+  Calendar,
+  FileText,
+  MessageCircle,
+  DollarSign,
+  Image,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  Download,
+  Share,
+  Eye,
+  Camera,
+  Plus
+} from '@phosphor-icons/react';
+import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Home, FileText, MessageSquare, Camera, Calendar, DollarSign,
-  CheckCircle, Clock, AlertCircle, Download, Eye, Send,
-  Bell, Settings, LogOut, Star, Paperclip, ChevronRight
-} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Progress } from '@/components/ui/progress';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 interface Project {
   id: string;
-  name: string;
-  description: string;
-  contractor: {
-    name: string;
-    avatar: string;
-    phone: string;
-    email: string;
-    rating: number;
-    reviewCount: number;
-  };
+  title: string;
+  contractor: string;
   status: 'planning' | 'in-progress' | 'review' | 'completed';
-  progress: number;
-  startDate: Date;
-  estimatedEnd: Date;
+  startDate: string;
+  endDate: string;
   budget: number;
-  spent: number;
-  milestones: Array<{
-    id: string;
-    name: string;
-    status: 'completed' | 'in-progress' | 'pending';
-    date?: Date;
-  }>;
-  documents: Array<{
-    id: string;
-    name: string;
-    type: string;
-    date: Date;
-    size: string;
-  }>;
-  photos: Array<{
-    id: string;
-    url: string;
-    caption: string;
-    date: Date;
-  }>;
-  updates: Array<{
-    id: string;
-    message: string;
-    date: Date;
-    type: 'progress' | 'milestone' | 'photo' | 'document';
-  }>;
+  paid: number;
+  progress: number;
+  photos: string[];
+  documents: string[];
+  messages: number;
+  updates: Update[];
 }
 
-const mockProject: Project = {
-  id: '1',
-  name: 'Kitchen Renovation',
-  description: 'Complete kitchen remodel including new cabinets, countertops, flooring, and appliances.',
-  contractor: {
-    name: 'Mike\'s Contracting',
-    avatar: 'https://i.pravatar.cc/150?img=12',
-    phone: '(512) 555-1234',
-    email: 'mike@mikescontracting.com',
-    rating: 4.9,
-    reviewCount: 127,
-  },
-  status: 'in-progress',
-  progress: 65,
-  startDate: new Date('2024-01-15'),
-  estimatedEnd: new Date('2024-03-01'),
-  budget: 25000,
-  spent: 16250,
-  milestones: [
-    { id: '1', name: 'Design Approval', status: 'completed', date: new Date('2024-01-20') },
-    { id: '2', name: 'Demolition', status: 'completed', date: new Date('2024-01-25') },
-    { id: '3', name: 'Electrical & Plumbing', status: 'completed', date: new Date('2024-02-05') },
-    { id: '4', name: 'Cabinet Installation', status: 'in-progress' },
-    { id: '5', name: 'Countertop Installation', status: 'pending' },
-    { id: '6', name: 'Final Inspection', status: 'pending' },
-  ],
-  documents: [
-    { id: '1', name: 'Contract Agreement.pdf', type: 'pdf', date: new Date('2024-01-10'), size: '245 KB' },
-    { id: '2', name: 'Design Plans.pdf', type: 'pdf', date: new Date('2024-01-15'), size: '1.2 MB' },
-    { id: '3', name: 'Invoice #1.pdf', type: 'pdf', date: new Date('2024-01-28'), size: '98 KB' },
-    { id: '4', name: 'Material Specifications.pdf', type: 'pdf', date: new Date('2024-01-18'), size: '520 KB' },
-  ],
-  photos: [
-    { id: '1', url: 'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400', caption: 'Before - Original Kitchen', date: new Date('2024-01-15') },
-    { id: '2', url: 'https://images.unsplash.com/photo-1556909172-54557c7e4fb7?w=400', caption: 'Demolition Complete', date: new Date('2024-01-26') },
-    { id: '3', url: 'https://images.unsplash.com/photo-1556909190-6fd1af7e9d7f?w=400', caption: 'New Electrical', date: new Date('2024-02-02') },
-    { id: '4', url: 'https://images.unsplash.com/photo-1556909212-d5b604d0c90d?w=400', caption: 'Cabinets Being Installed', date: new Date('2024-02-10') },
-  ],
-  updates: [
-    { id: '1', message: 'Cabinet installation started today. Should be completed within 3 days.', date: new Date('2024-02-10'), type: 'progress' },
-    { id: '2', message: 'Electrical and plumbing work completed and passed inspection!', date: new Date('2024-02-05'), type: 'milestone' },
-    { id: '3', message: 'Added new progress photos of the electrical work', date: new Date('2024-02-02'), type: 'photo' },
-    { id: '4', message: 'Demolition phase completed ahead of schedule', date: new Date('2024-01-26'), type: 'milestone' },
-  ],
-};
-
-type TabType = 'overview' | 'timeline' | 'documents' | 'photos' | 'messages' | 'payments';
+interface Update {
+  id: string;
+  date: string;
+  title: string;
+  description: string;
+  photos?: string[];
+  contractor: string;
+}
 
 export function ClientPortal() {
-  const [activeTab, setActiveTab] = useState<TabType>('overview');
-  const [project] = useState<Project>(mockProject);
-  const [message, setMessage] = useState('');
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
-  };
-
-  const formatDate = (date: Date) => {
-    return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(date);
-  };
+  const projects: Project[] = [
+    {
+      id: '1',
+      title: 'Kitchen Remodel',
+      contractor: 'ABC Construction',
+      status: 'in-progress',
+      startDate: '2025-01-10',
+      endDate: '2025-02-15',
+      budget: 45000,
+      paid: 28000,
+      progress: 62,
+      photos: ['/hero-background.png', '/hero-background.png'],
+      documents: ['contract.pdf', 'permit.pdf'],
+      messages: 12,
+      updates: [
+        {
+          id: '1',
+          date: '2025-01-18',
+          title: 'Demolition Complete',
+          description: 'All old cabinets and fixtures have been removed. Ready for electrical work to begin.',
+          photos: ['/hero-background.png'],
+          contractor: 'John Martinez',
+        },
+        {
+          id: '2',
+          date: '2025-01-15',
+          title: 'Materials Delivered',
+          description: 'All materials have been delivered and inspected. Quality looks excellent!',
+          contractor: 'John Martinez',
+        },
+      ],
+    },
+    {
+      id: '2',
+      title: 'Bathroom Renovation',
+      contractor: 'Luxury Builders',
+      status: 'planning',
+      startDate: '2025-02-01',
+      endDate: '2025-03-01',
+      budget: 28000,
+      paid: 5000,
+      progress: 18,
+      photos: [],
+      documents: ['contract.pdf'],
+      messages: 3,
+      updates: [
+        {
+          id: '1',
+          date: '2025-01-20',
+          title: 'Design Approved',
+          description: 'Your design selections have been approved. We\'re ordering materials this week.',
+          contractor: 'Sarah Johnson',
+        },
+      ],
+    },
+  ];
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'completed': return 'bg-green-100 text-green-700';
-      case 'in-progress': return 'bg-blue-100 text-blue-700';
-      case 'review': return 'bg-yellow-100 text-yellow-700';
-      default: return 'bg-gray-100 text-gray-700';
+      case 'completed':
+        return 'bg-green-500';
+      case 'in-progress':
+        return 'bg-blue-500';
+      case 'review':
+        return 'bg-yellow-500';
+      default:
+        return 'bg-gray-500';
     }
   };
 
-  const tabs: { id: TabType; label: string; icon: React.ReactNode }[] = [
-    { id: 'overview', label: 'Overview', icon: <Home className="w-4 h-4" /> },
-    { id: 'timeline', label: 'Timeline', icon: <Calendar className="w-4 h-4" /> },
-    { id: 'documents', label: 'Documents', icon: <FileText className="w-4 h-4" /> },
-    { id: 'photos', label: 'Photos', icon: <Camera className="w-4 h-4" /> },
-    { id: 'messages', label: 'Messages', icon: <MessageSquare className="w-4 h-4" /> },
-    { id: 'payments', label: 'Payments', icon: <DollarSign className="w-4 h-4" /> },
-  ];
+  const totalSpent = projects.reduce((sum, p) => sum + p.paid, 0);
+  const activeProjects = projects.filter(p => p.status === 'in-progress').length;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center">
-                <Home className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h1 className="font-bold text-gray-900">Client Portal</h1>
-                <p className="text-sm text-gray-500">Welcome back, Sarah</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <Button variant="ghost" size="sm">
-                <Bell className="w-5 h-5" />
-              </Button>
-              <Button variant="ghost" size="sm">
-                <Settings className="w-5 h-5" />
-              </Button>
-              <Button variant="ghost" size="sm">
-                <LogOut className="w-5 h-5" />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Project Header */}
-        <Card className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <Badge className={getStatusColor(project.status)}>
-                  {project.status.replace('-', ' ')}
-                </Badge>
-                <h2 className="text-2xl font-bold text-gray-900 mt-2">{project.name}</h2>
-                <p className="text-gray-600 mt-1">{project.description}</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <img 
-                  src={project.contractor.avatar} 
-                  alt={project.contractor.name}
-                  className="w-12 h-12 rounded-full"
-                />
-                <div>
-                  <p className="font-semibold">{project.contractor.name}</p>
-                  <div className="flex items-center gap-1">
-                    <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                    <span className="text-sm">{project.contractor.rating} ({project.contractor.reviewCount} reviews)</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="mt-6">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-700">Project Progress</span>
-                <span className="text-sm font-bold text-blue-600">{project.progress}%</span>
-              </div>
-              <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all duration-500"
-                  style={{ width: `${project.progress}%` }}
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Navigation Tabs */}
-        <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
-          {tabs.map(tab => (
-            <Button
-              key={tab.id}
-              variant={activeTab === tab.id ? 'default' : 'outline'}
-              onClick={() => setActiveTab(tab.id)}
-              className={activeTab === tab.id ? 'bg-blue-600' : ''}
-            >
-              {tab.icon}
-              <span className="ml-2">{tab.label}</span>
-            </Button>
-          ))}
-        </div>
-
-        {/* Tab Content */}
-        {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Quick Stats */}
-            <div className="lg:col-span-2 space-y-6">
-              <div className="grid grid-cols-2 gap-4">
-                <Card>
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
-                        <DollarSign className="w-5 h-5 text-green-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-600">Budget Used</p>
-                        <p className="text-lg font-bold">{formatCurrency(project.spent)} / {formatCurrency(project.budget)}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                        <Calendar className="w-5 h-5 text-blue-600" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-600">Est. Completion</p>
-                        <p className="text-lg font-bold">{formatDate(project.estimatedEnd)}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Recent Updates */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Recent Updates</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {project.updates.map(update => (
-                      <div key={update.id} className="flex gap-4">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                          update.type === 'milestone' ? 'bg-green-100' :
-                          update.type === 'photo' ? 'bg-purple-100' :
-                          'bg-blue-100'
-                        }`}>
-                          {update.type === 'milestone' ? <CheckCircle className="w-4 h-4 text-green-600" /> :
-                           update.type === 'photo' ? <Camera className="w-4 h-4 text-purple-600" /> :
-                           <Clock className="w-4 h-4 text-blue-600" />}
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-gray-700">{update.message}</p>
-                          <p className="text-sm text-gray-500 mt-1">{formatDate(update.date)}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Milestones */}
+    <div className="min-h-screen bg-background p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-4">
+            <House className="w-10 h-10 text-primary" weight="duotone" />
             <div>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Project Milestones</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {project.milestones.map((milestone, index) => (
-                      <div key={milestone.id} className="flex items-start gap-3">
-                        <div className="relative">
-                          <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                            milestone.status === 'completed' ? 'bg-green-500' :
-                            milestone.status === 'in-progress' ? 'bg-blue-500' :
-                            'bg-gray-200'
-                          }`}>
-                            {milestone.status === 'completed' ? (
-                              <CheckCircle className="w-4 h-4 text-white" />
-                            ) : milestone.status === 'in-progress' ? (
-                              <Clock className="w-4 h-4 text-white" />
-                            ) : (
-                              <div className="w-2 h-2 rounded-full bg-gray-400" />
-                            )}
-                          </div>
-                          {index < project.milestones.length - 1 && (
-                            <div className={`absolute left-3 top-6 w-0.5 h-8 ${
-                              milestone.status === 'completed' ? 'bg-green-500' : 'bg-gray-200'
-                            }`} />
-                          )}
-                        </div>
-                        <div className="flex-1">
-                          <p className={`font-medium ${
-                            milestone.status === 'completed' ? 'text-gray-900' :
-                            milestone.status === 'in-progress' ? 'text-blue-600' :
-                            'text-gray-500'
-                          }`}>{milestone.name}</p>
-                          {milestone.date && (
-                            <p className="text-sm text-gray-500">{formatDate(milestone.date)}</p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Contact Contractor */}
-              <Card className="mt-6">
-                <CardHeader>
-                  <CardTitle>Contact Contractor</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    <a 
-                      href={`tel:${project.contractor.phone}`}
-                      className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
-                    >
-                      <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                        📞
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium">Call</p>
-                        <p className="text-sm text-gray-500">{project.contractor.phone}</p>
-                      </div>
-                      <ChevronRight className="w-5 h-5 text-gray-400" />
-                    </a>
-                    <a 
-                      href={`mailto:${project.contractor.email}`}
-                      className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
-                    >
-                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                        ✉️
-                      </div>
-                      <div className="flex-1">
-                        <p className="font-medium">Email</p>
-                        <p className="text-sm text-gray-500">{project.contractor.email}</p>
-                      </div>
-                      <ChevronRight className="w-5 h-5 text-gray-400" />
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
+              <h1 className="text-4xl font-bold">Client Portal</h1>
+              <p className="text-muted-foreground">
+                Track your projects, communicate with contractors, and manage everything in one place
+              </p>
             </div>
           </div>
-        )}
 
-        {activeTab === 'documents' && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Project Documents</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {project.documents.map(doc => (
-                  <div 
-                    key={doc.id}
-                    className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-red-100 flex items-center justify-center">
-                        <FileText className="w-5 h-5 text-red-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-900">{doc.name}</p>
-                        <p className="text-sm text-gray-500">{doc.size} • {formatDate(doc.date)}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm">
-                        <Eye className="w-4 h-4" />
-                      </Button>
-                      <Button variant="ghost" size="sm">
-                        <Download className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+          {/* Stats */}
+          <div className="grid md:grid-cols-4 gap-4 mb-6">
+            <Card className="p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Active Projects</span>
+                <House className="w-5 h-5 text-primary" />
               </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {activeTab === 'photos' && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Project Photos</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {project.photos.map(photo => (
-                  <div key={photo.id} className="group relative">
-                    <img 
-                      src={photo.url} 
-                      alt={photo.caption}
-                      className="w-full aspect-square object-cover rounded-xl"
-                    />
-                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-xl flex items-end p-3">
-                      <div className="text-white">
-                        <p className="font-medium text-sm">{photo.caption}</p>
-                        <p className="text-xs opacity-75">{formatDate(photo.date)}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {activeTab === 'messages' && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Messages</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-96 flex flex-col">
-                <div className="flex-1 overflow-y-auto space-y-4 mb-4">
-                  <div className="flex gap-3">
-                    <img 
-                      src={project.contractor.avatar} 
-                      alt={project.contractor.name}
-                      className="w-8 h-8 rounded-full"
-                    />
-                    <div className="bg-gray-100 rounded-2xl rounded-tl-none p-3 max-w-md">
-                      <p className="text-sm">Good morning! Just wanted to let you know the cabinets arrived and we'll start installation today.</p>
-                      <p className="text-xs text-gray-500 mt-1">9:30 AM</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-3 justify-end">
-                    <div className="bg-blue-600 text-white rounded-2xl rounded-tr-none p-3 max-w-md">
-                      <p className="text-sm">That's great news! Can't wait to see them installed.</p>
-                      <p className="text-xs opacity-75 mt-1">9:45 AM</p>
-                    </div>
-                  </div>
-                  <div className="flex gap-3">
-                    <img 
-                      src={project.contractor.avatar} 
-                      alt={project.contractor.name}
-                      className="w-8 h-8 rounded-full"
-                    />
-                    <div className="bg-gray-100 rounded-2xl rounded-tl-none p-3 max-w-md">
-                      <p className="text-sm">I'll send you photos once the first row is complete. Should be around noon.</p>
-                      <p className="text-xs text-gray-500 mt-1">9:48 AM</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex gap-2 pt-4 border-t">
-                  <Button variant="outline" size="sm">
-                    <Paperclip className="w-4 h-4" />
-                  </Button>
-                  <Input
-                    placeholder="Type a message..."
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    className="flex-1"
-                  />
-                  <Button className="bg-blue-600 hover:bg-blue-700">
-                    <Send className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {activeTab === 'payments' && (
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Payment Summary</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-3 gap-4 mb-6">
-                  <div className="p-4 bg-gray-50 rounded-xl">
-                    <p className="text-sm text-gray-600">Total Budget</p>
-                    <p className="text-2xl font-bold">{formatCurrency(project.budget)}</p>
-                  </div>
-                  <div className="p-4 bg-green-50 rounded-xl">
-                    <p className="text-sm text-green-600">Paid</p>
-                    <p className="text-2xl font-bold text-green-600">{formatCurrency(project.spent)}</p>
-                  </div>
-                  <div className="p-4 bg-blue-50 rounded-xl">
-                    <p className="text-sm text-blue-600">Remaining</p>
-                    <p className="text-2xl font-bold text-blue-600">{formatCurrency(project.budget - project.spent)}</p>
-                  </div>
-                </div>
-
-                <div className="h-4 bg-gray-100 rounded-full overflow-hidden">
-                  <div 
-                    className="h-full bg-green-500 rounded-full"
-                    style={{ width: `${(project.spent / project.budget) * 100}%` }}
-                  />
-                </div>
-                <p className="text-sm text-gray-500 mt-2">{Math.round((project.spent / project.budget) * 100)}% of budget used</p>
-              </CardContent>
+              <p className="text-2xl font-bold mt-2">{activeProjects}</p>
             </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Payment Schedule</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-green-50 rounded-xl">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium">Initial Deposit (30%)</p>
-                        <p className="text-sm text-gray-500">Paid on Jan 15, 2024</p>
-                      </div>
-                    </div>
-                    <p className="font-bold text-green-600">{formatCurrency(7500)}</p>
-                  </div>
-                  <div className="flex items-center justify-between p-4 bg-green-50 rounded-xl">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                        <CheckCircle className="w-5 h-5 text-green-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium">Midpoint Payment (35%)</p>
-                        <p className="text-sm text-gray-500">Paid on Feb 5, 2024</p>
-                      </div>
-                    </div>
-                    <p className="font-bold text-green-600">{formatCurrency(8750)}</p>
-                  </div>
-                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
-                        <Clock className="w-5 h-5 text-gray-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium">Final Payment (35%)</p>
-                        <p className="text-sm text-gray-500">Due upon completion</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold">{formatCurrency(8750)}</p>
-                      <Button size="sm" className="mt-2 bg-blue-600 hover:bg-blue-700">
-                        Pay Now
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
+            <Card className="p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Total Spent</span>
+                <DollarSign className="w-5 h-5 text-orange-500" />
+              </div>
+              <p className="text-2xl font-bold mt-2">${totalSpent.toLocaleString()}</p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Unread Messages</span>
+                <MessageCircle className="w-5 h-5 text-blue-500" />
+              </div>
+              <p className="text-2xl font-bold mt-2">
+                {projects.reduce((sum, p) => sum + p.messages, 0)}
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Completed</span>
+                <CheckCircle className="w-5 h-5 text-green-500" />
+              </div>
+              <p className="text-2xl font-bold mt-2">
+                {projects.filter(p => p.status === 'completed').length}
+              </p>
             </Card>
           </div>
-        )}
+        </div>
 
-        {activeTab === 'timeline' && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Project Timeline</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="relative">
-                <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200" />
-                <div className="space-y-8">
-                  {project.milestones.map((milestone, index) => (
-                    <div key={milestone.id} className="relative flex gap-6">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center z-10 ${
-                        milestone.status === 'completed' ? 'bg-green-500' :
-                        milestone.status === 'in-progress' ? 'bg-blue-500 animate-pulse' :
-                        'bg-gray-200'
-                      }`}>
-                        {milestone.status === 'completed' ? (
-                          <CheckCircle className="w-5 h-5 text-white" />
-                        ) : milestone.status === 'in-progress' ? (
-                          <Clock className="w-5 h-5 text-white" />
-                        ) : (
-                          <div className="w-3 h-3 rounded-full bg-gray-400" />
-                        )}
-                      </div>
-                      <div className="flex-1 pb-8">
-                        <div className={`p-4 rounded-xl ${
-                          milestone.status === 'completed' ? 'bg-green-50' :
-                          milestone.status === 'in-progress' ? 'bg-blue-50' :
-                          'bg-gray-50'
-                        }`}>
-                          <p className="font-semibold">{milestone.name}</p>
-                          {milestone.date && (
-                            <p className="text-sm text-gray-500 mt-1">{formatDate(milestone.date)}</p>
-                          )}
-                          {milestone.status === 'in-progress' && (
-                            <Badge className="mt-2 bg-blue-100 text-blue-700">In Progress</Badge>
+        {!selectedProject ? (
+          /* Projects List */
+          <div className="space-y-4">
+            {projects.map((project) => (
+              <Card
+                key={project.id}
+                className="p-6 hover:shadow-lg transition-shadow cursor-pointer"
+                onClick={() => setSelectedProject(project)}
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h3 className="text-2xl font-bold">{project.title}</h3>
+                      <Badge className={getStatusColor(project.status)}>
+                        {project.status}
+                      </Badge>
+                    </div>
+                    <p className="text-muted-foreground mb-3">{project.contractor}</p>
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" />
+                        {new Date(project.startDate).toLocaleDateString()} - {new Date(project.endDate).toLocaleDateString()}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <DollarSign className="w-4 h-4" />
+                        ${project.budget.toLocaleString()}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <MessageCircle className="w-4 h-4" />
+                        {project.messages} messages
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mb-4">
+                  <div className="flex items-center justify-between text-sm mb-1">
+                    <span className="text-muted-foreground">Progress</span>
+                    <span className="font-semibold">{project.progress}%</span>
+                  </div>
+                  <Progress value={project.progress} className="h-2" />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <PushableButton size="sm" color="#008bf8" className="flex-1">
+                    View Details
+                  </PushableButton>
+                  <Button variant="outline" size="sm">
+                    <MessageCircle className="w-4 h-4 mr-2" />
+                    Message
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          /* Project Detail */
+          <div>
+            <Button
+              variant="ghost"
+              onClick={() => setSelectedProject(null)}
+              className="mb-4"
+            >
+              ← Back to Projects
+            </Button>
+
+            <Card className="p-6 mb-6">
+              <div className="flex items-start justify-between mb-6">
+                <div>
+                  <h2 className="text-3xl font-bold mb-2">{selectedProject.title}</h2>
+                  <p className="text-muted-foreground mb-4">{selectedProject.contractor}</p>
+                  <Badge className={getStatusColor(selectedProject.status)}>
+                    {selectedProject.status}
+                  </Badge>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline">
+                    <Share className="w-4 h-4 mr-2" />
+                    Share
+                  </Button>
+                  <Button variant="outline">
+                    <Download className="w-4 h-4 mr-2" />
+                    Export
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-6 mb-6">
+                <div>
+                  <span className="text-sm text-muted-foreground">Budget</span>
+                  <p className="text-2xl font-bold">${selectedProject.budget.toLocaleString()}</p>
+                </div>
+                <div>
+                  <span className="text-sm text-muted-foreground">Paid</span>
+                  <p className="text-2xl font-bold">${selectedProject.paid.toLocaleString()}</p>
+                </div>
+                <div>
+                  <span className="text-sm text-muted-foreground">Remaining</span>
+                  <p className="text-2xl font-bold text-green-600">
+                    ${(selectedProject.budget - selectedProject.paid).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mb-6">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-semibold">Project Progress</span>
+                  <span className="font-bold">{selectedProject.progress}%</span>
+                </div>
+                <Progress value={selectedProject.progress} className="h-3" />
+              </div>
+            </Card>
+
+            <Tabs defaultValue="updates" className="space-y-6">
+              <TabsList>
+                <TabsTrigger value="updates">Updates</TabsTrigger>
+                <TabsTrigger value="photos">Photos</TabsTrigger>
+                <TabsTrigger value="documents">Documents</TabsTrigger>
+                <TabsTrigger value="messages">Messages</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="updates">
+                <div className="space-y-4">
+                  {selectedProject.updates.map((update) => (
+                    <Card key={update.id} className="p-6">
+                      <div className="flex items-start gap-4 mb-4">
+                        <Avatar>
+                          <AvatarFallback>{update.contractor[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="font-semibold">{update.contractor}</span>
+                            <span className="text-sm text-muted-foreground">
+                              {new Date(update.date).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <h3 className="text-xl font-bold mb-2">{update.title}</h3>
+                          <p className="text-muted-foreground mb-4">{update.description}</p>
+                          {update.photos && update.photos.length > 0 && (
+                            <div className="grid grid-cols-3 gap-2">
+                              {update.photos.map((photo, index) => (
+                                <div
+                                  key={index}
+                                  className="h-24 bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg flex items-center justify-center"
+                                >
+                                  <Camera className="w-8 h-8 text-primary/50" />
+                                </div>
+                              ))}
+                            </div>
                           )}
                         </div>
                       </div>
-                    </div>
+                    </Card>
                   ))}
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </TabsContent>
+
+              <TabsContent value="photos">
+                <Card className="p-6">
+                  <div className="grid grid-cols-3 gap-4">
+                    {selectedProject.photos.length > 0 ? (
+                      selectedProject.photos.map((photo, index) => (
+                        <div
+                          key={index}
+                          className="aspect-square bg-gradient-to-br from-primary/20 to-primary/5 rounded-lg flex items-center justify-center"
+                        >
+                          <Camera className="w-12 h-12 text-primary/50" />
+                        </div>
+                      ))
+                    ) : (
+                      <div className="col-span-3 text-center py-12">
+                        <Camera className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                        <p className="text-muted-foreground">No photos uploaded yet</p>
+                      </div>
+                    )}
+                  </div>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="documents">
+                <Card className="p-6">
+                  <div className="space-y-3">
+                    {selectedProject.documents.map((doc, index) => (
+                      <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <FileText className="w-5 h-5 text-primary" />
+                          <span className="font-semibold">{doc}</span>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button variant="outline" size="sm">
+                            <Eye className="w-4 h-4 mr-2" />
+                            View
+                          </Button>
+                          <Button variant="outline" size="sm">
+                            <Download className="w-4 h-4 mr-2" />
+                            Download
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="messages">
+                <Card className="p-6">
+                  <div className="text-center py-12">
+                    <MessageCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground mb-4">
+                      {selectedProject.messages} messages with {selectedProject.contractor}
+                    </p>
+                    <PushableButton size="lg" color="#008bf8">
+                      <MessageCircle className="w-4 h-4 mr-2" />
+                      Open Messages
+                    </PushableButton>
+                  </div>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </div>
         )}
       </div>
     </div>
   );
 }
-
-export default ClientPortal;

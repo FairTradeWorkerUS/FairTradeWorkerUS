@@ -1,0 +1,465 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+  Folder,
+  Calendar,
+  Users,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  Plus,
+  Edit,
+  Trash,
+  FileText,
+  Image,
+  MessageCircle,
+  DollarSign,
+  Target,
+  TrendingUp,
+  Filter
+} from '@phosphor-icons/react';
+import { Card } from '@/components/ui/card';
+import { PushableButton } from '@/components/PushableButton';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Progress } from '@/components/ui/progress';
+
+interface Project {
+  id: string;
+  name: string;
+  client: string;
+  status: 'planning' | 'in-progress' | 'on-hold' | 'completed' | 'cancelled';
+  priority: 'low' | 'medium' | 'high' | 'urgent';
+  startDate: string;
+  endDate: string;
+  budget: number;
+  spent: number;
+  progress: number;
+  team: string[];
+  tasks: Task[];
+  notes: string;
+  category: string;
+}
+
+interface Task {
+  id: string;
+  title: string;
+  assignee: string;
+  status: 'todo' | 'in-progress' | 'review' | 'done';
+  dueDate: string;
+  priority: 'low' | 'medium' | 'high';
+}
+
+export function ProjectManager() {
+  const [projects, setProjects] = useState<Project[]>([
+    {
+      id: '1',
+      name: 'Kitchen Remodel - Johnson Residence',
+      client: 'Sarah Johnson',
+      status: 'in-progress',
+      priority: 'high',
+      startDate: '2025-01-10',
+      endDate: '2025-02-15',
+      budget: 45000,
+      spent: 28000,
+      progress: 62,
+      team: ['John Martinez', 'Mike Chen'],
+      tasks: [
+        { id: '1', title: 'Demolition', assignee: 'John Martinez', status: 'done', dueDate: '2025-01-12', priority: 'high' },
+        { id: '2', title: 'Electrical Work', assignee: 'Mike Chen', status: 'in-progress', dueDate: '2025-01-20', priority: 'high' },
+        { id: '3', title: 'Plumbing', assignee: 'John Martinez', status: 'todo', dueDate: '2025-01-22', priority: 'medium' },
+      ],
+      notes: 'Client requested premium finishes. Ensure all materials are approved before installation.',
+      category: 'Kitchen Remodel',
+    },
+    {
+      id: '2',
+      name: 'Roof Replacement - Wilson Home',
+      client: 'David Wilson',
+      status: 'planning',
+      priority: 'medium',
+      startDate: '2025-01-25',
+      endDate: '2025-01-28',
+      budget: 12000,
+      spent: 0,
+      progress: 15,
+      team: ['Sarah Johnson'],
+      tasks: [
+        { id: '1', title: 'Material Order', assignee: 'Sarah Johnson', status: 'in-progress', dueDate: '2025-01-20', priority: 'high' },
+        { id: '2', title: 'Permit Application', assignee: 'Sarah Johnson', status: 'todo', dueDate: '2025-01-22', priority: 'high' },
+      ],
+      notes: 'Waiting for HOA approval. Expected by Jan 22.',
+      category: 'Roofing',
+    },
+  ]);
+
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [showNewProject, setShowNewProject] = useState(false);
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterPriority, setFilterPriority] = useState('all');
+
+  const filteredProjects = projects.filter(project => {
+    const matchesStatus = filterStatus === 'all' || project.status === filterStatus;
+    const matchesPriority = filterPriority === 'all' || project.priority === filterPriority;
+    return matchesStatus && matchesPriority;
+  });
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'completed':
+        return 'bg-green-500';
+      case 'in-progress':
+        return 'bg-blue-500';
+      case 'on-hold':
+        return 'bg-yellow-500';
+      case 'cancelled':
+        return 'bg-red-500';
+      default:
+        return 'bg-gray-500';
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'urgent':
+        return 'bg-red-500';
+      case 'high':
+        return 'bg-orange-500';
+      case 'medium':
+        return 'bg-yellow-500';
+      default:
+        return 'bg-gray-500';
+    }
+  };
+
+  const totalBudget = projects.reduce((sum, p) => sum + p.budget, 0);
+  const totalSpent = projects.reduce((sum, p) => sum + p.spent, 0);
+  const activeProjects = projects.filter(p => p.status === 'in-progress').length;
+  const completedProjects = projects.filter(p => p.status === 'completed').length;
+
+  return (
+    <div className="min-h-screen bg-background p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <Folder className="w-10 h-10 text-primary" weight="duotone" />
+                <h1 className="text-4xl font-bold">Project Manager</h1>
+              </div>
+              <p className="text-muted-foreground">
+                Manage all your projects, tasks, and team collaboration in one place
+              </p>
+            </div>
+            <PushableButton
+              onClick={() => setShowNewProject(true)}
+              size="lg"
+              color="#008bf8"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              New Project
+            </PushableButton>
+          </div>
+
+          {/* Stats */}
+          <div className="grid md:grid-cols-4 gap-4 mb-6">
+            <Card className="p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Total Budget</span>
+                <DollarSign className="w-5 h-5 text-primary" />
+              </div>
+              <p className="text-2xl font-bold mt-2">${totalBudget.toLocaleString()}</p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Total Spent</span>
+                <TrendingUp className="w-5 h-5 text-orange-500" />
+              </div>
+              <p className="text-2xl font-bold mt-2">${totalSpent.toLocaleString()}</p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Active Projects</span>
+                <Folder className="w-5 h-5 text-blue-500" />
+              </div>
+              <p className="text-2xl font-bold mt-2">{activeProjects}</p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Completed</span>
+                <CheckCircle className="w-5 h-5 text-green-500" />
+              </div>
+              <p className="text-2xl font-bold mt-2">{completedProjects}</p>
+            </Card>
+          </div>
+        </div>
+
+        {!selectedProject ? (
+          <div>
+            {/* Filters */}
+            <Card className="p-4 mb-6">
+              <div className="flex gap-4">
+                <div className="flex-1">
+                  <Label>Status</Label>
+                  <Select value={filterStatus} onValueChange={setFilterStatus}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Statuses</SelectItem>
+                      <SelectItem value="planning">Planning</SelectItem>
+                      <SelectItem value="in-progress">In Progress</SelectItem>
+                      <SelectItem value="on-hold">On Hold</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex-1">
+                  <Label>Priority</Label>
+                  <Select value={filterPriority} onValueChange={setFilterPriority}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Priorities</SelectItem>
+                      <SelectItem value="urgent">Urgent</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="medium">Medium</SelectItem>
+                      <SelectItem value="low">Low</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </Card>
+
+            {/* Projects Grid */}
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredProjects.map((project) => (
+                <Card
+                  key={project.id}
+                  className="p-6 hover:shadow-lg transition-shadow cursor-pointer"
+                  onClick={() => setSelectedProject(project)}
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold mb-2">{project.name}</h3>
+                      <p className="text-sm text-muted-foreground mb-3">{project.client}</p>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <Badge className={getStatusColor(project.status)}>
+                        {project.status}
+                      </Badge>
+                      <Badge className={getPriorityColor(project.priority)}>
+                        {project.priority}
+                      </Badge>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 mb-4">
+                    <div>
+                      <div className="flex items-center justify-between text-sm mb-1">
+                        <span className="text-muted-foreground">Progress</span>
+                        <span className="font-semibold">{project.progress}%</span>
+                      </div>
+                      <Progress value={project.progress} className="h-2" />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-sm">
+                      <div>
+                        <span className="text-muted-foreground">Budget</span>
+                        <p className="font-semibold">${project.budget.toLocaleString()}</p>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Spent</span>
+                        <p className="font-semibold">${project.spent.toLocaleString()}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Calendar className="w-4 h-4" />
+                      <span>{new Date(project.startDate).toLocaleDateString()} - {new Date(project.endDate).toLocaleDateString()}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Users className="w-4 h-4" />
+                      <span>{project.team.length} team members</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <CheckCircle className="w-4 h-4" />
+                      <span>{project.tasks.filter(t => t.status === 'done').length}/{project.tasks.length} tasks</span>
+                    </div>
+                  </div>
+
+                  <PushableButton size="sm" color="#008bf8" className="w-full">
+                    View Details
+                  </PushableButton>
+                </Card>
+              ))}
+            </div>
+          </div>
+        ) : (
+          /* Project Detail View */
+          <div>
+            <Button
+              variant="ghost"
+              onClick={() => setSelectedProject(null)}
+              className="mb-4"
+            >
+              ← Back to Projects
+            </Button>
+
+            <Card className="p-6 mb-6">
+              <div className="flex items-start justify-between mb-6">
+                <div>
+                  <h2 className="text-3xl font-bold mb-2">{selectedProject.name}</h2>
+                  <p className="text-muted-foreground mb-4">{selectedProject.client}</p>
+                  <div className="flex items-center gap-4">
+                    <Badge className={getStatusColor(selectedProject.status)}>
+                      {selectedProject.status}
+                    </Badge>
+                    <Badge className={getPriorityColor(selectedProject.priority)}>
+                      {selectedProject.priority}
+                    </Badge>
+                    <Badge variant="outline">{selectedProject.category}</Badge>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline">
+                    <Edit className="w-4 h-4 mr-2" />
+                    Edit
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-6 mb-6">
+                <div>
+                  <span className="text-sm text-muted-foreground">Budget</span>
+                  <p className="text-2xl font-bold">${selectedProject.budget.toLocaleString()}</p>
+                </div>
+                <div>
+                  <span className="text-sm text-muted-foreground">Spent</span>
+                  <p className="text-2xl font-bold">${selectedProject.spent.toLocaleString()}</p>
+                </div>
+                <div>
+                  <span className="text-sm text-muted-foreground">Remaining</span>
+                  <p className="text-2xl font-bold text-green-600">
+                    ${(selectedProject.budget - selectedProject.spent).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mb-6">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-semibold">Overall Progress</span>
+                  <span className="font-bold">{selectedProject.progress}%</span>
+                </div>
+                <Progress value={selectedProject.progress} className="h-3" />
+              </div>
+            </Card>
+
+            <Tabs defaultValue="tasks" className="space-y-6">
+              <TabsList>
+                <TabsTrigger value="tasks">Tasks</TabsTrigger>
+                <TabsTrigger value="team">Team</TabsTrigger>
+                <TabsTrigger value="notes">Notes</TabsTrigger>
+                <TabsTrigger value="files">Files</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="tasks">
+                <Card className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-xl font-bold">Tasks</h3>
+                    <Button size="sm">
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Task
+                    </Button>
+                  </div>
+                  <div className="space-y-3">
+                    {selectedProject.tasks.map((task) => (
+                      <div key={task.id} className="p-4 border rounded-lg">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <input
+                                type="checkbox"
+                                checked={task.status === 'done'}
+                                className="w-4 h-4"
+                              />
+                              <span className="font-semibold">{task.title}</span>
+                              <Badge variant="outline" className="text-xs">
+                                {task.priority}
+                              </Badge>
+                            </div>
+                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                              <span>{task.assignee}</span>
+                              <span>{new Date(task.dueDate).toLocaleDateString()}</span>
+                            </div>
+                          </div>
+                          <Badge className={getStatusColor(task.status)}>
+                            {task.status}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="team">
+                <Card className="p-6">
+                  <h3 className="text-xl font-bold mb-4">Team Members</h3>
+                  <div className="space-y-3">
+                    {selectedProject.team.map((member) => (
+                      <div key={member} className="flex items-center justify-between p-3 border rounded-lg">
+                        <span className="font-semibold">{member}</span>
+                        <Button variant="outline" size="sm">
+                          <MessageCircle className="w-4 h-4 mr-2" />
+                          Message
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="notes">
+                <Card className="p-6">
+                  <h3 className="text-xl font-bold mb-4">Project Notes</h3>
+                  <Textarea
+                    value={selectedProject.notes}
+                    rows={10}
+                    className="mb-4"
+                  />
+                  <PushableButton size="lg" color="#008bf8">
+                    Save Notes
+                  </PushableButton>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="files">
+                <Card className="p-6">
+                  <h3 className="text-xl font-bold mb-4">Project Files</h3>
+                  <div className="text-center py-12 border-2 border-dashed rounded-lg">
+                    <FileText className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground mb-4">No files uploaded yet</p>
+                    <Button>
+                      <Image className="w-4 h-4 mr-2" />
+                      Upload Files
+                    </Button>
+                  </div>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
