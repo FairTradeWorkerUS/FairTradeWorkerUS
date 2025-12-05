@@ -137,7 +137,7 @@ import { ReviewsTestimonials } from '@/components/ReviewsTestimonials';
 import { ContractorNetwork } from '@/components/ContractorNetwork';
 import { AnalyticsDashboard } from '@/components/AnalyticsDashboard';
 
-type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help' | 'settings' | 'resources' | 'blog' | 'compare' | 'estimator' | 'gallery' | 'invoice' | 'expenses' | 'tax' | 'training' | 'success' | 'forum' | 'reviews' | 'network' | 'analytics' | 'projects' | 'portal' | 'equipment' | 'time' | 'quote' | 'directory';
+type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help' | 'settings' | 'resources' | 'blog' | 'compare' | 'estimator' | 'gallery' | 'invoice' | 'expenses' | 'tax' | 'training' | 'success' | 'forum' | 'reviews' | 'network' | 'analytics' | 'projects' | 'portal' | 'equipment' | 'time' | 'quote' | 'directory' | 'payments' | 'documents' | 'schedule' | 'communication' | 'notifications-center' | 'search';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
 
 function App() {
@@ -2607,6 +2607,12 @@ function App() {
                   {activeTab === 'time' && <TimeTracker />}
                   {activeTab === 'quote' && <QuoteBuilder />}
                   {activeTab === 'directory' && <ContractorDirectory />}
+                  {activeTab === 'payments' && <PaymentProcessing />}
+                  {activeTab === 'documents' && <DocumentManager />}
+                  {activeTab === 'schedule' && <SchedulingCalendar />}
+                  {activeTab === 'communication' && <CommunicationHub />}
+                  {activeTab === 'notifications-center' && <NotificationCenter />}
+                  {activeTab === 'search' && <AdvancedSearch />}
                   {legalPage === 'terms' && <TermsOfService />}
                   {legalPage === 'privacy' && <PrivacyPolicy />}
                   {legalPage === 'cookies' && <CookiePolicy />}

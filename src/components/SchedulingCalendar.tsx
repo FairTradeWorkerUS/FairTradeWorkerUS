@@ -1,787 +1,382 @@
-// Scheduling Calendar - Job scheduling with availability management
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
-  Calendar,
+  Calendar as CalendarIcon,
   Clock,
   Plus,
-  CaretLeft,
-  CaretRight,
+  CheckCircle,
   X,
-  Check,
-  MapPin,
+  ArrowLeft,
+  ArrowRight,
   User,
+  MapPin,
   Phone,
+  Envelope,
   Briefcase,
-  Warning,
+  AlertCircle
 } from '@phosphor-icons/react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
 
-interface ScheduledEvent {
+interface Appointment {
   id: string;
   title: string;
-  type: 'job' | 'estimate' | 'follow-up' | 'blocked';
-  date: Date;
-  startTime: string;
-  endTime: string;
-  client?: {
-    name: string;
-    phone?: string;
-    address?: string;
-  };
-  notes?: string;
+  client: string;
+  project: string;
+  start: Date;
+  end: Date;
+  type: 'consultation' | 'site-visit' | 'meeting' | 'work' | 'other';
   status: 'scheduled' | 'confirmed' | 'completed' | 'cancelled';
+  location: string;
+  notes: string;
+  reminder: boolean;
 }
 
-interface AvailabilitySlot {
-  day: number; // 0-6 for Sunday-Saturday
-  start: string;
-  end: string;
-  enabled: boolean;
-}
-
-// Sample events
-const sampleEvents: ScheduledEvent[] = [
-  {
-    id: 'e1',
-    title: 'Roof Inspection',
-    type: 'estimate',
-    date: new Date(),
-    startTime: '09:00',
-    endTime: '10:00',
-    client: { name: 'Sarah Johnson', phone: '(555) 123-4567', address: '123 Oak Lane' },
-    status: 'confirmed',
-  },
-  {
-    id: 'e2',
-    title: 'Kitchen Remodel - Day 3',
-    type: 'job',
-    date: new Date(),
-    startTime: '10:30',
-    endTime: '17:00',
-    client: { name: 'Mike Smith', phone: '(555) 987-6543', address: '456 Maple Ave' },
-    status: 'scheduled',
-    notes: 'Continuing cabinet installation',
-  },
-  {
-    id: 'e3',
-    title: 'HVAC Repair',
-    type: 'job',
-    date: new Date(Date.now() + 24 * 60 * 60 * 1000),
-    startTime: '08:00',
-    endTime: '12:00',
-    client: { name: 'Emily Davis', address: '789 Pine St' },
-    status: 'scheduled',
-  },
-  {
-    id: 'e4',
-    title: 'Follow-up Call - Johnson',
-    type: 'follow-up',
-    date: new Date(Date.now() + 24 * 60 * 60 * 1000),
-    startTime: '14:00',
-    endTime: '14:30',
-    client: { name: 'Tom Johnson', phone: '(555) 456-7890' },
-    status: 'scheduled',
-  },
-  {
-    id: 'e5',
-    title: 'Team Meeting',
-    type: 'blocked',
-    date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
-    startTime: '08:00',
-    endTime: '09:00',
-    status: 'scheduled',
-  },
-];
-
-const defaultAvailability: AvailabilitySlot[] = [
-  { day: 0, start: '09:00', end: '17:00', enabled: false }, // Sunday
-  { day: 1, start: '08:00', end: '18:00', enabled: true },  // Monday
-  { day: 2, start: '08:00', end: '18:00', enabled: true },  // Tuesday
-  { day: 3, start: '08:00', end: '18:00', enabled: true },  // Wednesday
-  { day: 4, start: '08:00', end: '18:00', enabled: true },  // Thursday
-  { day: 5, start: '08:00', end: '18:00', enabled: true },  // Friday
-  { day: 6, start: '09:00', end: '14:00', enabled: true },  // Saturday
-];
-
-const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const fullDayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-
-interface SchedulingCalendarProps {
-  userId?: string;
-}
-
-export function SchedulingCalendar({ userId }: SchedulingCalendarProps) {
-  const [events, setEvents] = useState<ScheduledEvent[]>(sampleEvents);
-  const [availability, setAvailability] = useState<AvailabilitySlot[]>(defaultAvailability);
+export function SchedulingCalendar() {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
-  const [showNewEvent, setShowNewEvent] = useState(false);
-  const [showAvailability, setShowAvailability] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState<ScheduledEvent | null>(null);
-  
-  // New event form
-  const [newEvent, setNewEvent] = useState({
-    title: '',
-    type: 'job' as ScheduledEvent['type'],
-    startTime: '09:00',
-    endTime: '17:00',
-    clientName: '',
-    clientPhone: '',
-    clientAddress: '',
-    notes: '',
-  });
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [showEventForm, setShowEventForm] = useState(false);
+  const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>('month');
 
-  // Get current month's calendar days
-  const getCalendarDays = () => {
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
+  const [appointments, setAppointments] = useState<Appointment[]>([
+    {
+      id: '1',
+      title: 'Kitchen Remodel Consultation',
+      client: 'Sarah Johnson',
+      project: 'Kitchen Remodel - Johnson',
+      start: new Date(2025, 0, 20, 10, 0),
+      end: new Date(2025, 0, 20, 11, 30),
+      type: 'consultation',
+      status: 'confirmed',
+      location: '123 Main St, Austin, TX',
+      notes: 'Initial consultation for kitchen remodel project',
+      reminder: true,
+    },
+    {
+      id: '2',
+      title: 'Site Visit - Roof Inspection',
+      client: 'David Wilson',
+      project: 'Roof Replacement - Wilson',
+      start: new Date(2025, 0, 22, 14, 0),
+      end: new Date(2025, 0, 22, 16, 0),
+      type: 'site-visit',
+      status: 'scheduled',
+      location: '456 Oak Ave, Dallas, TX',
+      notes: 'Inspect roof condition and take measurements',
+      reminder: true,
+    },
+    {
+      id: '3',
+      title: 'Team Meeting',
+      client: 'Internal',
+      project: 'Team Sync',
+      start: new Date(2025, 0, 21, 9, 0),
+      end: new Date(2025, 0, 21, 10, 0),
+      type: 'meeting',
+      status: 'confirmed',
+      location: 'Office',
+      notes: 'Weekly team sync meeting',
+      reminder: false,
+    },
+  ]);
+
+  const getDaysInMonth = (date: Date) => {
+    const year = date.getFullYear();
+    const month = date.getMonth();
     const firstDay = new Date(year, month, 1);
     const lastDay = new Date(year, month + 1, 0);
-    const startPadding = firstDay.getDay();
-    const days: (Date | null)[] = [];
-    
-    // Add padding for days before the month starts
-    for (let i = 0; i < startPadding; i++) {
+    const daysInMonth = lastDay.getDate();
+    const startingDayOfWeek = firstDay.getDay();
+
+    const days = [];
+    // Add empty cells for days before the first day of the month
+    for (let i = 0; i < startingDayOfWeek; i++) {
       days.push(null);
     }
-    
     // Add all days of the month
-    for (let i = 1; i <= lastDay.getDate(); i++) {
+    for (let i = 1; i <= daysInMonth; i++) {
       days.push(new Date(year, month, i));
     }
-    
     return days;
   };
 
-  const getEventsForDate = (date: Date) => {
-    return events.filter(e => 
-      e.date.toDateString() === date.toDateString()
-    );
-  };
-
-  const isToday = (date: Date) => {
-    return date.toDateString() === new Date().toDateString();
-  };
-
-  const isSelected = (date: Date) => {
-    return selectedDate && date.toDateString() === selectedDate.toDateString();
-  };
-
-  const previousMonth = () => {
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
-  };
-
-  const nextMonth = () => {
-    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
-  };
-
-  const formatTime = (time: string) => {
-    const [hours, minutes] = time.split(':');
-    const h = parseInt(hours);
-    const ampm = h >= 12 ? 'PM' : 'AM';
-    const hour = h % 12 || 12;
-    return `${hour}:${minutes} ${ampm}`;
-  };
-
-  const getEventColor = (type: ScheduledEvent['type']) => {
-    switch (type) {
-      case 'job': return 'bg-primary';
-      case 'estimate': return 'bg-accent';
-      case 'follow-up': return 'bg-secondary';
-      case 'blocked': return 'bg-muted-foreground';
-    }
-  };
-
-  const handleCreateEvent = () => {
-    if (!selectedDate || !newEvent.title) {
-      toast.error('Please fill in all required fields');
-      return;
-    }
-
-    const event: ScheduledEvent = {
-      id: `e-${Date.now()}`,
-      title: newEvent.title,
-      type: newEvent.type,
-      date: selectedDate,
-      startTime: newEvent.startTime,
-      endTime: newEvent.endTime,
-      client: newEvent.clientName ? {
-        name: newEvent.clientName,
-        phone: newEvent.clientPhone || undefined,
-        address: newEvent.clientAddress || undefined,
-      } : undefined,
-      notes: newEvent.notes || undefined,
-      status: 'scheduled',
-    };
-
-    setEvents([...events, event]);
-    setShowNewEvent(false);
-    setNewEvent({
-      title: '',
-      type: 'job',
-      startTime: '09:00',
-      endTime: '17:00',
-      clientName: '',
-      clientPhone: '',
-      clientAddress: '',
-      notes: '',
+  const getAppointmentsForDate = (date: Date) => {
+    return appointments.filter(apt => {
+      const aptDate = new Date(apt.start);
+      return aptDate.toDateString() === date.toDateString();
     });
-    toast.success('Event scheduled successfully!');
   };
 
-  const updateEventStatus = (eventId: string, status: ScheduledEvent['status']) => {
-    setEvents(events.map(e => 
-      e.id === eventId ? { ...e, status } : e
-    ));
-    toast.success('Event status updated');
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case 'consultation':
+        return 'bg-blue-500';
+      case 'site-visit':
+        return 'bg-green-500';
+      case 'meeting':
+        return 'bg-purple-500';
+      case 'work':
+        return 'bg-orange-500';
+      default:
+        return 'bg-gray-500';
+    }
   };
 
-  const deleteEvent = (eventId: string) => {
-    setEvents(events.filter(e => e.id !== eventId));
-    setSelectedEvent(null);
-    toast.success('Event deleted');
+  const navigateMonth = (direction: 'prev' | 'next') => {
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + (direction === 'next' ? 1 : -1), 1));
   };
 
-  const selectedDateEvents = selectedDate ? getEventsForDate(selectedDate) : [];
+  const days = getDaysInMonth(currentDate);
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  const today = new Date();
+  const todayAppointments = appointments.filter(apt => {
+    const aptDate = new Date(apt.start);
+    return aptDate.toDateString() === today.toDateString();
+  });
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="p-3 rounded-xl bg-primary">
-              <Calendar className="w-8 h-8 text-white" weight="fill" />
-            </div>
+    <div className="min-h-screen bg-background p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-3xl font-bold">Schedule</h1>
-              <p className="text-muted-foreground">Manage your appointments and availability</p>
+              <div className="flex items-center gap-3 mb-2">
+                <CalendarIcon className="w-10 h-10 text-primary" weight="duotone" />
+                <h1 className="text-4xl font-bold">Scheduling Calendar</h1>
+              </div>
+              <p className="text-muted-foreground">
+                Manage appointments, site visits, and meetings
+              </p>
             </div>
-          </div>
-          <div className="flex gap-3">
-            <Button variant="outline" onClick={() => setShowAvailability(true)}>
-              <Clock className="w-4 h-4 mr-2" />
-              Set Availability
-            </Button>
-            <Button onClick={() => setShowNewEvent(true)}>
+            <PushableButton
+              onClick={() => setShowEventForm(true)}
+              size="lg"
+              color="#008bf8"
+            >
               <Plus className="w-4 h-4 mr-2" />
-              New Event
-            </Button>
+              New Appointment
+            </PushableButton>
           </div>
-        </div>
-      </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Calendar */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 }}
-          className="lg:col-span-2"
-        >
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle>
-                  {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-                </CardTitle>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="icon" onClick={previousMonth}>
-                    <CaretLeft className="w-4 h-4" />
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => setCurrentDate(new Date())}>
-                    Today
-                  </Button>
-                  <Button variant="outline" size="icon" onClick={nextMonth}>
-                    <CaretRight className="w-4 h-4" />
-                  </Button>
-                </div>
+          {/* Today's Summary */}
+          <Card className="p-4 mb-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-semibold mb-1">Today's Schedule</h3>
+                <p className="text-sm text-muted-foreground">
+                  {todayAppointments.length} {todayAppointments.length === 1 ? 'appointment' : 'appointments'}
+                </p>
               </div>
-            </CardHeader>
-            <CardContent>
-              {/* Day headers */}
-              <div className="grid grid-cols-7 mb-2">
-                {dayNames.map(day => (
-                  <div key={day} className="text-center text-sm font-medium text-muted-foreground py-2">
-                    {day}
-                  </div>
-                ))}
+              <div className="flex gap-2">
+                <Button
+                  variant={viewMode === 'month' ? 'default' : 'outline'}
+                  onClick={() => setViewMode('month')}
+                >
+                  Month
+                </Button>
+                <Button
+                  variant={viewMode === 'week' ? 'default' : 'outline'}
+                  onClick={() => setViewMode('week')}
+                >
+                  Week
+                </Button>
+                <Button
+                  variant={viewMode === 'day' ? 'default' : 'outline'}
+                  onClick={() => setViewMode('day')}
+                >
+                  Day
+                </Button>
               </div>
-              
-              {/* Calendar grid */}
-              <div className="grid grid-cols-7 gap-1">
-                {getCalendarDays().map((date, index) => {
-                  if (!date) {
-                    return <div key={`empty-${index}`} className="h-24" />;
-                  }
-                  
-                  const dayEvents = getEventsForDate(date);
-                  const isAvailable = availability[date.getDay()]?.enabled;
-                  
-                  return (
-                    <div
-                      key={date.toISOString()}
-                      className={`h-24 p-1 border rounded-lg cursor-pointer transition-all ${
-                        isSelected(date) ? 'border-primary bg-primary/5' :
-                        isToday(date) ? 'border-accent bg-accent/5' :
-                        !isAvailable ? 'bg-muted/30' : 'hover:border-primary/50'
-                      }`}
-                      onClick={() => setSelectedDate(date)}
-                    >
-                      <div className={`text-sm font-medium mb-1 ${
-                        isToday(date) ? 'text-accent' : ''
-                      }`}>
-                        {date.getDate()}
-                      </div>
-                      <div className="space-y-0.5">
-                        {dayEvents.slice(0, 2).map(event => (
-                          <div
-                            key={event.id}
-                            className={`text-[10px] px-1 py-0.5 rounded truncate text-white ${getEventColor(event.type)}`}
-                          >
-                            {event.title}
-                          </div>
-                        ))}
-                        {dayEvents.length > 2 && (
-                          <div className="text-[10px] text-muted-foreground">
-                            +{dayEvents.length - 2} more
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Legend */}
-              <div className="flex items-center gap-4 mt-4 pt-4 border-t text-sm">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-primary"></div>
-                  <span>Job</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-accent"></div>
-                  <span>Estimate</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-secondary"></div>
-                  <span>Follow-up</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded bg-muted-foreground"></div>
-                  <span>Blocked</span>
-                </div>
-              </div>
-            </CardContent>
+            </div>
           </Card>
-        </motion.div>
+        </div>
 
-        {/* Day View / Event Details */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <Card className="sticky top-4">
-            <CardHeader>
-              <CardTitle className="text-lg">
-                {selectedDate?.toLocaleDateString('en-US', { 
-                  weekday: 'long',
-                  month: 'short',
-                  day: 'numeric'
-                })}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {selectedDateEvents.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  <Calendar className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                  <p>No events scheduled</p>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="mt-4"
-                    onClick={() => setShowNewEvent(true)}
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    Add Event
-                  </Button>
+        {viewMode === 'month' && (
+          <Card className="p-6">
+            {/* Calendar Header */}
+            <div className="flex items-center justify-between mb-6">
+              <Button variant="outline" onClick={() => navigateMonth('prev')}>
+                <ArrowLeft className="w-4 h-4" />
+              </Button>
+              <h2 className="text-2xl font-bold">
+                {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
+              </h2>
+              <Button variant="outline" onClick={() => navigateMonth('next')}>
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Calendar Grid */}
+            <div className="grid grid-cols-7 gap-2">
+              {/* Day Headers */}
+              {dayNames.map(day => (
+                <div key={day} className="text-center font-semibold text-sm text-muted-foreground p-2">
+                  {day}
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  {selectedDateEvents.map(event => (
-                    <div
-                      key={event.id}
-                      className="p-3 border rounded-lg cursor-pointer hover:border-primary/50 transition-all"
-                      onClick={() => setSelectedEvent(event)}
-                    >
-                      <div className="flex items-start justify-between mb-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <div className={`w-2 h-2 rounded-full ${getEventColor(event.type)}`}></div>
-                            <span className="font-medium">{event.title}</span>
-                          </div>
-                          <p className="text-sm text-muted-foreground">
-                            {formatTime(event.startTime)} - {formatTime(event.endTime)}
-                          </p>
+              ))}
+
+              {/* Calendar Days */}
+              {days.map((date, index) => {
+                if (!date) {
+                  return <div key={`empty-${index}`} className="aspect-square" />;
+                }
+
+                const dayAppointments = getAppointmentsForDate(date);
+                const isToday = date.toDateString() === today.toDateString();
+                const isSelected = selectedDate && date.toDateString() === selectedDate.toDateString();
+
+                return (
+                  <div
+                    key={date.getTime()}
+                    className={`aspect-square border rounded-lg p-2 cursor-pointer transition-colors ${
+                      isToday ? 'bg-primary/10 border-primary' :
+                      isSelected ? 'bg-muted' :
+                      'hover:bg-muted'
+                    }`}
+                    onClick={() => setSelectedDate(date)}
+                  >
+                    <div className={`text-sm font-semibold mb-1 ${
+                      isToday ? 'text-primary' : ''
+                    }`}>
+                      {date.getDate()}
+                    </div>
+                    <div className="space-y-1">
+                      {dayAppointments.slice(0, 3).map(apt => (
+                        <div
+                          key={apt.id}
+                          className={`text-xs p-1 rounded truncate ${getTypeColor(apt.type)} text-white`}
+                          title={apt.title}
+                        >
+                          {apt.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} {apt.title}
                         </div>
-                        <Badge variant={
-                          event.status === 'confirmed' ? 'default' :
-                          event.status === 'completed' ? 'secondary' :
-                          event.status === 'cancelled' ? 'destructive' : 'outline'
-                        }>
-                          {event.status}
-                        </Badge>
-                      </div>
-                      {event.client && (
-                        <div className="text-sm text-muted-foreground">
-                          <div className="flex items-center gap-1">
-                            <User className="w-3 h-3" />
-                            {event.client.name}
-                          </div>
-                          {event.client.address && (
-                            <div className="flex items-center gap-1">
-                              <MapPin className="w-3 h-3" />
-                              {event.client.address}
-                            </div>
-                          )}
+                      ))}
+                      {dayAppointments.length > 3 && (
+                        <div className="text-xs text-muted-foreground">
+                          +{dayAppointments.length - 3} more
                         </div>
                       )}
                     </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
+                  </div>
+                );
+              })}
+            </div>
           </Card>
-        </motion.div>
-      </div>
-
-      {/* New Event Modal */}
-      <AnimatePresence>
-        {showNewEvent && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
-            onClick={() => setShowNewEvent(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.95 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.95 }}
-              className="bg-background rounded-xl max-w-md w-full max-h-[90vh] overflow-y-auto"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="p-6 border-b flex items-center justify-between">
-                <h3 className="text-xl font-bold">Schedule Event</h3>
-                <Button variant="ghost" size="icon" onClick={() => setShowNewEvent(false)}>
-                  <X className="w-5 h-5" />
-                </Button>
-              </div>
-              
-              <div className="p-6 space-y-4">
-                <div>
-                  <Label>Event Title *</Label>
-                  <Input
-                    value={newEvent.title}
-                    onChange={(e) => setNewEvent({ ...newEvent, title: e.target.value })}
-                    placeholder="e.g., Roof Repair"
-                    className="mt-1"
-                  />
-                </div>
-
-                <div>
-                  <Label>Event Type</Label>
-                  <Select value={newEvent.type} onValueChange={(v) => setNewEvent({ ...newEvent, type: v as any })}>
-                    <SelectTrigger className="mt-1">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="job">Job</SelectItem>
-                      <SelectItem value="estimate">Estimate</SelectItem>
-                      <SelectItem value="follow-up">Follow-up</SelectItem>
-                      <SelectItem value="blocked">Block Time</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Start Time</Label>
-                    <Input
-                      type="time"
-                      value={newEvent.startTime}
-                      onChange={(e) => setNewEvent({ ...newEvent, startTime: e.target.value })}
-                      className="mt-1"
-                    />
-                  </div>
-                  <div>
-                    <Label>End Time</Label>
-                    <Input
-                      type="time"
-                      value={newEvent.endTime}
-                      onChange={(e) => setNewEvent({ ...newEvent, endTime: e.target.value })}
-                      className="mt-1"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label>Client Name</Label>
-                  <Input
-                    value={newEvent.clientName}
-                    onChange={(e) => setNewEvent({ ...newEvent, clientName: e.target.value })}
-                    placeholder="Client name"
-                    className="mt-1"
-                  />
-                </div>
-
-                <div>
-                  <Label>Client Phone</Label>
-                  <Input
-                    value={newEvent.clientPhone}
-                    onChange={(e) => setNewEvent({ ...newEvent, clientPhone: e.target.value })}
-                    placeholder="(555) 123-4567"
-                    className="mt-1"
-                  />
-                </div>
-
-                <div>
-                  <Label>Address</Label>
-                  <Input
-                    value={newEvent.clientAddress}
-                    onChange={(e) => setNewEvent({ ...newEvent, clientAddress: e.target.value })}
-                    placeholder="123 Main St"
-                    className="mt-1"
-                  />
-                </div>
-
-                <div>
-                  <Label>Notes</Label>
-                  <Textarea
-                    value={newEvent.notes}
-                    onChange={(e) => setNewEvent({ ...newEvent, notes: e.target.value })}
-                    placeholder="Additional notes..."
-                    className="mt-1"
-                    rows={3}
-                  />
-                </div>
-              </div>
-
-              <div className="p-6 border-t flex gap-3">
-                <Button className="flex-1" onClick={handleCreateEvent}>
-                  <Check className="w-4 h-4 mr-2" />
-                  Schedule Event
-                </Button>
-                <Button variant="outline" onClick={() => setShowNewEvent(false)}>
-                  Cancel
-                </Button>
-              </div>
-            </motion.div>
-          </motion.div>
         )}
-      </AnimatePresence>
 
-      {/* Availability Modal */}
-      <AnimatePresence>
-        {showAvailability && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
-            onClick={() => setShowAvailability(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.95 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.95 }}
-              className="bg-background rounded-xl max-w-md w-full"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="p-6 border-b flex items-center justify-between">
-                <h3 className="text-xl font-bold">Weekly Availability</h3>
-                <Button variant="ghost" size="icon" onClick={() => setShowAvailability(false)}>
-                  <X className="w-5 h-5" />
-                </Button>
-              </div>
-              
-              <div className="p-6 space-y-4">
-                {availability.map((slot, index) => (
-                  <div key={slot.day} className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Switch
-                        checked={slot.enabled}
-                        onCheckedChange={(checked) => {
-                          const newAvailability = [...availability];
-                          newAvailability[index] = { ...slot, enabled: checked };
-                          setAvailability(newAvailability);
-                        }}
-                      />
-                      <span className="font-medium w-24">{fullDayNames[slot.day]}</span>
-                    </div>
-                    {slot.enabled ? (
-                      <div className="flex items-center gap-2">
-                        <Input
-                          type="time"
-                          value={slot.start}
-                          onChange={(e) => {
-                            const newAvailability = [...availability];
-                            newAvailability[index] = { ...slot, start: e.target.value };
-                            setAvailability(newAvailability);
-                          }}
-                          className="w-28"
-                        />
-                        <span className="text-muted-foreground">to</span>
-                        <Input
-                          type="time"
-                          value={slot.end}
-                          onChange={(e) => {
-                            const newAvailability = [...availability];
-                            newAvailability[index] = { ...slot, end: e.target.value };
-                            setAvailability(newAvailability);
-                          }}
-                          className="w-28"
-                        />
+        {/* Selected Date Appointments */}
+        {selectedDate && (
+          <Card className="p-6 mt-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold">
+                {selectedDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+              </h2>
+              <Button variant="ghost" onClick={() => setSelectedDate(null)}>
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+            <div className="space-y-4">
+              {getAppointmentsForDate(selectedDate).map(apt => (
+                <Card key={apt.id} className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <h3 className="text-xl font-bold">{apt.title}</h3>
+                        <Badge className={getTypeColor(apt.type)}>
+                          {apt.type}
+                        </Badge>
+                        <Badge
+                          className={
+                            apt.status === 'confirmed' ? 'bg-green-500' :
+                            apt.status === 'scheduled' ? 'bg-yellow-500' :
+                            apt.status === 'completed' ? 'bg-blue-500' :
+                            'bg-gray-500'
+                          }
+                        >
+                          {apt.status}
+                        </Badge>
                       </div>
-                    ) : (
-                      <span className="text-muted-foreground">Unavailable</span>
-                    )}
+                      <div className="space-y-2 text-sm text-muted-foreground mb-3">
+                        <div className="flex items-center gap-2">
+                          <Clock className="w-4 h-4" />
+                          {apt.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} - {apt.end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <User className="w-4 h-4" />
+                          {apt.client}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Briefcase className="w-4 h-4" />
+                          {apt.project}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-4 h-4" />
+                          {apt.location}
+                        </div>
+                      </div>
+                      {apt.notes && (
+                        <p className="text-sm text-muted-foreground mb-3">{apt.notes}</p>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm">
+                        <Phone className="w-4 h-4 mr-2" />
+                        Call
+                      </Button>
+                      <Button variant="outline" size="sm">
+                        <Envelope className="w-4 h-4 mr-2" />
+                        Email
+                      </Button>
+                    </div>
                   </div>
-                ))}
-              </div>
-
-              <div className="p-6 border-t">
-                <Button className="w-full" onClick={() => {
-                  setShowAvailability(false);
-                  toast.success('Availability updated!');
-                }}>
-                  <Check className="w-4 h-4 mr-2" />
-                  Save Availability
-                </Button>
-              </div>
-            </motion.div>
-          </motion.div>
+                </Card>
+              ))}
+            </div>
+          </Card>
         )}
-      </AnimatePresence>
 
-      {/* Event Detail Modal */}
-      <AnimatePresence>
-        {selectedEvent && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
-            onClick={() => setSelectedEvent(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.95 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.95 }}
-              className="bg-background rounded-xl max-w-md w-full"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="p-6 border-b flex items-center justify-between">
-                <h3 className="text-xl font-bold">{selectedEvent.title}</h3>
-                <Button variant="ghost" size="icon" onClick={() => setSelectedEvent(null)}>
-                  <X className="w-5 h-5" />
-                </Button>
-              </div>
-              
-              <div className="p-6 space-y-4">
-                <div className="flex items-center gap-4">
-                  <Badge variant={selectedEvent.status === 'confirmed' ? 'default' : 'secondary'}>
-                    {selectedEvent.status}
+        {/* Upcoming Appointments List */}
+        <Card className="p-6 mt-6">
+          <h2 className="text-2xl font-bold mb-4">Upcoming Appointments</h2>
+          <div className="space-y-3">
+            {appointments
+              .filter(apt => new Date(apt.start) >= new Date())
+              .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
+              .slice(0, 5)
+              .map(apt => (
+                <div key={apt.id} className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center gap-4">
+                    <div className={`w-2 h-16 rounded ${getTypeColor(apt.type)}`} />
+                    <div>
+                      <h3 className="font-semibold">{apt.title}</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {apt.start.toLocaleDateString()} at {apt.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                    </div>
+                  </div>
+                  <Badge
+                    className={
+                      apt.status === 'confirmed' ? 'bg-green-500' :
+                      apt.status === 'scheduled' ? 'bg-yellow-500' :
+                      'bg-gray-500'
+                    }
+                  >
+                    {apt.status}
                   </Badge>
-                  <Badge variant="outline">{selectedEvent.type}</Badge>
                 </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Calendar className="w-4 h-4" />
-                    {selectedEvent.date.toLocaleDateString('en-US', { 
-                      weekday: 'long', month: 'long', day: 'numeric' 
-                    })}
-                  </div>
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Clock className="w-4 h-4" />
-                    {formatTime(selectedEvent.startTime)} - {formatTime(selectedEvent.endTime)}
-                  </div>
-                </div>
-
-                {selectedEvent.client && (
-                  <div className="space-y-2 pt-4 border-t">
-                    <div className="flex items-center gap-2">
-                      <User className="w-4 h-4 text-muted-foreground" />
-                      <span>{selectedEvent.client.name}</span>
-                    </div>
-                    {selectedEvent.client.phone && (
-                      <div className="flex items-center gap-2">
-                        <Phone className="w-4 h-4 text-muted-foreground" />
-                        <span>{selectedEvent.client.phone}</span>
-                      </div>
-                    )}
-                    {selectedEvent.client.address && (
-                      <div className="flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-muted-foreground" />
-                        <span>{selectedEvent.client.address}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {selectedEvent.notes && (
-                  <div className="pt-4 border-t">
-                    <p className="text-sm text-muted-foreground">{selectedEvent.notes}</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-6 border-t space-y-3">
-                <div className="flex gap-2">
-                  <Button 
-                    className="flex-1"
-                    onClick={() => updateEventStatus(selectedEvent.id, 'confirmed')}
-                    disabled={selectedEvent.status === 'confirmed'}
-                  >
-                    Confirm
-                  </Button>
-                  <Button 
-                    variant="secondary"
-                    className="flex-1"
-                    onClick={() => updateEventStatus(selectedEvent.id, 'completed')}
-                    disabled={selectedEvent.status === 'completed'}
-                  >
-                    Complete
-                  </Button>
-                </div>
-                <Button 
-                  variant="destructive" 
-                  className="w-full"
-                  onClick={() => deleteEvent(selectedEvent.id)}
-                >
-                  Delete Event
-                </Button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              ))}
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }
