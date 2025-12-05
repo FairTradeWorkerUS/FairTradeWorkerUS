@@ -411,7 +411,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     }
 
     return sorted;
-  }), [jobs, searchTerm, selectedState, selectedCategory, selectedUrgency, selectedSize, budgetRange, dateRange, sortBy]);
+  }), [jobs, searchTerm, selectedState, selectedCategory, selectedUrgency, selectedSize, budgetRange, dateRange, sortBy, getJobSize]);
 
   // Group jobs by state - memoized
   const jobsByState = useMemo(() => {
