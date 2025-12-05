@@ -246,7 +246,7 @@ export function WorkflowAutomation() {
                     <SelectContent>
                       <SelectItem value="new-customer">New customer registered</SelectItem>
                       <SelectItem value="job-completed">Job status changed to completed</SelectItem>
-                      <SelectItem value="low-stock">Inventory quantity < minimum</SelectItem>
+                      <SelectItem value="low-stock">Inventory quantity &lt; minimum</SelectItem>
                       <SelectItem value="payment-received">Payment received</SelectItem>
                       <SelectItem value="lead-created">New lead created</SelectItem>
                     </SelectContent>
