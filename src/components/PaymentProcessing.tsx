@@ -186,7 +186,7 @@ export function PaymentProcessing() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Total Outgoing</span>
-                <TrendingUp className="w-5 h-5 text-red-500 rotate-180" />
+                <TrendUp className="w-5 h-5 text-red-500 rotate-180" />
               </div>
               <p className="text-2xl font-bold mt-2 text-red-600">
                 ${totalOutgoing.toLocaleString()}

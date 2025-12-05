@@ -11,7 +11,6 @@ import {
   SlidersHorizontal,
   Archive,
   Trash,
-  CheckCircle,
   Check,
   Briefcase,
   CurrencyDollar,

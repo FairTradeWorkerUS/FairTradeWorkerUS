@@ -172,7 +172,7 @@ export function ProjectManager() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Total Budget</span>
-                <DollarSign className="w-5 h-5 text-primary" />
+                <CurrencyDollar className="w-5 h-5 text-primary" />
               </div>
               <p className="text-2xl font-bold mt-2">${totalBudget.toLocaleString()}</p>
             </Card>
@@ -332,7 +332,7 @@ export function ProjectManager() {
                 </div>
                 <div className="flex gap-2">
                   <Button variant="outline">
-                    <Edit className="w-4 h-4 mr-2" />
+                    <Pencil className="w-4 h-4 mr-2" />
                     Edit
                   </Button>
                 </div>

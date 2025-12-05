@@ -13,7 +13,6 @@ import {
   Briefcase,
   CheckCircle,
   Clock,
-  ChartBar,
   ChartPie,
   ChartLine
 } from '@phosphor-icons/react';

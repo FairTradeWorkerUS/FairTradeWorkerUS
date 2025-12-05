@@ -14,7 +14,8 @@ import {
   Medal,
   SlidersHorizontal,
   GridFour,
-  List
+  List,
+  Clock
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -175,7 +176,7 @@ export function ContractorDirectory() {
                 variant={viewMode === 'grid' ? 'default' : 'outline'}
                 onClick={() => setViewMode('grid')}
               >
-                <Grid className="w-4 h-4" />
+                <GridFour className="w-4 h-4" />
               </Button>
               <Button
                 variant={viewMode === 'list' ? 'default' : 'outline'}

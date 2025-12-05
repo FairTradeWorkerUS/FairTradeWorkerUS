@@ -12,7 +12,8 @@ import {
   ShareNetwork,
   TrendUp,
   Medal,
-  ShieldCheck
+  ShieldCheck,
+  MagnifyingGlass
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';

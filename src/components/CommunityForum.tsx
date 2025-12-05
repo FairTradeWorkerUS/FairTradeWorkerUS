@@ -347,7 +347,7 @@ export function CommunityForum() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-3">
                     {selectedTopic.pinned && (
-                      <Pin className="w-4 h-4 text-primary" weight="fill" />
+                      <PushPin className="w-4 h-4 text-primary" weight="fill" />
                     )}
                     <Badge variant="outline">{selectedTopic.category}</Badge>
                     {selectedTopic.isHot && (
