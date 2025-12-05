@@ -505,59 +505,59 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-5xl grid-cols-14 mb-8" style={{ backgroundColor: 'var(--card)' }}>
-            <TabsTrigger value="my-jobs">
+          <TabsList className="flex flex-wrap gap-2 w-full mb-8 p-2" style={{ backgroundColor: 'var(--card)' }}>
+            <TabsTrigger value="my-jobs" className="flex-shrink-0">
               <Briefcase className="w-4 h-4 mr-2" />
               My Jobs
             </TabsTrigger>
-            <TabsTrigger value="my-bids">
+            <TabsTrigger value="my-bids" className="flex-shrink-0">
               <Briefcase className="w-4 h-4 mr-2" />
               My Bids
             </TabsTrigger>
-            <TabsTrigger value="active">Active ({activeJobs.length})</TabsTrigger>
-            <TabsTrigger value="route">
+            <TabsTrigger value="active" className="flex-shrink-0">Active ({activeJobs.length})</TabsTrigger>
+            <TabsTrigger value="route" className="flex-shrink-0">
               <Path className="w-4 h-4 mr-2" />
-              Route Planner
+              Route Plan
             </TabsTrigger>
-            <TabsTrigger value="completed">Completed</TabsTrigger>
-            <TabsTrigger value="earnings">Earnings</TabsTrigger>
-            <TabsTrigger value="learning">
+            <TabsTrigger value="completed" className="flex-shrink-0">Completed</TabsTrigger>
+            <TabsTrigger value="earnings" className="flex-shrink-0">Earnings</TabsTrigger>
+            <TabsTrigger value="learning" className="flex-shrink-0">
               <Brain className="w-4 h-4 mr-2" />
               AI Learning
             </TabsTrigger>
-            <TabsTrigger value="compliance">
+            <TabsTrigger value="compliance" className="flex-shrink-0">
               <Scales className="w-4 h-4 mr-2" />
               Compliance
             </TabsTrigger>
-            <TabsTrigger value="subcontractors">
+            <TabsTrigger value="subcontractors" className="flex-shrink-0">
               <Users className="w-4 h-4 mr-2" />
               Find Help
             </TabsTrigger>
-            <TabsTrigger value="territories">
+            <TabsTrigger value="territories" className="flex-shrink-0">
               <MapTrifold className="w-4 h-4 mr-2" />
               My Territories
             </TabsTrigger>
-            <TabsTrigger value="warranty">
+            <TabsTrigger value="warranty" className="flex-shrink-0">
               <WarningCircle className="w-4 h-4 mr-2" />
               Warranty
             </TabsTrigger>
-            <TabsTrigger value="intelligence">
+            <TabsTrigger value="intelligence" className="flex-shrink-0">
               <Brain className="w-4 h-4 mr-2" />
               Intelligence
             </TabsTrigger>
-            <TabsTrigger value="optimization">
+            <TabsTrigger value="optimization" className="flex-shrink-0">
               <Path className="w-4 h-4 mr-2" />
               Optimization
             </TabsTrigger>
-            <TabsTrigger value="analytics">
+            <TabsTrigger value="analytics" className="flex-shrink-0">
               <Funnel className="w-4 h-4 mr-2" />
               Analytics
             </TabsTrigger>
-            <TabsTrigger value="team">
+            <TabsTrigger value="team" className="flex-shrink-0">
               <Users className="w-4 h-4 mr-2" />
               Team
             </TabsTrigger>
-            <TabsTrigger value="financial">
+            <TabsTrigger value="financial" className="flex-shrink-0">
               <CurrencyDollar className="w-4 h-4 mr-2" />
               Financial
             </TabsTrigger>

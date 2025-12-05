@@ -1,0 +1,10 @@
+src: 136645
+mobile: 15592
+api: 7475
+supabase: 2302
+scripts: 3868
+tests: 1555
+json: 64401
+docs: 14034
+Production: 167437
+TOTAL: 245872
