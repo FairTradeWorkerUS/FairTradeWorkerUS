@@ -1,11 +1,25 @@
 import { TwitterLogo, FacebookLogo, InstagramLogo, LinkedinLogo } from '@phosphor-icons/react';
 
-export function LegalFooter() {
+interface LegalFooterProps {
+  onNavigate?: (page: string) => void;
+}
+
+export function LegalFooter({ onNavigate }: LegalFooterProps) {
   const isDark = document.documentElement.classList.contains('dark');
   const footerBg = isDark ? '#000000' : '#FFFFFF';
   const footerText = isDark ? '#FFFFFF' : '#000000';
   const footerTextMuted = isDark ? '#9CA3AF' : '#4B5563';
   const borderColor = isDark ? '#4B5563' : '#E5E7EB';
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, page: string) => {
+    e.preventDefault();
+    if (onNavigate) {
+      onNavigate(page);
+    } else {
+      // Fallback: open in new window or navigate
+      window.location.href = `#${page}`;
+    }
+  };
   
   return (
     <footer 
@@ -59,13 +73,15 @@ export function LegalFooter() {
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <li>
                 <a 
-                  href="#" 
+                  href="#about" 
+                  onClick={(e) => handleLinkClick(e, 'about')}
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
                     color: footerTextMuted,
                     textDecoration: 'none',
-                    transition: 'color 0.2s ease'
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
                   }}
                   onMouseEnter={(e) => e.currentTarget.style.color = footerText}
                   onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
@@ -75,13 +91,15 @@ export function LegalFooter() {
               </li>
               <li>
                 <a 
-                  href="#" 
+                  href="#partners" 
+                  onClick={(e) => handleLinkClick(e, 'partners')}
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
                     color: footerTextMuted,
                     textDecoration: 'none',
-                    transition: 'color 0.2s ease'
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
                   }}
                   onMouseEnter={(e) => e.currentTarget.style.color = footerText}
                   onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
@@ -91,13 +109,15 @@ export function LegalFooter() {
               </li>
               <li>
                 <a 
-                  href="#" 
+                  href="#contact" 
+                  onClick={(e) => handleLinkClick(e, 'contact')}
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
                     color: footerTextMuted,
                     textDecoration: 'none',
-                    transition: 'color 0.2s ease'
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
                   }}
                   onMouseEnter={(e) => e.currentTarget.style.color = footerText}
                   onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
@@ -132,13 +152,15 @@ export function LegalFooter() {
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <li>
                 <a 
-                  href="#" 
+                  href="#how-it-works" 
+                  onClick={(e) => handleLinkClick(e, 'how-it-works')}
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
                     color: footerTextMuted,
                     textDecoration: 'none',
-                    transition: 'color 0.2s ease'
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
                   }}
                   onMouseEnter={(e) => e.currentTarget.style.color = footerText}
                   onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
@@ -148,13 +170,15 @@ export function LegalFooter() {
               </li>
               <li>
                 <a 
-                  href="#" 
+                  href="#api" 
+                  onClick={(e) => handleLinkClick(e, 'api')}
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
                     color: footerTextMuted,
                     textDecoration: 'none',
-                    transition: 'color 0.2s ease'
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
                   }}
                   onMouseEnter={(e) => e.currentTarget.style.color = footerText}
                   onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
@@ -164,18 +188,38 @@ export function LegalFooter() {
               </li>
               <li>
                 <a 
-                  href="#" 
+                  href="#help" 
+                  onClick={(e) => handleLinkClick(e, 'help')}
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
                     color: footerTextMuted,
                     textDecoration: 'none',
-                    transition: 'color 0.2s ease'
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
                   }}
                   onMouseEnter={(e) => e.currentTarget.style.color = footerText}
                   onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
                 >
                   Help Center
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="#resources" 
+                  onClick={(e) => handleLinkClick(e, 'resources')}
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    color: footerTextMuted,
+                    textDecoration: 'none',
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
+                >
+                  Resource Center
                 </a>
               </li>
             </ul>
@@ -205,13 +249,15 @@ export function LegalFooter() {
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <li>
                 <a 
-                  href="#" 
+                  href="#terms" 
+                  onClick={(e) => handleLinkClick(e, 'terms')}
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
                     color: footerTextMuted,
                     textDecoration: 'none',
-                    transition: 'color 0.2s ease'
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
                   }}
                   onMouseEnter={(e) => e.currentTarget.style.color = footerText}
                   onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
@@ -221,13 +267,15 @@ export function LegalFooter() {
               </li>
               <li>
                 <a 
-                  href="#" 
+                  href="#privacy" 
+                  onClick={(e) => handleLinkClick(e, 'privacy')}
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
                     color: footerTextMuted,
                     textDecoration: 'none',
-                    transition: 'color 0.2s ease'
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
                   }}
                   onMouseEnter={(e) => e.currentTarget.style.color = footerText}
                   onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
@@ -237,13 +285,15 @@ export function LegalFooter() {
               </li>
               <li>
                 <a 
-                  href="#" 
+                  href="#cookies" 
+                  onClick={(e) => handleLinkClick(e, 'cookies')}
                   style={{
                     fontSize: '14px',
                     fontWeight: 400,
                     color: footerTextMuted,
                     textDecoration: 'none',
-                    transition: 'color 0.2s ease'
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
                   }}
                   onMouseEnter={(e) => e.currentTarget.style.color = footerText}
                   onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}

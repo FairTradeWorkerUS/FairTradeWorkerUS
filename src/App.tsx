@@ -116,8 +116,20 @@ import { AnimatedLoader } from '@/components/AnimatedLoader';
 import { ContactBook } from '@/components/ContactBook';
 import { ContactUsPage } from '@/components/ContactUsPage';
 import { HelpCenter } from '@/components/HelpCenter';
+import { TermsOfService } from '@/pages/TermsOfService';
+import { PrivacyPolicy } from '@/pages/PrivacyPolicy';
+import { CookiePolicy } from '@/pages/CookiePolicy';
+import { AboutUs } from '@/pages/AboutUs';
+import { HowItWorks } from '@/pages/HowItWorks';
+import { SettingsPage } from '@/pages/SettingsPage';
+import { ResourceCenter } from '@/pages/ResourceCenter';
+import { BlogPage } from '@/pages/BlogPage';
+import { CompareContractors } from '@/components/CompareContractors';
+import { PriceEstimator } from '@/components/PriceEstimator';
+import { ProjectGallery } from '@/components/ProjectGallery';
+import { InvoiceGenerator } from '@/components/InvoiceGenerator';
 
-type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help';
+type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help' | 'settings' | 'resources' | 'blog' | 'compare' | 'estimator' | 'gallery' | 'invoice';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
 
 function App() {
@@ -153,6 +165,7 @@ function App() {
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [showBidScreen, setShowBidScreen] = useState(false);
   const [pendingServiceSelection, setPendingServiceSelection] = useState<ServiceSelection | null>(null);
+  const [legalPage, setLegalPage] = useState<'terms' | 'privacy' | 'cookies' | 'about' | 'how-it-works' | null>(null);
 
   const mockReferrals: Referral[] = [
     {
@@ -439,6 +452,7 @@ function App() {
     setActiveSubTab(subTab || null);
     setShowProfile(false);
     setShowJobPost(false);
+    setLegalPage(null);
     if (isMobile) {
       setMobileMenuOpen(false); // Close mobile menu after navigation
       setHomeownersExpanded(false);
@@ -1169,10 +1183,17 @@ function App() {
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => {
-                      setShowProfile(true);
+                      setShowProfile(false);
+                      handleNavClick('settings');
                     }}>
                       <UserGear className="w-4 h-4 mr-2" />
-                      Profile Settings
+                      Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => {
+                      setShowProfile(true);
+                    }}>
+                      <UserCircle className="w-4 h-4 mr-2" />
+                      View Profile
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => {
                       setActiveTab('payment');
@@ -1232,7 +1253,21 @@ function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
             >
-              {showProfile && <UserProfile user={currentUser} />}
+              {showProfile && (
+                <UserProfile 
+                  user={currentUser} 
+                  onEditProfile={() => {
+                    setShowProfile(false);
+                    handleNavClick('settings');
+                  }}
+                  onViewAnalytics={() => {
+                    if (currentUser?.role === 'contractor') {
+                      setShowProfile(false);
+                      handleNavClick('contractor', 'dashboard');
+                    }
+                  }}
+                />
+              )}
               {showJobPost && (
                 <UnifiedJobPost 
                   onJobCreated={(jobData) => {
@@ -2543,6 +2578,18 @@ function App() {
                   )}
                   {activeTab === 'contact' && <ContactUsPage />}
                   {activeTab === 'help' && <HelpCenter />}
+                  {activeTab === 'settings' && <SettingsPage />}
+                  {activeTab === 'resources' && <ResourceCenter />}
+                  {activeTab === 'blog' && <BlogPage />}
+                  {activeTab === 'compare' && <CompareContractors />}
+                  {activeTab === 'estimator' && <PriceEstimator />}
+                  {activeTab === 'gallery' && <ProjectGallery />}
+                  {activeTab === 'invoice' && <InvoiceGenerator />}
+                  {legalPage === 'terms' && <TermsOfService />}
+                  {legalPage === 'privacy' && <PrivacyPolicy />}
+                  {legalPage === 'cookies' && <CookiePolicy />}
+                  {legalPage === 'about' && <AboutUs />}
+                  {legalPage === 'how-it-works' && <HowItWorks />}
                   {activeTab === 'learning' && (
                     <div className="min-h-screen bg-background -m-8 p-8">
                       <div className="container max-w-6xl mx-auto px-4 py-12">
@@ -2581,7 +2628,7 @@ function App() {
           </AnimatePresence>
         </div>
       </main>
-      <LegalFooter />
+      <LegalFooter onNavigate={handleLegalNav} />
       {paymentJobData && (
         <PaymentModal
           open={showPaymentModal}

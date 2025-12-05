@@ -9,7 +9,12 @@ import {
 import { PushableButton } from '@/components/PushableButton';
 import { Card } from '@/components/ui/card';
 
-export function MarketplaceHero() {
+interface MarketplaceHeroProps {
+  onBrowseServices?: () => void;
+  onPostJob?: () => void;
+}
+
+export function MarketplaceHero({ onBrowseServices, onPostJob }: MarketplaceHeroProps) {
   const stats = [
     { label: 'Active Services', value: '2,500+', icon: Sparkle },
     { label: 'Pre-registered Contractors', value: '1,200+', icon: TrendUp },
@@ -96,7 +101,7 @@ export function MarketplaceHero() {
         >
           <PushableButton 
             size="lg" 
-            onClick={() => {}} 
+            onClick={() => onBrowseServices?.()} 
             color="#008bf8"
             className="w-full sm:w-auto"
           >
@@ -105,7 +110,7 @@ export function MarketplaceHero() {
           </PushableButton>
           <PushableButton 
             size="lg" 
-            onClick={() => {}} 
+            onClick={() => onPostJob?.()} 
             color="#ffffff"
             className="w-full sm:w-auto border-2 border-primary"
           >

@@ -36,6 +36,8 @@ import type { User, Job } from '@/lib/types';
 
 interface UserProfileProps {
   user: User | null;
+  onEditProfile?: () => void;
+  onViewAnalytics?: () => void;
 }
 
 interface UserStats {
@@ -62,7 +64,7 @@ interface UserStats {
   }>;
 }
 
-export function UserProfile({ user }: UserProfileProps) {
+export function UserProfile({ user, onEditProfile, onViewAnalytics }: UserProfileProps) {
   const [stats, setStats] = useState<UserStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -361,14 +363,14 @@ export function UserProfile({ user }: UserProfileProps) {
 
               <div className="flex flex-wrap gap-3">
                 <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                  <PushableButton onClick={() => {}} size="md" color="#ffffff" className="rounded-full border-2 border-primary text-primary">
+                  <PushableButton onClick={() => onEditProfile?.()} size="md" color="#ffffff" className="rounded-full border-2 border-primary text-primary">
                     <Gear className="w-4 h-4 mr-2" />
                     Edit Profile
                   </PushableButton>
                 </motion.div>
                 {user.role === 'contractor' && (
                   <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <PushableButton onClick={() => {}} size="md" color="#f3f4f6" className="rounded-full border-2 border-border">
+                    <PushableButton onClick={() => onViewAnalytics?.()} size="md" color="#f3f4f6" className="rounded-full border-2 border-border">
                       <ChartBar className="w-4 h-4 mr-2" />
                       View Analytics
                     </PushableButton>
