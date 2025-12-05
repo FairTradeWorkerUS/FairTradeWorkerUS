@@ -138,10 +138,10 @@ export function ServiceCategoriesShowcase({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
           >
-            <div className="relative w-full max-w-xl">
+            <div className="relative w-full max-w-3xl">
               <MagnifyingGlass 
-                className="absolute left-3 top-1/2 transform -translate-y-1/2 z-10"
-                style={{ width: '16px', height: '16px', color: '#6b7280' }}
+                className="absolute left-4 top-1/2 transform -translate-y-1/2 z-10"
+                style={{ width: '24px', height: '24px', color: '#6b7280' }}
                 weight="regular"
               />
               <Input
@@ -149,18 +149,18 @@ export function ServiceCategoriesShowcase({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Describe your project or search for a service..."
-                className="pl-10 pr-4 transition-all duration-200 rounded-lg bg-white"
+                className="pl-12 pr-4 transition-all duration-200 rounded-lg bg-white"
                 style={{
-                  height: '40px',
-                  borderRadius: '8px',
-                  border: '1px solid #d1d5db',
-                  padding: '0 16px 0 36px',
-                  fontSize: '13px',
+                  height: '64px',
+                  borderRadius: '12px',
+                  border: '2px solid #d1d5db',
+                  padding: '0 20px 0 48px',
+                  fontSize: '16px',
                   backgroundColor: '#ffffff',
                 }}
                 onFocus={(e) => {
                   e.target.style.borderColor = '#2563eb';
-                  e.target.style.boxShadow = '0 2px 8px rgba(37, 99, 235, 0.12)';
+                  e.target.style.boxShadow = '0 4px 12px rgba(37, 99, 235, 0.15)';
                 }}
                 onBlur={(e) => {
                   e.target.style.borderColor = '#d1d5db';
