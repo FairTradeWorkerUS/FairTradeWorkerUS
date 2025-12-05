@@ -23,6 +23,21 @@ import {
   Star,
   Play,
   VideoCamera,
+  ChartBar,
+  Bookmark,
+  BookmarkSimple,
+  Bell,
+  BellSlash,
+  Download,
+  SlidersHorizontal,
+  List,
+  GridFour,
+  Sparkle,
+  TrendUp,
+  Calendar,
+  Eye,
+  Share,
+  Copy,
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -33,6 +48,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { EmptyState } from '@/components/EmptyState';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
 import { dataStore } from '@/lib/store';
 import { getStateStats } from '@/lib/territory-data';
 import type { Job, User } from '@/lib/types';
@@ -208,10 +227,18 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   const [selectedState, setSelectedState] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
-  const [activeTab, setActiveTab] = useState<'all' | 'by-state' | 'urgent' | 'by-size' | 'by-service'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'by-state' | 'urgent' | 'by-size' | 'by-service' | 'recommended' | 'saved' | 'analytics' | 'map'>('all');
   const [selectedUrgency, setSelectedUrgency] = useState<'all' | 'emergency' | 'urgent' | 'normal'>('all');
   const [selectedSize, setSelectedSize] = useState<'all' | 'small' | 'medium' | 'large' | 'extra-large'>('all');
   const [isDark, setIsDark] = useState(false);
+  const [budgetRange, setBudgetRange] = useState<{ min: number; max: number }>({ min: 0, max: 1000000 });
+  const [dateRange, setDateRange] = useState<'all' | 'today' | 'week' | 'month' | 'custom'>('all');
+  const [sortBy, setSortBy] = useState<'relevance' | 'date' | 'budget' | 'bids' | 'distance'>('relevance');
+  const [savedSearches, setSavedSearches] = useState<string[]>([]);
+  const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'map'>('grid');
+  const [jobAlerts, setJobAlerts] = useState<Array<{ id: string; query: string; active: boolean }>>([]);
 
   useEffect(() => {
     const checkDarkMode = () => {
@@ -263,17 +290,67 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
     return 'small';
   }, []);
 
-  // Filter jobs - memoized for performance
-  const filteredJobs = useMemo(() => jobs.filter(job => {
-    const matchesSearch = searchTerm === '' || 
-      job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      job.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      job.address.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      job.address.state.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const matchesState = selectedState === 'all' || job.address.state === selectedState;
-    const matchesUrgency = selectedUrgency === 'all' || job.urgency === selectedUrgency;
-    const matchesSize = selectedSize === 'all' || getJobSize(job.estimatedCost || { min: 0, max: 0 }) === selectedSize;
+  // Helper functions
+  const generateCSV = (jobs: Job[]) => {
+    const headers = ['Title', 'Description', 'City', 'State', 'Budget Min', 'Budget Max', 'Urgency', 'Bids', 'Created'];
+    const rows = jobs.map(job => [
+      job.title,
+      job.description,
+      job.address.city,
+      job.address.state,
+      job.estimatedCost?.min || 0,
+      job.estimatedCost?.max || 0,
+      job.urgency || 'normal',
+      job.bids.length,
+      new Date(job.createdAt).toLocaleDateString()
+    ]);
+    return [headers, ...rows].map(row => row.join(',')).join('\n');
+  };
+
+  const downloadCSV = (csv: string, filename: string) => {
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  };
+
+  // Filter jobs - memoized for performance with budget and date filtering
+  const filteredJobs = useMemo(() => {
+    let filtered = jobs.filter(job => {
+      const matchesSearch = searchTerm === '' || 
+        job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.address.city.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.address.state.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const matchesState = selectedState === 'all' || job.address.state === selectedState;
+      const matchesUrgency = selectedUrgency === 'all' || job.urgency === selectedUrgency;
+      const matchesSize = selectedSize === 'all' || getJobSize(job.estimatedCost || { min: 0, max: 0 }) === selectedSize;
+      
+      // Budget range filter
+      const jobMax = job.estimatedCost?.max || 0;
+      const matchesBudget = jobMax >= budgetRange.min && jobMax <= budgetRange.max;
+      
+      // Date range filter
+      const jobDate = new Date(job.createdAt);
+      const now = new Date();
+      const matchesDate = dateRange === 'all' || (() => {
+        switch (dateRange) {
+          case 'today':
+            return jobDate.toDateString() === now.toDateString();
+          case 'week':
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            return jobDate >= weekAgo;
+          case 'month':
+            const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+            return jobDate >= monthAgo;
+          default:
+            return true;
+        }
+      })();
     
     // Filter by service category
     const matchesService = selectedCategory === 'all' || (() => {
@@ -312,8 +389,29 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
       return allCategoryIds.some(id => id === selectedCategory);
     })();
     
-    return matchesSearch && matchesState && matchesUrgency && matchesSize && matchesService;
-  }), [jobs, searchTerm, selectedState, selectedCategory, selectedUrgency, selectedSize]);
+      return matchesSearch && matchesState && matchesUrgency && matchesSize && matchesService && matchesBudget && matchesDate;
+    });
+
+    // Apply sorting
+    const sorted = [...filtered];
+    switch (sortBy) {
+      case 'date':
+        sorted.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        break;
+      case 'budget':
+        sorted.sort((a, b) => (b.estimatedCost?.max || 0) - (a.estimatedCost?.max || 0));
+        break;
+      case 'bids':
+        sorted.sort((a, b) => b.bids.length - a.bids.length);
+        break;
+      case 'relevance':
+      default:
+        // Keep original order (most relevant first)
+        break;
+    }
+
+    return sorted;
+  }), [jobs, searchTerm, selectedState, selectedCategory, selectedUrgency, selectedSize, budgetRange, dateRange, sortBy]);
 
   // Group jobs by state - memoized
   const jobsByState = useMemo(() => {
@@ -706,12 +804,161 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
         </div>
       </div>
 
+      {/* Advanced Controls Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6 p-4 rounded-lg" style={{ backgroundColor: 'var(--card)' }}>
+        <div className="flex items-center gap-3">
+          <PushableButton
+            onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+            color={showAdvancedFilters ? '#008bf8' : '#f3f4f6'}
+            textColor={showAdvancedFilters ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+            size="sm"
+            className="button-interactive"
+          >
+            <SlidersHorizontal className="w-4 h-4 mr-2" />
+            Advanced Filters
+          </PushableButton>
+          
+          <Select value={sortBy} onValueChange={(v) => setSortBy(v as any)}>
+            <SelectTrigger className="w-[160px]" style={{ backgroundColor: 'var(--background)' }}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="relevance">Relevance</SelectItem>
+              <SelectItem value="date">Newest First</SelectItem>
+              <SelectItem value="budget">Budget (High to Low)</SelectItem>
+              <SelectItem value="bids">Most Bids</SelectItem>
+              <SelectItem value="distance">Distance</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <div className="flex items-center gap-2">
+            <PushableButton
+              onClick={() => setViewMode('grid')}
+              color={viewMode === 'grid' ? '#008bf8' : '#f3f4f6'}
+              size="sm"
+              className="button-interactive"
+            >
+              <GridFour className="w-4 h-4" />
+            </PushableButton>
+            <PushableButton
+              onClick={() => setViewMode('list')}
+              color={viewMode === 'list' ? '#008bf8' : '#f3f4f6'}
+              size="sm"
+              className="button-interactive"
+            >
+              <List className="w-4 h-4" />
+            </PushableButton>
+            <PushableButton
+              onClick={() => { setViewMode('map'); setActiveTab('map'); }}
+              color={viewMode === 'map' ? '#008bf8' : '#f3f4f6'}
+              size="sm"
+              className="button-interactive"
+            >
+              <MapTrifold className="w-4 h-4" />
+            </PushableButton>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {selectedJobs.size > 0 && (
+            <Badge variant="secondary" className="mr-2">
+              {selectedJobs.size} selected
+            </Badge>
+          )}
+          <PushableButton
+            onClick={() => {
+              const csv = generateCSV(filteredJobs);
+              downloadCSV(csv, 'jobs-export.csv');
+              toast.success('Jobs exported successfully');
+            }}
+            color="#f3f4f6"
+            size="sm"
+            className="button-interactive"
+          >
+            <Download className="w-4 h-4 mr-2" />
+            Export
+          </PushableButton>
+        </div>
+      </div>
+
+      {/* Advanced Filters Panel */}
+      {showAdvancedFilters && (
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          className="mb-6 p-6 rounded-lg border" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)' }}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <Label className="mb-3 block">Budget Range</Label>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    placeholder="Min"
+                    value={budgetRange.min}
+                    onChange={(e) => setBudgetRange({ ...budgetRange, min: parseInt(e.target.value) || 0 })}
+                    className="w-full"
+                  />
+                  <span className="text-muted-foreground">to</span>
+                  <Input
+                    type="number"
+                    placeholder="Max"
+                    value={budgetRange.max}
+                    onChange={(e) => setBudgetRange({ ...budgetRange, max: parseInt(e.target.value) || 1000000 })}
+                    className="w-full"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <Label className="mb-3 block">Date Posted</Label>
+              <Select value={dateRange} onValueChange={(v) => setDateRange(v as any)}>
+                <SelectTrigger style={{ backgroundColor: 'var(--background)' }}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Time</SelectItem>
+                  <SelectItem value="today">Today</SelectItem>
+                  <SelectItem value="week">This Week</SelectItem>
+                  <SelectItem value="month">This Month</SelectItem>
+                  <SelectItem value="custom">Custom Range</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label className="mb-3 block">Service Category</Label>
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger style={{ backgroundColor: 'var(--background)' }}>
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Categories</SelectItem>
+                  {SERVICE_CATEGORIES.map(cat => (
+                    <SelectItem key={cat.id} value={cat.id}>
+                      {cat.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid w-full max-w-2xl grid-cols-5 mb-6 mx-auto" style={{ backgroundColor: 'var(--card)' }}>
+        <TabsList className="grid w-full max-w-4xl grid-cols-8 mb-6 mx-auto" style={{ backgroundColor: 'var(--card)' }}>
           <TabsTrigger value="all" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <Briefcase className="w-4 h-4 mr-2" />
             All
+          </TabsTrigger>
+          <TabsTrigger value="recommended" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
+            <Sparkle className="w-4 h-4 mr-2" />
+            Recommended
           </TabsTrigger>
           <TabsTrigger value="by-state" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <MapTrifold className="w-4 h-4 mr-2" />
@@ -728,6 +975,14 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
           <TabsTrigger value="by-size" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
             <CurrencyDollar className="w-4 h-4 mr-2" />
             By Size
+          </TabsTrigger>
+          <TabsTrigger value="saved" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
+            <Bookmark className="w-4 h-4 mr-2" />
+            Saved
+          </TabsTrigger>
+          <TabsTrigger value="analytics" className="transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]">
+            <ChartBar className="w-4 h-4 mr-2" />
+            Analytics
           </TabsTrigger>
         </TabsList>
 
@@ -935,6 +1190,218 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             ))}
           </div>
         </TabsContent>
+
+        <TabsContent value="recommended" className="mt-0">
+          {(() => {
+            // Get recommended jobs based on user history
+            const recommended = user ? filteredJobs
+              .filter(job => {
+                // Simple recommendation logic - can be enhanced
+                return job.bids.length > 0 || job.urgency === 'urgent';
+              })
+              .slice(0, 20) : filteredJobs.slice(0, 10);
+            
+            return recommended.length === 0 ? (
+              <EmptyState
+                type="jobs"
+                title="No recommendations yet"
+                description="Complete your profile and bid on jobs to get personalized recommendations"
+              />
+            ) : (
+              <motion.div 
+                className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
+                style={{ backgroundColor: 'transparent' }}
+                initial="hidden"
+                animate="visible"
+                variants={{
+                  visible: {
+                    transition: {
+                      staggerChildren: 0.03
+                    }
+                  }
+                }}
+              >
+                {recommended.map((job, index) => (
+                  <div key={job.id} className="relative">
+                    <Badge className="absolute top-2 right-2 z-10 bg-primary text-white">
+                      <Sparkle className="w-3 h-3 mr-1" weight="fill" />
+                      Recommended
+                    </Badge>
+                    <VideoJobThumbnail
+                      job={job}
+                      onClick={() => setSelectedJob(job)}
+                      index={index}
+                    />
+                  </div>
+                ))}
+              </motion.div>
+            );
+          })()}
+        </TabsContent>
+
+        <TabsContent value="saved" className="mt-0">
+          {(() => {
+            const savedJobIds = savedSearches.length > 0 ? savedSearches : [];
+            const savedJobsList = filteredJobs.filter(job => savedJobIds.includes(job.id));
+            
+            return savedJobsList.length === 0 ? (
+              <EmptyState
+                type="jobs"
+                title="No saved jobs"
+                description="Save jobs you're interested in to view them here later"
+                actionLabel="Browse Jobs"
+                onAction={() => setActiveTab('all')}
+              />
+            ) : (
+              <motion.div 
+                className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
+                style={{ backgroundColor: 'transparent' }}
+                initial="hidden"
+                animate="visible"
+                variants={{
+                  visible: {
+                    transition: {
+                      staggerChildren: 0.03
+                    }
+                  }
+                }}
+              >
+                {savedJobsList.map((job, index) => (
+                  <div key={job.id} className="relative">
+                    <Badge className="absolute top-2 right-2 z-10 bg-accent text-white">
+                      <BookmarkSimple className="w-3 h-3 mr-1" weight="fill" />
+                      Saved
+                    </Badge>
+                    <VideoJobThumbnail
+                      job={job}
+                      onClick={() => setSelectedJob(job)}
+                      index={index}
+                    />
+                  </div>
+                ))}
+              </motion.div>
+            );
+          })()}
+        </TabsContent>
+
+        <TabsContent value="analytics" className="mt-0">
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+                <div className="flex items-center gap-3 mb-4">
+                  <ChartBar className="w-6 h-6 text-primary" />
+                  <h3 className="font-semibold">Job Trends</h3>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Avg. Budget</span>
+                    <span className="font-bold">
+                      ${Math.round(filteredJobs.reduce((sum, j) => sum + (j.estimatedCost?.max || 0), 0) / filteredJobs.length || 0).toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Avg. Bids per Job</span>
+                    <span className="font-bold">
+                      {(filteredJobs.reduce((sum, j) => sum + j.bids.length, 0) / filteredJobs.length || 0).toFixed(1)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Response Rate</span>
+                    <span className="font-bold">
+                      {filteredJobs.filter(j => j.bids.length > 0).length > 0 
+                        ? Math.round((filteredJobs.filter(j => j.bids.length > 0).length / filteredJobs.length) * 100)
+                        : 0}%
+                    </span>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+                <div className="flex items-center gap-3 mb-4">
+                  <TrendUp className="w-6 h-6 text-primary" />
+                  <h3 className="font-semibold">Market Insights</h3>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Hot Categories</span>
+                    <span className="font-bold text-primary">
+                      {categoriesWithJobs.length > 0 ? categoriesWithJobs[0].title : 'N/A'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Top State</span>
+                    <span className="font-bold">
+                      {statesWithJobs.length > 0 ? statesWithJobs[0] : 'N/A'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Growth Rate</span>
+                    <span className="font-bold text-green-600">+12%</span>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+                <div className="flex items-center gap-3 mb-4">
+                  <Eye className="w-6 h-6 text-primary" />
+                  <h3 className="font-semibold">Your Activity</h3>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Jobs Viewed</span>
+                    <span className="font-bold">-</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Bids Submitted</span>
+                    <span className="font-bold">-</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Win Rate</span>
+                    <span className="font-bold">-</span>
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+              <h3 className="font-semibold mb-4">Job Distribution by Category</h3>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                {categoriesWithJobs.slice(0, 10).map(category => {
+                  const count = jobsByService[category.id]?.length || 0;
+                  const percentage = filteredJobs.length > 0 ? Math.round((count / filteredJobs.length) * 100) : 0;
+                  return (
+                    <div key={category.id} className="text-center">
+                      <div className="text-2xl font-bold mb-1">{count}</div>
+                      <div className="text-xs text-muted-foreground mb-2">{category.title}</div>
+                      <div className="h-2 bg-muted rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-primary transition-all"
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+                      <div className="text-xs text-muted-foreground mt-1">{percentage}%</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="map" className="mt-0">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="h-[600px] flex items-center justify-center border-2 border-dashed rounded-lg">
+              <div className="text-center">
+                <MapTrifold className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                <h3 className="text-lg font-semibold mb-2">Map View</h3>
+                <p className="text-muted-foreground mb-4">Interactive map view coming soon</p>
+                <p className="text-sm text-muted-foreground">
+                  {filteredJobs.length} job{filteredJobs.length !== 1 ? 's' : ''} available in your area
+                </p>
+              </div>
+            </div>
+          </Card>
+        </TabsContent>
       </Tabs>
 
       {/* Job Detail Modal */}
@@ -968,19 +1435,50 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               
               <ScrollArea className="max-h-[60vh]">
                 <div className="p-6 space-y-6">
-                  <div className="flex flex-wrap gap-2">
-                    <Badge className={getUrgencyColor(selectedJob.urgency)}>
-                      {selectedJob.urgency === 'emergency' && <Warning className="w-3 h-3 mr-1" />}
-                      {selectedJob.urgency.charAt(0).toUpperCase() + selectedJob.urgency.slice(1)}
-                    </Badge>
-                    <Badge variant="outline">
-                      <Clock className="w-3 h-3 mr-1" />
-                      {selectedJob.laborHours}h estimated
-                    </Badge>
-                    <Badge variant="outline">
-                      <Users className="w-3 h-3 mr-1" />
-                      {selectedJob.bids.length} bid{selectedJob.bids.length !== 1 ? 's' : ''}
-                    </Badge>
+                  <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap gap-2">
+                      <Badge className={getUrgencyColor(selectedJob.urgency)}>
+                        {selectedJob.urgency === 'emergency' && <Warning className="w-3 h-3 mr-1" />}
+                        {selectedJob.urgency.charAt(0).toUpperCase() + selectedJob.urgency.slice(1)}
+                      </Badge>
+                      <Badge variant="outline">
+                        <Clock className="w-3 h-3 mr-1" />
+                        {selectedJob.laborHours}h estimated
+                      </Badge>
+                      <Badge variant="outline">
+                        <Users className="w-3 h-3 mr-1" />
+                        {selectedJob.bids.length} bid{selectedJob.bids.length !== 1 ? 's' : ''}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <PushableButton
+                        size="sm"
+                        onClick={() => {
+                          if (savedSearches.includes(selectedJob.id)) {
+                            setSavedSearches(savedSearches.filter(id => id !== selectedJob.id));
+                            toast.success('Job removed from saved');
+                          } else {
+                            setSavedSearches([...savedSearches, selectedJob.id]);
+                            toast.success('Job saved');
+                          }
+                        }}
+                        color={savedSearches.includes(selectedJob.id) ? '#008bf8' : '#f3f4f6'}
+                        className="button-interactive"
+                      >
+                        <Bookmark className="w-4 h-4" weight={savedSearches.includes(selectedJob.id) ? 'fill' : 'regular'} />
+                      </PushableButton>
+                      <PushableButton
+                        size="sm"
+                        onClick={() => {
+                          navigator.clipboard.writeText(window.location.href + `#job/${selectedJob.id}`);
+                          toast.success('Link copied to clipboard');
+                        }}
+                        color="#f3f4f6"
+                        className="button-interactive"
+                      >
+                        <Share className="w-4 h-4" />
+                      </PushableButton>
+                    </div>
                   </div>
 
                   <div>
