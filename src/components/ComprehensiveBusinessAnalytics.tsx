@@ -12,8 +12,6 @@ import {
   Target,
   Star,
   Calendar,
-  PieChart,
-  BarChart,
   Sparkle,
   Warning,
   CheckCircle,
