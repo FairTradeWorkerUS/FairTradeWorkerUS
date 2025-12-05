@@ -9,7 +9,7 @@ export function ContractorInsuranceTracker() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Users className="w-5 h-5 text-primary" weight="duotone" />
-          {$name.Replace('Contractor','').Replace('Job','').Replace(/([A-Z])/g, ' ').Trim()}
+          Insurance Tracker
           <Badge variant="secondary">Category</Badge>
         </CardTitle>
       </CardHeader>

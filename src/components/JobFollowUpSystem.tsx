@@ -9,7 +9,7 @@ export function JobFollowUpSystem() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Briefcase className="w-5 h-5 text-primary" weight="duotone" />
-          {$name.Replace('Contractor','').Replace('Job','').Replace(/([A-Z])/g, ' ').Trim()}
+          Follow Up System
           <Badge variant="secondary">Category</Badge>
         </CardTitle>
       </CardHeader>
