@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import {
   FileText,
   Download,
-  Mail,
+  Envelope,
   Plus,
   Trash,
-  Save,
+  FloppyDisk,
   Printer,
   Calendar,
   User,
@@ -407,7 +407,7 @@ export function InvoiceGenerator() {
                   color="#008bf8"
                   className="w-full"
                 >
-                  <Save className="w-4 h-4 mr-2" />
+                  <FloppyDisk className="w-4 h-4 mr-2" />
                   Save Invoice
                 </PushableButton>
                 <PushableButton
@@ -425,7 +425,7 @@ export function InvoiceGenerator() {
                   color="#f3f4f6"
                   className="w-full border-2 border-primary"
                 >
-                  <Mail className="w-4 h-4 mr-2" />
+                  <Envelope className="w-4 h-4 mr-2" />
                   Send via Email
                 </PushableButton>
                 <Button variant="outline" className="w-full">

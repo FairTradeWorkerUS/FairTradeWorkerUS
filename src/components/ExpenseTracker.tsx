@@ -4,15 +4,15 @@ import {
   Receipt,
   Plus,
   Trash,
-  Edit,
-  Filter,
+  Pencil,
+  SlidersHorizontal,
   Download,
   ChartBar,
   Calendar,
   Tag,
   CurrencyDollar,
-  TrendingUp,
-  TrendingDown,
+  TrendUp,
+  TrendDown,
   FileArrowDown
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
@@ -318,7 +318,7 @@ export function ExpenseTracker() {
                             size="icon"
                             onClick={() => handleEdit(expense)}
                           >
-                            <Edit className="w-4 h-4" />
+                            <Pencil className="w-4 h-4" />
                           </Button>
                           <Button
                             variant="ghost"

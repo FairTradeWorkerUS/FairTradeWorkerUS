@@ -5,13 +5,13 @@ import {
   Sliders,
   MapPin,
   Star,
-  DollarSign,
+  CurrencyDollar,
   Clock,
   CheckCircle,
   X,
-  Filter,
+  SlidersHorizontal,
   SortAscending,
-  Grid,
+  GridFour,
   List,
   Sparkle
 } from '@phosphor-icons/react';
@@ -209,7 +209,7 @@ export function AdvancedSearch() {
                 size="icon"
                 onClick={() => setViewMode('grid')}
               >
-                <Grid className="w-4 h-4" />
+                <GridFour className="w-4 h-4" />
               </Button>
               <Button
                 variant={viewMode === 'list' ? 'default' : 'outline'}
@@ -319,7 +319,7 @@ export function AdvancedSearch() {
                   )}
                   {result.price && (
                     <div className="flex items-center gap-2 text-sm">
-                      <DollarSign className="w-4 h-4" />
+                      <CurrencyDollar className="w-4 h-4" />
                       <span className="font-semibold">${result.price.toLocaleString()}</span>
                     </div>
                   )}
@@ -370,7 +370,7 @@ export function AdvancedSearch() {
                       )}
                       {result.price && (
                         <div className="flex items-center gap-2">
-                          <DollarSign className="w-4 h-4" />
+                          <CurrencyDollar className="w-4 h-4" />
                           <span className="font-semibold">${result.price.toLocaleString()}</span>
                         </div>
                       )}

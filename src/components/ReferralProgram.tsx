@@ -4,11 +4,11 @@ import {
   Gift,
   UserPlus,
   ShareNetwork,
-  DollarSign,
-  TrendingUp,
+  CurrencyDollar,
+  TrendUp,
   CheckCircle,
   Clock,
-  Award,
+  Medal,
   Users,
   Copy,
   QrCode,
@@ -107,7 +107,7 @@ export function ReferralProgram() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Total Earned</span>
-                <DollarSign className="w-5 h-5 text-green-500" />
+                <CurrencyDollar className="w-5 h-5 text-green-500" />
               </div>
               <p className="text-2xl font-bold mt-2">${totalEarned}</p>
             </Card>
@@ -208,7 +208,7 @@ export function ReferralProgram() {
                   <div className="p-4 border rounded-lg bg-primary/5">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <Award className="w-5 h-5 text-primary" />
+                        <Medal className="w-5 h-5 text-primary" />
                         <span className="font-semibold">Total Per Referral</span>
                       </div>
                       <span className="text-2xl font-bold text-primary">$50</span>

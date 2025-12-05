@@ -9,11 +9,11 @@ import {
   CheckCircle,
   Building,
   Handshake,
-  TrendingUp,
-  Award,
+  TrendUp,
+  Medal,
   ShareNetwork,
   MagnifyingGlass,
-  Filter,
+  SlidersHorizontal,
   X,
   Clock
 } from '@phosphor-icons/react';
@@ -203,7 +203,7 @@ export function ContractorNetwork() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Rewards Earned</span>
-                <Award className="w-5 h-5 text-primary" />
+                <Medal className="w-5 h-5 text-primary" />
               </div>
               <p className="text-2xl font-bold mt-2">${referrals.filter(r => r.status === 'accepted').reduce((sum, r) => sum + r.reward, 0)}</p>
             </Card>
@@ -404,7 +404,7 @@ export function ContractorNetwork() {
           <TabsContent value="discover">
             <div className="grid md:grid-cols-3 gap-6">
               <Card className="p-6 text-center">
-                <TrendingUp className="w-12 h-12 text-primary mx-auto mb-4" weight="duotone" />
+                <TrendUp className="w-12 h-12 text-primary mx-auto mb-4" weight="duotone" />
                 <h3 className="text-xl font-bold mb-2">Top Performers</h3>
                 <p className="text-muted-foreground mb-4">
                   Connect with the highest-rated contractors in your area

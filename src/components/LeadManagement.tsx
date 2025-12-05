@@ -8,15 +8,15 @@ import {
   Clock,
   Star,
   MapPin,
-  DollarSign,
+  CurrencyDollar,
   Phone,
   Envelope,
   Calendar,
-  Filter,
-  Search,
-  TrendingUp,
+  SlidersHorizontal,
+  MagnifyingGlass,
+  TrendUp,
   Target,
-  Award
+  Medal
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -185,7 +185,7 @@ export function LeadManagement() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Conversion Rate</span>
-                <TrendingUp className="w-5 h-5 text-blue-500" />
+                <TrendUp className="w-5 h-5 text-blue-500" />
               </div>
               <p className="text-2xl font-bold mt-2">{conversionRate.toFixed(1)}%</p>
             </Card>
@@ -203,7 +203,7 @@ export function LeadManagement() {
         <Card className="p-4 mb-6">
           <div className="flex gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
               <Input
                 placeholder="Search leads..."
                 value={searchQuery}
@@ -284,7 +284,7 @@ export function LeadManagement() {
                           {lead.location}
                         </div>
                         <div className="flex items-center gap-2">
-                          <DollarSign className="w-4 h-4" />
+                          <CurrencyDollar className="w-4 h-4" />
                           ${lead.budget.toLocaleString()}
                         </div>
                       </div>

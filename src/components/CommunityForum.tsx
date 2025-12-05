@@ -9,10 +9,10 @@ import {
   User,
   ThumbsUp,
   ChatCircleDots,
-  Pin,
+  PushPin,
   Lock,
   CheckCircle,
-  TrendingUp,
+  TrendUp,
   Eye,
   ArrowRight
 } from '@phosphor-icons/react';
@@ -70,7 +70,7 @@ export function CommunityForum() {
   const categories = [
     { id: 'all', name: 'All Topics', icon: ChatCircle },
     { id: 'general', name: 'General Discussion', icon: ChatCircleDots },
-    { id: 'business', name: 'Business Tips', icon: TrendingUp },
+    { id: 'business', name: 'Business Tips', icon: TrendUp },
     { id: 'technical', name: 'Technical Help', icon: CheckCircle },
     { id: 'qa', name: 'Q&A', icon: ChatCircle },
   ];
@@ -272,7 +272,7 @@ export function CommunityForum() {
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           {topic.pinned && (
-                            <Pin className="w-4 h-4 text-primary" weight="fill" />
+                            <PushPin className="w-4 h-4 text-primary" weight="fill" />
                           )}
                           {topic.locked && (
                             <Lock className="w-4 h-4 text-muted-foreground" />

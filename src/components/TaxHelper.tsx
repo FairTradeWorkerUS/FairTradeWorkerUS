@@ -49,7 +49,7 @@ export function TaxHelper() {
       name: 'Tools & Equipment',
       description: 'Tools, equipment, and machinery purchases',
       amount: 0,
-      icon: Tools,
+      icon: Wrench,
     },
     {
       id: '3',

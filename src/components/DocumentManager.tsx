@@ -15,8 +15,8 @@ import {
   FilePdf,
   FileDoc,
   FileXls,
-  Search,
-  Filter,
+  MagnifyingGlass,
+  SlidersHorizontal,
   FolderPlus,
   Star
 } from '@phosphor-icons/react';
@@ -235,7 +235,7 @@ export function DocumentManager() {
             <Card className="p-4 mb-6">
               <div className="flex gap-4">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <Input
                     placeholder="Search documents..."
                     value={searchQuery}

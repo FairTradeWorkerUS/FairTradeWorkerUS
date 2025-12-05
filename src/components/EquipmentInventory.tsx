@@ -3,15 +3,15 @@ import { motion } from 'framer-motion';
 import {
   Wrench,
   Plus,
-  Edit,
+  Pencil,
   Trash,
   CheckCircle,
-  AlertCircle,
+  WarningCircle,
   Calendar,
-  DollarSign,
+  CurrencyDollar,
   Tag,
-  Search,
-  Filter,
+  MagnifyingGlass,
+  SlidersHorizontal,
   Download,
   Upload,
   FileText
@@ -171,7 +171,7 @@ export function EquipmentInventory() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Total Value</span>
-                <DollarSign className="w-5 h-5 text-green-500" />
+                <CurrencyDollar className="w-5 h-5 text-green-500" />
               </div>
               <p className="text-2xl font-bold mt-2">${totalValue.toLocaleString()}</p>
             </Card>
@@ -185,7 +185,7 @@ export function EquipmentInventory() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Maintenance Due</span>
-                <AlertCircle className="w-5 h-5 text-yellow-500" />
+                <WarningCircle className="w-5 h-5 text-yellow-500" />
               </div>
               <p className="text-2xl font-bold mt-2">{maintenanceDue}</p>
             </Card>
@@ -275,7 +275,7 @@ export function EquipmentInventory() {
                       setShowAddForm(true);
                     }}
                   >
-                    <Edit className="w-4 h-4" />
+                    <Pencil className="w-4 h-4" />
                   </Button>
                   <Button
                     variant="ghost"

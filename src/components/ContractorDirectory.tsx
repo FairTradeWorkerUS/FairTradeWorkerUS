@@ -11,9 +11,9 @@ import {
   Envelope,
   Calendar,
   Briefcase,
-  Award,
-  Filter,
-  Grid,
+  Medal,
+  SlidersHorizontal,
+  GridFour,
   List
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
@@ -524,7 +524,7 @@ export function ContractorDirectory() {
                   <div className="space-y-1">
                     {selectedContractor.certifications.map((cert, index) => (
                       <div key={index} className="flex items-center gap-2">
-                        <Award className="w-4 h-4 text-primary" />
+                        <Medal className="w-4 h-4 text-primary" />
                         <span className="text-sm">{cert}</span>
                       </div>
                     ))}

@@ -4,12 +4,12 @@ import {
   House,
   Calendar,
   FileText,
-  MessageCircle,
-  DollarSign,
+  ChatCircle,
+  CurrencyDollar,
   Image,
   CheckCircle,
   Clock,
-  AlertCircle,
+  WarningCircle,
   Download,
   Share,
   Eye,
@@ -152,14 +152,14 @@ export function ClientPortal() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Total Spent</span>
-                <DollarSign className="w-5 h-5 text-orange-500" />
+                <CurrencyDollar className="w-5 h-5 text-orange-500" />
               </div>
               <p className="text-2xl font-bold mt-2">${totalSpent.toLocaleString()}</p>
             </Card>
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Unread Messages</span>
-                <MessageCircle className="w-5 h-5 text-blue-500" />
+                <ChatCircle className="w-5 h-5 text-blue-500" />
               </div>
               <p className="text-2xl font-bold mt-2">
                 {projects.reduce((sum, p) => sum + p.messages, 0)}
@@ -201,11 +201,11 @@ export function ClientPortal() {
                         {new Date(project.startDate).toLocaleDateString()} - {new Date(project.endDate).toLocaleDateString()}
                       </span>
                       <span className="flex items-center gap-1">
-                        <DollarSign className="w-4 h-4" />
+                        <CurrencyDollar className="w-4 h-4" />
                         ${project.budget.toLocaleString()}
                       </span>
                       <span className="flex items-center gap-1">
-                        <MessageCircle className="w-4 h-4" />
+                        <ChatCircle className="w-4 h-4" />
                         {project.messages} messages
                       </span>
                     </div>
@@ -225,7 +225,7 @@ export function ClientPortal() {
                     View Details
                   </PushableButton>
                   <Button variant="outline" size="sm">
-                    <MessageCircle className="w-4 h-4 mr-2" />
+                    <ChatCircle className="w-4 h-4 mr-2" />
                     Message
                   </Button>
                 </div>
@@ -389,7 +389,7 @@ export function ClientPortal() {
                       {selectedProject.messages} messages with {selectedProject.contractor}
                     </p>
                     <PushableButton size="lg" color="#008bf8">
-                      <MessageCircle className="w-4 h-4 mr-2" />
+                      <ChatCircle className="w-4 h-4 mr-2" />
                       Open Messages
                     </PushableButton>
                   </div>

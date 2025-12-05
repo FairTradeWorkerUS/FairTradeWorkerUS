@@ -3,19 +3,19 @@ import { motion } from 'framer-motion';
 import {
   Package,
   Plus,
-  Edit,
+  Pencil,
   Trash,
-  AlertCircle,
+  WarningCircle,
   CheckCircle,
   Clock,
-  DollarSign,
-  TrendingDown,
-  TrendingUp,
-  Search,
-  Filter,
+  CurrencyDollar,
+  TrendDown,
+  TrendUp,
+  MagnifyingGlass,
+  SlidersHorizontal,
   Download,
   Upload,
-  BarChart
+  ChartBar
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -156,14 +156,14 @@ export function InventoryManagement() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Total Value</span>
-                <DollarSign className="w-5 h-5 text-green-500" />
+                <CurrencyDollar className="w-5 h-5 text-green-500" />
               </div>
               <p className="text-2xl font-bold mt-2">${totalValue.toLocaleString()}</p>
             </Card>
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Low Stock</span>
-                <AlertCircle className="w-5 h-5 text-yellow-500" />
+                <WarningCircle className="w-5 h-5 text-yellow-500" />
               </div>
               <p className="text-2xl font-bold mt-2">{lowStockItems}</p>
             </Card>
@@ -271,7 +271,7 @@ export function InventoryManagement() {
                   </div>
                   <div className="flex gap-2 ml-4">
                     <Button variant="outline" size="sm">
-                      <Edit className="w-4 h-4" />
+                      <Pencil className="w-4 h-4" />
                     </Button>
                     <Button variant="outline" size="sm">
                       <Trash className="w-4 h-4 text-destructive" />

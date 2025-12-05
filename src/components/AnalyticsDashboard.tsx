@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ChartBar,
-  TrendingUp,
-  TrendingDown,
+  TrendUp,
+  TrendDown,
   Users,
   Briefcase,
   CurrencyDollar,
@@ -15,7 +15,7 @@ import {
   ArrowUp,
   ArrowDown,
   Download,
-  Filter,
+  SlidersHorizontal,
   CheckCircle
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
@@ -341,7 +341,7 @@ export function AnalyticsDashboard() {
                       </div>
                       <div className="text-right">
                         <div className="flex items-center gap-1 text-green-600">
-                          <TrendingUp className="w-4 h-4" />
+                          <TrendUp className="w-4 h-4" />
                           <span className="font-bold">+{service.growth}%</span>
                         </div>
                       </div>
@@ -381,7 +381,7 @@ export function AnalyticsDashboard() {
                       <div className="flex items-center justify-between">
                         <span className="text-sm text-muted-foreground">Growth</span>
                         <div className="flex items-center gap-1 text-green-600">
-                          <TrendingUp className="w-4 h-4" />
+                          <TrendUp className="w-4 h-4" />
                           <span className="font-semibold">+{location.growth}%</span>
                         </div>
                       </div>

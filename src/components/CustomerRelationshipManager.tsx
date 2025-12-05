@@ -4,14 +4,14 @@ import {
   Users,
   Plus,
   Calendar,
-  MessageCircle,
+  ChatCircle,
   FileText,
-  DollarSign,
-  TrendingUp,
+  CurrencyDollar,
+  TrendUp,
   Star,
   Clock,
   CheckCircle,
-  AlertCircle,
+  WarningCircle,
   Phone,
   Envelope,
   MapPin,
@@ -188,14 +188,14 @@ export function CustomerRelationshipManager() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Total Revenue</span>
-                <DollarSign className="w-5 h-5 text-green-500" />
+                <CurrencyDollar className="w-5 h-5 text-green-500" />
               </div>
               <p className="text-2xl font-bold mt-2">${totalRevenue.toLocaleString()}</p>
             </Card>
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Average LTV</span>
-                <TrendingUp className="w-5 h-5 text-blue-500" />
+                <TrendUp className="w-5 h-5 text-blue-500" />
               </div>
               <p className="text-2xl font-bold mt-2">${averageLTV.toLocaleString()}</p>
             </Card>
@@ -264,7 +264,7 @@ export function CustomerRelationshipManager() {
                             {customer.location}
                           </div>
                           <div className="flex items-center gap-2">
-                            <DollarSign className="w-4 h-4" />
+                            <CurrencyDollar className="w-4 h-4" />
                             ${customer.totalSpent.toLocaleString()} spent
                           </div>
                         </div>
@@ -278,7 +278,7 @@ export function CustomerRelationshipManager() {
                             {customer.averageRating} rating
                           </div>
                           <div className="flex items-center gap-1">
-                            <TrendingUp className="w-4 h-4" />
+                            <TrendUp className="w-4 h-4" />
                             LTV: ${customer.lifetimeValue.toLocaleString()}
                           </div>
                         </div>

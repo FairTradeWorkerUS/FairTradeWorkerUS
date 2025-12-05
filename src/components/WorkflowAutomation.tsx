@@ -183,7 +183,7 @@ export function WorkflowAutomation() {
                 </div>
                 <div className="flex gap-2 ml-4">
                   <Button variant="outline" size="sm">
-                    <Edit className="w-4 h-4 mr-2" />
+                    <Pencil className="w-4 h-4 mr-2" />
                     Edit
                   </Button>
                   <Button variant="outline" size="sm">

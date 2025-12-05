@@ -6,17 +6,17 @@ import {
   Users,
   CheckCircle,
   Clock,
-  AlertCircle,
+  WarningCircle,
   Plus,
-  Edit,
+  Pencil,
   Trash,
   FileText,
   Image,
-  MessageCircle,
-  DollarSign,
+  ChatCircle,
+  CurrencyDollar,
   Target,
-  TrendingUp,
-  Filter
+  TrendUp,
+  SlidersHorizontal
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -179,7 +179,7 @@ export function ProjectManager() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Total Spent</span>
-                <TrendingUp className="w-5 h-5 text-orange-500" />
+                <TrendUp className="w-5 h-5 text-orange-500" />
               </div>
               <p className="text-2xl font-bold mt-2">${totalSpent.toLocaleString()}</p>
             </Card>
@@ -420,7 +420,7 @@ export function ProjectManager() {
                       <div key={member} className="flex items-center justify-between p-3 border rounded-lg">
                         <span className="font-semibold">{member}</span>
                         <Button variant="outline" size="sm">
-                          <MessageCircle className="w-4 h-4 mr-2" />
+                          <ChatCircle className="w-4 h-4 mr-2" />
                           Message
                         </Button>
                       </div>

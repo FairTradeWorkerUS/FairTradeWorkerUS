@@ -2,21 +2,22 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Star,
-  Quote,
-  Filter,
+  Quotes,
+  SlidersHorizontal,
   CheckCircle,
   User,
   Calendar,
   ThumbsUp,
   Flag,
   ShareNetwork,
-  TrendingUp,
-  Award,
+  TrendUp,
+  Medal,
   ShieldCheck
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -443,7 +444,7 @@ export function ReviewsTestimonials() {
                 >
                   {testimonial.featured && (
                     <Badge className="mb-4 bg-primary">
-                      <Award className="w-3 h-3 mr-1" />
+                      <Medal className="w-3 h-3 mr-1" />
                       Featured
                     </Badge>
                   )}
@@ -476,7 +477,7 @@ export function ReviewsTestimonials() {
                     ))}
                   </div>
                   <div className="relative">
-                    <Quote className="w-8 h-8 text-primary/20 absolute -top-2 -left-2" weight="fill" />
+                    <Quotes className="w-8 h-8 text-primary/20 absolute -top-2 -left-2" weight="fill" />
                     <p className="text-muted-foreground italic relative z-10">
                       {testimonial.text}
                     </p>

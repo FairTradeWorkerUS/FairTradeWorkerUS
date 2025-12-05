@@ -5,13 +5,13 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-  AlertCircle,
+  WarningCircle,
   FileText,
   Camera,
   Star,
-  TrendingUp,
-  Filter,
-  Search,
+  TrendUp,
+  SlidersHorizontal,
+  MagnifyingGlass,
   Download,
   Plus
 } from '@phosphor-icons/react';

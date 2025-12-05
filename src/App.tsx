@@ -135,7 +135,28 @@ import { SuccessStories } from '@/pages/SuccessStories';
 import { CommunityForum } from '@/components/CommunityForum';
 import { ReviewsTestimonials } from '@/components/ReviewsTestimonials';
 import { ContractorNetwork } from '@/components/ContractorNetwork';
-import { AnalyticsDashboard } from '@/components/AnalyticsDashboard';
+import { ProjectManager } from '@/components/ProjectManager';
+import { ClientPortal } from '@/components/ClientPortal';
+import { EquipmentInventory } from '@/components/EquipmentInventory';
+import { TimeTracker } from '@/components/TimeTracker';
+import { QuoteBuilder } from '@/components/QuoteBuilder';
+import { ContractorDirectory } from '@/components/ContractorDirectory';
+import { PaymentProcessing } from '@/components/PaymentProcessing';
+import { DocumentManager } from '@/components/DocumentManager';
+import { SchedulingCalendar } from '@/components/SchedulingCalendar';
+import { CommunicationHub } from '@/components/CommunicationHub';
+import { NotificationCenter } from '@/components/NotificationCenter';
+import { AdvancedSearch } from '@/components/AdvancedSearch';
+import { LeadManagement } from '@/components/LeadManagement';
+import { CustomerRelationshipManager } from '@/components/CustomerRelationshipManager';
+import { ReportingSuite } from '@/components/ReportingSuite';
+import { InventoryManagement } from '@/components/InventoryManagement';
+import { QualityAssurance } from '@/components/QualityAssurance';
+import { ComplianceTracker } from '@/components/ComplianceTracker';
+import { WorkflowAutomation } from '@/components/WorkflowAutomation';
+import { KnowledgeBase } from '@/components/KnowledgeBase';
+import { ReferralProgram } from '@/components/ReferralProgram';
+import { LoyaltyProgram } from '@/components/LoyaltyProgram';
 
 type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help' | 'settings' | 'resources' | 'blog' | 'compare' | 'estimator' | 'gallery' | 'invoice' | 'expenses' | 'tax' | 'training' | 'success' | 'forum' | 'reviews' | 'network' | 'analytics' | 'projects' | 'portal' | 'equipment' | 'time' | 'quote' | 'directory' | 'payments' | 'documents' | 'schedule' | 'communication' | 'notifications-center' | 'search' | 'leads' | 'crm' | 'reports' | 'inventory' | 'quality' | 'compliance' | 'workflows' | 'knowledge' | 'referrals' | 'loyalty';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
@@ -174,6 +195,10 @@ function App() {
   const [showBidScreen, setShowBidScreen] = useState(false);
   const [pendingServiceSelection, setPendingServiceSelection] = useState<ServiceSelection | null>(null);
   const [legalPage, setLegalPage] = useState<'terms' | 'privacy' | 'cookies' | 'about' | 'how-it-works' | null>(null);
+
+  const handleLegalNav = (page: string) => {
+    setLegalPage(page as 'terms' | 'privacy' | 'cookies' | 'about' | 'how-it-works');
+  };
 
   const mockReferrals: Referral[] = [
     {
@@ -2731,7 +2756,7 @@ function App() {
               </TabsContent>
 
               <TabsContent value="analytics">
-                <AnalyticsDashboard analytics={mockAnalytics} />
+                <AnalyticsDashboard />
               </TabsContent>
 
     <TabsContent value="api-docs">

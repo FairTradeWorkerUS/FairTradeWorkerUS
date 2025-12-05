@@ -13,7 +13,7 @@ import {
   Phone,
   Envelope,
   Briefcase,
-  AlertCircle
+  WarningCircle
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';

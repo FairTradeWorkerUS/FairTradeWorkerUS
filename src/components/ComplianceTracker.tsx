@@ -5,14 +5,14 @@ import {
   CheckCircle,
   XCircle,
   Clock,
-  AlertTriangle,
+  WarningTriangle,
   FileText,
   Calendar,
   Download,
   Plus,
-  Filter,
-  Search,
-  TrendingUp
+  SlidersHorizontal,
+  MagnifyingGlass,
+  TrendUp
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -162,7 +162,7 @@ export function ComplianceTracker() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Expiring Soon</span>
-                <AlertTriangle className="w-5 h-5 text-yellow-500" />
+                <WarningTriangle className="w-5 h-5 text-yellow-500" />
               </div>
               <p className="text-2xl font-bold mt-2">{expiringItems}</p>
             </Card>

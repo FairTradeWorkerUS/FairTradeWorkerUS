@@ -8,8 +8,8 @@ import {
   Clock,
   User,
   Tag,
-  TrendingUp,
-  Filter,
+  TrendUp,
+  SlidersHorizontal,
   Download,
   Share,
   Bookmark
@@ -202,7 +202,7 @@ export function KnowledgeBase() {
                         {article.readTime} min read
                       </div>
                       <div className="flex items-center gap-1">
-                        <TrendingUp className="w-4 h-4" />
+                        <TrendUp className="w-4 h-4" />
                         {article.views} views
                       </div>
                       <div className="flex items-center gap-1">

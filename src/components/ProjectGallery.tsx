@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Images,
   MagnifyingGlass,
-  Filter,
+  SlidersHorizontal,
   ShareNetwork,
   Download,
   Heart,

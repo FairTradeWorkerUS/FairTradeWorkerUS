@@ -6,13 +6,13 @@ import {
   Receipt,
   CheckCircle,
   Clock,
-  AlertCircle,
+  WarningCircle,
   Plus,
   Download,
   Eye,
   Calendar,
-  DollarSign,
-  TrendingUp,
+  CurrencyDollar,
+  TrendUp,
   Bank,
   QrCode,
   Lock
@@ -177,7 +177,7 @@ export function PaymentProcessing() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Total Incoming</span>
-                <TrendingUp className="w-5 h-5 text-green-500" />
+                <TrendUp className="w-5 h-5 text-green-500" />
               </div>
               <p className="text-2xl font-bold mt-2 text-green-600">
                 ${totalIncoming.toLocaleString()}
@@ -243,9 +243,9 @@ export function PaymentProcessing() {
                           payment.type === 'incoming' ? 'bg-green-100 dark:bg-green-900/20' : 'bg-red-100 dark:bg-red-900/20'
                         }`}>
                           {payment.type === 'incoming' ? (
-                            <TrendingUp className="w-6 h-6 text-green-600" />
+                            <TrendUp className="w-6 h-6 text-green-600" />
                           ) : (
-                            <TrendingUp className="w-6 h-6 text-red-600 rotate-180" />
+                            <TrendUp className="w-6 h-6 text-red-600 rotate-180" />
                           )}
                         </div>
                         <div className="flex-1">

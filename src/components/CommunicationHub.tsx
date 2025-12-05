@@ -13,8 +13,8 @@ import {
   CheckCircle,
   Clock,
   User,
-  Search,
-  Filter,
+  MagnifyingGlass,
+  SlidersHorizontal,
   Archive,
   Star,
   Bell,
@@ -190,7 +190,7 @@ export function CommunicationHub() {
           <div className="lg:col-span-1">
             <Card className="p-4">
               <div className="relative mb-4">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                 <Input
                   placeholder="Search conversations..."
                   value={searchQuery}

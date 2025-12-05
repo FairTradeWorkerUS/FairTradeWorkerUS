@@ -4,13 +4,13 @@ import {
   FileText,
   Plus,
   Trash,
-  Save,
+  FloppyDisk,
   Download,
-  Mail,
+  Envelope,
   Calculator,
   Package,
   Clock,
-  DollarSign,
+  CurrencyDollar,
   Percent,
   CheckCircle
 } from '@phosphor-icons/react';
@@ -388,7 +388,7 @@ export function QuoteBuilder() {
                   color="#008bf8"
                   className="w-full"
                 >
-                  <Save className="w-4 h-4 mr-2" />
+                  <FloppyDisk className="w-4 h-4 mr-2" />
                   Save Quote
                 </PushableButton>
                 <PushableButton
@@ -397,7 +397,7 @@ export function QuoteBuilder() {
                   color="#f3f4f6"
                   className="w-full border-2 border-primary"
                 >
-                  <Mail className="w-4 h-4 mr-2" />
+                  <Envelope className="w-4 h-4 mr-2" />
                   Send to Client
                 </PushableButton>
                 <Button variant="outline" className="w-full">

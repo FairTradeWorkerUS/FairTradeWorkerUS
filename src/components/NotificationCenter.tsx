@@ -4,17 +4,17 @@ import {
   Bell,
   CheckCircle,
   Clock,
-  AlertCircle,
+  WarningCircle,
   Info,
   X,
-  Settings,
-  Filter,
+  Gear,
+  SlidersHorizontal,
   Archive,
   Trash,
-  MarkAllRead,
+  CheckCircle,
   Check,
   Briefcase,
-  DollarSign,
+  CurrencyDollar,
   ChatCircle
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
@@ -111,7 +111,7 @@ export function NotificationCenter() {
       case 'job':
         return Briefcase;
       case 'payment':
-        return DollarSign;
+        return CurrencyDollar;
       case 'message':
         return ChatCircle;
       case 'system':
@@ -119,7 +119,7 @@ export function NotificationCenter() {
       case 'reminder':
         return Clock;
       case 'alert':
-        return AlertCircle;
+        return WarningCircle;
       default:
         return Bell;
     }
@@ -205,11 +205,11 @@ export function NotificationCenter() {
                 color="#008bf8"
                 disabled={unreadCount === 0}
               >
-                <MarkAllRead className="w-4 h-4 mr-2" />
+                <CheckCircle className="w-4 h-4 mr-2" />
                 Mark All Read
               </PushableButton>
               <Button variant="outline">
-                <Settings className="w-4 h-4 mr-2" />
+                <Gear className="w-4 h-4 mr-2" />
                 Settings
               </Button>
             </div>
@@ -227,14 +227,14 @@ export function NotificationCenter() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Unread</span>
-                <AlertCircle className="w-5 h-5 text-yellow-500" />
+                <WarningCircle className="w-5 h-5 text-yellow-500" />
               </div>
               <p className="text-2xl font-bold mt-2">{unreadCount}</p>
             </Card>
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Urgent</span>
-                <AlertCircle className="w-5 h-5 text-red-500" />
+                <WarningCircle className="w-5 h-5 text-red-500" />
               </div>
               <p className="text-2xl font-bold mt-2">{urgentCount}</p>
             </Card>

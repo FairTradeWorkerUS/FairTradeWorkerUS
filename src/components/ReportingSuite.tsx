@@ -5,17 +5,17 @@ import {
   FileText,
   Download,
   Calendar,
-  Filter,
-  TrendingUp,
-  TrendingDown,
-  DollarSign,
+  SlidersHorizontal,
+  TrendUp,
+  TrendDown,
+  CurrencyDollar,
   Users,
   Briefcase,
   CheckCircle,
   Clock,
-  BarChart,
-  PieChart,
-  LineChart
+  ChartBar,
+  ChartPie,
+  ChartLine
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -124,11 +124,11 @@ export function ReportingSuite() {
               <Card className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-bold">Total Revenue</h3>
-                  <DollarSign className="w-5 h-5 text-green-500" />
+                  <CurrencyDollar className="w-5 h-5 text-green-500" />
                 </div>
                 <p className="text-3xl font-bold mb-2">${financialMetrics.totalRevenue.toLocaleString()}</p>
                 <div className="flex items-center gap-2 text-sm text-green-600">
-                  <TrendingUp className="w-4 h-4" />
+                  <TrendUp className="w-4 h-4" />
                   <span>+{financialMetrics.growthRate}% from last month</span>
                 </div>
               </Card>

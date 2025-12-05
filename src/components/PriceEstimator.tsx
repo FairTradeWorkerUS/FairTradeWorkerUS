@@ -6,7 +6,7 @@ import {
   Ruler,
   CurrencyDollar,
   Info,
-  TrendingUp,
+  TrendUp,
   CheckCircle
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
@@ -272,7 +272,7 @@ export function PriceEstimator() {
 
                 <Card className="p-6">
                   <div className="flex items-center gap-2 mb-4">
-                    <TrendingUp className="w-5 h-5 text-primary" />
+                    <TrendUp className="w-5 h-5 text-primary" />
                     <h3 className="text-xl font-bold">Market Insights</h3>
                   </div>
                   <div className="space-y-2 text-sm text-muted-foreground">

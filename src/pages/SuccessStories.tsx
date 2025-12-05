@@ -184,7 +184,7 @@ export function SuccessStories() {
                   </div>
                   <div className="border-t pt-4 mt-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <Quote className="w-5 h-5 text-primary" />
+                      <Quotes className="w-5 h-5 text-primary" />
                       <span className="font-semibold">Testimonial</span>
                     </div>
                     <p className="text-muted-foreground italic">"{story.testimonial}"</p>
