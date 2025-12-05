@@ -10,22 +10,22 @@ export function APIVersioningSystem() {
         <CardTitle className="flex items-center gap-2">
           <GitBranch className="w-5 h-5 text-primary" weight="duotone" />
           API Versioning System
-          <Badge variant="secondary">v2.0</Badge>
+          <Badge variant="secondary">v1.0</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="versions">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="versions">Versions</TabsTrigger>
-            <TabsTrigger value="migration">Migration</TabsTrigger>
+        <Tabs defaultValue="versioning">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="versioning">Versions</TabsTrigger>
             <TabsTrigger value="deprecation">Deprecation</TabsTrigger>
+            <TabsTrigger value="migration">Migration</TabsTrigger>
+            <TabsTrigger value="changelog">Changelog</TabsTrigger>
           </TabsList>
-          <TabsContent value="versions" className="mt-4">
-            <p className="text-muted-foreground">API version management and migration tools</p>
+          <TabsContent value="versioning" className="mt-4">
+            <p className="text-muted-foreground">API versioning and deprecation management</p>
           </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
   );
 }
-

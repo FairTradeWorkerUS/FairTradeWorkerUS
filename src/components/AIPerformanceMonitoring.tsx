@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Monitor, ChartLine } from '@phosphor-icons/react';
+import { Gauge, ChartLine } from '@phosphor-icons/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function AIPerformanceMonitoring() {
@@ -8,7 +8,7 @@ export function AIPerformanceMonitoring() {
     <Card className="glass-card border-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Monitor className="w-5 h-5 text-primary" weight="duotone" />
+          <Gauge className="w-5 h-5 text-primary" weight="duotone" />
           AI Performance Monitoring
           <Badge variant="default">99.9% uptime</Badge>
         </CardTitle>
@@ -19,14 +19,13 @@ export function AIPerformanceMonitoring() {
             <TabsTrigger value="monitoring">Monitoring</TabsTrigger>
             <TabsTrigger value="metrics">Metrics</TabsTrigger>
             <TabsTrigger value="alerts">Alerts</TabsTrigger>
-            <TabsTrigger value="logs">Logs</TabsTrigger>
+            <TabsTrigger value="optimization">Optimization</TabsTrigger>
           </TabsList>
           <TabsContent value="monitoring" className="mt-4">
-            <p className="text-muted-foreground">Monitor AI model performance and health</p>
+            <p className="text-muted-foreground">AI model performance monitoring and optimization</p>
           </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
   );
 }
-

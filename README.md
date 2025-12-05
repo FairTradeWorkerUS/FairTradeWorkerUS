@@ -241,11 +241,11 @@ Enterprise-grade APIs for industry intelligence:
 
 | Category | Lines of Code | Files |
 |----------|---------------|-------|
-| **Web Application (src/)** | 90,315 | 298 |
-| **Mobile Application (mobile/src/)** | 12,488 | 66 |
-| **API Endpoints (api/)** | 7,579 | 104 |
-| **Total Lines of Code** | **110,382** | **466** |
-| **UI Components** | 181 | - |
+| **Web Application (src/)** | 80,834 | 371+ |
+| **Mobile Application (mobile/src/)** | 10,928 | 66 |
+| **API Endpoints (api/)** | 5,894 | 104 |
+| **Total Lines of Code** | **97,656** | **669** |
+| **UI Components** | 371+ | - |
 | **Mobile Screens** | 20 | - |
 | **API Endpoints** | 50+ | - |
 | **TypeScript Coverage** | 100% | - |
@@ -258,12 +258,13 @@ Enterprise-grade APIs for industry intelligence:
 
 | Platform | Status | Progress | Lines of Code |
 |----------|--------|----------|---------------|
-| **Web Application** | ✅ Production Ready | 100% | 90,315 lines |
-| **Mobile App (iOS/Android)** | ✅ Production Ready | 100% | 12,488 lines |
-| **Backend Infrastructure** | ✅ Production Ready | 100% | 7,579 lines |
+| **Web Application** | ✅ Production Ready | 100% | 80,834 lines |
+| **Mobile App (iOS/Android)** | ✅ Production Ready | 100% | 10,928 lines |
+| **Backend Infrastructure** | ✅ Production Ready | 100% | 5,894 lines |
 | **Intelligence API Platform** | ✅ 4 APIs Live | Launch Ready | Included in API |
 | **50 Premium APIs** | 🔒 Locked | Unlocks June 1, 2026 | In Development |
-| **Total Codebase** | ✅ Complete | 100% | **110,382 lines** |
+| **Total Codebase** | ✅ Complete | 100% | **97,656 lines** |
+| **Total Components** | ✅ 371+ Components | 74% of 500 goal | Expanding to 500+ |
 
 **Launch Date**: November 27, 2025  
 **Intelligence Platform Unlock**: June 1, 2026  
@@ -1064,7 +1065,8 @@ Partnership revenue models vary by partner type:
 ## 📝 Notes
 
 - All statistics are current as of latest commit (January 2025)
-- LOC counts: Web (90,315), Mobile (12,488), API (7,579) = **110,382 total lines across 466 files**
+- LOC counts: Web (80,834), Mobile (10,928), API (5,894) = **97,656 total lines across 669 files**
+- Component count: 371+ components (74% of 500+ goal, actively expanding)
 - Video-based job posting with AI analysis is in development
 - All pricing is current as of latest update
 - Platform is production-ready and fully functional

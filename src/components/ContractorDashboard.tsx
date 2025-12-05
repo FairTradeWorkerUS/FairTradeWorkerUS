@@ -39,6 +39,11 @@ import { ContractorScheduleOptimizer } from './ContractorScheduleOptimizer';
 import { ContractorPortfolioBuilder } from './ContractorPortfolioBuilder';
 import { JobRecommendationEngine } from './JobRecommendationEngine';
 import { PerformanceBenchmarking } from './PerformanceBenchmarking';
+import { ContractorTeamManagement } from './ContractorTeamManagement';
+import { ContractorFinancialPlanning } from './ContractorFinancialPlanning';
+import { ContractorCompetitiveAnalysis } from './ContractorCompetitiveAnalysis';
+import { ContractorSkillDevelopment } from './ContractorSkillDevelopment';
+import { ContractorCertificationTracker } from './ContractorCertificationTracker';
 
 interface ContractorDashboardProps {
   user?: User;
@@ -548,6 +553,14 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
               <Funnel className="w-4 h-4 mr-2" />
               Analytics
             </TabsTrigger>
+            <TabsTrigger value="team">
+              <Users className="w-4 h-4 mr-2" />
+              Team
+            </TabsTrigger>
+            <TabsTrigger value="financial">
+              <CurrencyDollar className="w-4 h-4 mr-2" />
+              Financial
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="my-jobs">
@@ -856,6 +869,19 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           <TabsContent value="analytics" className="space-y-6">
             <ContractorPerformanceInsights contractorId={user.id} />
             <ContractorPortfolioBuilder contractorId={user.id} />
+          </TabsContent>
+
+          <TabsContent value="team" className="space-y-6">
+            <ContractorTeamManagement />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ContractorSkillDevelopment />
+              <ContractorCertificationTracker />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="financial" className="space-y-6">
+            <ContractorFinancialPlanning />
+            <ContractorCompetitiveAnalysis />
           </TabsContent>
 
           <TabsContent value="test-jobs">

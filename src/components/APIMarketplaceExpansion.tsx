@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Storefront, Sparkle } from '@phosphor-icons/react';
+import { Storefront, Package } from '@phosphor-icons/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function APIMarketplaceExpansion() {
@@ -10,7 +10,7 @@ export function APIMarketplaceExpansion() {
         <CardTitle className="flex items-center gap-2">
           <Storefront className="w-5 h-5 text-primary" weight="duotone" />
           API Marketplace Expansion
-          <Badge variant="secondary">50+ APIs</Badge>
+          <Badge variant="secondary">Marketplace</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -19,14 +19,13 @@ export function APIMarketplaceExpansion() {
             <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
             <TabsTrigger value="apis">APIs</TabsTrigger>
             <TabsTrigger value="integrations">Integrations</TabsTrigger>
-            <TabsTrigger value="docs">Documentation</TabsTrigger>
+            <TabsTrigger value="pricing">Pricing</TabsTrigger>
           </TabsList>
           <TabsContent value="marketplace" className="mt-4">
-            <p className="text-muted-foreground">Expanded API marketplace with more integrations</p>
+            <p className="text-muted-foreground">Expanded API marketplace and integrations</p>
           </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
   );
 }
-

@@ -22,11 +22,10 @@ export function APISecurityHardening() {
             <TabsTrigger value="audit">Audit</TabsTrigger>
           </TabsList>
           <TabsContent value="security" className="mt-4">
-            <p className="text-muted-foreground">Advanced API security and hardening</p>
+            <p className="text-muted-foreground">API security hardening and protection</p>
           </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
   );
 }
-

@@ -10,7 +10,7 @@ export function UserFeedbackSystem() {
         <CardTitle className="flex items-center gap-2">
           <ChatCircle className="w-5 h-5 text-primary" weight="duotone" />
           User Feedback System
-          <Badge variant="secondary">1,234 responses</Badge>
+          <Badge variant="secondary">Feedback</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -22,11 +22,10 @@ export function UserFeedbackSystem() {
             <TabsTrigger value="insights">Insights</TabsTrigger>
           </TabsList>
           <TabsContent value="feedback" className="mt-4">
-            <p className="text-muted-foreground">Collect and analyze user feedback</p>
+            <p className="text-muted-foreground">Comprehensive user feedback collection and analysis</p>
           </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
   );
 }
-

@@ -9,23 +9,23 @@ export function APIGraphQLInterface() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Code className="w-5 h-5 text-primary" weight="duotone" />
-          GraphQL API Interface
+          GraphQL Interface
           <Badge variant="secondary">GraphQL</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="graphql">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="graphql">GraphQL</TabsTrigger>
             <TabsTrigger value="schema">Schema</TabsTrigger>
-            <TabsTrigger value="playground">Playground</TabsTrigger>
+            <TabsTrigger value="queries">Queries</TabsTrigger>
+            <TabsTrigger value="explorer">Explorer</TabsTrigger>
           </TabsList>
           <TabsContent value="graphql" className="mt-4">
-            <p className="text-muted-foreground">GraphQL API interface and playground</p>
+            <p className="text-muted-foreground">GraphQL API interface and query explorer</p>
           </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
   );
 }
-

@@ -10,6 +10,7 @@ export function UserCustomizationSuite() {
         <CardTitle className="flex items-center gap-2">
           <Sliders className="w-5 h-5 text-primary" weight="duotone" />
           User Customization Suite
+          <Badge variant="secondary">Customization</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -21,11 +22,10 @@ export function UserCustomizationSuite() {
             <TabsTrigger value="preferences">Preferences</TabsTrigger>
           </TabsList>
           <TabsContent value="customization" className="mt-4">
-            <p className="text-muted-foreground">Customize your platform experience</p>
+            <p className="text-muted-foreground">User customization and personalization suite</p>
           </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
   );
 }
-

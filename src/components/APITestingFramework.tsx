@@ -14,19 +14,18 @@ export function APITestingFramework() {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="tests">
+        <Tabs defaultValue="testing">
           <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="tests">Tests</TabsTrigger>
+            <TabsTrigger value="testing">Testing</TabsTrigger>
             <TabsTrigger value="suites">Test Suites</TabsTrigger>
             <TabsTrigger value="results">Results</TabsTrigger>
-            <TabsTrigger value="coverage">Coverage</TabsTrigger>
+            <TabsTrigger value="automation">Automation</TabsTrigger>
           </TabsList>
-          <TabsContent value="tests" className="mt-4">
-            <p className="text-muted-foreground">Comprehensive API testing framework</p>
+          <TabsContent value="testing" className="mt-4">
+            <p className="text-muted-foreground">Comprehensive API testing framework and automation</p>
           </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
   );
 }
-

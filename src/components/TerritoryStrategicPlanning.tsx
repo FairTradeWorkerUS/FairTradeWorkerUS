@@ -10,22 +10,22 @@ export function TerritoryStrategicPlanning() {
         <CardTitle className="flex items-center gap-2">
           <Strategy className="w-5 h-5 text-primary" weight="duotone" />
           Territory Strategic Planning
+          <Badge variant="secondary">Strategy</Badge>
         </CardTitle>
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="planning">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="planning">Planning</TabsTrigger>
+            <TabsTrigger value="strategy">Strategy</TabsTrigger>
             <TabsTrigger value="goals">Goals</TabsTrigger>
-            <TabsTrigger value="strategies">Strategies</TabsTrigger>
-            <TabsTrigger value="roadmap">Roadmap</TabsTrigger>
+            <TabsTrigger value="execution">Execution</TabsTrigger>
           </TabsList>
           <TabsContent value="planning" className="mt-4">
-            <p className="text-muted-foreground">Strategic planning tools for territory management</p>
+            <p className="text-muted-foreground">Territory strategic planning and execution</p>
           </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
   );
 }
-
