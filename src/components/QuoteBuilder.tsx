@@ -22,6 +22,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { toast } from 'sonner';
 
 interface QuoteItem {
@@ -113,13 +115,39 @@ export function QuoteBuilder() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Quote Builder"
+              description="Create detailed, professional quotes for potential clients. Include labor, materials, equipment, and markup calculations."
+              features={[
+                "Build itemized quotes with line items",
+                "Categorize items (labor, materials, equipment)",
+                "Apply material markup and discounts",
+                "Calculate taxes and totals automatically",
+                "Set quote validity dates and terms"
+              ]}
+              linkTo="#help"
+              linkText="Learn about quoting"
+              variant="guide"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center gap-3 mb-4">
             <FileText className="w-10 h-10 text-primary" weight="duotone" />
-            <div>
-              <h1 className="text-4xl font-bold">Quote Builder</h1>
-              <p className="text-muted-foreground">
-                Create professional quotes quickly and accurately
-              </p>
+            <div className="flex items-center gap-2">
+              <div>
+                <h1 className="text-4xl font-bold">Quote Builder</h1>
+                <p className="text-muted-foreground">
+                  Create professional quotes quickly and accurately
+                </p>
+              </div>
+              <HelpIcon
+                content="Build detailed quotes with labor, materials, and equipment. Apply markups, discounts, and calculate totals automatically."
+                title="Quote Builder"
+                linkTo="#help"
+                variant="tooltip"
+                size="md"
+              />
             </div>
           </div>
         </div>

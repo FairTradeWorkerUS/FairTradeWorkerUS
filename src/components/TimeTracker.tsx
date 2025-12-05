@@ -22,6 +22,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 
 interface TimeEntry {
   id: string;
@@ -147,52 +149,106 @@ export function TimeTracker() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Time Tracker"
+              description="Track your work hours accurately for billing and project management. Record billable time, track earnings, and manage your schedule."
+              features={[
+                "Start/stop timer for accurate time tracking",
+                "Track billable vs non-billable hours",
+                "Calculate earnings based on hourly rates",
+                "Organize time by project and task",
+                "Export time logs for invoicing"
+              ]}
+              linkTo="#help"
+              linkText="Learn about time tracking"
+              variant="tip"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center gap-3 mb-4">
             <Clock className="w-10 h-10 text-primary" weight="duotone" />
-            <div>
-              <h1 className="text-4xl font-bold">Time Tracker</h1>
-              <p className="text-muted-foreground">
-                Track your work hours and billable time accurately
-              </p>
+            <div className="flex items-center gap-2">
+              <div>
+                <h1 className="text-4xl font-bold">Time Tracker</h1>
+                <p className="text-muted-foreground">
+                  Track your work hours and billable time accurately
+                </p>
+              </div>
+              <HelpIcon
+                content="Track your work hours for accurate billing. Start/stop timer, categorize by project and task, and calculate billable earnings."
+                title="Time Tracker"
+                linkTo="#help"
+                variant="tooltip"
+                size="md"
+              />
             </div>
           </div>
 
           {/* Stats */}
           <div className="grid md:grid-cols-4 gap-4 mb-6">
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Total Hours</span>
+                <HelpIcon
+                  content="Total hours tracked across all projects and tasks, including both billable and non-billable time."
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
+              <div className="flex items-center justify-between">
                 <Clock className="w-5 h-5 text-primary" />
+                <p className="text-2xl font-bold">{totalHours.toFixed(1)}h</p>
               </div>
-              <p className="text-2xl font-bold mt-2">{totalHours.toFixed(1)}h</p>
             </Card>
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Billable Hours</span>
+                <HelpIcon
+                  content="Hours that can be billed to clients. Only billable time entries are included in earnings calculations."
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
+              <div className="flex items-center justify-between">
                 <Briefcase className="w-5 h-5 text-green-500" />
+                <p className="text-2xl font-bold">{totalBillable.toFixed(1)}h</p>
               </div>
-              <p className="text-2xl font-bold mt-2">{totalBillable.toFixed(1)}h</p>
             </Card>
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Total Earnings</span>
-                <CurrencyDollar className="w-5 h-5 text-green-500" />
+                <HelpIcon
+                  content="Total earnings calculated from billable hours multiplied by hourly rates. This is what you can invoice clients."
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
-              <p className="text-2xl font-bold mt-2">${totalEarnings.toFixed(2)}</p>
+              <div className="flex items-center justify-between">
+                <CurrencyDollar className="w-5 h-5 text-green-500" />
+                <p className="text-2xl font-bold">${totalEarnings.toFixed(2)}</p>
+              </div>
             </Card>
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Today's Hours</span>
-                <TrendUp className="w-5 h-5 text-blue-500" />
+                <HelpIcon
+                  content="Total hours tracked today across all projects. Monitor your daily productivity and work patterns."
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
-              <p className="text-2xl font-bold mt-2">
-                {(timeEntries
-                  .filter(e => {
-                    const today = new Date();
-                    return e.startTime.toDateString() === today.toDateString();
-                  })
-                  .reduce((sum, e) => sum + e.duration, 0) / 3600).toFixed(1)}h
-              </p>
+              <div className="flex items-center justify-between">
+                <TrendUp className="w-5 h-5 text-blue-500" />
+                <p className="text-2xl font-bold">
+                  {(timeEntries
+                    .filter(e => {
+                      const today = new Date();
+                      return e.startTime.toDateString() === today.toDateString();
+                    })
+                    .reduce((sum, e) => sum + e.duration, 0) / 3600).toFixed(1)}h
+                </p>
+              </div>
             </Card>
           </div>
         </div>

@@ -4,6 +4,8 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Separator } from '@/components/ui/separator';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { evaluateContractorClassification } from '@/lib/compliance';
 import type { User } from '@/lib/types';
 
@@ -17,14 +19,41 @@ export function ComplianceDashboard({ user }: ComplianceDashboardProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Scales className="w-8 h-8 text-primary" weight="duotone" />
-        <div>
-          <h2 className="text-2xl font-bold">Compliance Dashboard</h2>
-          <p className="text-sm text-muted-foreground">
-            Legal status, verification, and regulatory compliance
-          </p>
+      <div className="mb-4">
+        <FeatureExplanation
+          title="Compliance Dashboard"
+          description="Stay compliant and verified. Track your independent contractor status, licenses, insurance, and certifications."
+          features={[
+            "Independent contractor classification status",
+            "License and certification tracking",
+            "Insurance compliance monitoring",
+            "Regulatory requirement checks",
+            "Verification status and reminders"
+          ]}
+          linkTo="#help"
+          linkText="Learn about compliance"
+          variant="info"
+          defaultOpen={false}
+        />
+      </div>
+
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Scales className="w-8 h-8 text-primary" weight="duotone" />
+          <div>
+            <h2 className="text-2xl font-bold">Compliance Dashboard</h2>
+            <p className="text-sm text-muted-foreground">
+              Legal status, verification, and regulatory compliance
+            </p>
+          </div>
         </div>
+        <HelpIcon
+          content="Monitor your compliance status including independent contractor classification, licenses, insurance, and certifications. Stay verified and compliant."
+          title="Compliance Dashboard"
+          linkTo="#help"
+          variant="tooltip"
+          size="md"
+        />
       </div>
 
       {isContractor && (
@@ -32,7 +61,14 @@ export function ComplianceDashboard({ user }: ComplianceDashboardProps) {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               <ShieldCheck className="w-6 h-6 text-accent" weight="duotone" />
-              <h3 className="text-lg font-semibold">Independent Contractor Status</h3>
+              <div className="flex items-center gap-2">
+                <h3 className="text-lg font-semibold">Independent Contractor Status</h3>
+                <HelpIcon
+                  content="Your classification as an independent contractor (1099) vs employee. Higher scores indicate better compliance with independent contractor criteria."
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
             </div>
             <Badge 
               variant="outline" 

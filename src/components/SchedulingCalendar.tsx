@@ -23,6 +23,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { toast } from 'sonner';
 
 interface Appointment {
@@ -148,11 +150,37 @@ export function SchedulingCalendar() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Scheduling Calendar"
+              description="Manage all your appointments, site visits, consultations, and meetings in one calendar. View by month, week, or day."
+              features={[
+                "Schedule consultations, site visits, and meetings",
+                "View calendar by month, week, or day",
+                "Set reminders for upcoming appointments",
+                "Track appointment status and details",
+                "Manage your schedule efficiently"
+              ]}
+              linkTo="#help"
+              linkText="Learn about scheduling"
+              variant="tip"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <CalendarIcon className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Scheduling Calendar</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-4xl font-bold">Scheduling Calendar</h1>
+                  <HelpIcon
+                    content="Manage appointments, site visits, and meetings. View by month, week, or day. Set reminders and track your schedule."
+                    title="Scheduling Calendar"
+                    linkTo="#help"
+                    variant="tooltip"
+                    size="md"
+                  />
+                </div>
               </div>
               <p className="text-muted-foreground">
                 Manage appointments, site visits, and meetings

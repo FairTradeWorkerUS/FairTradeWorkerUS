@@ -25,6 +25,8 @@ import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { dataStore } from '@/lib/store';
 import type { Job, User } from '@/lib/types';
 
@@ -103,19 +105,45 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
     <div className="min-h-screen bg-white">
       <div className="sticky top-16 z-40 bg-white border-b-2 border-black">
         <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="relative">
-            <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" />
-            <Input
-              placeholder="Where do you want to work?"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-12 h-12 text-base font-medium"
+          <div className="flex items-center gap-3 mb-3">
+            <div className="relative flex-1">
+              <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" />
+              <Input
+                placeholder="Where do you want to work?"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-12 h-12 text-base font-medium"
+              />
+            </div>
+            <HelpIcon
+              content="Search for jobs by location, city, or keywords. Urgent jobs appear first, followed by regular jobs. Click any job to view details and submit a bid."
+              title="Job Browser"
+              linkTo="#help"
+              variant="popover"
+              size="md"
             />
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="mb-6">
+          <FeatureExplanation
+            title="Browse Available Jobs"
+            description="Find jobs that match your skills and location. Urgent jobs are highlighted first. Click any job to view full details and submit your bid."
+            features={[
+              "Search by location, city, or keywords",
+              "Urgent jobs appear first for quick access",
+              "View job details, budget, and requirements",
+              "Submit competitive bids on jobs",
+              "Track your bid status and responses"
+            ]}
+            linkTo="#help"
+            linkText="Learn about bidding"
+            variant="info"
+            defaultOpen={false}
+          />
+        </div>
         {urgentJobs.length > 0 && (
           <div className="mb-12">
             <div className="flex items-center gap-3 mb-6">

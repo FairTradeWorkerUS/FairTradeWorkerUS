@@ -30,6 +30,8 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { toast } from 'sonner';
 
 interface Conversation {
@@ -157,11 +159,37 @@ export function CommunicationHub() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Communication Hub"
+              description="Centralized communication center for messages, phone calls, and video meetings. Connect with contractors, homeowners, and team members."
+              features={[
+                "Real-time messaging with all contacts",
+                "Make phone calls directly from the platform",
+                "Start video meetings for consultations",
+                "Share files and photos in conversations",
+                "Pin important conversations for quick access"
+              ]}
+              linkTo="#help"
+              linkText="Learn about communication"
+              variant="info"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <ChatCircle className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Communication Hub</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-4xl font-bold">Communication Hub</h1>
+                  <HelpIcon
+                    content="Centralized communication for messages, calls, and video meetings. Connect with contractors, homeowners, and team members."
+                    title="Communication Hub"
+                    linkTo="#help"
+                    variant="tooltip"
+                    size="md"
+                  />
+                </div>
                 {unreadTotal > 0 && (
                   <Badge className="bg-red-500">
                     {unreadTotal} unread

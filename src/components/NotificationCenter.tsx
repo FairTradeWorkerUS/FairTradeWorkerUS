@@ -24,6 +24,8 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 
 interface Notification {
   id: string;
@@ -182,11 +184,37 @@ export function NotificationCenter() {
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Notification Center"
+              description="Stay updated with all important notifications including new jobs, payments, messages, reminders, and system alerts."
+              features={[
+                "View all notifications in one place",
+                "Filter by type (job, payment, message, system)",
+                "Filter by priority (urgent, high, medium, low)",
+                "Mark notifications as read or archive them",
+                "Get alerts for urgent items"
+              ]}
+              linkTo="#help"
+              linkText="Learn about notifications"
+              variant="info"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <Bell className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Notification Center</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-4xl font-bold">Notification Center</h1>
+                  <HelpIcon
+                    content="View all your notifications including jobs, payments, messages, and system alerts. Filter by type and priority."
+                    title="Notification Center"
+                    linkTo="#help"
+                    variant="tooltip"
+                    size="md"
+                  />
+                </div>
                 {unreadCount > 0 && (
                   <Badge className="bg-red-500">
                     {unreadCount} unread

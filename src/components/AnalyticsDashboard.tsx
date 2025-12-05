@@ -24,6 +24,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 
 interface Metric {
   label: string;
@@ -125,11 +127,37 @@ export function AnalyticsDashboard() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Analytics Dashboard"
+              description="Track your business performance with comprehensive analytics. Monitor revenue, jobs, ratings, and key metrics to make data-driven decisions."
+              features={[
+                "Revenue trends and growth tracking",
+                "Job completion and performance metrics",
+                "Service category and location analytics",
+                "Customer satisfaction and ratings",
+                "Response time and efficiency metrics"
+              ]}
+              linkTo="#help"
+              linkText="Learn about analytics"
+              variant="guide"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <ChartBar className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Analytics Dashboard</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-4xl font-bold">Analytics Dashboard</h1>
+                  <HelpIcon
+                    content="View comprehensive business analytics including revenue, jobs, ratings, and performance metrics. Use filters to analyze different time periods."
+                    title="Analytics Dashboard"
+                    linkTo="#help"
+                    variant="tooltip"
+                    size="md"
+                  />
+                </div>
               </div>
               <p className="text-muted-foreground">
                 Comprehensive insights into your business performance
@@ -160,7 +188,15 @@ export function AnalyticsDashboard() {
           {metrics.map((metric, index) => (
             <Card key={index} className="p-6">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-muted-foreground">{metric.label}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-muted-foreground">{metric.label}</span>
+                  <HelpIcon
+                    content={`${metric.label}: ${typeof metric.value === 'string' ? metric.value : metric.value.toLocaleString()}. ${metric.trend === 'up' ? 'Increased' : 'Decreased'} by ${Math.abs(metric.change)}% compared to previous period.`}
+                    title={metric.label}
+                    variant="tooltip"
+                    size="sm"
+                  />
+                </div>
                 <metric.icon className="w-5 h-5 text-primary" />
               </div>
               <div className="flex items-end justify-between">
@@ -181,12 +217,52 @@ export function AnalyticsDashboard() {
         </div>
 
         <Tabs value={selectedMetric} onValueChange={setSelectedMetric} className="space-y-6">
-          <TabsList>
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="revenue">Revenue</TabsTrigger>
-            <TabsTrigger value="services">Services</TabsTrigger>
-            <TabsTrigger value="locations">Locations</TabsTrigger>
-            <TabsTrigger value="performance">Performance</TabsTrigger>
+          <TabsList className="flex flex-wrap gap-2">
+            <TabsTrigger value="overview" className="flex-shrink-0">
+              Overview
+              <HelpIcon
+                content="High-level overview of all key metrics and trends at a glance."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
+            <TabsTrigger value="revenue" className="flex-shrink-0">
+              Revenue
+              <HelpIcon
+                content="Detailed revenue analytics including trends, growth, and breakdowns by service and location."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
+            <TabsTrigger value="services" className="flex-shrink-0">
+              Services
+              <HelpIcon
+                content="Performance metrics by service category. See which services generate the most revenue and jobs."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
+            <TabsTrigger value="locations" className="flex-shrink-0">
+              Locations
+              <HelpIcon
+                content="Geographic analytics showing job distribution and revenue by location."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
+            <TabsTrigger value="performance" className="flex-shrink-0">
+              Performance
+              <HelpIcon
+                content="Key performance indicators including completion rates, on-time delivery, and customer satisfaction."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}

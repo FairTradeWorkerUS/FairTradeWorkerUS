@@ -23,6 +23,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { toast } from 'sonner';
 
 interface Expense {
@@ -164,11 +166,37 @@ export function ExpenseTracker() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Expense Tracker"
+              description="Track all your business expenses to maximize tax deductions and manage your finances. Categorize expenses, attach receipts, and export for tax filing."
+              features={[
+                "Track expenses by category (materials, tools, vehicle, etc.)",
+                "Mark expenses as tax-deductible",
+                "Attach receipts and documentation",
+                "View expense reports and summaries",
+                "Export data for tax preparation"
+              ]}
+              linkTo="#help"
+              linkText="Learn about expense tracking"
+              variant="tip"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <Receipt className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Expense Tracker</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-4xl font-bold">Expense Tracker</h1>
+                  <HelpIcon
+                    content="Track business expenses to maximize tax deductions. Categorize expenses, attach receipts, and export for tax filing."
+                    title="Expense Tracker"
+                    linkTo="#help"
+                    variant="tooltip"
+                    size="md"
+                  />
+                </div>
               </div>
               <p className="text-muted-foreground">
                 Track your business expenses and prepare for tax season
@@ -201,40 +229,68 @@ export function ExpenseTracker() {
             <Card className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Total Expenses</span>
-                <CurrencyDollar className="w-5 h-5 text-primary" />
+                <HelpIcon
+                  content="Sum of all tracked business expenses across all categories and time periods."
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
-              <p className="text-3xl font-bold">${totalExpenses.toFixed(2)}</p>
+              <div className="flex items-center justify-between">
+                <CurrencyDollar className="w-5 h-5 text-primary" />
+                <p className="text-3xl font-bold">${totalExpenses.toFixed(2)}</p>
+              </div>
             </Card>
             <Card className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Tax Deductible</span>
-                <FileArrowDown className="w-5 h-5 text-green-500" />
+                <HelpIcon
+                  content="Total expenses marked as tax-deductible. These can be claimed on your tax return to reduce taxable income."
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
-              <p className="text-3xl font-bold text-green-600">${taxDeductibleTotal.toFixed(2)}</p>
+              <div className="flex items-center justify-between">
+                <FileArrowDown className="w-5 h-5 text-green-500" />
+                <p className="text-3xl font-bold text-green-600">${taxDeductibleTotal.toFixed(2)}</p>
+              </div>
             </Card>
             <Card className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">This Month</span>
-                <Calendar className="w-5 h-5 text-primary" />
+                <HelpIcon
+                  content="Total expenses for the current month. Track monthly spending patterns and budget accordingly."
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
-              <p className="text-3xl font-bold">
-                ${expenses
-                  .filter(exp => {
-                    const expDate = new Date(exp.date);
-                    const now = new Date();
-                    return expDate.getMonth() === now.getMonth() &&
-                           expDate.getFullYear() === now.getFullYear();
-                  })
-                  .reduce((sum, exp) => sum + exp.amount, 0)
-                  .toFixed(2)}
-              </p>
+              <div className="flex items-center justify-between">
+                <Calendar className="w-5 h-5 text-primary" />
+                <p className="text-3xl font-bold">
+                  ${expenses
+                    .filter(exp => {
+                      const expDate = new Date(exp.date);
+                      const now = new Date();
+                      return expDate.getMonth() === now.getMonth() &&
+                             expDate.getFullYear() === now.getFullYear();
+                    })
+                    .reduce((sum, exp) => sum + exp.amount, 0)
+                    .toFixed(2)}
+                </p>
+              </div>
             </Card>
             <Card className="p-6">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Total Entries</span>
-                <Receipt className="w-5 h-5 text-primary" />
+                <HelpIcon
+                  content="Total number of expense entries tracked. Each entry represents a business expense with details and receipt."
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
-              <p className="text-3xl font-bold">{expenses.length}</p>
+              <div className="flex items-center justify-between">
+                <Receipt className="w-5 h-5 text-primary" />
+                <p className="text-3xl font-bold">{expenses.length}</p>
+              </div>
             </Card>
           </div>
 

@@ -25,6 +25,8 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 
 interface Equipment {
   id: string;
@@ -136,11 +138,37 @@ export function EquipmentInventory() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Equipment Inventory"
+              description="Track and manage all your tools, equipment, and vehicles. Monitor maintenance schedules, track locations, and manage warranties."
+              features={[
+                "Track all equipment with details (brand, model, serial number)",
+                "Monitor equipment status (available, in-use, maintenance)",
+                "Schedule and track maintenance",
+                "Track equipment location and condition",
+                "Manage warranties and purchase information"
+              ]}
+              linkTo="#help"
+              linkText="Learn about equipment management"
+              variant="info"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <Wrench className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Equipment Inventory</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-4xl font-bold">Equipment Inventory</h1>
+                  <HelpIcon
+                    content="Track all your tools, equipment, and vehicles. Monitor maintenance, track locations, and manage warranties."
+                    title="Equipment Inventory"
+                    linkTo="#help"
+                    variant="tooltip"
+                    size="md"
+                  />
+                </div>
               </div>
               <p className="text-muted-foreground">
                 Track and manage all your equipment, tools, and vehicles
@@ -162,32 +190,60 @@ export function EquipmentInventory() {
           {/* Stats */}
           <div className="grid md:grid-cols-4 gap-4 mb-6">
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Total Items</span>
+                <HelpIcon
+                  content="Total number of equipment items in your inventory across all categories."
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
+              <div className="flex items-center justify-between">
                 <Wrench className="w-5 h-5 text-primary" />
+                <p className="text-2xl font-bold">{equipment.length}</p>
               </div>
-              <p className="text-2xl font-bold mt-2">{equipment.length}</p>
             </Card>
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Total Value</span>
+                <HelpIcon
+                  content="Total current value of all equipment in your inventory. Useful for insurance and asset tracking."
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
+              <div className="flex items-center justify-between">
                 <CurrencyDollar className="w-5 h-5 text-green-500" />
+                <p className="text-2xl font-bold">${totalValue.toLocaleString()}</p>
               </div>
-              <p className="text-2xl font-bold mt-2">${totalValue.toLocaleString()}</p>
             </Card>
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Available</span>
-                <CheckCircle className="w-5 h-5 text-blue-500" />
+                <HelpIcon
+                  content="Number of equipment items currently available for use (not in use or in maintenance)."
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
-              <p className="text-2xl font-bold mt-2">{availableCount}</p>
+              <div className="flex items-center justify-between">
+                <CheckCircle className="w-5 h-5 text-blue-500" />
+                <p className="text-2xl font-bold">{availableCount}</p>
+              </div>
             </Card>
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Maintenance Due</span>
-                <WarningCircle className="w-5 h-5 text-yellow-500" />
+                <HelpIcon
+                  content="Equipment items that need maintenance soon. Schedule maintenance to keep equipment in good condition."
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
-              <p className="text-2xl font-bold mt-2">{maintenanceDue}</p>
+              <div className="flex items-center justify-between">
+                <WarningCircle className="w-5 h-5 text-yellow-500" />
+                <p className="text-2xl font-bold">{maintenanceDue}</p>
+              </div>
             </Card>
           </div>
         </div>

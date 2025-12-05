@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { dataStore } from '@/lib/store';
 import type { Earnings, User, Payout } from '@/lib/types';
 import { PaymentAnalytics } from '@/components/PaymentAnalytics';
+import { HelpIcon } from './HelpIcon';
 
 interface EarningsDashboardProps {
   earnings: Earnings | null;
@@ -75,9 +76,18 @@ export function EarningsDashboard({ earnings, user, onUpdate }: EarningsDashboar
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card className="p-6 bg-primary/10 border-2 border-primary/20">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-            <CurrencyDollar className="w-4 h-4" weight="bold" />
-            <span>Total Earnings</span>
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <CurrencyDollar className="w-4 h-4" weight="bold" />
+              <span>Total Earnings</span>
+            </div>
+            <HelpIcon
+              content="Your lifetime earnings from all completed jobs. This is 100% of what you earned - we take zero platform fees."
+              title="Total Earnings"
+              linkTo="#help"
+              variant="tooltip"
+              size="sm"
+            />
           </div>
           <p className="text-4xl font-bold text-primary font-mono">
             ${earnings.totalEarnings.toLocaleString()}
@@ -85,9 +95,18 @@ export function EarningsDashboard({ earnings, user, onUpdate }: EarningsDashboar
         </Card>
 
         <Card className="p-6 bg-accent/10 border-2 border-accent/20">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-            <CheckCircle className="w-4 h-4" weight="bold" />
-            <span>Available Balance</span>
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <CheckCircle className="w-4 h-4" weight="bold" />
+              <span>Available Balance</span>
+            </div>
+            <HelpIcon
+              content="Funds ready to withdraw right now. Request instant payout (1.5% fee, 24 hours) or standard payout (free, 3-5 days)."
+              title="Available Balance"
+              linkTo="#help"
+              variant="tooltip"
+              size="sm"
+            />
           </div>
           <p className="text-4xl font-bold text-accent font-mono">
             ${earnings.availableBalance.toLocaleString()}
@@ -95,9 +114,18 @@ export function EarningsDashboard({ earnings, user, onUpdate }: EarningsDashboar
         </Card>
 
         <Card className="p-6">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-            <Clock className="w-4 h-4" weight="bold" />
-            <span>Pending</span>
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="w-4 h-4" weight="bold" />
+              <span>Pending</span>
+            </div>
+            <HelpIcon
+              content="Earnings from jobs in progress, waiting for completion and homeowner approval. These will move to Available Balance once jobs are marked complete."
+              title="Pending Balance"
+              linkTo="#help"
+              variant="tooltip"
+              size="sm"
+            />
           </div>
           <p className="text-4xl font-bold text-muted-foreground font-mono">
             ${earnings.pendingBalance.toLocaleString()}
@@ -107,7 +135,16 @@ export function EarningsDashboard({ earnings, user, onUpdate }: EarningsDashboar
 
       {earnings.availableBalance > 0 && (
         <Card className="p-6">
-          <h3 className="text-lg font-semibold mb-4">Cash Out Options</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold">Cash Out Options</h3>
+            <HelpIcon
+              content="Choose between instant payout (1.5% fee, 24 hours) or standard payout (free, 3-5 business days). All payouts are 100% of your earnings minus any fees."
+              title="Cash Out Options"
+              linkTo="#help"
+              variant="tooltip"
+              size="sm"
+            />
+          </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <Card className="p-4 hover:border-primary/50 transition-colors cursor-pointer">

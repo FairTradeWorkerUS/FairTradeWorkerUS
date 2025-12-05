@@ -20,6 +20,8 @@ import { InvoiceUploader } from '@/components/InvoiceUploader';
 import { JobUpdatesPanel } from '@/components/JobUpdatesPanel';
 import { JobInsightsCard } from '@/components/JobInsightsCard';
 import { SimilarJobsCard } from '@/components/SimilarJobsCard';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import type { Job, User, Bid, Message } from '@/lib/types';
 import { getServiceInfo } from '@/types/service-categories';
 import type { ServiceSelection } from '@/types/service-categories';
@@ -239,27 +241,79 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
         </DialogHeader>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className={`grid w-full ${(isMyJob || isHomeowner) && job.status === 'in_progress' ? 'grid-cols-4' : 'grid-cols-3'}`}>
-            <TabsTrigger value="details">Details</TabsTrigger>
-            <TabsTrigger value="bids">
-              Bids ({job.bids.length})
+          <TabsList className={`flex flex-wrap gap-2 w-full ${(isMyJob || isHomeowner) && job.status === 'in_progress' ? '' : ''}`}>
+            <TabsTrigger value="details" className="flex-shrink-0">
+              Details
+              <HelpIcon
+                content="View complete job information including description, location, timeline, and requirements."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
             </TabsTrigger>
-            <TabsTrigger value="messages">
+            <TabsTrigger value="bids" className="flex-shrink-0">
+              Bids ({job.bids.length})
+              <HelpIcon
+                content={isContractor ? "View all bids submitted on this job. Compare your bid with others and see if you're the best match." : "Review all contractor bids. Compare prices, timelines, and contractor profiles to select the best match."}
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
+            <TabsTrigger value="messages" className="flex-shrink-0">
               Messages ({job.messages.length})
+              <HelpIcon
+                content="Communicate directly with the homeowner/contractor. Ask questions, share updates, and coordinate the project."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
             </TabsTrigger>
             {(isMyJob || isHomeowner) && job.status === 'in_progress' && (
-              <TabsTrigger value="updates">
+              <TabsTrigger value="updates" className="flex-shrink-0">
                 Updates
+                <HelpIcon
+                  content="Track project progress, view photos, and see milestone updates from the contractor."
+                  variant="tooltip"
+                  size="sm"
+                  className="ml-1"
+                />
               </TabsTrigger>
             )}
           </TabsList>
 
           <TabsContent value="details" className="space-y-6">
+            {isContractor && !hasMyBid && (
+              <div className="mb-4">
+                <FeatureExplanation
+                  title="Submit Your Bid"
+                  description="Review the job details carefully and submit a competitive bid. Include your timeline, breakdown, and why you're the best fit."
+                  features={[
+                    "Review job requirements and location",
+                    "Set your bid amount and timeline",
+                    "Add a personalized message",
+                    "Include service-specific details",
+                    "Submit and track your bid status"
+                  ]}
+                  linkTo="#help"
+                  linkText="Learn about bidding"
+                  variant="tip"
+                  defaultOpen={false}
+                />
+              </div>
+            )}
             {/* Market Insights Card */}
             <JobInsightsCard job={job} />
 
             <div>
-              <h3 className="text-lg font-semibold mb-2">Description</h3>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-lg font-semibold">Description</h3>
+                <HelpIcon
+                  content="Complete job description including requirements, expectations, and any special instructions from the homeowner."
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
               <p className="text-muted-foreground">{job.description}</p>
             </div>
 
@@ -267,7 +321,14 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
 
             <div className="grid grid-cols-2 gap-6">
               <div>
-                <h3 className="text-lg font-semibold mb-3">Job Details</h3>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-lg font-semibold">Job Details</h3>
+                  <HelpIcon
+                    content="Key job information including location, estimated time, and budget range. Use this to plan your bid."
+                    variant="tooltip"
+                    size="sm"
+                  />
+                </div>
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <MapPin className="w-5 h-5 text-muted-foreground" />
@@ -300,7 +361,14 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-3">Status</h3>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-lg font-semibold">Status</h3>
+                  <HelpIcon
+                    content="Current job status, urgency level, and when it was posted. Urgent jobs may require faster response times."
+                    variant="tooltip"
+                    size="sm"
+                  />
+                </div>
                 <div className="space-y-3">
                   <div>
                     <p className="text-sm font-medium mb-1">Current Status</p>
@@ -328,7 +396,14 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
               <>
                 <Separator />
                 <div>
-                  <h3 className="text-lg font-semibold mb-3">AI-Generated Scope</h3>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-lg font-semibold">AI-Generated Scope</h3>
+                    <HelpIcon
+                      content="AI-analyzed scope of work including materials needed, labor estimates, and cost breakdown. Review and adjust as needed for your bid."
+                      variant="tooltip"
+                      size="sm"
+                    />
+                  </div>
                   <p className="text-sm text-muted-foreground mb-4">{job.scope.summary}</p>
                   
                   {job.scope.materials.length > 0 && (

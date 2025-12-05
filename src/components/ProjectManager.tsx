@@ -28,6 +28,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 
 interface Project {
   id: string;
@@ -147,11 +149,37 @@ export function ProjectManager() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Project Manager"
+              description="Manage all your projects, tasks, budgets, and team collaboration in one place. Track progress, assign tasks, and stay organized."
+              features={[
+                "Create and manage multiple projects",
+                "Assign tasks to team members",
+                "Track project budgets and spending",
+                "Monitor progress and milestones",
+                "Collaborate with your team"
+              ]}
+              linkTo="#help"
+              linkText="Learn about project management"
+              variant="guide"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <Folder className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Project Manager</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-4xl font-bold">Project Manager</h1>
+                  <HelpIcon
+                    content="Manage all your projects, tasks, budgets, and team collaboration. Track progress, assign work, and stay organized."
+                    title="Project Manager"
+                    linkTo="#help"
+                    variant="tooltip"
+                    size="md"
+                  />
+                </div>
               </div>
               <p className="text-muted-foreground">
                 Manage all your projects, tasks, and team collaboration in one place
@@ -170,32 +198,60 @@ export function ProjectManager() {
           {/* Stats */}
           <div className="grid md:grid-cols-4 gap-4 mb-6">
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Total Budget</span>
+                <HelpIcon
+                  content="Combined budget for all your projects. Track total allocated funds across all active and planned projects."
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
+              <div className="flex items-center justify-between">
                 <CurrencyDollar className="w-5 h-5 text-primary" />
+                <p className="text-2xl font-bold">${totalBudget.toLocaleString()}</p>
               </div>
-              <p className="text-2xl font-bold mt-2">${totalBudget.toLocaleString()}</p>
             </Card>
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Total Spent</span>
+                <HelpIcon
+                  content="Total amount spent across all projects. Compare with budget to track financial performance."
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
+              <div className="flex items-center justify-between">
                 <TrendUp className="w-5 h-5 text-orange-500" />
+                <p className="text-2xl font-bold">${totalSpent.toLocaleString()}</p>
               </div>
-              <p className="text-2xl font-bold mt-2">${totalSpent.toLocaleString()}</p>
             </Card>
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Active Projects</span>
-                <Folder className="w-5 h-5 text-blue-500" />
+                <HelpIcon
+                  content="Number of projects currently in progress. Track your active workload and capacity."
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
-              <p className="text-2xl font-bold mt-2">{activeProjects}</p>
+              <div className="flex items-center justify-between">
+                <Folder className="w-5 h-5 text-blue-500" />
+                <p className="text-2xl font-bold">{activeProjects}</p>
+              </div>
             </Card>
             <Card className="p-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Completed</span>
-                <CheckCircle className="w-5 h-5 text-green-500" />
+                <HelpIcon
+                  content="Number of successfully completed projects. Track your completion rate and success metrics."
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
-              <p className="text-2xl font-bold mt-2">{completedProjects}</p>
+              <div className="flex items-center justify-between">
+                <CheckCircle className="w-5 h-5 text-green-500" />
+                <p className="text-2xl font-bold">{completedProjects}</p>
+              </div>
             </Card>
           </div>
         </div>

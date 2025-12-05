@@ -21,6 +21,8 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { routingAPI, type JobLocation, type OptimizedRoute } from '@/lib/routing-api';
 import { RouteMap } from '@/components/RouteMap';
 import { toast } from 'sonner';
@@ -124,15 +126,41 @@ export function RouteOptimizer({ jobs, contractorLocation, onRouteOptimized }: R
   };
 
   return (
+    <div className="space-y-6">
+      <div className="mb-4">
+        <FeatureExplanation
+          title="Route Optimizer"
+          description="Optimize your daily route to visit multiple job sites efficiently. Save time and fuel costs with AI-powered route planning."
+          features={[
+            "Select which jobs to include in your route",
+            "Configure route preferences (avoid tolls, highways, ferries)",
+            "Get optimized route order for maximum efficiency",
+            "View total distance, time, and fuel cost estimates",
+            "Get turn-by-turn directions for the optimized route"
+          ]}
+          linkTo="#help"
+          linkText="Learn about route optimization"
+          variant="tip"
+          defaultOpen={false}
+        />
+      </div>
+
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-1 space-y-4">
         <Card className="glass-card">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10">
-                <Path className="w-5 h-5 text-primary" weight="bold" />
+            <CardTitle className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-primary/10">
+                  <Path className="w-5 h-5 text-primary" weight="bold" />
+                </div>
+                Route Options
               </div>
-              Route Options
+              <HelpIcon
+                content="Configure route preferences to optimize your path. Avoid tolls to save money, avoid highways for local routes, or avoid ferries if needed."
+                variant="tooltip"
+                size="sm"
+              />
             </CardTitle>
             <CardDescription>Configure your route preferences</CardDescription>
           </CardHeader>

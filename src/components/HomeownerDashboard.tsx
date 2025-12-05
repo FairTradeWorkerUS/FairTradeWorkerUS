@@ -8,6 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HomeownerProfileForm } from './HomeownerProfileForm';
 import { DashboardInsightsPanel } from './DashboardInsightsPanel';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import type { User } from '@/lib/types';
@@ -222,25 +224,52 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Card className="p-6">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-              <Clock className="w-4 h-4" />
-              <span>Active Projects</span>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Clock className="w-4 h-4" />
+                <span>Active Projects</span>
+              </div>
+              <HelpIcon
+                content="Projects currently in progress or waiting for contractor bids. Track progress and communicate with contractors."
+                title="Active Projects"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+              />
             </div>
             <p className="text-3xl font-bold text-primary font-mono">{activeJobs.length}</p>
           </Card>
 
           <Card className="p-6">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-              <CheckCircle className="w-4 h-4" />
-              <span>Completed Projects</span>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <CheckCircle className="w-4 h-4" />
+                <span>Completed Projects</span>
+              </div>
+              <HelpIcon
+                content="Successfully completed home improvement projects. View before/after photos and contractor reviews."
+                title="Completed Projects"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+              />
             </div>
             <p className="text-3xl font-bold text-secondary font-mono">{completedJobs.length}</p>
           </Card>
 
           <Card className="p-6">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-              <Users className="w-4 h-4" />
-              <span>Total Jobs</span>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Users className="w-4 h-4" />
+                <span>Total Jobs</span>
+              </div>
+              <HelpIcon
+                content="Total number of jobs you've posted on the platform, including active, completed, and cancelled projects."
+                title="Total Jobs"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+              />
             </div>
             <p className="text-3xl font-bold text-foreground font-mono">{myJobs.length}</p>
           </Card>
@@ -249,15 +278,52 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
         {/* Insights Panel */}
         <DashboardInsightsPanel user={user} userRole="homeowner" />
 
+        {/* Feature Explanation for New Users */}
+        {activeTab === 'profile' && (
+          <div className="mb-6">
+            <FeatureExplanation
+              title="Welcome to Your Homeowner Dashboard"
+              description="Manage all your home improvement projects from start to finish. Post jobs, compare bids, track progress, and make secure payments."
+              features={[
+                "Post jobs and get matched with verified contractors",
+                "Review and compare contractor bids side-by-side",
+                "Track project progress in real-time",
+                "Communicate directly with contractors",
+                "Make secure payments with multiple options",
+                "Rate and review completed work"
+              ]}
+              linkTo="#help"
+              linkText="View full homeowner guide"
+              variant="guide"
+            />
+          </div>
+        )}
+
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full max-w-2xl grid-cols-2 mb-8">
             <TabsTrigger value="profile">
               <UserCircle className="w-4 h-4 mr-2" />
               Profile
+              <HelpIcon
+                content="Manage your personal information, saved payment methods, notification preferences, and account settings."
+                title="Profile Settings"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
             </TabsTrigger>
             <TabsTrigger value="my-jobs">
               <Package className="w-4 h-4 mr-2" />
               Job Status
+              <HelpIcon
+                content="View all your posted jobs, track their status, review contractor bids, and manage project communications."
+                title="My Jobs"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
             </TabsTrigger>
           </TabsList>
 

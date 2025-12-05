@@ -28,6 +28,8 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 
 interface Document {
   id: string;
@@ -162,11 +164,37 @@ export function DocumentManager() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Document Manager"
+              description="Organize, store, and share all your project documents in one place. Upload files, create folders, and collaborate with your team."
+              features={[
+                "Upload and organize documents by project or folder",
+                "Search and filter documents by type, date, or tags",
+                "Share documents with team members or clients",
+                "Track storage usage and manage files",
+                "Star important documents for quick access"
+              ]}
+              linkTo="#help"
+              linkText="Learn about document management"
+              variant="guide"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center justify-between mb-4">
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <Folder className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Document Manager</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-4xl font-bold">Document Manager</h1>
+                  <HelpIcon
+                    content="Organize, store, and share project documents. Upload files, create folders, and collaborate with your team."
+                    title="Document Manager"
+                    linkTo="#help"
+                    variant="tooltip"
+                    size="md"
+                  />
+                </div>
               </div>
               <p className="text-muted-foreground">
                 Organize, store, and share all your project documents

@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import {
   CreditCard,
   Money,
@@ -79,10 +81,37 @@ export function PaymentManagement({
 
   return (
     <div className="space-y-6">
+      <div className="mb-4">
+        <FeatureExplanation
+          title="Payment Options"
+          description="Choose how you want to pay. All payments are secure and held in escrow until job completion. Contractors receive 100% of the payment."
+          features={[
+            "Full payment - Pay the total amount now",
+            "3 installments - Split into 3 monthly payments (2% fee)",
+            "12-month financing - 0% APR for qualified customers",
+            "All payments secured with Stripe",
+            "Funds held in escrow until job completion"
+          ]}
+          linkTo="#help"
+          linkText="Learn about payments"
+          variant="info"
+          defaultOpen={false}
+        />
+      </div>
+
       <Card className="glass-card p-6">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-2xl font-bold">Payment Options</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-2xl font-bold">Payment Options</h3>
+              <HelpIcon
+                content="Select your preferred payment method. All payments are secure and held in escrow until the job is completed to your satisfaction."
+                title="Payment Options"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+              />
+            </div>
             <Badge variant="secondary" className="text-lg px-4 py-2">
               ${amount.toLocaleString()}
             </Badge>

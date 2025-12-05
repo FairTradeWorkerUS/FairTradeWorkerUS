@@ -30,6 +30,8 @@ import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SkillsManager } from './SkillsManager';
 import { SubJobsBrowser } from '@/components/SubJobsBrowser';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import type { User, Job } from '@/lib/types';
 import { toast } from 'sonner';
 
@@ -214,12 +216,41 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Feature Explanation for New Users */}
+        {activeTab === 'dashboard' && (
+          <div className="mb-6">
+            <FeatureExplanation
+              title="Welcome to Your Subcontractor Dashboard"
+              description="As a specialized subcontractor, connect with general contractors on large projects. Find sub-job opportunities, track your work, and build your reputation."
+              features={[
+                "Browse available sub-job opportunities from general contractors",
+                "Track your earnings and hours worked",
+                "Build your rating and reputation",
+                "Manage your skills and certifications",
+                "View your complete work history"
+              ]}
+              linkTo="#help"
+              linkText="View full subcontractor guide"
+              variant="guide"
+            />
+          </div>
+        )}
+
         {/* Stats Grid - Matching Contractor Dashboard Style */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-              <Briefcase className="w-4 h-4" />
-              <span>Available Opportunities</span>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Briefcase className="w-4 h-4" />
+                <span>Available Opportunities</span>
+              </div>
+              <HelpIcon
+                content="Sub-job opportunities from general contractors looking for specialized trades. Apply to work on large projects."
+                title="Available Opportunities"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+              />
             </div>
             <p className="text-3xl font-bold text-primary font-mono">
               {sampleTeamOpportunities.filter(o => o.status === 'open').length}
@@ -227,9 +258,18 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
           </Card>
 
           <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-              <CurrencyDollar className="w-4 h-4" />
-              <span>Total Earnings</span>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <CurrencyDollar className="w-4 h-4" />
+                <span>Total Earnings</span>
+              </div>
+              <HelpIcon
+                content="Total earnings from all completed sub-jobs. You keep 100% of what you earn - zero platform fees."
+                title="Total Earnings"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+              />
             </div>
             <p className="text-3xl font-bold text-accent font-mono">
               ${totalEarnings.toLocaleString()}
@@ -237,32 +277,88 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
           </Card>
 
           <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-              <Clock className="w-4 h-4" />
-              <span>Hours Worked</span>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Clock className="w-4 h-4" />
+                <span>Hours Worked</span>
+              </div>
+              <HelpIcon
+                content="Total billable hours worked across all completed sub-jobs. Track your productivity and time management."
+                title="Hours Worked"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+              />
             </div>
             <p className="text-3xl font-bold text-foreground font-mono">{totalHours}</p>
           </Card>
 
           <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-              <Star className="w-4 h-4" />
-              <span>Avg Rating</span>
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Star className="w-4 h-4" />
+                <span>Avg Rating</span>
+              </div>
+              <HelpIcon
+                content="Average rating from general contractors based on quality, timeliness, and professionalism. Higher ratings get more opportunities."
+                title="Average Rating"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+              />
             </div>
             <p className="text-3xl font-bold text-secondary font-mono">{avgRating.toFixed(0)}</p>
           </Card>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-5xl grid-cols-5 mb-8" style={{ backgroundColor: 'var(--card)' }}>
-            <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-            <TabsTrigger value="sub-jobs">
+          <TabsList className="flex flex-wrap gap-2 w-full mb-8 p-2" style={{ backgroundColor: 'var(--card)' }}>
+            <TabsTrigger value="dashboard" className="flex-shrink-0">
+              Dashboard
+              <HelpIcon
+                content="Overview of your opportunities, earnings, and performance metrics."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
+            <TabsTrigger value="sub-jobs" className="flex-shrink-0">
               <Briefcase className="w-4 h-4 mr-2" />
               Sub-Jobs
+              <HelpIcon
+                content="Browse and apply to sub-job opportunities from general contractors on large projects."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
             </TabsTrigger>
-            <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
-            <TabsTrigger value="history">Work History</TabsTrigger>
-            <TabsTrigger value="skills">Skills & Certs</TabsTrigger>
+            <TabsTrigger value="opportunities" className="flex-shrink-0">
+              Opportunities
+              <HelpIcon
+                content="Active opportunities from general contractors looking for specialized trades."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
+            <TabsTrigger value="history" className="flex-shrink-0">
+              Work History
+              <HelpIcon
+                content="Complete history of all sub-jobs you've completed, including earnings and ratings."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
+            <TabsTrigger value="skills" className="flex-shrink-0">
+              Skills & Certs
+              <HelpIcon
+                content="Manage your skills, certifications, and specialties to match with relevant opportunities."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="sub-jobs">

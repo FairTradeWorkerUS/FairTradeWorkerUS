@@ -13,6 +13,8 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { dataStore } from '@/lib/store';
 import { SERVICE_CATEGORIES } from '@/types/service-categories';
 import type { Territory, OperatorProfile, Job } from '@/lib/types';
@@ -113,16 +115,36 @@ export function OperatorDashboard({ operatorProfile, territories }: OperatorDash
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.177, ease: [0.4, 0, 0.2, 1] }}
       >
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-            <MapTrifold className="w-7 h-7 text-white" weight="fill" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-bold">Operator Dashboard</h2>
-            <p className="text-muted-foreground">Your territory performance and earnings</p>
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+              <MapTrifold className="w-7 h-7 text-white" weight="fill" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold">Operator Dashboard</h2>
+              <p className="text-muted-foreground">Your territory performance and earnings</p>
+            </div>
           </div>
         </div>
       </motion.div>
+
+      {/* Feature Explanation for New Operators */}
+      <div className="mb-6">
+        <FeatureExplanation
+          title="Welcome to Your Operator Dashboard"
+          description="As a territory operator, you own and manage geographic territories. Build your contractor network, earn from territory activity, and grow your business."
+          features={[
+            "Own and manage geographic territories",
+            "Build and recruit contractor networks",
+            "Earn passive income from territory activity",
+            "Track ROI and territory performance",
+            "First 300 territories are FREE forever"
+          ]}
+          linkTo="#help"
+          linkText="View full operator guide"
+          variant="guide"
+        />
+      </div>
 
       <div className="grid md:grid-cols-4 gap-4">
         <motion.div
@@ -132,14 +154,23 @@ export function OperatorDashboard({ operatorProfile, territories }: OperatorDash
         >
           <div className="glass-card cursor-pointer">
             <Card className="p-6 border-0 bg-transparent hover:bg-transparent">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center">
-                  <TrendUp className="w-6 h-6 text-secondary" weight="fill" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center">
+                    <TrendUp className="w-6 h-6 text-secondary" weight="fill" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total ROI</p>
+                    <p className="text-2xl font-bold">{roi}%</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Total ROI</p>
-                  <p className="text-2xl font-bold">{roi}%</p>
-                </div>
+                <HelpIcon
+                  content="Return on investment from your territories. Calculated as (Total Earnings / Total Investment) × 100. Higher ROI means better territory performance."
+                  title="Total ROI"
+                  linkTo="#help"
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
               <div className="flex items-center gap-2 text-sm">
                 <span className="text-muted-foreground">
@@ -157,14 +188,23 @@ export function OperatorDashboard({ operatorProfile, territories }: OperatorDash
         >
           <div className="glass-card cursor-pointer">
             <Card className="p-6 border-0 bg-transparent hover:bg-transparent">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center">
-                  <MapTrifold className="w-6 h-6 text-warning" weight="fill" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-warning/10 flex items-center justify-center">
+                    <MapTrifold className="w-6 h-6 text-warning" weight="fill" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Territories Owned</p>
+                    <p className="text-2xl font-bold">{territories.length}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Territories Owned</p>
-                  <p className="text-2xl font-bold">{territories.length}</p>
-                </div>
+                <HelpIcon
+                  content="Number of territories you own and manage. First 300 territories are FREE forever. After that, territories are priced based on FIPS codes."
+                  title="Territories Owned"
+                  linkTo="#help"
+                  variant="tooltip"
+                  size="sm"
+                />
               </div>
               <div className="flex items-center gap-2 text-sm">
                 <span className="text-muted-foreground">

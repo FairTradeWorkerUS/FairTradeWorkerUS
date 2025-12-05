@@ -18,6 +18,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { toast } from 'sonner';
 
 interface InvoiceItem {
@@ -100,9 +102,35 @@ export function InvoiceGenerator() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="mb-8">
+          <div className="mb-4">
+            <FeatureExplanation
+              title="Invoice Generator"
+              description="Create professional invoices for your completed work. Generate PDFs, send via email, and track payment status."
+              features={[
+                "Create itemized invoices with line items",
+                "Add your business and client information",
+                "Calculate totals, taxes, and discounts",
+                "Generate PDF invoices for download",
+                "Send invoices directly via email"
+              ]}
+              linkTo="#help"
+              linkText="Learn about invoicing"
+              variant="info"
+              defaultOpen={false}
+            />
+          </div>
           <div className="flex items-center gap-3 mb-4">
             <FileText className="w-10 h-10 text-primary" weight="duotone" />
-            <h1 className="text-4xl font-bold">Invoice Generator</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-4xl font-bold">Invoice Generator</h1>
+              <HelpIcon
+                content="Create professional invoices for completed work. Add line items, calculate totals, generate PDFs, and send to clients."
+                title="Invoice Generator"
+                linkTo="#help"
+                variant="tooltip"
+                size="md"
+              />
+            </div>
           </div>
           <p className="text-muted-foreground">
             Create professional invoices quickly and easily

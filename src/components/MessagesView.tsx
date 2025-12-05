@@ -27,6 +27,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { HelpIcon } from './HelpIcon';
+import { FeatureExplanation } from './FeatureExplanation';
 import { toast } from 'sonner';
 import { dataStore } from '@/lib/store';
 import type { Job, User as UserType } from '@/lib/types';
@@ -222,10 +224,44 @@ export function MessagesView({ userId }: MessagesViewProps) {
 
   return (
     <div className="space-y-6 h-[calc(100vh-12rem)]">
+      <div className="mb-4">
+        <FeatureExplanation
+          title="Messaging System"
+          description="Communicate directly with contractors, homeowners, and team members. Send messages, share files, and coordinate projects all in one place."
+          features={[
+            "Real-time messaging with contractors and homeowners",
+            "Search conversations and contacts",
+            "Share files and photos",
+            "Message templates for quick responses",
+            "Conversation analytics and insights"
+          ]}
+          linkTo="#help"
+          linkText="Learn about messaging"
+          variant="info"
+          defaultOpen={false}
+        />
+      </div>
+
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
         <TabsList className="grid w-full grid-cols-2 mb-6">
-          <TabsTrigger value="messages">Messages</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="messages">
+            Messages
+            <HelpIcon
+              content="View and manage all your conversations. Send messages, share files, and coordinate with contractors or homeowners."
+              variant="tooltip"
+              size="sm"
+              className="ml-1"
+            />
+          </TabsTrigger>
+          <TabsTrigger value="analytics">
+            Analytics
+            <HelpIcon
+              content="View conversation analytics, response times, and communication insights to improve your messaging efficiency."
+              variant="tooltip"
+              size="sm"
+              className="ml-1"
+            />
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="messages" className="mt-0">
@@ -238,7 +274,14 @@ export function MessagesView({ userId }: MessagesViewProps) {
               <Card className="glass-card rounded-3xl h-full flex flex-col">
                 <div className="p-6 border-b border-border/50">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-bold">Messages</h2>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-2xl font-bold">Messages</h2>
+                      <HelpIcon
+                        content="Browse all your conversations. Click any conversation to view messages. Use search to find specific conversations."
+                        variant="tooltip"
+                        size="sm"
+                      />
+                    </div>
                     <div className="flex gap-2">
                       <Button size="sm" variant="outline" onClick={() => setShowContacts(true)}>
                         <AddressBook className="w-4 h-4 mr-2" />
