@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, Cookie, Settings, Eye, Shield } from '@phosphor-icons/react';
+import { ArrowLeft, Cookie, Gear, Eye, Shield } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 
@@ -59,7 +59,7 @@ export function CookiePolicy() {
           {/* How We Use Cookies */}
           <Card className="p-6">
             <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-              <Settings className="w-6 h-6 text-primary" />
+              <Gear className="w-6 h-6 text-primary" />
               How We Use Cookies
             </h2>
             <div className="space-y-4 text-muted-foreground">

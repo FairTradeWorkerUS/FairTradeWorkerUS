@@ -12,11 +12,12 @@ import {
   ArrowRight,
   Lock,
   Users,
-  Award
+  Medal
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -352,7 +353,7 @@ export function TrainingAcademy() {
                         <h3 className="text-xl font-bold">{cert.name}</h3>
                         {cert.earned && cert.earnedDate && (
                           <Badge className="bg-green-500 mt-1">
-                            <Award className="w-3 h-3 mr-1" />
+                            <Medal className="w-3 h-3 mr-1" />
                             Earned {new Date(cert.earnedDate).toLocaleDateString()}
                           </Badge>
                         )}
@@ -406,7 +407,7 @@ export function TrainingAcademy() {
                 <Badge variant="outline">Locked</Badge>
               </Card>
               <Card className="p-6 text-center opacity-50">
-                <Award className="w-16 h-16 text-muted-foreground mx-auto mb-4" weight="duotone" />
+                <Medal className="w-16 h-16 text-muted-foreground mx-auto mb-4" weight="duotone" />
                 <h3 className="text-xl font-bold mb-2">Certification Master</h3>
                 <Badge variant="outline">Locked</Badge>
               </Card>

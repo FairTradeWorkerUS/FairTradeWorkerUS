@@ -9,12 +9,13 @@ import {
   CurrencyDollar,
   Users,
   CheckCircle,
-  Quote,
+  Quotes,
   ShareNetwork
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface SuccessStory {

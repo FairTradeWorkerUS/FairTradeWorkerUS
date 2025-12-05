@@ -8,11 +8,11 @@ import {
   Plus,
   Calendar,
   Briefcase,
-  DollarSign,
-  TrendingUp,
+  CurrencyDollar,
+  TrendUp,
   FileText,
   Download,
-  Filter
+  SlidersHorizontal
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -183,7 +183,7 @@ export function TimeTracker() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Today's Hours</span>
-                <TrendingUp className="w-5 h-5 text-blue-500" />
+                <TrendUp className="w-5 h-5 text-blue-500" />
               </div>
               <p className="text-2xl font-bold mt-2">
                 {(timeEntries

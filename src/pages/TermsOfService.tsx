@@ -1,11 +1,9 @@
 import { motion } from 'framer-motion';
-import { ArrowLeft, ShieldCheck, FileText, Scale, Gavel } from '@phosphor-icons/react';
+import { ArrowLeft, ShieldCheck, FileText, Scales, Gavel, User } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
-import { useNavigate } from 'react-router-dom';
 
 export function TermsOfService() {
-  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background">
@@ -82,7 +80,7 @@ export function TermsOfService() {
           {/* Service Categories */}
           <Card className="p-6">
             <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
-              <Scale className="w-6 h-6 text-primary" />
+              <Scales className="w-6 h-6 text-primary" />
               Platform Services
             </h2>
             <div className="space-y-4 text-muted-foreground">

@@ -6,12 +6,11 @@ import {
   Play,
   Pause,
   Trash,
-  Edit,
+  Pencil,
   CheckCircle,
   Clock,
   ArrowRight,
-  Settings,
-  Zap,
+  Gear,
   FlowArrow
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
@@ -121,7 +120,7 @@ export function WorkflowAutomation() {
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Active Workflows</span>
-                <Zap className="w-5 h-5 text-primary" />
+                <Lightning className="w-5 h-5 text-primary" />
               </div>
               <p className="text-2xl font-bold mt-2">{activeWorkflows}</p>
             </Card>

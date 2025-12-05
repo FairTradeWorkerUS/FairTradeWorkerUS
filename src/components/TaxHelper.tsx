@@ -8,11 +8,11 @@ import {
   Receipt,
   Building,
   Car,
-  Tools,
+  Wrench,
   Shield,
   GraduationCap,
   Phone,
-  Computer
+  Desktop
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -89,7 +89,7 @@ export function TaxHelper() {
       name: 'Software & Technology',
       description: 'Business software, apps, and technology tools',
       amount: 0,
-      icon: Computer,
+      icon: Desktop,
     },
   ]);
 
