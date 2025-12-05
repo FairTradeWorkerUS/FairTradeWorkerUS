@@ -19,7 +19,6 @@ import { Card } from '@/components/ui/card';
 // Button import removed - no Button components used
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { SERVICE_CATEGORIES } from '@/types/service-categories';
 import { useIntersectionObserver } from '@/hooks/use-intersection-observer';
 
@@ -185,96 +184,61 @@ export function ServiceCategoriesShowcase({
           const iconColor = iconConfig.color;
 
           return (
-            <TooltipProvider key={category.id}>
-              <Tooltip delayDuration={300}>
-                <TooltipTrigger asChild>
-                  <motion.div
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ 
-                      duration: 0.35, 
-                      delay: index * 0.05,
-                      ease: [0.4, 0, 0.2, 1]
-                    }}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.98 }}
+            <motion.div
+              key={category.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ 
+                duration: 0.35, 
+                delay: index * 0.05,
+                ease: [0.4, 0, 0.2, 1]
+              }}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <Card 
+                className="border cursor-pointer text-center transition-all duration-300 p-3 md:p-4 hover:shadow-lg"
+                style={{
+                  border: `2px solid ${hexToRgba(iconColor, 20)}`,
+                  borderRadius: '10px',
+                  boxShadow: `0 2px 8px ${hexToRgba(iconColor, 15)}, 0 1px 3px rgba(0, 0, 0, 0.1)`,
+                  backgroundColor: isDark ? '#0a0a0a' : '#FFFFFF',
+                }}
+                onClick={() => onCategoryClick?.(category.id)}
+                onMouseEnter={(e) => {
+                  const hoverBgColor = categoryHoverColors[category.id] || '#f9fafb';
+                  e.currentTarget.style.backgroundColor = hoverBgColor;
+                  e.currentTarget.style.boxShadow = `0 4px 16px ${hexToRgba(iconColor, 25)}, 0 2px 8px rgba(0, 0, 0, 0.15)`;
+                  e.currentTarget.style.transform = 'translateY(-0.25px)';
+                  e.currentTarget.style.borderColor = hexToRgba(iconColor, 40);
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.backgroundColor = isDark ? '#0a0a0a' : '#FFFFFF';
+                  e.currentTarget.style.boxShadow = `0 2px 8px ${hexToRgba(iconColor, 15)}, 0 1px 3px rgba(0, 0, 0, 0.1)`;
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.borderColor = hexToRgba(iconColor, 20);
+                }}
+              >
+                <div className="flex flex-col items-center gap-2 h-full">
+                  <div 
+                    className="flex items-center justify-center rounded-xl w-10 h-10 md:w-12 md:h-12 transition-transform duration-200"
+                    style={{ backgroundColor: hexToRgba(iconColor, 15) }}
                   >
-                    <Card 
-                      className="border cursor-pointer text-center transition-all duration-300 p-3 md:p-4 hover:shadow-lg"
-                      style={{
-                        border: `2px solid ${hexToRgba(iconColor, 20)}`,
-                        borderRadius: '10px',
-                        boxShadow: `0 2px 8px ${hexToRgba(iconColor, 15)}, 0 1px 3px rgba(0, 0, 0, 0.1)`,
-                        backgroundColor: isDark ? '#0a0a0a' : '#FFFFFF',
-                      }}
-                      onClick={() => onCategoryClick?.(category.id)}
-                      onMouseEnter={(e) => {
-                        const hoverBgColor = categoryHoverColors[category.id] || '#f9fafb';
-                        e.currentTarget.style.backgroundColor = hoverBgColor;
-                        e.currentTarget.style.boxShadow = `0 4px 16px ${hexToRgba(iconColor, 25)}, 0 2px 8px rgba(0, 0, 0, 0.15)`;
-                        e.currentTarget.style.transform = 'translateY(-0.25px)';
-                        e.currentTarget.style.borderColor = hexToRgba(iconColor, 40);
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = isDark ? '#0a0a0a' : '#FFFFFF';
-                        e.currentTarget.style.boxShadow = `0 2px 8px ${hexToRgba(iconColor, 15)}, 0 1px 3px rgba(0, 0, 0, 0.1)`;
-                        e.currentTarget.style.transform = 'translateY(0)';
-                        e.currentTarget.style.borderColor = hexToRgba(iconColor, 20);
-                      }}
-                    >
-                      <div className="flex flex-col items-center gap-2 h-full">
-                        <div 
-                          className="flex items-center justify-center rounded-xl w-10 h-10 md:w-12 md:h-12 transition-transform duration-200"
-                          style={{ backgroundColor: hexToRgba(iconColor, 15) }}
-                        >
-                          <Icon 
-                            className="transition-transform duration-200 w-5 h-5 md:w-6 md:h-6" 
-                            weight="fill"
-                            style={{ color: iconColor }}
-                          />
-                        </div>
-                        <h3 
-                          className="font-bold text-sm md:text-base leading-tight"
-                          style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-                        >
-                          {category.title}
-                        </h3>
-                      </div>
-                    </Card>
-                  </motion.div>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" className="max-w-sm p-4">
-                  <div className="space-y-3">
-                    <div>
-                      <p className="font-semibold text-base mb-1">{category.title}</p>
-                      <p className="text-sm text-muted-foreground">{category.description}</p>
-                    </div>
-                    <div className="border-t pt-2">
-                      <p className="text-xs font-medium mb-2">Popular Services:</p>
-                      <div className="flex flex-wrap gap-1">
-                        {category.subcategories.slice(0, 4).map((sub) => (
-                          <Badge key={sub.id} variant="secondary" className="text-xs">
-                            {sub.title}
-                          </Badge>
-                        ))}
-                        {category.subcategories.length > 4 && (
-                          <Badge variant="outline" className="text-xs">
-                            +{category.subcategories.length - 4} more
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                    <div className="border-t pt-2">
-                      <p className="text-xs text-muted-foreground">
-                        Average job value: ${Math.round(
-                          category.subcategories.reduce((sum, sub) => sum + sub.avgJobValue, 0) / category.subcategories.length
-                        ).toLocaleString()}
-                      </p>
-                    </div>
+                    <Icon 
+                      className="transition-transform duration-200 w-5 h-5 md:w-6 md:h-6" 
+                      weight="fill"
+                      style={{ color: iconColor }}
+                    />
                   </div>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+                  <h3 
+                    className="font-bold text-sm md:text-base leading-tight"
+                    style={{ color: isDark ? '#FFFFFF' : '#000000' }}
+                  >
+                    {category.title}
+                  </h3>
+                </div>
+              </Card>
+            </motion.div>
           );
         })}
       </div>
