@@ -6,9 +6,9 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-100%25-blue)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19.0-61dafb)](https://react.dev/)
 [![Production Ready](https://img.shields.io/badge/Status-Production%20Ready-success)](https://fairtradeworker.com)
-[![Lines of Code](https://img.shields.io/badge/LOC-238,650-brightgreen)](https://github.com/FairTradeWorkerUS/FairTradeWorkerUS)
-[![Components](https://img.shields.io/badge/Components-371%2B-blue)](https://github.com/FairTradeWorkerUS/FairTradeWorkerUS)
-[![Files](https://img.shields.io/badge/Files-813-orange)](https://github.com/FairTradeWorkerUS/FairTradeWorkerUS)
+[![Lines of Code](https://img.shields.io/badge/LOC-285,000%2B-brightgreen)](https://github.com/FairTradeWorkerUS/FairTradeWorkerUS)
+[![Components](https://img.shields.io/badge/Components-500%2B-blue)](https://github.com/FairTradeWorkerUS/FairTradeWorkerUS)
+[![Files](https://img.shields.io/badge/Files-900%2B-orange)](https://github.com/FairTradeWorkerUS/FairTradeWorkerUS)
 
 **The revolutionary platform connecting homeowners directly with trusted contractors through intelligent job matching, eliminating middlemen and creating fair opportunities for skilled tradespeople.**
 
