@@ -351,44 +351,44 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             return true;
         }
       })();
-    
-    // Filter by service category
-    const matchesService = selectedCategory === 'all' || (() => {
-      // Check multiple possible service fields where category info might be stored
-      const jobCategoryId = (job as any).categoryId || 
-                            (job as any).serviceCategory ||
-                            null;
       
-      // Check serviceSelection array/object
-      const serviceSelection = (job as any).serviceSelection;
-      let serviceCategoryId: string | null = null;
-      
-      if (serviceSelection) {
-        // If it's an array, check first item
-        if (Array.isArray(serviceSelection) && serviceSelection.length > 0) {
-          serviceCategoryId = serviceSelection[0]?.categoryId || null;
-        } 
-        // If it's an object with categoryId
-        else if (typeof serviceSelection === 'object' && serviceSelection.categoryId) {
-          serviceCategoryId = serviceSelection.categoryId;
+      // Filter by service category
+      const matchesService = selectedCategory === 'all' || (() => {
+        // Check multiple possible service fields where category info might be stored
+        const jobCategoryId = (job as any).categoryId || 
+                              (job as any).serviceCategory ||
+                              null;
+        
+        // Check serviceSelection array/object
+        const serviceSelection = (job as any).serviceSelection;
+        let serviceCategoryId: string | null = null;
+        
+        if (serviceSelection) {
+          // If it's an array, check first item
+          if (Array.isArray(serviceSelection) && serviceSelection.length > 0) {
+            serviceCategoryId = serviceSelection[0]?.categoryId || null;
+          } 
+          // If it's an object with categoryId
+          else if (typeof serviceSelection === 'object' && serviceSelection.categoryId) {
+            serviceCategoryId = serviceSelection.categoryId;
+          }
         }
-      }
+        
+        // Check scope.category if it exists
+        const scopeCategory = (job as any).scope?.category;
+        
+        // Combine all possible category identifiers
+        const allCategoryIds = [jobCategoryId, serviceCategoryId, scopeCategory].filter(Boolean);
+        
+        // If job has no category info, exclude it when filtering by category
+        if (allCategoryIds.length === 0) {
+          return false; // Don't show jobs without category when filtering by category
+        }
+        
+        // Check if any category matches
+        return allCategoryIds.some(id => id === selectedCategory);
+      })();
       
-      // Check scope.category if it exists
-      const scopeCategory = (job as any).scope?.category;
-      
-      // Combine all possible category identifiers
-      const allCategoryIds = [jobCategoryId, serviceCategoryId, scopeCategory].filter(Boolean);
-      
-      // If job has no category info, exclude it when filtering by category
-      if (allCategoryIds.length === 0) {
-        return false; // Don't show jobs without category when filtering by category
-      }
-      
-      // Check if any category matches
-      return allCategoryIds.some(id => id === selectedCategory);
-    })();
-    
       return matchesSearch && matchesState && matchesUrgency && matchesSize && matchesService && matchesBudget && matchesDate;
     });
 
