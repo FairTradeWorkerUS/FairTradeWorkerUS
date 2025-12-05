@@ -106,14 +106,57 @@ export interface JobScopeResponse {
     quantity: number;
     unit: string;
     estimatedCost: number;
+    grade?: string;
+    wasteFactor?: number;
+    supplierNotes?: string;
   }>;
   laborHours: number;
-  estimatedCost: { min: number; max: number };
+  laborBreakdown?: {
+    preparation: number;
+    primaryWork: number;
+    finishing: number;
+    cleanup: number;
+  };
+  crewSize?: number;
+  estimatedCost: { 
+    min: number; 
+    max: number;
+    breakdown?: {
+      materials: number;
+      labor: number;
+      equipment: number;
+      permits: number;
+      overhead: number;
+      profit: number;
+      contingency: number;
+    };
+  };
   confidenceScore: number;
+  confidenceBreakdown?: {
+    materials: number;
+    labor: number;
+    cost: number;
+    timeline: number;
+  };
   recommendations: string[];
   warningsAndRisks: string[];
   permitRequired: boolean;
-  estimatedTimeline: { min: number; max: number; unit: 'days' | 'weeks' };
+  permitDetails?: string;
+  estimatedTimeline: { 
+    min: number; 
+    max: number; 
+    unit: 'days' | 'weeks';
+    phases?: Array<{
+      phase: string;
+      duration: number;
+      unit: 'days' | 'weeks';
+    }>;
+  };
+  marketContext?: {
+    regionalFactors?: string;
+    seasonalConsiderations?: string;
+    localAvailability?: string;
+  };
 }
 
 export interface InstantQuoteRequest {
