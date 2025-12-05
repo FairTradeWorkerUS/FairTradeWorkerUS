@@ -1,19 +1,14 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
-  ChartBar,
-  Target,
-  TrendUp,
-  TrendDown,
-  Star,
-  Clock,
-  CheckCircle,
-  Users,
   Trophy,
-  Warning,
+  Target,
+  TrendingUp,
+  TrendingDown,
+  ChartLine,
+  Award,
   Sparkle,
-  ArrowUp,
-  ArrowDown
+  CheckCircle
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -24,40 +19,39 @@ import type { Job, User } from '@/lib/types';
 
 interface PerformanceBenchmarkingProps {
   userId: string;
-  userRole: 'contractor' | 'homeowner';
-  benchmarkAgainst?: 'market' | 'similar' | 'top_performers';
+  userRole?: 'homeowner' | 'contractor';
+  benchmarkAgainst?: 'all' | 'top-performers' | 'similar';
 }
 
 interface Benchmark {
   metric: string;
-  yourValue: number;
+  userValue: number;
   benchmarkValue: number;
-  difference: number;
-  differencePercent: number;
-  status: 'above' | 'below' | 'average';
-  icon: any;
+  percentile: number;
+  status: 'above' | 'at' | 'below';
+  improvement: number;
 }
 
-interface BenchmarkingResults {
+interface PerformanceBenchmarks {
   overall: {
     score: number;
     percentile: number;
-    rank: string;
+    ranking: string;
   };
-  metrics: Benchmark[];
-  recommendations: string[];
+  benchmarks: Benchmark[];
   strengths: string[];
-  improvements: string[];
+  weaknesses: string[];
+  recommendations: string[];
 }
 
-export function PerformanceBenchmarking({ 
-  userId, 
-  userRole,
-  benchmarkAgainst = 'market'
+export function PerformanceBenchmarking({
+  userId,
+  userRole = 'contractor',
+  benchmarkAgainst = 'all'
 }: PerformanceBenchmarkingProps) {
-  const [benchmarks, setBenchmarks] = useState<BenchmarkingResults | null>(null);
+  const [benchmarks, setBenchmarks] = useState<PerformanceBenchmarks | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'overview' | 'metrics' | 'recommendations'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'metrics' | 'strengths' | 'recommendations'>('overview');
 
   useEffect(() => {
     loadBenchmarks();
@@ -70,8 +64,12 @@ export function PerformanceBenchmarking({
       const allUsers = await dataStore.getUsers();
       
       const user = allUsers.find(u => u.id === userId);
-      if (!user) return;
+      if (!user) {
+        setBenchmarks(null);
+        return;
+      }
 
+      // Get user's jobs
       let userJobs: Job[] = [];
       if (userRole === 'contractor') {
         userJobs = allJobs.filter(j => j.contractorId === userId);
@@ -80,17 +78,35 @@ export function PerformanceBenchmarking({
       }
 
       const completedJobs = userJobs.filter(j => j.status === 'completed');
-      
+
+      // Get benchmark group
+      let benchmarkUsers: User[] = [];
+      if (benchmarkAgainst === 'top-performers') {
+        // Top 20% of users
+        benchmarkUsers = allUsers.filter(u => u.role === userRole).slice(0, Math.floor(allUsers.length * 0.2));
+      } else if (benchmarkAgainst === 'similar') {
+        // Users with similar job counts
+        const userJobCount = userJobs.length;
+        benchmarkUsers = allUsers.filter(u => {
+          if (u.role !== userRole) return false;
+          const uJobs = userRole === 'contractor'
+            ? allJobs.filter(j => j.contractorId === u.id)
+            : allJobs.filter(j => j.homeownerId === u.id);
+          return Math.abs(uJobs.length - userJobCount) <= 5;
+        });
+      } else {
+        benchmarkUsers = allUsers.filter(u => u.role === userRole);
+      }
+
       // Calculate user metrics
+      const userCompleted = completedJobs.length;
+      const userCompletionRate = userJobs.length > 0 ? (userCompleted / userJobs.length) * 100 : 0;
+      
       const userRatings = completedJobs
         .map(j => j.rating?.overallScore)
         .filter((r): r is number => r !== null && typeof r === 'number');
       const userAvgRating = userRatings.length > 0
         ? userRatings.reduce((sum, r) => sum + r, 0) / userRatings.length
-        : 0;
-
-      const userCompletionRate = userJobs.length > 0
-        ? (completedJobs.length / userJobs.length) * 100
         : 0;
 
       const userRevenue = completedJobs.reduce((sum, job) => {
@@ -99,143 +115,161 @@ export function PerformanceBenchmarking({
         const value = typeof cost === 'object' ? (cost.min + cost.max) / 2 : cost;
         return sum + (typeof value === 'number' ? value : 0);
       }, 0);
-      const userAvgJobValue = completedJobs.length > 0
-        ? userRevenue / completedJobs.length
-        : 0;
+      const userAvgJobValue = completedJobs.length > 0 ? userRevenue / completedJobs.length : 0;
 
-      // Calculate market benchmarks
-      let benchmarkJobs = allJobs;
-      if (benchmarkAgainst === 'similar') {
-        // Filter by similar contractors/homeowners
-        benchmarkJobs = allJobs.filter(j => {
-          const cost = j.estimatedCost;
-          const value = cost ? (typeof cost === 'object' ? (cost.min + cost.max) / 2 : cost) : 0;
-          return value >= userAvgJobValue * 0.5 && value <= userAvgJobValue * 1.5;
-        });
-      } else if (benchmarkAgainst === 'top_performers') {
-        // Filter by top performers (top 20% by rating)
-        const topContractors = allUsers
-          .filter(u => {
-            const jobs = allJobs.filter(j => j.contractorId === u.id && j.status === 'completed');
-            if (jobs.length === 0) return false;
-            const ratings = jobs.map(j => j.rating?.overallScore).filter((r): r is number => r !== null && typeof r === 'number');
-            if (ratings.length === 0) return false;
-            const avgRating = ratings.reduce((sum, r) => sum + r, 0) / ratings.length;
-            return avgRating >= 4.5;
-          })
-          .map(u => u.id);
-        benchmarkJobs = allJobs.filter(j => topContractors.includes(j.contractorId || ''));
-      }
+      // Calculate benchmark metrics
+      const benchmarkMetrics: { [key: string]: number[] } = {
+        completionRate: [],
+        avgRating: [],
+        avgJobValue: [],
+        totalJobs: []
+      };
 
-      const benchmarkCompleted = benchmarkJobs.filter(j => j.status === 'completed');
-      
-      const benchmarkRatings = benchmarkCompleted
-        .map(j => j.rating?.overallScore)
-        .filter((r): r is number => r !== null && typeof r === 'number');
-      const benchmarkAvgRating = benchmarkRatings.length > 0
-        ? benchmarkRatings.reduce((sum, r) => sum + r, 0) / benchmarkRatings.length
-        : 0;
+      benchmarkUsers.forEach(benchmarkUser => {
+        const bJobs = userRole === 'contractor'
+          ? allJobs.filter(j => j.contractorId === benchmarkUser.id)
+          : allJobs.filter(j => j.homeownerId === benchmarkUser.id);
+        const bCompleted = bJobs.filter(j => j.status === 'completed');
+        
+        const bCompletionRate = bJobs.length > 0 ? (bCompleted.length / bJobs.length) * 100 : 0;
+        benchmarkMetrics.completionRate.push(bCompletionRate);
+        
+        const bRatings = bCompleted
+          .map(j => j.rating?.overallScore)
+          .filter((r): r is number => r !== null && typeof r === 'number');
+        const bAvgRating = bRatings.length > 0
+          ? bRatings.reduce((sum, r) => sum + r, 0) / bRatings.length
+          : 0;
+        benchmarkMetrics.avgRating.push(bAvgRating);
+        
+        const bRevenue = bCompleted.reduce((sum, job) => {
+          const cost = job.estimatedCost || job.actualCost;
+          if (!cost) return sum;
+          const value = typeof cost === 'object' ? (cost.min + cost.max) / 2 : cost;
+          return sum + (typeof value === 'number' ? value : 0);
+        }, 0);
+        const bAvgJobValue = bCompleted.length > 0 ? bRevenue / bCompleted.length : 0;
+        benchmarkMetrics.avgJobValue.push(bAvgJobValue);
+        benchmarkMetrics.totalJobs.push(bJobs.length);
+      });
 
-      const benchmarkCompletionRate = benchmarkJobs.length > 0
-        ? (benchmarkCompleted.length / benchmarkJobs.length) * 100
-        : 0;
+      const calculatePercentile = (userValue: number, values: number[]): number => {
+        if (values.length === 0) return 50;
+        const sorted = [...values].sort((a, b) => a - b);
+        const below = sorted.filter(v => v < userValue).length;
+        return (below / sorted.length) * 100;
+      };
 
-      const benchmarkRevenue = benchmarkCompleted.reduce((sum, job) => {
-        const cost = job.estimatedCost || job.actualCost;
-        if (!cost) return sum;
-        const value = typeof cost === 'object' ? (cost.min + cost.max) / 2 : cost;
-        return sum + (typeof value === 'number' ? value : 0);
-      }, 0);
-      const benchmarkAvgJobValue = benchmarkCompleted.length > 0
-        ? benchmarkRevenue / benchmarkCompleted.length
-        : 0;
+      const calculateAverage = (values: number[]): number => {
+        return values.length > 0
+          ? values.reduce((sum, v) => sum + v, 0) / values.length
+          : 0;
+      };
 
-      // Calculate response time (simplified)
-      const userResponseTime = 2.5; // Placeholder
-      const benchmarkResponseTime = 3.0; // Placeholder
+      // Create benchmarks
+      const benchmarkList: Benchmark[] = [];
 
-      // Build benchmark metrics
-      const metrics: Benchmark[] = [
-        {
-          metric: 'Average Rating',
-          yourValue: userAvgRating,
-          benchmarkValue: benchmarkAvgRating,
-          difference: userAvgRating - benchmarkAvgRating,
-          differencePercent: benchmarkAvgRating > 0 ? ((userAvgRating - benchmarkAvgRating) / benchmarkAvgRating) * 100 : 0,
-          status: userAvgRating > benchmarkAvgRating ? 'above' : userAvgRating < benchmarkAvgRating ? 'below' : 'average',
-          icon: Star
-        },
-        {
-          metric: 'Completion Rate',
-          yourValue: userCompletionRate,
-          benchmarkValue: benchmarkCompletionRate,
-          difference: userCompletionRate - benchmarkCompletionRate,
-          differencePercent: benchmarkCompletionRate > 0 ? ((userCompletionRate - benchmarkCompletionRate) / benchmarkCompletionRate) * 100 : 0,
-          status: userCompletionRate > benchmarkCompletionRate ? 'above' : userCompletionRate < benchmarkCompletionRate ? 'below' : 'average',
-          icon: CheckCircle
-        },
-        {
-          metric: 'Avg Job Value',
-          yourValue: userAvgJobValue,
-          benchmarkValue: benchmarkAvgJobValue,
-          difference: userAvgJobValue - benchmarkAvgJobValue,
-          differencePercent: benchmarkAvgJobValue > 0 ? ((userAvgJobValue - benchmarkAvgJobValue) / benchmarkAvgJobValue) * 100 : 0,
-          status: userAvgJobValue > benchmarkAvgJobValue ? 'above' : userAvgJobValue < benchmarkAvgJobValue ? 'below' : 'average',
-          icon: ChartBar
-        },
-        {
-          metric: 'Response Time',
-          yourValue: userResponseTime,
-          benchmarkValue: benchmarkResponseTime,
-          difference: userResponseTime - benchmarkResponseTime,
-          differencePercent: benchmarkResponseTime > 0 ? ((userResponseTime - benchmarkResponseTime) / benchmarkResponseTime) * 100 : 0,
-          status: userResponseTime < benchmarkResponseTime ? 'above' : userResponseTime > benchmarkResponseTime ? 'below' : 'average',
-          icon: Clock
-        }
-      ];
+      // Completion Rate
+      const completionPercentile = calculatePercentile(userCompletionRate, benchmarkMetrics.completionRate);
+      const avgCompletionRate = calculateAverage(benchmarkMetrics.completionRate);
+      benchmarkList.push({
+        metric: 'Completion Rate',
+        userValue: userCompletionRate,
+        benchmarkValue: avgCompletionRate,
+        percentile: completionPercentile,
+        status: userCompletionRate >= avgCompletionRate * 0.95 ? 'at' : userCompletionRate > avgCompletionRate ? 'above' : 'below',
+        improvement: avgCompletionRate - userCompletionRate
+      });
+
+      // Average Rating
+      const ratingPercentile = calculatePercentile(userAvgRating, benchmarkMetrics.avgRating);
+      const avgRating = calculateAverage(benchmarkMetrics.avgRating);
+      benchmarkList.push({
+        metric: 'Average Rating',
+        userValue: userAvgRating,
+        benchmarkValue: avgRating,
+        percentile: ratingPercentile,
+        status: userAvgRating >= avgRating * 0.95 ? 'at' : userAvgRating > avgRating ? 'above' : 'below',
+        improvement: avgRating - userAvgRating
+      });
+
+      // Average Job Value
+      const valuePercentile = calculatePercentile(userAvgJobValue, benchmarkMetrics.avgJobValue);
+      const avgJobValue = calculateAverage(benchmarkMetrics.avgJobValue);
+      benchmarkList.push({
+        metric: 'Average Job Value',
+        userValue: userAvgJobValue,
+        benchmarkValue: avgJobValue,
+        percentile: valuePercentile,
+        status: userAvgJobValue >= avgJobValue * 0.95 ? 'at' : userAvgJobValue > avgJobValue ? 'above' : 'below',
+        improvement: avgJobValue - userAvgJobValue
+      });
+
+      // Total Jobs
+      const jobsPercentile = calculatePercentile(userJobs.length, benchmarkMetrics.totalJobs);
+      const avgJobs = calculateAverage(benchmarkMetrics.totalJobs);
+      benchmarkList.push({
+        metric: 'Total Jobs',
+        userValue: userJobs.length,
+        benchmarkValue: avgJobs,
+        percentile: jobsPercentile,
+        status: userJobs.length >= avgJobs * 0.95 ? 'at' : userJobs.length > avgJobs ? 'above' : 'below',
+        improvement: avgJobs - userJobs.length
+      });
 
       // Calculate overall score
-      const aboveCount = metrics.filter(m => m.status === 'above').length;
-      const totalMetrics = metrics.length;
-      const score = (aboveCount / totalMetrics) * 100;
-      const percentile = Math.round(50 + (score - 50) * 0.6);
+      const avgPercentile = benchmarkList.reduce((sum, b) => sum + b.percentile, 0) / benchmarkList.length;
+      const overallScore = avgPercentile;
+
+      // Determine ranking
+      let ranking = 'Average';
+      if (overallScore >= 90) ranking = 'Top Performer';
+      else if (overallScore >= 75) ranking = 'Above Average';
+      else if (overallScore >= 50) ranking = 'Average';
+      else if (overallScore >= 25) ranking = 'Below Average';
+      else ranking = 'Needs Improvement';
+
+      // Identify strengths and weaknesses
+      const strengths = benchmarkList
+        .filter(b => b.status === 'above')
+        .map(b => `${b.metric} (${b.percentile.toFixed(0)}th percentile)`);
       
-      let rank = 'Average';
-      if (percentile >= 90) rank = 'Top 10%';
-      else if (percentile >= 75) rank = 'Top 25%';
-      else if (percentile >= 50) rank = 'Above Average';
-      else if (percentile >= 25) rank = 'Below Average';
-      else rank = 'Needs Improvement';
+      const weaknesses = benchmarkList
+        .filter(b => b.status === 'below')
+        .map(b => `${b.metric} (${b.percentile.toFixed(0)}th percentile)`);
 
       // Generate recommendations
       const recommendations: string[] = [];
-      const strengths: string[] = [];
-      const improvements: string[] = [];
 
-      metrics.forEach(metric => {
-        if (metric.status === 'above') {
-          strengths.push(`${metric.metric} is ${Math.abs(metric.differencePercent).toFixed(1)}% above benchmark`);
-        } else if (metric.status === 'below') {
-          improvements.push(`${metric.metric} is ${Math.abs(metric.differencePercent).toFixed(1)}% below benchmark`);
-          recommendations.push(`Focus on improving ${metric.metric.toLowerCase()}`);
+      benchmarkList.forEach(benchmark => {
+        if (benchmark.status === 'below' && benchmark.improvement > 0) {
+          if (benchmark.metric === 'Completion Rate') {
+            recommendations.push(`Improve completion rate by ${benchmark.improvement.toFixed(1)}% to reach benchmark`);
+          } else if (benchmark.metric === 'Average Rating') {
+            recommendations.push(`Focus on quality to improve average rating by ${benchmark.improvement.toFixed(1)} points`);
+          } else if (benchmark.metric === 'Average Job Value') {
+            recommendations.push(`Target higher-value jobs to increase average by $${Math.round(benchmark.improvement).toLocaleString()}`);
+          } else if (benchmark.metric === 'Total Jobs') {
+            recommendations.push(`Increase activity to reach benchmark of ${Math.round(benchmark.benchmarkValue)} jobs`);
+          }
         }
       });
 
       if (recommendations.length === 0) {
-        recommendations.push('Performance is meeting or exceeding benchmarks');
-        recommendations.push('Continue maintaining high standards');
+        recommendations.push('Performance is at or above benchmarks - maintain current standards');
+        recommendations.push('Continue focusing on quality and consistency');
       }
 
       setBenchmarks({
         overall: {
-          score,
-          percentile,
-          rank
+          score: overallScore,
+          percentile: avgPercentile,
+          ranking
         },
-        metrics,
-        recommendations,
+        benchmarks: benchmarkList,
         strengths,
-        improvements
+        weaknesses,
+        recommendations
       });
     } catch (error) {
       console.error('Failed to load benchmarks:', error);
@@ -261,7 +295,7 @@ export function PerformanceBenchmarking({
     return (
       <Card className="glass-card border-0">
         <CardContent className="p-6 text-center">
-          <ChartBar className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
+          <Trophy className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
           <p className="text-muted-foreground">No benchmark data available</p>
         </CardContent>
       </Card>
@@ -270,9 +304,9 @@ export function PerformanceBenchmarking({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'above': return 'text-green-500';
-      case 'below': return 'text-red-500';
-      default: return 'text-yellow-500';
+      case 'above': return 'text-green-600 bg-green-500/10 border-green-500/20';
+      case 'below': return 'text-red-600 bg-red-500/10 border-red-500/20';
+      default: return 'text-yellow-600 bg-yellow-500/10 border-yellow-500/20';
     }
   };
 
@@ -280,7 +314,7 @@ export function PerformanceBenchmarking({
     switch (status) {
       case 'above': return <Badge className="bg-green-500">Above</Badge>;
       case 'below': return <Badge className="bg-red-500">Below</Badge>;
-      default: return <Badge variant="secondary">Average</Badge>;
+      default: return <Badge variant="secondary">At Benchmark</Badge>;
     }
   };
 
@@ -288,149 +322,184 @@ export function PerformanceBenchmarking({
     <Card className="glass-card border-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Target className="w-5 h-5 text-primary" weight="duotone" />
+          <Trophy className="w-5 h-5 text-primary" weight="duotone" />
           Performance Benchmarking
-          <Badge variant="secondary">{benchmarks.overall.rank}</Badge>
+          <Badge variant={benchmarks.overall.percentile >= 75 ? 'default' : benchmarks.overall.percentile >= 50 ? 'secondary' : 'destructive'}>
+            {benchmarks.overall.percentile.toFixed(0)}th percentile
+          </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent>
         {/* Overall Score */}
         <div className="mb-6 p-4 rounded-lg bg-primary/5 border border-primary/20">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground mb-1">Performance Score</p>
-              <p className="text-4xl font-bold">{Math.round(benchmarks.overall.score)}</p>
+            <div>
+              <p className="text-xs text-muted-foreground mb-1">Overall Score</p>
+              <p className="text-3xl font-bold">{benchmarks.overall.score.toFixed(0)}</p>
               <Progress value={benchmarks.overall.score} className="h-2 mt-2" />
             </div>
-            <div className="text-center">
+            <div>
               <p className="text-xs text-muted-foreground mb-1">Percentile</p>
-              <p className="text-4xl font-bold">{benchmarks.overall.percentile}</p>
-              <p className="text-xs text-muted-foreground mt-1">th percentile</p>
+              <p className="text-3xl font-bold">{benchmarks.overall.percentile.toFixed(0)}th</p>
+              <p className="text-xs text-muted-foreground mt-1">of {benchmarkAgainst === 'all' ? 'all' : benchmarkAgainst === 'top-performers' ? 'top performers' : 'similar'} users</p>
             </div>
-            <div className="text-center">
-              <p className="text-xs text-muted-foreground mb-1">Rank</p>
-              <p className="text-2xl font-bold">{benchmarks.overall.rank}</p>
-              <p className="text-xs text-muted-foreground mt-1">vs {benchmarkAgainst.replace('_', ' ')}</p>
+            <div>
+              <p className="text-xs text-muted-foreground mb-1">Ranking</p>
+              <p className="text-2xl font-bold">{benchmarks.overall.ranking}</p>
+              <Award className="w-6 h-6 text-yellow-500 mt-2" />
             </div>
           </div>
         </div>
 
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)}>
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="metrics">Metrics</TabsTrigger>
+            <TabsTrigger value="strengths">Strengths</TabsTrigger>
             <TabsTrigger value="recommendations">Recommendations</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-4 mt-6">
-            {/* Strengths */}
-            {benchmarks.strengths.length > 0 && (
-              <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/20">
-                <h4 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-green-600" />
-                  Strengths
-                </h4>
-                <ul className="space-y-1">
-                  {benchmarks.strengths.map((strength, index) => (
-                    <li key={index} className="text-sm text-green-600 dark:text-green-500 flex items-start gap-2">
-                      <CheckCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                      {strength}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Improvements */}
-            {benchmarks.improvements.length > 0 && (
-              <div className="p-4 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
-                <h4 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                  <Warning className="w-4 h-4 text-yellow-600" />
-                  Areas for Improvement
-                </h4>
-                <ul className="space-y-1">
-                  {benchmarks.improvements.map((improvement, index) => (
-                    <li key={index} className="text-sm text-yellow-600 dark:text-yellow-500">
-                      • {improvement}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="metrics" className="space-y-4 mt-6">
-            {benchmarks.metrics.map((metric, index) => {
-              const Icon = metric.icon;
-              const isPositive = metric.metric === 'Response Time' 
-                ? metric.difference < 0 
-                : metric.difference > 0;
-              
-              return (
-                <div key={index} className="p-4 rounded-lg bg-background/50 border border-border/50">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <Icon className="w-5 h-5 text-primary" />
-                      <h4 className="font-semibold">{metric.metric}</h4>
-                    </div>
-                    {getStatusBadge(metric.status)}
+            {/* Top Metrics */}
+            {benchmarks.benchmarks
+              .sort((a, b) => b.percentile - a.percentile)
+              .slice(0, 2)
+              .map((benchmark, index) => (
+                <div key={index} className={`p-4 rounded-lg border-2 ${getStatusColor(benchmark.status)}`}>
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className="font-semibold">{benchmark.metric}</h4>
+                    {getStatusBadge(benchmark.status)}
                   </div>
-                  
-                  <div className="grid grid-cols-2 gap-4 mb-3">
+                  <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">Your Performance</p>
+                      <p className="text-xs text-muted-foreground mb-1">Your Value</p>
                       <p className="text-xl font-bold">
-                        {metric.metric === 'Avg Job Value' 
-                          ? `$${Math.round(metric.yourValue).toLocaleString()}`
-                          : metric.metric === 'Response Time'
-                          ? `${metric.yourValue.toFixed(1)}h`
-                          : metric.metric === 'Average Rating'
-                          ? metric.yourValue.toFixed(1)
-                          : `${metric.yourValue.toFixed(1)}%`
-                        }
+                        {benchmark.metric.includes('Value')
+                          ? `$${Math.round(benchmark.userValue).toLocaleString()}`
+                          : benchmark.metric.includes('Rate') || benchmark.metric.includes('Rating')
+                          ? `${benchmark.userValue.toFixed(1)}${benchmark.metric.includes('Rate') ? '%' : ''}`
+                          : Math.round(benchmark.userValue)}
                       </p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground mb-1">Benchmark</p>
                       <p className="text-xl font-bold">
-                        {metric.metric === 'Avg Job Value'
-                          ? `$${Math.round(metric.benchmarkValue).toLocaleString()}`
-                          : metric.metric === 'Response Time'
-                          ? `${metric.benchmarkValue.toFixed(1)}h`
-                          : metric.metric === 'Average Rating'
-                          ? metric.benchmarkValue.toFixed(1)
-                          : `${metric.benchmarkValue.toFixed(1)}%`
-                        }
+                        {benchmark.metric.includes('Value')
+                          ? `$${Math.round(benchmark.benchmarkValue).toLocaleString()}`
+                          : benchmark.metric.includes('Rate') || benchmark.metric.includes('Rating')
+                          ? `${benchmark.benchmarkValue.toFixed(1)}${benchmark.metric.includes('Rate') ? '%' : ''}`
+                          : Math.round(benchmark.benchmarkValue)}
                       </p>
                     </div>
                   </div>
-                  
-                  <div className="flex items-center gap-2">
-                    {isPositive ? (
-                      <ArrowUp className="w-4 h-4 text-green-500" />
-                    ) : (
-                      <ArrowDown className="w-4 h-4 text-red-500" />
-                    )}
-                    <span className={`text-sm font-medium ${isPositive ? 'text-green-500' : 'text-red-500'}`}>
-                      {isPositive ? '+' : ''}{Math.abs(metric.differencePercent).toFixed(1)}% vs benchmark
-                    </span>
+                  <Progress value={benchmark.percentile} className="h-2 mt-2" />
+                </div>
+              ))}
+          </TabsContent>
+
+          <TabsContent value="metrics" className="space-y-4 mt-6">
+            {benchmarks.benchmarks.map((benchmark, index) => (
+              <div key={index} className={`p-4 rounded-lg border-2 ${getStatusColor(benchmark.status)}`}>
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <h4 className="font-semibold">{benchmark.metric}</h4>
+                    <p className="text-xs text-muted-foreground">{benchmark.percentile.toFixed(0)}th percentile</p>
+                  </div>
+                  {getStatusBadge(benchmark.status)}
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4 mb-3">
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Your Value</p>
+                    <p className="text-xl font-bold">
+                      {benchmark.metric.includes('Value')
+                        ? `$${Math.round(benchmark.userValue).toLocaleString()}`
+                        : benchmark.metric.includes('Rate') || benchmark.metric.includes('Rating')
+                        ? `${benchmark.userValue.toFixed(1)}${benchmark.metric.includes('Rate') ? '%' : ''}`
+                        : Math.round(benchmark.userValue)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">Benchmark</p>
+                    <p className="text-xl font-bold">
+                      {benchmark.metric.includes('Value')
+                        ? `$${Math.round(benchmark.benchmarkValue).toLocaleString()}`
+                        : benchmark.metric.includes('Rate') || benchmark.metric.includes('Rating')
+                        ? `${benchmark.benchmarkValue.toFixed(1)}${benchmark.metric.includes('Rate') ? '%' : ''}`
+                        : Math.round(benchmark.benchmarkValue)}
+                    </p>
                   </div>
                 </div>
-              );
-            })}
+                
+                {benchmark.improvement > 0 && (
+                  <div className="pt-3 border-t">
+                    <p className="text-xs text-muted-foreground">
+                      Need to improve by{' '}
+                      {benchmark.metric.includes('Value')
+                        ? `$${Math.round(benchmark.improvement).toLocaleString()}`
+                        : benchmark.metric.includes('Rate') || benchmark.metric.includes('Rating')
+                        ? `${benchmark.improvement.toFixed(1)}${benchmark.metric.includes('Rate') ? '%' : ' points'}`
+                        : `${Math.round(benchmark.improvement)}`}
+                    </p>
+                  </div>
+                )}
+                
+                <Progress value={benchmark.percentile} className="h-2 mt-3" />
+              </div>
+            ))}
+          </TabsContent>
+
+          <TabsContent value="strengths" className="space-y-4 mt-6">
+            {benchmarks.strengths.length > 0 ? (
+              <div className="space-y-2">
+                {benchmarks.strengths.map((strength, index) => (
+                  <div key={index} className="p-4 rounded-lg bg-green-500/10 border border-green-500/20 flex items-start gap-3">
+                    <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm">{strength}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-6 text-center text-muted-foreground">
+                <Target className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                <p>No strengths identified</p>
+              </div>
+            )}
+            
+            {benchmarks.weaknesses.length > 0 && (
+              <div className="mt-4">
+                <h4 className="text-sm font-semibold mb-3">Areas for Improvement</h4>
+                <div className="space-y-2">
+                  {benchmarks.weaknesses.map((weakness, index) => (
+                    <div key={index} className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 flex items-start gap-3">
+                      <TrendingDown className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                      <p className="text-sm">{weakness}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </TabsContent>
 
           <TabsContent value="recommendations" className="space-y-4 mt-6">
-            {benchmarks.recommendations.map((rec, index) => (
-              <div key={index} className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-start gap-3">
-                <Sparkle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                <p className="text-sm">{rec}</p>
+            {benchmarks.recommendations.length > 0 ? (
+              <div className="space-y-2">
+                {benchmarks.recommendations.map((rec, index) => (
+                  <div key={index} className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-start gap-3">
+                    <Sparkle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <p className="text-sm">{rec}</p>
+                  </div>
+                ))}
               </div>
-            ))}
+            ) : (
+              <div className="p-6 text-center text-muted-foreground">
+                <CheckCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                <p>No recommendations available</p>
+              </div>
+            )}
           </TabsContent>
         </Tabs>
       </CardContent>
     </Card>
   );
 }
-

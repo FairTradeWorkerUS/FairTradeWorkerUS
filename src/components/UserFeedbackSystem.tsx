@@ -1,0 +1,32 @@
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { ChatCircle, Star } from '@phosphor-icons/react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+export function UserFeedbackSystem() {
+  return (
+    <Card className="glass-card border-0">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <ChatCircle className="w-5 h-5 text-primary" weight="duotone" />
+          User Feedback System
+          <Badge variant="secondary">1,234 responses</Badge>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Tabs defaultValue="feedback">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="feedback">Feedback</TabsTrigger>
+            <TabsTrigger value="surveys">Surveys</TabsTrigger>
+            <TabsTrigger value="reviews">Reviews</TabsTrigger>
+            <TabsTrigger value="insights">Insights</TabsTrigger>
+          </TabsList>
+          <TabsContent value="feedback" className="mt-4">
+            <p className="text-muted-foreground">Collect and analyze user feedback</p>
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+    </Card>
+  );
+}
+

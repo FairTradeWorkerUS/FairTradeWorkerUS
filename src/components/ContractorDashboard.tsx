@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useKV } from '@github/spark/hooks';
-import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold, Hammer, WarningCircle } from '@phosphor-icons/react';
+import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold, Hammer, WarningCircle, ChartBar } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { Card, CardContent } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -31,6 +31,14 @@ import { CrewManagement } from './CrewManagement';
 import { TestJobGenerator } from './TestJobGenerator';
 import { DashboardInsightsPanel } from './DashboardInsightsPanel';
 import { ContractorWarrantyAwareness } from '@/components/ContractorWarrantyAwareness';
+import { ContractorPerformanceInsights } from './ContractorPerformanceInsights';
+import { ContractorBusinessIntelligence } from './ContractorBusinessIntelligence';
+import { ContractorRevenueOptimizer } from './ContractorRevenueOptimizer';
+import { ContractorLeadScoring } from './ContractorLeadScoring';
+import { ContractorScheduleOptimizer } from './ContractorScheduleOptimizer';
+import { ContractorPortfolioBuilder } from './ContractorPortfolioBuilder';
+import { JobRecommendationEngine } from './JobRecommendationEngine';
+import { PerformanceBenchmarking } from './PerformanceBenchmarking';
 
 interface ContractorDashboardProps {
   user?: User;
@@ -492,7 +500,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-5xl grid-cols-11 mb-8" style={{ backgroundColor: 'var(--card)' }}>
+          <TabsList className="grid w-full max-w-5xl grid-cols-14 mb-8" style={{ backgroundColor: 'var(--card)' }}>
             <TabsTrigger value="my-jobs">
               <Briefcase className="w-4 h-4 mr-2" />
               My Jobs
@@ -527,6 +535,18 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
             <TabsTrigger value="warranty">
               <WarningCircle className="w-4 h-4 mr-2" />
               Warranty
+            </TabsTrigger>
+            <TabsTrigger value="intelligence">
+              <Brain className="w-4 h-4 mr-2" />
+              Intelligence
+            </TabsTrigger>
+            <TabsTrigger value="optimization">
+              <Path className="w-4 h-4 mr-2" />
+              Optimization
+            </TabsTrigger>
+            <TabsTrigger value="analytics">
+              <Funnel className="w-4 h-4 mr-2" />
+              Analytics
             </TabsTrigger>
           </TabsList>
 
@@ -815,6 +835,27 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
               warrantyStrikes={0} // TODO: Load from user profile
               forgivenessWeeksRemaining={0} // TODO: Load from user profile
             />
+          </TabsContent>
+
+          <TabsContent value="intelligence" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ContractorBusinessIntelligence contractorId={user.id} />
+              <JobRecommendationEngine contractorId={user.id} />
+            </div>
+            <PerformanceBenchmarking userId={user.id} userRole="contractor" />
+          </TabsContent>
+
+          <TabsContent value="optimization" className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ContractorRevenueOptimizer contractorId={user.id} />
+              <ContractorScheduleOptimizer contractorId={user.id} />
+            </div>
+            <ContractorLeadScoring contractorId={user.id} />
+          </TabsContent>
+
+          <TabsContent value="analytics" className="space-y-6">
+            <ContractorPerformanceInsights contractorId={user.id} />
+            <ContractorPortfolioBuilder contractorId={user.id} />
           </TabsContent>
 
           <TabsContent value="test-jobs">
