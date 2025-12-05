@@ -476,5 +476,6 @@ export function RouteOptimizer({ jobs, contractorLocation, onRouteOptimized }: R
         )}
       </div>
     </div>
+  </div>
   );
 }
