@@ -158,7 +158,7 @@ export function ReportingSuite() {
               <Card className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-bold">Net Profit</h3>
-                  <TrendingUp className="w-5 h-5 text-green-500" />
+                  <TrendUp className="w-5 h-5 text-green-500" />
                 </div>
                 <p className="text-3xl font-bold mb-2">${financialMetrics.netProfit.toLocaleString()}</p>
                 <div className="text-sm text-muted-foreground">

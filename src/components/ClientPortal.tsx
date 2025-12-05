@@ -384,7 +384,7 @@ export function ClientPortal() {
               <TabsContent value="messages">
                 <Card className="p-6">
                   <div className="text-center py-12">
-                    <MessageCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                    <ChatCircle className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
                     <p className="text-muted-foreground mb-4">
                       {selectedProject.messages} messages with {selectedProject.contractor}
                     </p>
