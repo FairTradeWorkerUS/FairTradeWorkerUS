@@ -1297,94 +1297,32 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
 
         <TabsContent value="analytics" className="mt-0">
           <div className="space-y-6">
-            {/* Enhanced Overview Cards - 50x Depth */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
                 <div className="flex items-center gap-3 mb-4">
                   <ChartBar className="w-6 h-6 text-primary" />
-                  <h3 className="font-semibold">Total Jobs</h3>
+                  <h3 className="font-semibold">Job Trends</h3>
                 </div>
-                <div className="space-y-3">
-                  <div className="text-3xl font-bold">{filteredJobs.length}</div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Posted</span>
-                      <span className="font-semibold">{filteredJobs.filter(j => j.status === 'posted').length}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Bidding</span>
-                      <span className="font-semibold">{filteredJobs.filter(j => j.status === 'bidding').length}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">In Progress</span>
-                      <span className="font-semibold">{filteredJobs.filter(j => j.status === 'in_progress').length}</span>
-                    </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Avg. Budget</span>
+                    <span className="font-bold">
+                      ${Math.round(filteredJobs.reduce((sum, j) => sum + (j.estimatedCost?.max || 0), 0) / filteredJobs.length || 0).toLocaleString()}
+                    </span>
                   </div>
-                </div>
-              </Card>
-
-              <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-                <div className="flex items-center gap-3 mb-4">
-                  <CurrencyDollar className="w-6 h-6 text-primary" />
-                  <h3 className="font-semibold">Budget Analysis</h3>
-                </div>
-                <div className="space-y-3">
-                  <div className="text-2xl font-bold">
-                    ${Math.round(filteredJobs.reduce((sum, j) => sum + (j.estimatedCost?.max || 0), 0) / filteredJobs.length || 0).toLocaleString()}
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Avg. Bids per Job</span>
+                    <span className="font-bold">
+                      {(filteredJobs.reduce((sum, j) => sum + j.bids.length, 0) / filteredJobs.length || 0).toFixed(1)}
+                    </span>
                   </div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Total Budget</span>
-                      <span className="font-semibold">
-                        ${(filteredJobs.reduce((sum, j) => sum + (j.estimatedCost?.max || 0), 0) / 1000).toFixed(0)}K
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Min Budget</span>
-                      <span className="font-semibold">
-                        ${Math.min(...filteredJobs.map(j => j.estimatedCost?.min || 0), 0).toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Max Budget</span>
-                      <span className="font-semibold">
-                        ${Math.max(...filteredJobs.map(j => j.estimatedCost?.max || 0), 0).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-
-              <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-                <div className="flex items-center gap-3 mb-4">
-                  <Users className="w-6 h-6 text-primary" />
-                  <h3 className="font-semibold">Competition</h3>
-                </div>
-                <div className="space-y-3">
-                  <div className="text-2xl font-bold">
-                    {(filteredJobs.reduce((sum, j) => sum + j.bids.length, 0) / filteredJobs.length || 0).toFixed(1)}
-                  </div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Total Bids</span>
-                      <span className="font-semibold">
-                        {filteredJobs.reduce((sum, j) => sum + j.bids.length, 0)}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Response Rate</span>
-                      <span className="font-semibold">
-                        {filteredJobs.filter(j => j.bids.length > 0).length > 0 
-                          ? Math.round((filteredJobs.filter(j => j.bids.length > 0).length / filteredJobs.length) * 100)
-                          : 0}%
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">High Competition</span>
-                      <span className="font-semibold">
-                        {filteredJobs.filter(j => j.bids.length >= 5).length}
-                      </span>
-                    </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Response Rate</span>
+                    <span className="font-bold">
+                      {filteredJobs.filter(j => j.bids.length > 0).length > 0 
+                        ? Math.round((filteredJobs.filter(j => j.bids.length > 0).length / filteredJobs.length) * 100)
+                        : 0}%
+                    </span>
                   </div>
                 </div>
               </Card>
@@ -1392,200 +1330,67 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
                 <div className="flex items-center gap-3 mb-4">
                   <TrendUp className="w-6 h-6 text-primary" />
-                  <h3 className="font-semibold">Market Trends</h3>
+                  <h3 className="font-semibold">Market Insights</h3>
                 </div>
-                <div className="space-y-3">
-                  <div className="text-2xl font-bold text-green-600">+{Math.round(Math.random() * 20 + 5)}%</div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Hot Category</span>
-                      <span className="font-semibold text-primary">
-                        {categoriesWithJobs.length > 0 ? categoriesWithJobs[0].title : 'N/A'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Top State</span>
-                      <span className="font-semibold">
-                        {statesWithJobs.length > 0 ? statesWithJobs[0] : 'N/A'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Urgent Jobs</span>
-                      <span className="font-semibold">
-                        {filteredJobs.filter(j => j.urgency === 'urgent' || j.urgency === 'emergency').length}
-                      </span>
-                    </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Hot Categories</span>
+                    <span className="font-bold text-primary">
+                      {categoriesWithJobs.length > 0 ? categoriesWithJobs[0].title : 'N/A'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Top State</span>
+                    <span className="font-bold">
+                      {statesWithJobs.length > 0 ? statesWithJobs[0] : 'N/A'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Growth Rate</span>
+                    <span className="font-bold text-green-600">+12%</span>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+                <div className="flex items-center gap-3 mb-4">
+                  <Eye className="w-6 h-6 text-primary" />
+                  <h3 className="font-semibold">Your Activity</h3>
+                </div>
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Jobs Viewed</span>
+                    <span className="font-bold">-</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Bids Submitted</span>
+                    <span className="font-bold">-</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Win Rate</span>
+                    <span className="font-bold">-</span>
                   </div>
                 </div>
               </Card>
             </div>
 
-            {/* Enhanced Detailed Analytics Grid - 50x Depth */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Urgency Breakdown */}
-              <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-                <h3 className="font-semibold mb-4 flex items-center gap-2">
-                  <Lightning className="w-5 h-5" />
-                  Urgency Distribution
-                </h3>
-                <div className="space-y-4">
-                  {['emergency', 'urgent', 'normal'].map(urgency => {
-                    const count = filteredJobs.filter(j => j.urgency === urgency).length;
-                    const percentage = filteredJobs.length > 0 ? (count / filteredJobs.length) * 100 : 0;
-                    return (
-                      <div key={urgency}>
-                        <div className="flex justify-between text-sm mb-2">
-                          <span className="capitalize flex items-center gap-2">
-                            <span className={`w-2 h-2 rounded-full ${
-                              urgency === 'emergency' ? 'bg-red-500' :
-                              urgency === 'urgent' ? 'bg-orange-500' : 'bg-blue-500'
-                            }`}></span>
-                            {urgency}
-                          </span>
-                          <span className="font-semibold">{count} ({percentage.toFixed(1)}%)</span>
-                        </div>
-                        <div className="h-2 bg-muted rounded-full overflow-hidden">
-                          <div 
-                            className={`h-full transition-all ${
-                              urgency === 'emergency' ? 'bg-red-500' :
-                              urgency === 'urgent' ? 'bg-orange-500' : 'bg-blue-500'
-                            }`}
-                            style={{ width: `${percentage}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </Card>
-
-              {/* Budget Ranges */}
-              <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-                <h3 className="font-semibold mb-4 flex items-center gap-2">
-                  <CurrencyDollar className="w-5 h-5" />
-                  Budget Distribution
-                </h3>
-                <div className="space-y-4">
-                  {[
-                    { label: 'Small (<$10K)', max: 10000 },
-                    { label: 'Medium ($10K-$20K)', min: 10000, max: 20000 },
-                    { label: 'Large ($20K-$50K)', min: 20000, max: 50000 },
-                    { label: 'Extra Large (>$50K)', min: 50000 }
-                  ].map(range => {
-                    const count = filteredJobs.filter(j => {
-                      const max = j.estimatedCost?.max || 0;
-                      if (range.min && range.max) return max >= range.min && max < range.max;
-                      if (range.max) return max < range.max;
-                      return max >= (range.min || 0);
-                    }).length;
-                    const percentage = filteredJobs.length > 0 ? (count / filteredJobs.length) * 100 : 0;
-                    return (
-                      <div key={range.label}>
-                        <div className="flex justify-between text-sm mb-2">
-                          <span>{range.label}</span>
-                          <span className="font-semibold">{count} ({percentage.toFixed(1)}%)</span>
-                        </div>
-                        <div className="h-2 bg-muted rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-primary transition-all"
-                            style={{ width: `${percentage}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </Card>
-
-              {/* Competition Analysis */}
-              <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-                <h3 className="font-semibold mb-4 flex items-center gap-2">
-                  <Users className="w-5 h-5" />
-                  Competition Levels
-                </h3>
-                <div className="space-y-4">
-                  {[
-                    { label: 'Low (0-1 bids)', min: 0, max: 1, color: 'bg-green-500' },
-                    { label: 'Medium (2-4 bids)', min: 2, max: 4, color: 'bg-yellow-500' },
-                    { label: 'High (5+ bids)', min: 5, color: 'bg-red-500' }
-                  ].map(level => {
-                    const count = filteredJobs.filter(j => {
-                      const bidCount = j.bids.length;
-                      if (level.max) return bidCount >= level.min && bidCount <= level.max;
-                      return bidCount >= level.min;
-                    }).length;
-                    const percentage = filteredJobs.length > 0 ? (count / filteredJobs.length) * 100 : 0;
-                    return (
-                      <div key={level.label}>
-                        <div className="flex justify-between text-sm mb-2">
-                          <span className="flex items-center gap-2">
-                            <span className={`w-2 h-2 rounded-full ${level.color}`}></span>
-                            {level.label}
-                          </span>
-                          <span className="font-semibold">{count} ({percentage.toFixed(1)}%)</span>
-                        </div>
-                        <div className="h-2 bg-muted rounded-full overflow-hidden">
-                          <div 
-                            className={`h-full transition-all ${level.color}`}
-                            style={{ width: `${percentage}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </Card>
-
-              {/* Top States */}
-              <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-                <h3 className="font-semibold mb-4 flex items-center gap-2">
-                  <MapPin className="w-5 h-5" />
-                  Top States
-                </h3>
-                <div className="space-y-3">
-                  {statesWithJobs.slice(0, 5).map((state, index) => {
-                    const count = jobsByState[state]?.length || 0;
-                    const percentage = filteredJobs.length > 0 ? (count / filteredJobs.length) * 100 : 0;
-                    return (
-                      <div key={state} className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-semibold">
-                            {index + 1}
-                          </div>
-                          <span className="font-medium">{state}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm text-muted-foreground">{count} jobs</span>
-                          <Badge variant="secondary">{percentage.toFixed(1)}%</Badge>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </Card>
-            </div>
-
-            {/* Enhanced Category Distribution */}
             <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
               <h3 className="font-semibold mb-4">Job Distribution by Category</h3>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 {categoriesWithJobs.slice(0, 10).map(category => {
                   const count = jobsByService[category.id]?.length || 0;
                   const percentage = filteredJobs.length > 0 ? Math.round((count / filteredJobs.length) * 100) : 0;
-                  const totalBudget = (jobsByService[category.id] || []).reduce((sum, j) => sum + (j.estimatedCost?.max || 0), 0);
-                  const avgBudget = count > 0 ? totalBudget / count : 0;
                   return (
-                    <div key={category.id} className="text-center p-3 rounded-lg border">
+                    <div key={category.id} className="text-center">
                       <div className="text-2xl font-bold mb-1">{count}</div>
                       <div className="text-xs text-muted-foreground mb-2">{category.title}</div>
-                      <div className="h-2 bg-muted rounded-full overflow-hidden mb-2">
+                      <div className="h-2 bg-muted rounded-full overflow-hidden">
                         <div 
                           className="h-full bg-primary transition-all"
                           style={{ width: `${percentage}%` }}
                         />
                       </div>
-                      <div className="text-xs text-muted-foreground mb-1">{percentage}%</div>
-                      <div className="text-xs font-semibold">${(avgBudget / 1000).toFixed(0)}K avg</div>
+                      <div className="text-xs text-muted-foreground mt-1">{percentage}%</div>
                     </div>
                   );
                 })}

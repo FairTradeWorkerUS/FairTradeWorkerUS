@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, MapPin, Clock, CurrencyDollar, ChatCircle, PaperPlane, Calendar, CheckCircle, Package, Toolbox, Star, Target, ChartBar, TrendUp, Lightbulb } from '@phosphor-icons/react';
+import { X, MapPin, Clock, CurrencyDollar, ChatCircle, PaperPlane, Calendar, CheckCircle, Package, Toolbox, Star } from '@phosphor-icons/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -347,187 +347,8 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
               </>
             )}
 
-            {/* Comprehensive Bid Strategy Panel - 50x Depth */}
             {isContractor && !hasMyBid && job.status === 'posted' && (
               <>
-                <Separator />
-                <Card className="p-6 bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20">
-                  <h3 className="text-xl font-bold mb-2 flex items-center gap-2">
-                    <Target className="w-6 h-6 text-primary" />
-                    Bid Strategy & Analysis
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-6">
-                    Comprehensive analysis to help you submit the optimal bid
-                  </p>
-
-                  {/* Market Analysis */}
-                  {job.bids.length > 0 && (
-                    <div className="mb-6 p-4 bg-card rounded-lg border">
-                      <h4 className="font-semibold mb-3 flex items-center gap-2">
-                        <ChartBar className="w-4 h-4" />
-                        Competitive Analysis
-                      </h4>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                        <div>
-                          <div className="text-muted-foreground mb-1">Lowest Bid</div>
-                          <div className="font-bold text-lg">
-                            ${Math.min(...job.bids.map(b => b.amount)).toLocaleString()}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-muted-foreground mb-1">Average Bid</div>
-                          <div className="font-bold text-lg">
-                            ${Math.round(job.bids.reduce((sum, b) => sum + b.amount, 0) / job.bids.length).toLocaleString()}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-muted-foreground mb-1">Highest Bid</div>
-                          <div className="font-bold text-lg">
-                            ${Math.max(...job.bids.map(b => b.amount)).toLocaleString()}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="text-muted-foreground mb-1">Bid Spread</div>
-                          <div className="font-bold text-lg">
-                            ${(Math.max(...job.bids.map(b => b.amount)) - Math.min(...job.bids.map(b => b.amount))).toLocaleString()}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="mt-4 pt-4 border-t">
-                        <div className="text-sm text-muted-foreground mb-2">Competition Level</div>
-                        <Badge variant={job.bids.length >= 5 ? 'destructive' : job.bids.length >= 2 ? 'secondary' : 'default'}>
-                          {job.bids.length >= 5 ? 'High' : job.bids.length >= 2 ? 'Medium' : 'Low'} Competition ({job.bids.length} bids)
-                        </Badge>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Win Probability Calculator */}
-                  <div className="mb-6 p-4 bg-card rounded-lg border">
-                    <h4 className="font-semibold mb-3 flex items-center gap-2">
-                      <TrendUp className="w-4 h-4" />
-                      Win Probability Calculator
-                    </h4>
-                    <div className="space-y-3">
-                      <div>
-                        <Label htmlFor="strategyBid">Test Your Bid Amount</Label>
-                        <Input
-                          id="strategyBid"
-                          type="number"
-                          value={bidAmount}
-                          onChange={(e) => {
-                            setBidAmount(e.target.value);
-                          }}
-                          className="font-mono text-lg"
-                          placeholder={job.estimatedCost?.min?.toString()}
-                        />
-                      </div>
-                      {bidAmount && parseFloat(bidAmount) > 0 && (() => {
-                        const testBid = parseFloat(bidAmount);
-                        const avgBid = job.bids.length > 0 
-                          ? job.bids.reduce((sum, b) => sum + b.amount, 0) / job.bids.length 
-                          : job.estimatedCost?.max || 0;
-                        const lowestBid = job.bids.length > 0 
-                          ? Math.min(...job.bids.map(b => b.amount)) 
-                          : 0;
-                        const winProb = job.bids.length === 0 ? 0.85 : 
-                          testBid <= lowestBid * 1.05 ? 0.90 :
-                          testBid <= lowestBid * 1.15 ? 0.75 :
-                          testBid <= avgBid ? 0.60 :
-                          testBid <= avgBid * 1.2 ? 0.40 : 0.20;
-                        const margin = ((testBid - (job.estimatedCost?.min || 0)) / testBid) * 100;
-                        return (
-                          <div className="space-y-2">
-                            <div className="flex justify-between items-center">
-                              <span className="text-sm font-medium">Estimated Win Probability</span>
-                              <span className={`text-2xl font-bold ${
-                                winProb >= 0.7 ? 'text-green-600' :
-                                winProb >= 0.5 ? 'text-yellow-600' : 'text-red-600'
-                              }`}>
-                                {(winProb * 100).toFixed(0)}%
-                              </span>
-                            </div>
-                            <div className="h-3 bg-muted rounded-full overflow-hidden">
-                              <div 
-                                className={`h-full transition-all ${
-                                  winProb >= 0.7 ? 'bg-green-500' :
-                                  winProb >= 0.5 ? 'bg-yellow-500' : 'bg-red-500'
-                                }`}
-                                style={{ width: `${winProb * 100}%` }}
-                              />
-                            </div>
-                            <div className="flex justify-between text-sm">
-                              <span className="text-muted-foreground">Estimated Margin</span>
-                              <span className={`font-semibold ${
-                                margin > 20 ? 'text-green-600' :
-                                margin > 10 ? 'text-yellow-600' : 'text-red-600'
-                              }`}>
-                                {margin.toFixed(1)}%
-                              </span>
-                            </div>
-                            <div className="flex justify-between text-sm">
-                              <span className="text-muted-foreground">Position</span>
-                              <Badge variant={
-                                testBid < avgBid * 0.9 ? 'default' :
-                                testBid > avgBid * 1.1 ? 'outline' : 'secondary'
-                              }>
-                                {testBid < avgBid * 0.9 ? 'Below Market' :
-                                 testBid > avgBid * 1.1 ? 'Premium' : 'Competitive'}
-                              </Badge>
-                            </div>
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  </div>
-
-                  {/* Quick Bid Suggestions */}
-                  {job.bids.length > 0 && (
-                    <div className="mb-6 p-4 bg-card rounded-lg border">
-                      <h4 className="font-semibold mb-3 flex items-center gap-2">
-                        <Lightbulb className="w-4 h-4" />
-                        Suggested Bid Strategies
-                      </h4>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                        {(() => {
-                          const avgBid = job.bids.reduce((sum, b) => sum + b.amount, 0) / job.bids.length;
-                          const strategies = [
-                            { 
-                              name: 'Aggressive', 
-                              bid: Math.max(job.estimatedCost?.min || 0, avgBid * 0.85),
-                              desc: 'Higher win chance, lower margin',
-                              color: 'border-orange-500 bg-orange-50 dark:bg-orange-950'
-                            },
-                            { 
-                              name: 'Balanced', 
-                              bid: Math.max(job.estimatedCost?.min || 0, avgBid * 0.95),
-                              desc: 'Optimal balance',
-                              color: 'border-blue-500 bg-blue-50 dark:bg-blue-950'
-                            },
-                            { 
-                              name: 'Premium', 
-                              bid: Math.max(job.estimatedCost?.min || 0, avgBid * 1.15),
-                              desc: 'Lower win chance, higher margin',
-                              color: 'border-purple-500 bg-purple-50 dark:bg-purple-950'
-                            }
-                          ];
-                          return strategies.map(strategy => (
-                            <div
-                              key={strategy.name}
-                              className={`p-3 rounded-lg border-2 cursor-pointer transition-all hover:scale-105 ${strategy.color}`}
-                              onClick={() => setBidAmount(Math.round(strategy.bid).toString())}
-                            >
-                              <div className="font-semibold mb-1">{strategy.name}</div>
-                              <div className="text-lg font-bold mb-1">${Math.round(strategy.bid).toLocaleString()}</div>
-                              <div className="text-xs text-muted-foreground">{strategy.desc}</div>
-                            </div>
-                          ));
-                        })()}
-                      </div>
-                    </div>
-                  )}
-                </Card>
-
                 <Separator />
                 <Card className="p-6 bg-accent/5">
                   <h3 className="text-lg font-semibold mb-4">Submit Your Bid</h3>
@@ -542,11 +363,6 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
                         onChange={(e) => setBidAmount(e.target.value)}
                         className="font-mono"
                       />
-                      {job.estimatedCost && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Budget range: ${job.estimatedCost.min.toLocaleString()} - ${job.estimatedCost.max.toLocaleString()}
-                        </p>
-                      )}
                     </div>
                     
                     <div className="grid grid-cols-2 gap-4">

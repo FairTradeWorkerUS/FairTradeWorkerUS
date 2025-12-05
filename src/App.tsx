@@ -137,7 +137,7 @@ import { ReviewsTestimonials } from '@/components/ReviewsTestimonials';
 import { ContractorNetwork } from '@/components/ContractorNetwork';
 import { AnalyticsDashboard } from '@/components/AnalyticsDashboard';
 
-type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help' | 'settings' | 'resources' | 'blog' | 'compare' | 'estimator' | 'gallery' | 'invoice' | 'expenses' | 'tax' | 'training' | 'success' | 'forum' | 'reviews' | 'network' | 'analytics' | 'projects' | 'portal' | 'equipment' | 'time' | 'quote' | 'directory' | 'payments' | 'documents' | 'schedule' | 'communication' | 'notifications-center' | 'search';
+type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help' | 'settings' | 'resources' | 'blog' | 'compare' | 'estimator' | 'gallery' | 'invoice' | 'expenses' | 'tax' | 'training' | 'success' | 'forum' | 'reviews' | 'network' | 'analytics' | 'projects' | 'portal' | 'equipment' | 'time' | 'quote' | 'directory' | 'payments' | 'documents' | 'schedule' | 'communication' | 'notifications-center' | 'search' | 'leads' | 'crm' | 'reports' | 'inventory' | 'quality' | 'compliance' | 'workflows' | 'knowledge' | 'referrals' | 'loyalty';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
 
 function App() {
@@ -2613,6 +2613,16 @@ function App() {
                   {activeTab === 'communication' && <CommunicationHub />}
                   {activeTab === 'notifications-center' && <NotificationCenter />}
                   {activeTab === 'search' && <AdvancedSearch />}
+                  {activeTab === 'leads' && <LeadManagement />}
+                  {activeTab === 'crm' && <CustomerRelationshipManager />}
+                  {activeTab === 'reports' && <ReportingSuite />}
+                  {activeTab === 'inventory' && <InventoryManagement />}
+                  {activeTab === 'quality' && <QualityAssurance />}
+                  {activeTab === 'compliance' && <ComplianceTracker />}
+                  {activeTab === 'workflows' && <WorkflowAutomation />}
+                  {activeTab === 'knowledge' && <KnowledgeBase />}
+                  {activeTab === 'referrals' && <ReferralProgram />}
+                  {activeTab === 'loyalty' && <LoyaltyProgram />}
                   {legalPage === 'terms' && <TermsOfService />}
                   {legalPage === 'privacy' && <PrivacyPolicy />}
                   {legalPage === 'cookies' && <CookiePolicy />}
