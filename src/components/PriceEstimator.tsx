@@ -193,7 +193,7 @@ export function PriceEstimator() {
                   <SelectContent>
                     <SelectItem value="normal">Normal (2-4 weeks)</SelectItem>
                     <SelectItem value="urgent">Urgent (1-2 weeks)</SelectItem>
-                    <SelectItem value="emergency">Emergency (< 1 week)</SelectItem>
+                    <SelectItem value="emergency">Emergency (&lt; 1 week)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
