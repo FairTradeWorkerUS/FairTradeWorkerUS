@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Lightning, TrendingUp } from '@phosphor-icons/react';
+import { Lightning, TrendUp } from '@phosphor-icons/react';
 import { dataStore } from '@/lib/store';
 import { useState, useEffect } from 'react';
 
@@ -15,7 +15,8 @@ export function MessageResponseOptimizer() {
   const loadMetrics = async () => {
     setLoading(true);
     try {
-      const allMessages = await dataStore.getMessages();
+      const allJobs = await dataStore.getJobs();
+      const allMessages = allJobs.flatMap(job => job.messages || []);
       
       const avgResponseTime = 2.5; // hours
       const optimizedTime = 1.5;

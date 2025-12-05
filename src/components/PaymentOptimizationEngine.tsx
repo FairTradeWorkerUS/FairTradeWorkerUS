@@ -2,8 +2,8 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
   CurrencyDollar,
-  Sparkles,
-  TrendingUp,
+  Sparkle,
+  TrendUp,
   Lightbulb,
   CheckCircle
 } from '@phosphor-icons/react';

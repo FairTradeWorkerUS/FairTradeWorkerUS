@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import {
   ChatCircle,
   Smiley,
-  Frown,
+  SmileySad,
   Warning,
   TrendUp,
   TrendDown,
@@ -18,7 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
 import { dataStore } from '@/lib/store';
-import type { Message, Conversation } from '@/lib/types';
+import type { Message } from '@/lib/types';
 
 interface MessageSentimentAnalyzerProps {
   conversationId?: string;
@@ -110,13 +110,15 @@ export function MessageSentimentAnalyzer({
   const loadSentimentData = async () => {
     setLoading(true);
     try {
-      const allMessages = await dataStore.getMessages();
-      const allConversations = await dataStore.getConversations();
+      const allJobs = await dataStore.getJobs();
+      const allMessages = allJobs.flatMap(job => job.messages || []);
       
       // Filter messages
       let messages = allMessages;
       if (conversationId) {
-        messages = messages.filter(m => m.conversationId === conversationId);
+        // Filter by jobId if conversationId is provided
+        const job = allJobs.find(j => j.id === conversationId);
+        messages = job ? (job.messages || []) : [];
       }
       if (userId) {
         messages = messages.filter(m => m.senderId === userId || m.recipientId === userId);
@@ -175,17 +177,16 @@ export function MessageSentimentAnalyzer({
         trend = 'declining';
       }
       
-      // Analyze by conversation
+      // Analyze by conversation (grouped by jobId)
       const conversationMap = new Map<string, MessageSentiment[]>();
       messageSentiments.forEach(msg => {
-        const conv = allConversations.find(c => 
-          c.messages?.some(m => m.id === msg.messageId)
-        );
-        if (conv) {
-          if (!conversationMap.has(conv.id)) {
-            conversationMap.set(conv.id, []);
+        // Group by jobId instead of conversation
+        const job = allJobs.find(j => j.messages?.some(m => m.id === msg.messageId));
+        if (job) {
+          if (!conversationMap.has(job.id)) {
+            conversationMap.set(job.id, []);
           }
-          conversationMap.get(conv.id)!.push(msg);
+          conversationMap.get(job.id)!.push(msg);
         }
       });
       
@@ -298,7 +299,7 @@ export function MessageSentimentAnalyzer({
   const getSentimentIcon = (sentiment: string) => {
     switch (sentiment) {
       case 'positive': return <Smiley className="w-5 h-5 text-green-500" />;
-      case 'negative': return <Frown className="w-5 h-5 text-red-500" />;
+      case 'negative': return <SmileySad className="w-5 h-5 text-red-500" />;
       default: return <ChatCircle className="w-5 h-5 text-yellow-500" />;
     }
   };
@@ -379,7 +380,7 @@ export function MessageSentimentAnalyzer({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-sm flex items-center gap-2">
-                      <Frown className="w-4 h-4 text-red-500" />
+                      <SmileySad className="w-4 h-4 text-red-500" />
                       Negative
                     </span>
                     <span className="text-sm font-semibold">{analysis.overall.negative.toFixed(1)}%</span>

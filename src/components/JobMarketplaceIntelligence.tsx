@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Market, TrendingUp } from '@phosphor-icons/react';
+import { Storefront, TrendUp } from '@phosphor-icons/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function JobMarketplaceIntelligence() {
@@ -8,7 +8,7 @@ export function JobMarketplaceIntelligence() {
     <Card className="glass-card border-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Market className="w-5 h-5 text-primary" weight="duotone" />
+          <Storefront className="w-5 h-5 text-primary" weight="duotone" />
           Job Marketplace Intelligence
           <Badge variant="secondary">Real-time</Badge>
         </CardTitle>

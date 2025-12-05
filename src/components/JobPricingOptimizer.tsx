@@ -2,8 +2,8 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
   CurrencyDollar,
-  TrendingUp,
-  TrendingDown,
+  TrendUp,
+  TrendDown,
   Target,
   Sparkle,
   ChartLine,
@@ -82,7 +82,7 @@ export function JobPricingOptimizer({
         if (j.status !== 'completed' && j.status !== 'in_progress') return false;
         
         const categoryMatch = j.serviceCategory === job.serviceCategory;
-        const locationMatch = job.location?.state === j.location?.state;
+        const locationMatch = job.address?.state === j.address?.state;
         
         return categoryMatch && locationMatch;
       });
@@ -136,8 +136,8 @@ export function JobPricingOptimizer({
         factors.push(`Limited data: ${similarJobs.length} similar jobs`);
       }
       
-      if (job.location?.city) {
-        factors.push(`Location: ${job.location.city}, ${job.location.state}`);
+      if (job.address?.city) {
+        factors.push(`Location: ${job.address.city}, ${job.address.state}`);
       }
       
       if (job.serviceCategory) {

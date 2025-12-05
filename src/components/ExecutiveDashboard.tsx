@@ -5,7 +5,7 @@ import {
   Users,
   CurrencyDollar,
   Briefcase,
-  TrendingUp,
+  TrendUp,
   Target,
   Sparkle,
   ArrowUp,
@@ -220,7 +220,7 @@ export function ExecutiveDashboard({
 
   const getTrendIcon = (trend: string) => {
     switch (trend) {
-      case 'up': return <TrendingUp className="w-5 h-5 text-green-500" />;
+      case 'up': return <TrendUp className="w-5 h-5 text-green-500" />;
       case 'down': return <ArrowDown className="w-5 h-5 text-red-500" />;
       default: return <ChartLine className="w-5 h-5 text-yellow-500" />;
     }

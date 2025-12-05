@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
-  TrendingUp,
+  TrendUp,
   CurrencyDollar,
   Target,
   Sparkle,
@@ -69,7 +69,7 @@ export function ContractorRevenueOptimizer({
       // Get contractor's jobs
       const contractorJobs = allJobs.filter(j => j.contractorId === contractorId);
       const completedJobs = contractorJobs.filter(j => j.status === 'completed');
-      const pendingJobs = contractorJobs.filter(j => j.status === 'pending' || j.status === 'in_progress');
+      const pendingJobs = contractorJobs.filter(j => j.status === 'bidding' || j.status === 'in_progress' || j.status === 'assigned');
       
       // Calculate current metrics
       const now = new Date();
@@ -97,7 +97,7 @@ export function ContractorRevenueOptimizer({
       const jobsPerMonth = last30Days.length;
       
       // Calculate win rate (jobs won / jobs bid on)
-      const allPendingJobs = allJobs.filter(j => j.status === 'pending');
+      const allPendingJobs = allJobs.filter(j => j.status === 'bidding' || j.status === 'posted');
       const jobsWithBids = allPendingJobs.filter(j => (j.bids || []).some(b => b.contractorId === contractorId));
       const jobsWon = contractorJobs.filter(j => j.status === 'completed' || j.status === 'in_progress');
       const winRate = jobsWithBids.length > 0 ? (jobsWon.length / jobsWithBids.length) * 100 : 0;
@@ -229,7 +229,7 @@ export function ContractorRevenueOptimizer({
     return (
       <Card className="glass-card border-0">
         <CardContent className="p-6 text-center">
-          <TrendingUp className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
+          <TrendUp className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
           <p className="text-muted-foreground">No optimization data available</p>
         </CardContent>
       </Card>
@@ -248,7 +248,7 @@ export function ContractorRevenueOptimizer({
     <Card className="glass-card border-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <TrendingUp className="w-5 h-5 text-primary" weight="duotone" />
+          <TrendUp className="w-5 h-5 text-primary" weight="duotone" />
           Revenue Optimizer
           <Badge variant={optimization.potentialIncrease > 0 ? 'default' : 'secondary'}>
             +${Math.round(optimization.potentialIncrease).toLocaleString()}/mo potential

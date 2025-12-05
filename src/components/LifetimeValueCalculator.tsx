@@ -4,7 +4,7 @@ import {
   Calculator,
   CurrencyDollar,
   Users,
-  TrendingUp,
+  TrendUp,
   Calendar,
   ChartLine,
   Target,

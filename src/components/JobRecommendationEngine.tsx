@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
-  Sparkles,
+  Sparkle,
   Star,
   MapPin,
   Clock,
@@ -9,7 +9,7 @@ import {
   CheckCircle,
   ArrowRight,
   Target,
-  TrendingUp
+  TrendUp
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -74,7 +74,7 @@ export function JobRecommendationEngine({
 
       // Get available jobs (pending, not assigned)
       const availableJobs = allJobs.filter(j => 
-        j.status === 'pending' && 
+        (j.status === 'bidding' || j.status === 'posted') && 
         (!j.contractorId || j.contractorId !== userId) &&
         j.homeownerId !== userId
       );
@@ -82,14 +82,15 @@ export function JobRecommendationEngine({
       // Calculate recommendations
       const jobRecommendations: JobRecommendation[] = availableJobs.map(job => {
         // Location match
-        const userLocation = user.location;
+        const userLocation = user.contractorProfile?.location;
         let locationScore = 50;
-        if (userLocation && job.location) {
-          if (userLocation.zipCode === job.location.zipCode) {
+        if (userLocation && job.address) {
+          const userZip = userLocation.address.match(/\d{5}/)?.[0];
+          if (userZip === job.address.zip) {
             locationScore = 100;
-          } else if (userLocation.city === job.location.city) {
+          } else if (job.address.city && userLocation.address.includes(job.address.city)) {
             locationScore = 80;
-          } else if (userLocation.state === job.location.state) {
+          } else if (job.address.state && userLocation.address.includes(job.address.state)) {
             locationScore = 60;
           }
         }
@@ -126,8 +127,8 @@ export function JobRecommendationEngine({
 
         // Timeline match
         let timelineScore = 70;
-        if (job.dueDate) {
-          const daysUntil = (new Date(job.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
+        if (job.scheduledEnd) {
+          const daysUntil = (new Date(job.scheduledEnd).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
           if (daysUntil > 0 && daysUntil < 30) {
             timelineScore = 90;
           } else if (daysUntil > 30) {
@@ -217,7 +218,7 @@ export function JobRecommendationEngine({
     return (
       <Card className="glass-card border-0">
         <CardContent className="p-6 text-center">
-          <Sparkles className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
+          <Sparkle className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
           <p className="text-muted-foreground">No job recommendations available</p>
         </CardContent>
       </Card>
@@ -247,7 +248,7 @@ export function JobRecommendationEngine({
     <Card className="glass-card border-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-primary" weight="duotone" />
+          <Sparkle className="w-5 h-5 text-primary" weight="duotone" />
           Job Recommendation Engine
           <Badge variant="secondary">{recommendations.length} recommendations</Badge>
         </CardTitle>

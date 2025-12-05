@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { CrystalBall, TrendingUp } from '@phosphor-icons/react';
+import { CrystalBall, TrendUp } from '@phosphor-icons/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dataStore } from '@/lib/store';
 import { useState, useEffect } from 'react';

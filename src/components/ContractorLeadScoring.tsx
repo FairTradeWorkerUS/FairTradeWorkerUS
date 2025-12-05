@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import {
   Target,
   Star,
-  TrendingUp,
+  TrendUp,
   MapPin,
   Clock,
   CurrencyDollar,
@@ -71,7 +71,7 @@ export function ContractorLeadScoring({
 
       // Get available leads (pending jobs not yet assigned)
       const availableLeads = allJobs.filter(j => 
-        j.status === 'pending' && 
+        (j.status === 'bidding' || j.status === 'posted') && 
         (!j.contractorId || j.contractorId !== contractorId) &&
         j.homeownerId !== contractorId
       );
@@ -111,26 +111,26 @@ export function ContractorLeadScoring({
 
         // Location score (0-20 points)
         let locationScore = 10;
-        if (contractor.location && job.location) {
-          if (contractor.location.zipCode === job.location.zipCode) {
+        if (contractor.contractorProfile?.location && job.address) {
+          if (contractor.contractorProfile.location.address === job.address.zip) {
             locationScore = 20;
-          } else if (contractor.location.city === job.location.city) {
+          } else if (job.address.city && contractor.contractorProfile.location.address.includes(job.address.city)) {
             locationScore = 15;
-          } else if (contractor.location.state === job.location.state) {
+          } else if (job.address.state && contractor.contractorProfile.location.address.includes(job.address.state)) {
             locationScore = 12;
           }
         }
 
         // Urgency score (0-20 points)
         let urgencyScore = 10;
-        if (job.dueDate) {
-          const daysUntil = (new Date(job.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
+        if (job.scheduledEnd) {
+          const daysUntil = (new Date(job.scheduledEnd).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
           if (daysUntil < 7) urgencyScore = 20;
           else if (daysUntil < 14) urgencyScore = 15;
           else if (daysUntil < 30) urgencyScore = 12;
         }
         if (job.urgency === 'urgent') urgencyScore = 20;
-        else if (job.urgency === 'high') urgencyScore = 15;
+        else if (job.urgency === 'emergency') urgencyScore = 15;
 
         // Category score (0-20 points)
         let categoryScore = 10;
@@ -349,7 +349,7 @@ export function ContractorLeadScoring({
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4" />
+                    <TrendUp className="w-4 h-4" />
                     <span className="text-sm">{Math.round(lead.winProbability)}% win prob</span>
                   </div>
                 </div>

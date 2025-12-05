@@ -84,7 +84,7 @@ export function SmartPaymentScheduler({
       const now = new Date();
       
       jobs.forEach(job => {
-        if (job.status === 'completed' || job.status === 'cancelled') return;
+        if (job.status === 'completed' || job.status === 'disputed') return;
         
         const cost = job.estimatedCost || job.actualCost;
         if (!cost) return;
@@ -96,10 +96,10 @@ export function SmartPaymentScheduler({
         
         // Generate payment schedule based on job milestones
         const createdAt = new Date(job.createdAt);
-        const dueDate = job.dueDate ? new Date(job.dueDate) : new Date(createdAt.getTime() + 30 * 24 * 60 * 60 * 1000);
+        const dueDate = job.completedAt ? new Date(job.completedAt) : new Date(createdAt.getTime() + 30 * 24 * 60 * 60 * 1000);
         
         // Create milestone payments
-        if (job.status === 'in_progress' || job.status === 'pending') {
+        if (job.status === 'in_progress' || job.status === 'assigned') {
           // Deposit (if applicable)
           schedules.push({
             id: `${job.id}-deposit`,
@@ -140,7 +140,7 @@ export function SmartPaymentScheduler({
         }
         
         // Final payment
-        if (job.status === 'in_progress' || job.status === 'pending') {
+        if (job.status === 'in_progress' || job.status === 'assigned') {
           const finalAmount = jobValue * 0.2; // Remaining after deposits
           const isOverdue = dueDate < now && job.status !== 'completed';
           

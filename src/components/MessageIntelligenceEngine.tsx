@@ -5,7 +5,7 @@ import {
   Brain,
   Sparkle,
   Target,
-  TrendingUp
+  TrendUp
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -32,7 +32,8 @@ export function MessageIntelligenceEngine({
   const loadIntelligence = async () => {
     setLoading(true);
     try {
-      const allMessages = await dataStore.getMessages();
+      const allJobs = await dataStore.getJobs();
+      const allMessages = allJobs.flatMap(job => job.messages || []);
       
       let messages = allMessages;
       if (conversationId) {

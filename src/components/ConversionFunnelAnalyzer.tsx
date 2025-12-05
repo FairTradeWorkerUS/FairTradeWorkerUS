@@ -2,8 +2,8 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
   Funnel,
-  TrendingDown,
-  TrendingUp,
+  TrendDown,
+  TrendUp,
   Users,
   Target,
   CheckCircle,
@@ -97,7 +97,7 @@ export function ConversionFunnelAnalyzer({
       const jobsWithBidsCount = jobsWithBids.length;
 
       // Stage 5: Jobs with Accepted Bids
-      const jobsWithAcceptedBids = recentJobs.filter(j => j.contractorId && j.status !== 'pending');
+      const jobsWithAcceptedBids = recentJobs.filter(j => j.contractorId && (j.status !== 'bidding' && j.status !== 'posted'));
       const acceptedCount = jobsWithAcceptedBids.length;
 
       // Stage 6: Completed Jobs
@@ -322,7 +322,7 @@ export function ConversionFunnelAnalyzer({
                       </span>
                       {index > 0 && stage.dropoff > 0 && (
                         <span className="text-xs text-red-500 flex items-center gap-1">
-                          <TrendingDown className="w-3 h-3" />
+                          <TrendDown className="w-3 h-3" />
                           {stage.dropoff.toFixed(1)}% dropoff
                         </span>
                       )}

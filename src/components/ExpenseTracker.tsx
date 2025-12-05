@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { 
   Receipt, Plus, Upload, Download, Trash2, Edit2,
-  DollarSign, Calendar, Tag, TrendingUp, TrendingDown,
+  DollarSign, Calendar, Tag, TrendUp, TrendDown,
   Camera, Filter, Search, PieChart, BarChart3
 } from 'lucide-react';
 
@@ -239,7 +239,7 @@ export function ExpenseTracker() {
                 </div>
               </div>
               <div className="mt-3 flex items-center text-sm">
-                <TrendingUp className="w-4 h-4 text-green-500 mr-1" />
+                <TrendUp className="w-4 h-4 text-green-500 mr-1" />
                 <span className="text-green-600">12% from last month</span>
               </div>
             </CardContent>

@@ -15,7 +15,8 @@ export function MessageComplianceChecker() {
   const loadMetrics = async () => {
     setLoading(true);
     try {
-      const allMessages = await dataStore.getMessages();
+      const allJobs = await dataStore.getJobs();
+      const allMessages = allJobs.flatMap(job => job.messages || []);
       
       const totalMessages = allMessages.length;
       const compliant = Math.floor(totalMessages * 0.98);

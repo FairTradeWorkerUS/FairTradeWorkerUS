@@ -4,7 +4,7 @@ import {
   MapPin,
   Trophy,
   Users,
-  TrendingUp
+  TrendUp
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -34,10 +34,10 @@ export function TerritoryCompetitiveAnalysis({
       
       let filteredJobs = allJobs;
       if (location?.state) {
-        filteredJobs = filteredJobs.filter(j => j.location?.state === location.state);
+        filteredJobs = filteredJobs.filter(j => j.address?.state === location.state);
       }
       if (location?.city) {
-        filteredJobs = filteredJobs.filter(j => j.location?.city === location.city);
+        filteredJobs = filteredJobs.filter(j => j.address?.city === location.city);
       }
 
       const totalJobs = filteredJobs.length;

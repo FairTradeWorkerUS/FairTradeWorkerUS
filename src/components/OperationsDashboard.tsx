@@ -41,7 +41,7 @@ export function OperationsDashboard({
         return diffDays <= days;
       });
 
-      const activeJobs = periodJobs.filter(j => j.status === 'in_progress' || j.status === 'pending');
+      const activeJobs = periodJobs.filter(j => j.status === 'in_progress' || j.status === 'assigned');
       const completedJobs = periodJobs.filter(j => j.status === 'completed');
       const completionRate = periodJobs.length > 0 ? (completedJobs.length / periodJobs.length) * 100 : 0;
 

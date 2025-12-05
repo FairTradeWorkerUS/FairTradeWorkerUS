@@ -68,14 +68,14 @@ export function ContractorScheduleOptimizer({
       // Get contractor's jobs
       const contractorJobs = allJobs.filter(j => j.contractorId === contractorId);
       const activeJobs = contractorJobs.filter(j => 
-        j.status === 'in_progress' || j.status === 'pending'
+        j.status === 'in_progress' || j.status === 'assigned'
       );
 
       const now = new Date();
       const daysAhead = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90;
       
       // Calculate current schedule metrics
-      const scheduledJobs = activeJobs.filter(j => j.dueDate || j.startDate);
+      const scheduledJobs = activeJobs.filter(j => j.scheduledEnd || j.scheduledStart);
       const conflicts = 0; // Would calculate based on overlapping dates
       const gaps = 0; // Would calculate based on gaps in schedule
       
@@ -92,7 +92,7 @@ export function ContractorScheduleOptimizer({
         date.setDate(date.getDate() + i);
         
         const dayJobs = scheduledJobs.filter(j => {
-          const jobDate = j.dueDate ? new Date(j.dueDate) : j.startDate ? new Date(j.startDate) : null;
+          const jobDate = j.scheduledEnd ? new Date(j.scheduledEnd) : j.scheduledStart ? new Date(j.scheduledStart) : null;
           if (!jobDate) return false;
           return jobDate.toDateString() === date.toDateString();
         });

@@ -2,8 +2,8 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
   CurrencyDollar,
-  TrendingUp,
-  TrendingDown,
+  TrendUp,
+  TrendDown,
   ChartLine,
   Wallet,
   ArrowUp,

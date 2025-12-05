@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Heart, TrendingUp, Users } from '@phosphor-icons/react';
+import { Heart, TrendUp, Users } from '@phosphor-icons/react';
 import { dataStore } from '@/lib/store';
 import { useState, useEffect } from 'react';
 import type { Job } from '@/lib/types';

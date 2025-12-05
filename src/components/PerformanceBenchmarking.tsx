@@ -3,10 +3,10 @@ import { useState, useEffect } from 'react';
 import {
   Trophy,
   Target,
-  TrendingUp,
-  TrendingDown,
+  TrendUp,
+  TrendDown,
   ChartLine,
-  Award,
+  Trophy,
   Sparkle,
   CheckCircle
 } from '@phosphor-icons/react';
@@ -472,7 +472,7 @@ export function PerformanceBenchmarking({
                 <div className="space-y-2">
                   {benchmarks.weaknesses.map((weakness, index) => (
                     <div key={index} className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 flex items-start gap-3">
-                      <TrendingDown className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                      <TrendDown className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
                       <p className="text-sm">{weakness}</p>
                     </div>
                   ))}

@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
   ChartLine,
-  TrendingUp,
+  TrendUp,
   MapPin,
   Target
 } from '@phosphor-icons/react';
@@ -34,10 +34,10 @@ export function TerritoryGrowthForecasting({
       
       let filteredJobs = allJobs;
       if (location?.state) {
-        filteredJobs = filteredJobs.filter(j => j.location?.state === location.state);
+        filteredJobs = filteredJobs.filter(j => j.address?.state === location.state);
       }
       if (location?.city) {
-        filteredJobs = filteredJobs.filter(j => j.location?.city === location.city);
+        filteredJobs = filteredJobs.filter(j => j.address?.city === location.city);
       }
 
       const now = new Date();

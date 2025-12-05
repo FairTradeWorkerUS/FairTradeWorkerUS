@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Accessibility, Eye } from '@phosphor-icons/react';
+import { Wheelchair, Eye } from '@phosphor-icons/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function UserAccessibilityFeatures() {
@@ -8,7 +8,7 @@ export function UserAccessibilityFeatures() {
     <Card className="glass-card border-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Accessibility className="w-5 h-5 text-primary" weight="duotone" />
+          <Wheelchair className="w-5 h-5 text-primary" weight="duotone" />
           Accessibility Features
           <Badge variant="default">WCAG 2.1 AA</Badge>
         </CardTitle>

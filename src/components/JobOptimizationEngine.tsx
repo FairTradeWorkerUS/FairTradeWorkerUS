@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
-  Sparkles,
+  Sparkle,
   TrendUp,
   Target,
   CheckCircle,
@@ -76,9 +76,9 @@ export function JobOptimizationEngine({
         const job = allJobs.find(j => j.id === jobId);
         if (job) jobs = [job];
       } else if (userId) {
-        jobs = allJobs.filter(j => j.homeownerId === userId && j.status === 'pending');
+        jobs = allJobs.filter(j => j.homeownerId === userId && (j.status === 'bidding' || j.status === 'posted'));
       } else {
-        jobs = allJobs.filter(j => j.status === 'pending').slice(0, 1);
+        jobs = allJobs.filter(j => j.status === 'bidding' || j.status === 'posted').slice(0, 1);
       }
 
       if (jobs.length === 0) {
@@ -190,7 +190,7 @@ export function JobOptimizationEngine({
       }
 
       // Timeline optimization
-      if (!job.dueDate) {
+      if (!job.scheduledEnd) {
         optimizations.push({
           area: 'Timeline',
           current: 'Not specified',
@@ -216,7 +216,7 @@ export function JobOptimizationEngine({
       }
 
       // Location optimization
-      if (!job.location?.city && !job.location?.zipCode) {
+      if (!job.address?.city && !job.address?.zip) {
         optimizations.push({
           area: 'Location',
           current: 'Incomplete',
@@ -311,7 +311,7 @@ export function JobOptimizationEngine({
     return (
       <Card className="glass-card border-0">
         <CardContent className="p-6 text-center">
-          <Sparkles className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
+          <Sparkle className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-50" />
           <p className="text-muted-foreground">No optimization data available</p>
         </CardContent>
       </Card>
@@ -330,7 +330,7 @@ export function JobOptimizationEngine({
     <Card className="glass-card border-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-primary" weight="duotone" />
+          <Sparkle className="w-5 h-5 text-primary" weight="duotone" />
           Job Optimization Engine
           <Badge variant={optimization.overall.priority === 'high' ? 'destructive' : optimization.overall.priority === 'medium' ? 'default' : 'secondary'}>
             {optimization.overall.improvement > 0 ? '+' : ''}{optimization.overall.improvement.toFixed(1)}% improvement

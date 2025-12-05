@@ -203,7 +203,7 @@ export function JobForecastingDashboard({
       // Location insights
       const locationMap = new Map<string, number>();
       filteredJobs.forEach(job => {
-        const loc = job.location?.city || job.location?.state || 'Unknown';
+        const loc = job.address?.city || job.address?.state || 'Unknown';
         locationMap.set(loc, (locationMap.get(loc) || 0) + 1);
       });
 

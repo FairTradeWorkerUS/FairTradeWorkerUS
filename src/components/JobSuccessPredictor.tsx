@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
   Target,
-  TrendingUp,
+  TrendUp,
   Warning,
   CheckCircle,
   Sparkle,
@@ -69,10 +69,10 @@ export function JobSuccessPredictor({
       // Find similar completed jobs
       const similarJobs = allJobs.filter(j => {
         if (j.id === jobId) return false;
-        if (j.status !== 'completed' && j.status !== 'cancelled') return false;
+        if (j.status !== 'completed' && j.status !== 'disputed') return false;
         
         const categoryMatch = j.serviceCategory === job.serviceCategory;
-        const locationMatch = job.location?.state === j.location?.state;
+        const locationMatch = job.address?.state === j.address?.state;
         
         return categoryMatch && locationMatch;
       });
@@ -149,8 +149,8 @@ export function JobSuccessPredictor({
 
       // Timeline clarity
       let timelineScore = 70;
-      if (job.dueDate) {
-        const daysUntil = (new Date(job.dueDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
+      if (job.scheduledEnd) {
+        const daysUntil = (new Date(job.scheduledEnd).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
         if (daysUntil > 0 && daysUntil < 60) {
           timelineScore = 90;
         } else if (daysUntil > 60) {
@@ -164,7 +164,7 @@ export function JobSuccessPredictor({
         factor: 'Timeline',
         score: timelineScore,
         impact: timelineScore < 60 ? 'medium' : 'low',
-        reasoning: job.dueDate
+        reasoning: job.scheduledEnd
           ? 'Clear timeline helps contractors plan'
           : 'No timeline specified - may reduce urgency'
       });
@@ -186,9 +186,9 @@ export function JobSuccessPredictor({
 
       // Location completeness
       let locationScore = 70;
-      if (job.location?.city && job.location?.zipCode) {
+      if (job.address?.city && job.address?.zip) {
         locationScore = 90;
-      } else if (job.location?.city || job.location?.state) {
+      } else if (job.address?.city || job.address?.state) {
         locationScore = 70;
       } else {
         locationScore = 40;
@@ -198,7 +198,7 @@ export function JobSuccessPredictor({
         factor: 'Location',
         score: locationScore,
         impact: locationScore < 50 ? 'high' : 'low',
-        reasoning: job.location?.city && job.location?.zipCode
+        reasoning: job.address?.city && job.address?.zip
           ? 'Complete location information'
           : 'Incomplete location - may reduce contractor interest'
       });

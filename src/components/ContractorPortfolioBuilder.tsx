@@ -12,7 +12,7 @@ import {
   CheckCircle,
   Upload,
   Sparkle,
-  Award
+  Trophy
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -202,7 +202,7 @@ export function ContractorPortfolioBuilder({
             {featuredItems.length > 0 && (
               <div className="mb-6">
                 <h4 className="text-sm font-semibold mb-3 flex items-center gap-2">
-                  <Award className="w-4 h-4 text-yellow-500" />
+                  <Trophy className="w-4 h-4 text-yellow-500" />
                   Featured Projects
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

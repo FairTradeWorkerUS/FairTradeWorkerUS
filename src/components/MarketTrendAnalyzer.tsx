@@ -208,14 +208,14 @@ export function MarketTrendAnalyzer({
       const locationMap = new Map<string, { current: number; previous: number }>();
       
       currentPeriod.forEach(job => {
-        const loc = job.location?.city || job.location?.state || 'Unknown';
+        const loc = job.address?.city || job.address?.state || 'Unknown';
         const current = locationMap.get(loc) || { current: 0, previous: 0 };
         current.current++;
         locationMap.set(loc, current);
       });
 
       previousPeriod.forEach(job => {
-        const loc = job.location?.city || job.location?.state || 'Unknown';
+        const loc = job.address?.city || job.address?.state || 'Unknown';
         const current = locationMap.get(loc) || { current: 0, previous: 0 };
         current.previous++;
         locationMap.set(loc, current);

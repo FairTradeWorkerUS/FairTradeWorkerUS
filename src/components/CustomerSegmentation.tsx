@@ -4,7 +4,7 @@ import {
   Users,
   UserCircle,
   Star,
-  TrendingUp,
+  TrendUp,
   Target,
   Sparkle,
   ChartPie
