@@ -84,10 +84,10 @@ export function MarketTrendAnalyzer({
       // Filter by location and category
       let filteredJobs = allJobs;
       if (location?.state) {
-        filteredJobs = filteredJobs.filter(j => j.location?.state === location.state);
+        filteredJobs = filteredJobs.filter(j => j.address?.state === location.state);
       }
       if (location?.city) {
-        filteredJobs = filteredJobs.filter(j => j.location?.city === location.city);
+        filteredJobs = filteredJobs.filter(j => j.address?.city === location.city);
       }
       if (category) {
         filteredJobs = filteredJobs.filter(j => j.serviceCategory === category);

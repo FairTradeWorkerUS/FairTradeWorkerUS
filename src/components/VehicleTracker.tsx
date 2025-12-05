@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { 
   Car, Wrench, Calendar, DollarSign, AlertTriangle, 
   CheckCircle, MapPin, Fuel, Timer, Plus, Search,
-  TrendUp, BarChart3, Settings, Clock
+  TrendingUp, BarChart3, Settings, Clock
 } from 'lucide-react';
 
 interface Vehicle {

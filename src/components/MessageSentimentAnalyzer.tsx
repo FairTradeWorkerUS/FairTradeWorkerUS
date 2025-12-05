@@ -121,14 +121,14 @@ export function MessageSentimentAnalyzer({
         messages = job ? (job.messages || []) : [];
       }
       if (userId) {
-        messages = messages.filter(m => m.senderId === userId || m.recipientId === userId);
+        messages = messages.filter(m => m.senderId === userId);
       }
       
       // Filter by time range
       const now = new Date();
       const daysAgo = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : timeRange === '90d' ? 90 : Infinity;
       const cutoffDate = new Date(now.getTime() - daysAgo * 24 * 60 * 60 * 1000);
-      messages = messages.filter(m => new Date(m.createdAt) >= cutoffDate);
+      messages = messages.filter(m => new Date(m.timestamp) >= cutoffDate);
       
       // Analyze sentiment for each message
       const messageSentiments: MessageSentiment[] = messages.map(msg => {
@@ -139,7 +139,7 @@ export function MessageSentimentAnalyzer({
           sentiment: sentiment.sentiment,
           score: sentiment.score,
           keywords: sentiment.keywords,
-          timestamp: new Date(msg.createdAt)
+          timestamp: new Date(msg.timestamp)
         };
       });
       

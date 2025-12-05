@@ -120,7 +120,12 @@ export function ExecutiveDashboard({
       }).length;
 
       // KPIs
-      const kpis = [
+      const kpis: Array<{
+        name: string;
+        value: number;
+        change: number;
+        trend: 'up' | 'down' | 'stable';
+      }> = [
         {
           name: 'Revenue',
           value: revenueCurrent,
@@ -143,7 +148,7 @@ export function ExecutiveDashboard({
           name: 'Completion Rate',
           value: completionRate,
           change: 0,
-          trend: 'stable' as const
+          trend: 'stable'
         }
       ];
 

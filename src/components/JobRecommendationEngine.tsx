@@ -323,10 +323,10 @@ export function JobRecommendationEngine({
 
                   {/* Job Details */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
-                    {rec.job.location?.city && (
+                    {rec.job.address?.city && (
                       <div className="flex items-center gap-2">
                         <MapPin className="w-4 h-4 text-muted-foreground" />
-                        <span className="text-sm">{rec.job.location.city}</span>
+                        <span className="text-sm">{rec.job.address.city}</span>
                       </div>
                     )}
                     {jobValue > 0 && (
@@ -335,11 +335,11 @@ export function JobRecommendationEngine({
                         <span className="text-sm">${Math.round(jobValue).toLocaleString()}</span>
                       </div>
                     )}
-                    {rec.job.dueDate && (
+                    {rec.job.scheduledEnd && (
                       <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-muted-foreground" />
                         <span className="text-sm">
-                          {new Date(rec.job.dueDate).toLocaleDateString()}
+                          {new Date(rec.job.scheduledEnd).toLocaleDateString()}
                         </span>
                       </div>
                     )}

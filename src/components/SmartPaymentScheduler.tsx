@@ -142,7 +142,7 @@ export function SmartPaymentScheduler({
         // Final payment
         if (job.status === 'in_progress' || job.status === 'assigned') {
           const finalAmount = jobValue * 0.2; // Remaining after deposits
-          const isOverdue = dueDate < now && job.status !== 'completed';
+          const isOverdue = dueDate < now;
           
           schedules.push({
             id: `${job.id}-final`,
@@ -150,7 +150,7 @@ export function SmartPaymentScheduler({
             jobTitle: job.title || 'Untitled Job',
             amount: finalAmount,
             dueDate: dueDate,
-            status: isOverdue ? 'overdue' : job.status === 'completed' ? 'completed' : 'pending',
+            status: isOverdue ? 'overdue' : 'pending',
             type: 'final',
             priority: isOverdue ? 'high' : 'medium',
             recommendedDate: dueDate,

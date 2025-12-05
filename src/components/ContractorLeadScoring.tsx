@@ -192,7 +192,7 @@ export function ContractorLeadScoring({
 
         return {
           job,
-          homeowner,
+          homeowner: homeowner ?? null,
           overallScore,
           factors: {
             budget: budgetScore,
@@ -328,10 +328,10 @@ export function ContractorLeadScoring({
 
                 {/* Job Details */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
-                  {lead.job.location?.city && (
+                  {lead.job.address?.city && (
                     <div className="flex items-center gap-2">
                       <MapPin className="w-4 h-4" />
-                      <span className="text-sm">{lead.job.location.city}</span>
+                      <span className="text-sm">{lead.job.address.city}</span>
                     </div>
                   )}
                   {lead.estimatedValue > 0 && (
@@ -340,11 +340,11 @@ export function ContractorLeadScoring({
                       <span className="text-sm">${Math.round(lead.estimatedValue).toLocaleString()}</span>
                     </div>
                   )}
-                  {lead.job.dueDate && (
+                  {lead.job.scheduledEnd && (
                     <div className="flex items-center gap-2">
                       <Clock className="w-4 h-4" />
                       <span className="text-sm">
-                        {new Date(lead.job.dueDate).toLocaleDateString()}
+                        {new Date(lead.job.scheduledEnd).toLocaleDateString()}
                       </span>
                     </div>
                   )}

@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { 
   Shield, Award, FileCheck, AlertTriangle, Calendar,
   CheckCircle, Clock, XCircle, Download, Eye, Upload,
-  Users, BookOpen, Bell, TrendUp
+  Users, BookOpen, Bell, TrendingUp
 } from 'lucide-react';
 
 interface Certification {
@@ -657,7 +657,7 @@ export function SafetyCompliance() {
                       <span className="font-bold text-2xl">{incidents.length}</span>
                     </div>
                     <div className="flex items-center gap-2 text-sm text-green-600">
-                      <TrendUp className="w-4 h-4" />
+                      <TrendingUp className="w-4 h-4" />
                       <span>40% decrease from last month</span>
                     </div>
                     

@@ -83,13 +83,13 @@ export function JobForecastingDashboard({
       // Filter jobs by location and category
       let filteredJobs = allJobs;
       if (location?.state) {
-        filteredJobs = filteredJobs.filter(j => j.location?.state === location.state);
+        filteredJobs = filteredJobs.filter(j => j.address?.state === location.state);
       }
       if (location?.city) {
-        filteredJobs = filteredJobs.filter(j => j.location?.city === location.city);
+        filteredJobs = filteredJobs.filter(j => j.address?.city === location.city);
       }
       if (location?.zipCode) {
-        filteredJobs = filteredJobs.filter(j => j.location?.zipCode === location.zipCode);
+        filteredJobs = filteredJobs.filter(j => j.address?.zip === location.zipCode);
       }
       if (category) {
         filteredJobs = filteredJobs.filter(j => j.serviceCategory === category);

@@ -37,10 +37,11 @@ export function MessageIntelligenceEngine({
       
       let messages = allMessages;
       if (conversationId) {
-        messages = messages.filter(m => m.conversationId === conversationId);
+        // Filter by jobId if conversationId is provided
+        messages = messages.filter(m => m.jobId === conversationId);
       }
       if (userId) {
-        messages = messages.filter(m => m.senderId === userId || m.recipientId === userId);
+        messages = messages.filter(m => m.senderId === userId);
       }
 
       // Analyze message patterns

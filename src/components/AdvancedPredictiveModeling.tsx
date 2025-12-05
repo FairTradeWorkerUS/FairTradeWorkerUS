@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { CrystalBall, TrendUp } from '@phosphor-icons/react';
+import { Eye, TrendUp } from '@phosphor-icons/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dataStore } from '@/lib/store';
 import { useState, useEffect } from 'react';
@@ -54,7 +54,7 @@ export function AdvancedPredictiveModeling() {
     <Card className="glass-card border-0">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <CrystalBall className="w-5 h-5 text-primary" weight="duotone" />
+          <Eye className="w-5 h-5 text-primary" weight="duotone" />
           Advanced Predictive Modeling
           <Badge variant="default">{models.avgAccuracy.toFixed(0)}% accuracy</Badge>
         </CardTitle>

@@ -6,7 +6,6 @@ import {
   TrendUp,
   TrendDown,
   ChartLine,
-  Trophy,
   Sparkle,
   CheckCircle
 } from '@phosphor-icons/react';
@@ -346,7 +345,7 @@ export function PerformanceBenchmarking({
             <div>
               <p className="text-xs text-muted-foreground mb-1">Ranking</p>
               <p className="text-2xl font-bold">{benchmarks.overall.ranking}</p>
-              <Award className="w-6 h-6 text-yellow-500 mt-2" />
+              <Trophy className="w-6 h-6 text-yellow-500 mt-2" />
             </div>
           </div>
         </div>

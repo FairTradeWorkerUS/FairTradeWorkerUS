@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Brain, Smiley, Frown } from '@phosphor-icons/react';
+import { Brain, Smiley, SmileySad } from '@phosphor-icons/react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { dataStore } from '@/lib/store';
 import { useState, useEffect } from 'react';
@@ -16,7 +16,8 @@ export function AISentimentAnalysis() {
   const loadAnalysis = async () => {
     setLoading(true);
     try {
-      const allMessages = await dataStore.getMessages();
+      const allJobs = await dataStore.getJobs();
+      const allMessages = allJobs.flatMap(job => job.messages || []);
       
       // Simulate sentiment analysis
       const totalMessages = allMessages.length;
