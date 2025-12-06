@@ -13,6 +13,9 @@ import { FeatureExplanation } from './FeatureExplanation';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import type { User } from '@/lib/types';
+// Depth Pack v2.0 - Homeowner Features
+import { PredictiveMaintenance } from './Intelligence/PredictiveMaintenance';
+import { Reminders } from './Scheduling/Reminders';
 
 interface HomeownerDashboardProps {
   user: User;

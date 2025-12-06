@@ -84,6 +84,12 @@ import { ContractorBrowser } from '@/components/ContractorBrowser';
 import { AdminLearningDashboard } from '@/components/AdminDashboard/AdminLearningDashboard';
 import { AdminRevenueDashboard } from '@/components/AdminRevenueDashboard';
 import { AdminAnalyticsExpanded } from '@/components/AdminAnalyticsExpanded';
+// Depth Pack v2.0 - Admin Features
+import { DashboardPro as AdminDashboardPro } from '@/components/Admin/DashboardPro';
+import { FraudDetection } from '@/components/Admin/FraudDetection';
+import { SupportTickets } from '@/components/Admin/SupportTickets';
+import { ContentModeration } from '@/components/Admin/ContentModeration';
+import { SystemHealth } from '@/components/Admin/SystemHealth';
 import { AILearningDashboard } from '@/components/AILearningDashboard';
 import { TerritoryTeaser } from '@/components/TerritoryTeaser';
 import { PaymentModal } from '@/components/PaymentModal';
@@ -2534,9 +2540,14 @@ function App() {
                   <CheckCircle className="w-4 h-4 mr-2" />
                   Approvals
                 </TabsTrigger>
+                <TabsTrigger value="operations">
+                  <Shield className="w-4 h-4 mr-2" />
+                  Operations
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="revenue">
+                <AdminDashboardPro isAdmin={true} />
                 <AdminRevenueDashboard />
               </TabsContent>
 
@@ -2546,6 +2557,17 @@ function App() {
 
               <TabsContent value="analytics">
                 <AdminAnalyticsExpanded />
+              </TabsContent>
+
+              <TabsContent value="operations" className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FraudDetection isAdmin={true} />
+                  <SupportTickets isAdmin={true} />
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <ContentModeration isAdmin={true} />
+                  <SystemHealth isAdmin={true} />
+                </div>
               </TabsContent>
 
     <TabsContent value="api-docs">

@@ -25,6 +25,11 @@ import { FeatureExplanation } from './FeatureExplanation';
 import type { Job, User, Bid, Message } from '@/lib/types';
 import { getServiceInfo } from '@/types/service-categories';
 import type { ServiceSelection } from '@/types/service-categories';
+// Depth Pack v2.0 - Trust & Safety
+import { DisputeCenter } from './Support/DisputeCenter';
+import { ScopeAnalyzerPro } from './Intelligence/ScopeAnalyzerPro';
+import { PricingAssistant } from './Intelligence/PricingAssistant';
+import { SmartMatching } from './Intelligence/SmartMatching';
 
 interface JobDetailsProps {
   job: Job;
@@ -523,6 +528,30 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
               </>
             )}
 
+            {/* Depth Pack v2.0 - AI Pricing Assistant */}
+            {isContractor && !hasMyBid && job.status === 'posted' && (
+              <PricingAssistant
+                serviceType={jobService?.service || 'general'}
+                region={`${job.address.city}, ${job.address.state}`}
+                currentPrice={parseFloat(bidAmount) || 0}
+                onPriceSuggestion={(price) => setBidAmount(price.toString())}
+              />
+            )}
+
+            {/* Depth Pack v2.0 - Smart Matching */}
+            {isHomeowner && job.status === 'posted' && (
+              <SmartMatching
+                jobId={job.id}
+                matchQuality={85}
+                matchFactors={[
+                  'Service type matches contractor specialty',
+                  'Location within service area',
+                  'High contractor rating (4.8+)',
+                  'Fast response time history'
+                ]}
+              />
+            )}
+
             {isContractor && !hasMyBid && job.status === 'posted' && (
               <>
                 <Separator />
@@ -986,6 +1015,16 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
           {(isMyJob || isHomeowner) && job.status === 'in_progress' && (
             <TabsContent value="updates">
               <JobUpdatesPanel job={job} user={user} onUpdate={onJobUpdated} />
+            </TabsContent>
+          )}
+
+          {/* Depth Pack v2.0 - Dispute Resolution */}
+          {(job.status === 'completed' || job.status === 'in_progress') && (
+            <TabsContent value="support" className="space-y-4">
+              <DisputeCenter
+                jobId={job.id}
+                userRole={user.role as 'homeowner' | 'contractor'}
+              />
             </TabsContent>
           )}
         </Tabs>

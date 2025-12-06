@@ -456,6 +456,15 @@ const DEFAULT_FLAGS: FeatureFlag[] = [
     createdAt: '2025-01-06T00:00:00Z',
     updatedAt: '2025-01-06T00:00:00Z',
   },
+  {
+    key: 'insurance_verification',
+    name: 'Insurance Verification System',
+    description: 'Verify contractor insurance coverage',
+    enabled: true,
+    rolloutPercentage: 100,
+    createdAt: '2025-01-06T00:00:00Z',
+    updatedAt: '2025-01-06T00:00:00Z',
+  },
   // Section 9: Communication
   {
     key: 'smart_templates',
@@ -616,6 +625,15 @@ const DEFAULT_FLAGS: FeatureFlag[] = [
     key: 'territory_health_monitor',
     name: 'Territory Health Monitor',
     description: 'Alert operators to issues in their territory',
+    enabled: true,
+    rolloutPercentage: 100,
+    createdAt: '2025-01-06T00:00:00Z',
+    updatedAt: '2025-01-06T00:00:00Z',
+  },
+  {
+    key: 'territory_leaderboard',
+    name: 'Territory Performance Leaderboard',
+    description: 'Show territory performance vs other territories',
     enabled: true,
     rolloutPercentage: 100,
     createdAt: '2025-01-06T00:00:00Z',

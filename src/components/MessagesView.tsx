@@ -406,6 +406,19 @@ export function MessagesView({ userId }: MessagesViewProps) {
                   onReport={() => toast.info('Report submitted')}
                 />
                 
+                {/* Translation */}
+                {messageInput && (
+                  <Translation
+                    originalText={messageInput}
+                    originalLanguage="en"
+                    targetLanguage="en"
+                    onTranslate={async (text, lang) => {
+                      // Mock translation - replace with actual API call
+                      return text;
+                    }}
+                  />
+                )}
+                
                 <div className="flex gap-3">
                   <Button variant="ghost" size="icon" className="rounded-full">
                     <Paperclip className="w-5 h-5" />

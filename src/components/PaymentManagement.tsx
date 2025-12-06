@@ -25,6 +25,7 @@ import { toast } from 'sonner';
 import { Financing } from './Payment/Financing';
 import { SplitPayments } from './Payment/SplitPayments';
 import { FeeTransparency } from './Payment/FeeTransparency';
+import { RecurringBilling } from './Payment/RecurringBilling';
 
 interface PaymentManagementProps {
   jobId?: string;
@@ -205,6 +206,8 @@ export function PaymentManagement({
             contractorReceives={amount}
             isHomeowner={true}
           />
+          
+          <RecurringBilling homeownerId={undefined} />
 
           <Separator />
 

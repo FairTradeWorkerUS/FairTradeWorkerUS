@@ -52,8 +52,13 @@ import { PayoutOptions } from './Contractor/PayoutOptions';
 import { TaxDocs } from './Contractor/TaxDocs';
 import { SmartTemplates } from './Messaging/SmartTemplates';
 import { AutoStatus } from './Messaging/AutoStatus';
+import { Broadcast } from './Messaging/Broadcast';
 import { CheckInSystem } from './Safety/CheckInSystem';
 import { ExpenseReimbursement } from './Payment/ExpenseReimbursement';
+import { InsuranceVerify } from './Verification/InsuranceVerify';
+import { RecurringBilling } from './Payment/RecurringBilling';
+import { ScopeAnalyzerPro } from './Intelligence/ScopeAnalyzerPro';
+import { ChatAssistant } from './Intelligence/ChatAssistant';
 
 interface ContractorDashboardProps {
   user?: User;
@@ -1183,6 +1188,28 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
               <JobRecommendationEngine userId={user.id} />
             </div>
             <PerformanceBenchmarking userId={user.id} userRole="contractor" />
+            {/* Depth Pack v2.0 - Communication Settings */}
+            <AutoStatus contractorId={user.id} />
+            {/* Depth Pack v2.0 - Broadcast Messaging */}
+            <div className="mt-6">
+              <Broadcast contractorId={user.id} />
+            </div>
+            {/* Depth Pack v2.0 - AI Intelligence */}
+            <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ScopeAnalyzerPro
+                mediaFiles={[]}
+                onAnalysisComplete={(analysis) => {
+                  toast.success('Scope analysis complete');
+                }}
+              />
+              <ChatAssistant
+                userRole="contractor"
+                onMessage={async (message) => {
+                  // Mock AI response
+                  return `I understand you're asking about: ${message}. Here's how I can help...`;
+                }}
+              />
+            </div>
           </TabsContent>
 
           <TabsContent value="optimization" className="space-y-6">

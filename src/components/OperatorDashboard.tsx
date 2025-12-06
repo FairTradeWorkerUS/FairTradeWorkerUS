@@ -19,6 +19,13 @@ import { dataStore } from '@/lib/store';
 import { SERVICE_CATEGORIES } from '@/types/service-categories';
 import type { Territory, OperatorProfile, Job } from '@/lib/types';
 import { useState, useEffect } from 'react';
+// Depth Pack v2.0 - Operator Features
+import { DashboardPro } from './Operator/DashboardPro';
+import { RecruitmentTools } from './Operator/RecruitmentTools';
+import { LocalMarketing } from './Operator/LocalMarketing';
+import { CommHub } from './Operator/CommHub';
+import { HealthMonitor } from './Operator/HealthMonitor';
+import { Leaderboard } from './Operator/Leaderboard';
 
 interface OperatorDashboardProps {
   operatorProfile: OperatorProfile;
@@ -487,6 +494,36 @@ export function OperatorDashboard({ operatorProfile, territories }: OperatorDash
             </div>
           </Card>
         </div>
+      </motion.div>
+
+      {/* Depth Pack v2.0 - Operator Features */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.177, delay: 0.355, ease: [0.4, 0, 0.2, 1] }}
+        className="space-y-6"
+      >
+        <DashboardPro territoryId={territories[0]?.id || ''} />
+        <div className="grid md:grid-cols-2 gap-6">
+          <RecruitmentTools territoryId={territories[0]?.id || ''} />
+          <LocalMarketing territoryId={territories[0]?.id || ''} />
+        </div>
+        <CommHub operatorId={operatorProfile.userId} />
+        <HealthMonitor territoryId={territories[0]?.id || ''} />
+        <Leaderboard
+          territoryId={territories[0]?.id || ''}
+          currentRank={1}
+          territories={territories.map((t, idx) => ({
+            id: t.id,
+            name: t.name,
+            rank: idx + 1,
+            jobsCompleted: t.stats.totalJobs,
+            revenue: t.stats.monthlyRevenue,
+            contractorCount: t.stats.activeContractors,
+            satisfaction: t.stats.averageRating,
+            growthRate: 15.5,
+          }))}
+        />
       </motion.div>
     </div>
   );
