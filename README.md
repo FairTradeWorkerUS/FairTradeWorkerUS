@@ -25,9 +25,10 @@ FairTradeWorker revolutionizes the home services industry by creating a fair, tr
 
 | Metric | Count | Details |
 |--------|-------|---------|
-| **Total Lines of Code** | **350,000+ lines** | Comprehensive production codebase |
-| **Total Files** | **1,200+ files** | All code, config, and documentation |
-| **React Components** | **500+ components** | Production-ready UI components |
+| **Total Lines of Code** | **245,872 lines** | Verified count (Jan 2025) - All code, config, docs |
+| **Production Code** | **167,437 lines** | TypeScript, React, API, and infrastructure |
+| **Total Files** | **900+ files** | All code, config, and documentation |
+| **React Components** | **531+ components** | Production-ready UI components |
 | **Mobile Screens** | **93+ screens** | Complete React Native application |
 | **API Endpoints** | **56+ endpoints** | RESTful API with Intelligence APIs |
 | **Pages** | **11+ pages** | Comprehensive page components |
@@ -37,26 +38,26 @@ FairTradeWorker revolutionizes the home services industry by creating a fair, tr
 ### Detailed Code Breakdown
 
 #### Web Application (`src/`)
-- **Total Lines**: 180,000+ lines
-- **Files**: 651 files (542 `.tsx`, 107 `.ts`, 1 `.css`)
-- **Components**: 500+ React components
+- **Total Lines**: 136,645 lines
+- **Files**: 669 files (545 `.tsx`, 115 `.ts`, 5 `.css`)
+- **Components**: 531+ React components
 - **Pages**: 11+ comprehensive page components
 - **API Client**: 5,000+ lines
 - **Utilities & Libraries**: 10,000+ lines
 - **Hooks**: 6+ custom React hooks
-- **Service Layers**: 45+ service modules
+- **Service Layers**: 46+ service modules
 - **Type Definitions**: Complete TypeScript types
 
 #### Mobile Application (`mobile/src/`)
-- **Total Lines**: 35,000+ lines
-- **Files**: 93+ files (48 `.tsx`, 27 `.ts`, 1 `.css`)
+- **Total Lines**: 15,592 lines
+- **Files**: 93+ files (49 `.tsx`, 29 `.ts`, 4 `.json`, 1 `.css`)
 - **Screens**: 93+ React Native screens
 - **Navigation**: Complete tab and stack navigation
 - **Mobile Utilities**: 3,000+ lines of mobile-specific code
 
 #### Backend API (`api/`)
-- **Total Lines**: 12,000+ lines
-- **Files**: 100+ TypeScript files
+- **Total Lines**: 7,475 lines
+- **Files**: 104+ TypeScript files
 - **Intelligence APIs**: 78 files in `api/intelligence/`
 - **Auth Endpoints**: 4 authentication endpoints
 - **Job Endpoints**: 3 job management endpoints
@@ -65,18 +66,30 @@ FairTradeWorker revolutionizes the home services industry by creating a fair, tr
 - **Other Endpoints**: Messages, notifications, uploads, webhooks
 
 #### Supabase Infrastructure
-- **Edge Functions**: 3 functions (1,500+ lines)
-- **Database Migrations**: 13 migrations (2,000+ lines)
+- **Edge Functions**: 3 functions (2,302 lines)
+- **Database Migrations**: 13 migrations (included in total)
 - **Schema**: Complete PostgreSQL schema
 
-#### Configuration & Build
-- **JSON Configuration**: 75,000+ lines (data files, configs)
-- **Build Scripts**: 3,000+ lines
+#### Scripts & Utilities
+- **Total Lines**: 3,868 lines
+- **Python Scripts**: Autonomous systems, utilities
+- **Shell Scripts**: Setup and deployment scripts
+- **PowerShell Scripts**: Windows setup scripts
+- **JavaScript Utilities**: Build and utility scripts
+
+#### Tests
+- **Total Lines**: 1,555 lines
+- **Test Files**: 8+ test suites
+- **Coverage**: Unit, integration, and E2E tests
+
+#### Configuration & Data
+- **JSON Configuration**: 64,401 lines (data files, configs)
 - **Package Files**: Multiple package.json configurations
+- **Data Files**: County data, zip codes, service categories
 
 #### Documentation
-- **Markdown Files**: 42+ documentation files
-- **Total Documentation**: 15,000+ lines
+- **Markdown Files**: 52+ documentation files
+- **Total Documentation**: 14,034 lines
 - **Technical Docs**: Architecture, setup, API docs
 - **Business Docs**: PRD, marketing, legal
 
@@ -417,8 +430,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 **Last Updated**: January 2025  
 **Version**: 2.0.0  
 **Status**: Production Ready ✅  
-**Total LOC**: 350,000+ lines across 1,200+ files  
-**Components**: 500+ React components  
-**Recent Expansion**: 35+ major features (70,000+ new lines)  
+**Total LOC**: 245,872 lines across 900+ files  
+**Production Code**: 167,437 lines  
+**Components**: 531+ React components  
+**Recent Expansion**: 35+ major features added  
 **TypeScript Coverage**: 100%  
 **Production Status**: Fully functional and deployed

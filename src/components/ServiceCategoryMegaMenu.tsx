@@ -163,8 +163,8 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                   transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                   className="w-full"
                 >
-                  {/* Wider multi-column grid layout */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+                  {/* Wider multi-column grid layout - More user-friendly */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6">
                     {SERVICE_CATEGORIES.map((category, index) => {
                       const Icon = iconMap[category.icon] || House;
                       return (
@@ -173,34 +173,36 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: index * 0.05, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
-                          whileHover={{ scale: 1.02, y: -4 }}
-                          whileTap={{ scale: 0.98 }}
                         >
                           <Card
-                            className="h-full min-h-[200px] p-6 cursor-pointer border-2 hover:border-primary transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] shadow-lg hover:shadow-xl group"
+                            className="h-full min-h-[220px] p-6 cursor-pointer border-2 border-primary/20 hover:border-primary/40 transition-all duration-300 shadow-md group"
                             style={{ backgroundColor: 'var(--card)' }}
                             onClick={() => handleCategorySelect(category)}
                           >
-                            <div className="flex items-start gap-4 h-full">
-                              <div className="p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] group-hover:scale-110 flex-shrink-0">
-                                <Icon 
-                                  size={32} 
-                                  className="text-primary" 
-                                  weight="duotone"
-                                />
-                              </div>
-                              <div className="flex-1 flex flex-col justify-between min-h-0">
-                                <div>
-                                  <h3 className="font-bold text-lg md:text-xl mb-2 group-hover:text-primary transition-colors">
+                            <div className="flex flex-col gap-4 h-full">
+                              <div className="flex items-start gap-4">
+                                <div className="p-4 rounded-xl bg-primary/15 group-hover:bg-primary/25 transition-all duration-300 flex-shrink-0">
+                                  <Icon 
+                                    size={36} 
+                                    className="text-primary" 
+                                    weight="duotone"
+                                  />
+                                </div>
+                                <div className="flex-1">
+                                  <h3 className="font-bold text-xl md:text-2xl mb-2 text-foreground">
                                     {category.title}
                                   </h3>
-                                  <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+                                  <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
                                     {category.description}
                                   </p>
                                 </div>
-                                <div className="flex items-center gap-2 text-sm font-semibold text-primary/80 group-hover:text-primary transition-colors">
-                                  <span>{category.subcategories.length} subcategories</span>
-                                  <CaretRight className="w-4 h-4" />
+                              </div>
+                              <div className="mt-auto pt-3 border-t border-border/50">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-sm font-semibold text-primary">
+                                    {category.subcategories.length} subcategories
+                                  </span>
+                                  <CaretRight className="w-5 h-5 text-primary/60 group-hover:text-primary transition-colors" />
                                 </div>
                               </div>
                             </div>

@@ -578,8 +578,8 @@ function App() {
                   <img 
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
-                    className="h-12 w-auto"
-                    style={{ maxHeight: '48px' }}
+                    className="w-auto"
+                    style={{ height: '72px', maxHeight: '72px' }}
                   />
                 </div>
                 
@@ -679,8 +679,8 @@ function App() {
                                 <img 
                                   src={logoImage} 
                                   alt="FairTradeWorker Logo" 
-                                  className="h-8 w-auto"
-                                  style={{ maxHeight: '32px' }}
+                                  className="h-12 w-auto"
+                                  style={{ maxHeight: '48px' }}
                                 />
                               </div>
                               <PushableButton 
@@ -945,8 +945,8 @@ function App() {
                   <img 
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
-                    className="h-15 w-auto"
-                    style={{ maxHeight: '60px' }}
+                    className="w-auto"
+                    style={{ height: '90px', maxHeight: '90px' }}
                   />
                 </div>
                 {/* LEFT SIDE NAVIGATION */}
@@ -1400,21 +1400,21 @@ function App() {
                         onSearch={handleSearch}
                       />
 
-                      {/* Card 1: Post a New Job - Larger text, no animations */}
+                      {/* Card 1: Post a New Job - Smaller, wider, no hover effects */}
                       <div className="flex justify-center mb-8">
                         <Card 
-                          className="glass-card p-6 md:p-8 border-0 bg-transparent hover:bg-transparent cursor-pointer max-w-4xl w-full"
+                          className="glass-card p-5 md:p-6 border-0 bg-transparent cursor-pointer max-w-5xl w-full"
                           onClick={() => handleCreateJob()}
                           style={{ backgroundColor: 'var(--card)' }}
                         >
-                          <div className="flex flex-col gap-6 items-center text-center">
-                            <div className="flex flex-col items-center gap-4 w-full">
-                              <div className="p-4 rounded-xl bg-primary flex-shrink-0">
-                                <Plus className="w-8 h-8 text-white" weight="bold" />
+                          <div className="flex flex-col gap-5 items-center text-center">
+                            <div className="flex flex-col items-center gap-3 w-full">
+                              <div className="p-3 rounded-xl bg-primary flex-shrink-0">
+                                <Plus className="w-7 h-7 text-white" weight="bold" />
                               </div>
                               <div className="w-full">
-                                <h3 className="text-2xl md:text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Post a New Job</h3>
-                                <p className="text-lg md:text-xl text-muted-foreground">
+                                <h3 className="text-xl md:text-2xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Post a New Job</h3>
+                                <p className="text-base md:text-lg text-muted-foreground">
                                   Get estimates from qualified contractors in your area
                                 </p>
                               </div>
@@ -1432,17 +1432,17 @@ function App() {
                                 Free to post • No credit card required
                               </p>
                             </div>
-                            <div className="flex flex-wrap justify-center gap-6 text-base md:text-lg text-muted-foreground mt-2">
+                            <div className="flex flex-wrap justify-center gap-6 text-sm md:text-base text-muted-foreground mt-2">
                               <div className="flex items-center gap-2">
-                                <VideoCamera className="w-6 h-6 md:w-7 md:h-7" />
+                                <VideoCamera className="w-5 h-5 md:w-6 md:h-6" />
                                 <span>Post by video, photos, or text</span>
                               </div>
                               <div className="flex items-center gap-2">
-                                <Lightning className="w-6 h-6 md:w-7 md:h-7" />
+                                <Lightning className="w-5 h-5 md:w-6 md:h-6" />
                                 <span>Instant matches to nearby pros</span>
                               </div>
                               <div className="flex items-center gap-2">
-                                <ShieldCheck className="w-6 h-6 md:w-7 md:h-7" />
+                                <ShieldCheck className="w-5 h-5 md:w-6 md:h-6" />
                                 <span>No platform fees for contractors</span>
                               </div>
                             </div>

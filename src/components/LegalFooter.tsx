@@ -16,8 +16,12 @@ export function LegalFooter({ onNavigate }: LegalFooterProps) {
     if (onNavigate) {
       onNavigate(page);
     } else {
-      // Fallback: open in new window or navigate
-      window.location.href = `#${page}`;
+      // Fallback: navigate using hash
+      window.location.hash = page;
+      // Also trigger navigation if hash routing is set up
+      if (window.location.hash) {
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }
     }
   };
   

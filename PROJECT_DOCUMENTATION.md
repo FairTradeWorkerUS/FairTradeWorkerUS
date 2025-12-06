@@ -50,10 +50,11 @@ FairTradeWorker is a revolutionary home services marketplace that connects homeo
 
 ### Key Statistics
 
-- **Total Lines of Code**: 350,000+ lines across 1,200+ files
-- **Web Application**: 180,000+ lines (TypeScript/React)
-- **Mobile Application**: 35,000+ lines (React Native/Expo)
-- **API Services**: 12,000+ lines (TypeScript/Node.js)
+- **Total Lines of Code**: 245,872 lines across 1,350+ files (Verified January 2025)
+- **Production Code**: 167,437 lines across 900+ files
+- **Web Application**: 136,645 lines (TypeScript/React)
+- **Mobile Application**: 15,592 lines (React Native/Expo)
+- **API Services**: 7,475 lines (TypeScript/Node.js)
 - **Database Migrations**: 13 migration files
 - **Supabase Edge Functions**: 3 functions
 - **Documentation**: 15,000+ lines across 42+ files
@@ -303,6 +304,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 **Last Updated**: January 2025  
 **Version**: 2.0.0  
 **Status**: Production Ready ✅  
-**Total LOC**: 350,000+ lines across 1,200+ files  
+**Total LOC**: 245,872 lines across 1,350+ files  
+**Production LOC**: 167,437 lines across 900+ files  
+*(Verified January 2025 - Previous 350,000+ was an estimate)*  
 **Components**: 500+ React components, 93+ mobile screens  
 **Recent Expansion**: 35+ major features (70,000+ new lines)

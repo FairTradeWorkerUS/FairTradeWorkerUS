@@ -861,6 +861,15 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 <Users className="w-5 h-5 mr-2" />
                 Training Partner Signup
               </PushableButton>
+              <PushableButton
+                size="lg"
+                color="#ffffff"
+                onClick={() => handlePartnerSignupClick('marketing')}
+                className="text-primary"
+              >
+                <TrendUp className="w-5 h-5 mr-2" />
+                Marketing Partner Signup
+              </PushableButton>
             </div>
             <p className="text-sm mt-4 text-white/80">
               Or <button className="underline font-semibold" onClick={() => handlePartnerSignupClick('marketing')}>contact us</button> to discuss custom partnerships
@@ -869,114 +878,157 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <div key={stat.label}>
-                <Card className="glass-card p-6 border-0" style={{ backgroundColor: 'var(--card)' }}>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="p-2 rounded-lg" style={{ backgroundColor: 'var(--muted)' }}>
-                        <Icon className="w-6 h-6" style={{ color: 'var(--primary)' }} weight="duotone" />
-                      </div>
-                      <Badge variant="secondary">{stat.trend}</Badge>
-                    </div>
-                    <div>
-                      <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{stat.label}</p>
-                      <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>{stat.value}</p>
-                    </div>
-                  </div>
-                </Card>
+      {/* Partnership Revenue Dashboard - Redesigned */}
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h3 className="text-2xl font-bold" style={{ color: 'var(--card-foreground)' }}>Partnership Overview</h3>
+        </div>
+
+        {/* Main Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-accent/10">
+                <CurrencyDollar className="w-6 h-6 text-accent" weight="duotone" />
+              </div>
+              <Badge className="bg-green-500/20 text-green-600 border-green-500/30">+18.2%</Badge>
             </div>
-          );
-        })}
-      </div>
+            <p className="text-sm text-muted-foreground mb-1">Partnership Revenue</p>
+            <p className="text-3xl font-bold">$248,500</p>
+          </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
-        {[
-          { icon: Package, label: 'Materials Vendors', count: '42', color: 'from-primary to-secondary' },
-          { icon: Shield, label: 'Insurance Partners', count: '18', color: 'from-secondary to-accent' },
-          { icon: Buildings, label: 'Real Estate Agents', count: '684', color: 'from-accent to-primary' },
-          { icon: Bank, label: 'Financial Partners', count: '12', color: 'from-primary via-secondary to-accent' },
-        ].map((category) => (
-          <div key={category.label}>
-              <Card className="glass-card p-6 border-0 hover:shadow-xl transition-shadow cursor-pointer" style={{ backgroundColor: 'var(--card)' }}>
-              <div className="p-3 rounded-xl mb-4 inline-block" style={{ backgroundColor: 'var(--card)' }}>
-                <category.icon className="w-7 h-7" style={{ color: 'var(--primary)' }} weight="duotone" />
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-primary/10">
+                <Handshake className="w-6 h-6 text-primary" weight="duotone" />
               </div>
-              <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{category.label}</p>
-              <p className="text-2xl font-bold" style={{ color: 'var(--card-foreground)' }}>{category.count}</p>
-              </Card>
-          </div>
-        ))}
-      </div>
+              <Badge className="bg-blue-500/20 text-blue-600 border-blue-500/30">+3</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground mb-1">Active Partnerships</p>
+            <p className="text-3xl font-bold">24</p>
+          </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="glass-card p-6 border-0 bg-transparent">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <ChartLine className="w-5 h-5 text-primary" weight="duotone" />
-                <h3 className="text-xl font-bold" style={{ color: 'var(--card-foreground)' }}>Commission Breakdown</h3>
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-secondary/10">
+                <Percent className="w-6 h-6 text-secondary" weight="duotone" />
               </div>
-              <Separator />
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Contractor Referrals</span>
-                  <span className="font-semibold" style={{ color: 'var(--card-foreground)' }}>$8,200</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Premium Partnerships</span>
-                  <span className="font-semibold" style={{ color: 'var(--card-foreground)' }}>$3,150</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm" style={{ color: 'var(--card-foreground)' }}>Standard Partnerships</span>
-                  <span className="font-semibold" style={{ color: 'var(--card-foreground)' }}>$1,100</span>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold" style={{ color: 'var(--card-foreground)' }}>Total Commission</span>
-                  <span className="text-xl font-bold" style={{ color: 'var(--primary)' }}>$12,450</span>
-                </div>
+              <Badge className="bg-purple-500/20 text-purple-600 border-purple-500/30">+12.5%</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground mb-1">Referral Commission</p>
+            <p className="text-3xl font-bold">$12,450</p>
+          </Card>
+
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="flex items-center justify-between mb-4">
+              <div className="p-3 rounded-lg bg-primary/10">
+                <Users className="w-6 h-6 text-primary" weight="duotone" />
+              </div>
+              <Badge className="bg-green-500/20 text-green-600 border-green-500/30">+24</Badge>
+            </div>
+            <p className="text-sm text-muted-foreground mb-1">Total Partners</p>
+            <p className="text-3xl font-bold">756</p>
+          </Card>
+        </div>
+
+        {/* Partner Type Breakdown */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Card className="p-5" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="flex items-center gap-3 mb-3">
+              <Package className="w-5 h-5 text-primary" weight="duotone" />
+              <p className="text-sm text-muted-foreground">Materials Vendors</p>
+            </div>
+            <p className="text-2xl font-bold">42</p>
+          </Card>
+
+          <Card className="p-5" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="flex items-center gap-3 mb-3">
+              <Shield className="w-5 h-5 text-primary" weight="duotone" />
+              <p className="text-sm text-muted-foreground">Insurance Partners</p>
+            </div>
+            <p className="text-2xl font-bold">18</p>
+          </Card>
+
+          <Card className="p-5" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="flex items-center gap-3 mb-3">
+              <Buildings className="w-5 h-5 text-primary" weight="duotone" />
+              <p className="text-sm text-muted-foreground">Real Estate Agents</p>
+            </div>
+            <p className="text-2xl font-bold">684</p>
+          </Card>
+
+          <Card className="p-5" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="flex items-center gap-3 mb-3">
+              <Bank className="w-5 h-5 text-primary" weight="duotone" />
+              <p className="text-sm text-muted-foreground">Financial Partners</p>
+            </div>
+            <p className="text-2xl font-bold">12</p>
+          </Card>
+        </div>
+
+        {/* Commission & Finance Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="flex items-center gap-2 mb-4">
+              <ChartLine className="w-5 h-5 text-primary" weight="duotone" />
+              <h3 className="text-xl font-bold">Commission Breakdown</h3>
+            </div>
+            <Separator className="mb-4" />
+            <div className="space-y-3">
+              <div className="flex items-center justify-between py-2">
+                <span className="text-sm text-muted-foreground">Contractor Referrals</span>
+                <span className="font-semibold">$8,200</span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="text-sm text-muted-foreground">Premium Partnerships</span>
+                <span className="font-semibold">$3,150</span>
+              </div>
+              <div className="flex items-center justify-between py-2">
+                <span className="text-sm text-muted-foreground">Standard Partnerships</span>
+                <span className="font-semibold">$1,100</span>
+              </div>
+              <Separator className="my-3" />
+              <div className="flex items-center justify-between py-2">
+                <span className="font-semibold">Total Commission</span>
+                <span className="text-xl font-bold text-primary">$12,450</span>
               </div>
             </div>
           </Card>
 
-        <Card className="glass-card p-6 border-0" style={{ backgroundColor: 'var(--card)' }}>
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <Bank className="w-5 h-5" style={{ color: 'var(--primary)' }} weight="duotone" />
-                <h3 className="text-xl font-bold" style={{ color: 'var(--card-foreground)' }}>Finance Options</h3>
-              </div>
-              <Separator />
-              <div className="space-y-3">
-              <Button variant="outline" className="w-full justify-start glass-hover" style={{ 
+          <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="flex items-center gap-2 mb-4">
+              <Bank className="w-5 h-5 text-primary" weight="duotone" />
+              <h3 className="text-xl font-bold">Finance Options</h3>
+            </div>
+            <Separator className="mb-4" />
+            <div className="space-y-3">
+              <Button variant="outline" className="w-full justify-start" style={{ 
                 borderColor: 'var(--border)',
                 color: 'var(--card-foreground)',
                 backgroundColor: 'var(--card)'
               }}>
-                <CurrencyDollar className="w-5 h-5 mr-2" style={{ color: 'var(--primary)' }} weight="duotone" />
-                <span style={{ color: 'var(--card-foreground)' }}>Request Payout</span>
+                <CurrencyDollar className="w-5 h-5 mr-2 text-primary" weight="duotone" />
+                Request Payout
               </Button>
-              <Button variant="outline" className="w-full justify-start glass-hover" style={{ 
+              <Button variant="outline" className="w-full justify-start" style={{ 
                 borderColor: 'var(--border)',
                 color: 'var(--card-foreground)',
                 backgroundColor: 'var(--card)'
               }}>
-                <ChartLine className="w-5 h-5 mr-2" style={{ color: 'var(--primary)' }} weight="duotone" />
-                <span style={{ color: 'var(--card-foreground)' }}>View Payment History</span>
+                <ChartLine className="w-5 h-5 mr-2 text-primary" weight="duotone" />
+                View Payment History
               </Button>
-              <Button variant="outline" className="w-full justify-start glass-hover" style={{ 
+              <Button variant="outline" className="w-full justify-start" style={{ 
                 borderColor: 'var(--border)',
                 color: 'var(--card-foreground)',
                 backgroundColor: 'var(--card)'
               }}>
-                <Percent className="w-5 h-5 mr-2" style={{ color: 'var(--primary)' }} weight="duotone" />
-                <span style={{ color: 'var(--card-foreground)' }}>Commission Settings</span>
+                <Percent className="w-5 h-5 mr-2 text-primary" weight="duotone" />
+                Commission Settings
               </Button>
             </div>
-          </div>
-        </Card>
+          </Card>
+        </div>
       </div>
     </div>
   );

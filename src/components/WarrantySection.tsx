@@ -148,21 +148,18 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
         </p>
       </motion.div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {warrantyTiers.map((tier, index) => (
           <motion.div
             key={tier.name}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            whileHover={{ y: -8 }}
             className="h-full"
           >
             <Card
-              className={`relative h-full ${
-                tier.popular ? 'border-2 border-primary shadow-xl' : 
-                tier.spicy ? 'border-2 border-purple-500 shadow-2xl bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-950/20 dark:to-pink-950/20' : 
-                'border-2'
+              className={`relative h-full border-2 ${
+                tier.popular ? 'border-primary shadow-xl' : 'border-border'
               }`}
             >
               {tier.popular && (
@@ -172,50 +169,39 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
                   </Badge>
                 </div>
               )}
-              {tier.spicy && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-                  <Badge className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-4 py-1.5 shadow-lg">
-                    ⭐ Premium Tier
-                  </Badge>
-                </div>
-              )}
 
               <CardHeader className="space-y-4 pb-4">
                 <div className={`w-14 h-14 rounded-xl ${tier.color} flex items-center justify-center`}>
                   <Shield className="w-8 h-8 text-white" weight="fill" />
                 </div>
                 <div>
-                  <CardTitle className="text-2xl">{tier.name}</CardTitle>
-                  <CardDescription className="mt-2">{tier.description}</CardDescription>
+                  <CardTitle className="text-xl whitespace-nowrap">{tier.name} - {tier.duration}</CardTitle>
+                  <CardDescription className="mt-2 text-sm">{tier.description}</CardDescription>
                 </div>
                 <div className="pt-2">
                   <div className="text-4xl font-bold">${tier.price}</div>
                   <div className="text-sm text-muted-foreground mt-1">One-time payment</div>
-                  <Badge variant="outline" className="mt-3">
-                    <Clock className="w-3 h-3 mr-1" />
-                    {tier.duration} Coverage
-                  </Badge>
                 </div>
               </CardHeader>
 
               <CardContent className="space-y-4">
                 <Separator />
-                <div className="space-y-3">
+                <div className="space-y-2">
                   {tier.features.map((feature, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" weight="fill" />
-                      <span className="text-sm">{feature}</span>
+                    <div key={i} className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" weight="fill" />
+                      <span className="text-sm whitespace-nowrap">{feature}</span>
                     </div>
                   ))}
                   {tier.rewards && tier.rewards.length > 0 && (
                     <>
-                      <Separator className="my-3" />
-                      <div className="space-y-2">
-                        <div className="text-xs font-semibold text-primary uppercase tracking-wide">Exclusive Rewards</div>
+                      <Separator className="my-2" />
+                      <div className="space-y-1">
+                        <div className="text-xs font-semibold text-primary uppercase tracking-wide mb-1">Exclusive Rewards</div>
                         {tier.rewards.map((reward, i) => (
-                          <div key={i} className="flex items-start gap-2">
-                            <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" weight="fill" />
-                            <span className="text-sm font-medium">{reward}</span>
+                          <div key={i} className="flex items-center gap-2">
+                            <CheckCircle className="w-3 h-3 text-primary flex-shrink-0" weight="fill" />
+                            <span className="text-xs font-medium whitespace-nowrap">{reward}</span>
                           </div>
                         ))}
                       </div>
@@ -223,7 +209,7 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
                   )}
                 </div>
                 <Button
-                  className="w-full mt-6"
+                  className="w-full mt-4"
                   variant={tier.popular ? 'default' : 'secondary'}
                   onClick={() => handlePurchaseWarranty(tier.name, tier.price)}
                 >
