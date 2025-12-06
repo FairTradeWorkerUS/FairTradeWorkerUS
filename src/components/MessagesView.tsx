@@ -16,6 +16,13 @@ import {
 } from '@phosphor-icons/react';
 import { ContactBook } from '@/components/ContactBook';
 import { MessageTemplates } from '@/components/MessageTemplates';
+// Depth Pack v2.0 - Messaging Features
+import { SafeMessaging } from './Messaging/SafeMessaging';
+import { SmartTemplates } from './Messaging/SmartTemplates';
+import { AutoStatus } from './Messaging/AutoStatus';
+import { VideoConsult } from './Communication/VideoConsult';
+import { Broadcast } from './Messaging/Broadcast';
+import { Translation } from './Communication/Translation';
 import { Input } from '@/components/ui/input';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -384,7 +391,21 @@ export function MessagesView({ userId }: MessagesViewProps) {
                 </div>
               </ScrollArea>
 
-              <div className="p-6 border-t border-border/50">
+              <div className="p-6 border-t border-border/50 space-y-3">
+                {/* Smart Templates */}
+                {currentUser && currentUser.role === 'contractor' && (
+                  <SmartTemplates
+                    onSelectTemplate={(template) => setMessageInput(template)}
+                  />
+                )}
+                
+                {/* Safe Messaging */}
+                <SafeMessaging
+                  messageContent={messageInput}
+                  onMessageSend={handleSend}
+                  onReport={() => toast.info('Report submitted')}
+                />
+                
                 <div className="flex gap-3">
                   <Button variant="ghost" size="icon" className="rounded-full">
                     <Paperclip className="w-5 h-5" />
@@ -404,6 +425,11 @@ export function MessagesView({ userId }: MessagesViewProps) {
                     onChange={(e) => setMessageInput(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleSend()}
                     className="flex-1 bg-background/50 border-border/50 rounded-2xl"
+                  />
+                  <VideoConsult
+                    threadId={selectedConversation?.toString() || ''}
+                    onStartCall={() => toast.info('Starting video call...')}
+                    onEndCall={() => {}}
                   />
                   <Button variant="ghost" size="icon" className="rounded-full">
                     <Smiley className="w-5 h-5" />

@@ -21,6 +21,10 @@ import {
 } from '@phosphor-icons/react';
 import type { Payment, FinanceOption } from '@/lib/types';
 import { toast } from 'sonner';
+// Depth Pack v2.0 - Payment Features
+import { Financing } from './Payment/Financing';
+import { SplitPayments } from './Payment/SplitPayments';
+import { FeeTransparency } from './Payment/FeeTransparency';
 
 interface PaymentManagementProps {
   jobId?: string;
@@ -175,6 +179,32 @@ export function PaymentManagement({
               );
             })}
           </div>
+
+          <Separator />
+
+          {/* Depth Pack v2.0 - New Payment Features */}
+          {amount >= 1000 && (
+            <Financing
+              jobAmount={amount}
+              onApply={async (term) => {
+                toast.success(`Financing application submitted for ${term} months`);
+              }}
+            />
+          )}
+          
+          <SplitPayments
+            totalAmount={amount}
+            onSplitComplete={async (splits) => {
+              toast.success(`Split payment setup complete for ${splits.length} payers`);
+            }}
+          />
+
+          <FeeTransparency
+            jobTotal={amount}
+            platformFee={Math.round(amount * 0.04)}
+            contractorReceives={amount}
+            isHomeowner={true}
+          />
 
           <Separator />
 

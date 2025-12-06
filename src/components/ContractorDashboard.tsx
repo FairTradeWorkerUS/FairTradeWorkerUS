@@ -47,6 +47,13 @@ import { ContractorSkillDevelopment } from './ContractorSkillDevelopment';
 import { ContractorCertificationTracker } from './ContractorCertificationTracker';
 import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
+// Depth Pack v2.0 - Contractor Features
+import { PayoutOptions } from './Contractor/PayoutOptions';
+import { TaxDocs } from './Contractor/TaxDocs';
+import { SmartTemplates } from './Messaging/SmartTemplates';
+import { AutoStatus } from './Messaging/AutoStatus';
+import { CheckInSystem } from './Safety/CheckInSystem';
+import { ExpenseReimbursement } from './Payment/ExpenseReimbursement';
 
 interface ContractorDashboardProps {
   user?: User;
@@ -1202,6 +1209,8 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           <TabsContent value="financial" className="space-y-6">
             <ContractorFinancialPlanning />
             <ContractorCompetitiveAnalysis />
+            <PayoutOptions contractorId={user?.id || ''} />
+            <TaxDocs contractorId={user?.id || ''} />
           </TabsContent>
 
           <TabsContent value="test-jobs">
