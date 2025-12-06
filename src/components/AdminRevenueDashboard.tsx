@@ -79,50 +79,82 @@ export function AdminRevenueDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demoScale]);
 
-  // Store base data when demo starts
+  // Store base data when demo starts (always start from 0)
   useEffect(() => {
-    if (demoMode && revenueData.escrow > 0 && !baseData) {
-      setBaseData({ ...revenueData });
+    if (demoMode && !baseData) {
+      setBaseData({
+        escrow: 0,
+        estimatedEscrow: 0,
+        totalJobs: 0,
+        owedToContractors: 0,
+        owedToSubcontractors: 0,
+        platformRevenue: 0,
+        territoryRevenue: 0,
+        partnerEarnings: 0,
+        completedJobs: 0,
+        activeJobs: 0,
+        pendingJobs: 0,
+      });
     } else if (!demoMode) {
       setBaseData(null);
     }
-  }, [demoMode, revenueData, baseData]);
+  }, [demoMode, baseData]);
 
-  // Live demo mode - incremental growth that accumulates continuously
+  // Live demo mode - incremental growth from 0, assuming 100 contractors per day
   useEffect(() => {
-    if (!demoMode || !baseData) return;
+    if (!demoMode) return;
     
-    const updateInterval = Math.max(500, 2000 / demoSpeed); // Slower speeds = longer intervals
+    const updateInterval = Math.max(500, 2000 / demoSpeed);
+    const CONTRACTORS_PER_DAY = 100;
     const multiplier = scaleMultipliers[demoScale];
     const avgJobValue = 8500;
     const platformFeePerJob = 50;
     
+    // Track days elapsed
+    const startTime = Date.now();
+    let daysElapsed = 0;
+    
     const interval = setInterval(() => {
+      // Calculate days based on elapsed time (1 day = 10 seconds for demo)
+      const elapsedSeconds = (Date.now() - startTime) / 1000;
+      const newDaysElapsed = Math.floor(elapsedSeconds / 10);
+      
+      if (newDaysElapsed > daysElapsed) {
+        daysElapsed = newDaysElapsed;
+      }
+      
+      // Calculate current contractor count (100 per day)
+      const currentContractors = daysElapsed * CONTRACTORS_PER_DAY;
+      
+      // Calculate jobs: assume 2 jobs per contractor per month
+      const jobsPerDay = (currentContractors * 2) / 30;
+      const intervalSeconds = updateInterval / 1000;
+      const speedFactor = demoSpeed / 10;
+      
       setRevenueData(prev => {
-        // Calculate incremental changes based on speed and interval
-        const speedFactor = demoSpeed / 10; // Normalize speed
-        const intervalSeconds = updateInterval / 1000;
+        // Growth from 0 based on contractors
+        const newJobsPosted = (jobsPerDay / 86400) * intervalSeconds * speedFactor; // Jobs per second
+        const newJobsCompleted = newJobsPosted * 0.6;
+        const newJobsActive = newJobsPosted * 0.25;
+        const newJobsPending = newJobsPosted * 0.15;
         
-        // Growth rates - incremental additions per update cycle
-        const newJobsPosted = (0.2 + Math.random() * 0.3) * speedFactor; // 0.2-0.5 jobs per cycle
-        const newJobsCompleted = newJobsPosted * 0.6; // 60% complete
-        const newJobsActive = newJobsPosted * 0.25; // 25% become active
-        const newJobsPending = newJobsPosted * 0.15; // 15% stay pending
-        
-        // Escrow flow: new jobs → escrow → completed → paid out
-        const jobsMovingToEscrow = newJobsActive * 0.85; // 85% of active move to escrow
+        // Escrow flow
+        const jobsMovingToEscrow = newJobsActive * 0.85;
         const escrowIncrease = jobsMovingToEscrow * avgJobValue;
-        const escrowReleased = newJobsCompleted * avgJobValue * 0.92; // 92% released to contractors
+        const escrowReleased = newJobsCompleted * avgJobValue * 0.92;
         
-        // Incremental additions - always growing
+        // Territory revenue: 10% of contractors become operators, each pays $12.99/month
+        const operators = Math.floor(currentContractors * 0.1);
+        const territoryRevenuePerSecond = (operators * 12.99) / (30 * 24 * 3600); // Monthly to per second
+        
         return {
-          escrow: prev.escrow + Math.max(0, (escrowIncrease * multiplier) - (escrowReleased * 0.1 * multiplier)),
+          escrow: Math.max(0, prev.escrow + (escrowIncrease * multiplier) - (escrowReleased * 0.1 * multiplier)),
           estimatedEscrow: prev.estimatedEscrow + (newJobsPending * avgJobValue * multiplier),
           totalJobs: prev.totalJobs + (newJobsPosted * avgJobValue * multiplier),
           owedToContractors: prev.owedToContractors + (escrowReleased * multiplier),
           owedToSubcontractors: prev.owedToSubcontractors + (escrowReleased * 0.12 * multiplier),
           platformRevenue: prev.platformRevenue + (newJobsCompleted * platformFeePerJob * multiplier),
-          territoryRevenue: prev.territoryRevenue + (intervalSeconds * 1.5 * speedFactor * multiplier),
+          territoryRevenue: prev.territoryRevenue + (territoryRevenuePerSecond * intervalSeconds * speedFactor * multiplier),
           partnerEarnings: prev.partnerEarnings + (newJobsCompleted * platformFeePerJob * 0.1 * multiplier),
           completedJobs: prev.completedJobs + Math.floor(newJobsCompleted),
           activeJobs: Math.max(0, Math.floor(prev.activeJobs + newJobsActive - newJobsCompleted)),
@@ -133,13 +165,11 @@ export function AdminRevenueDashboard() {
 
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demoMode, demoSpeed, demoScale, baseData, scaleMultipliers]);
+  }, [demoMode, demoSpeed, demoScale, scaleMultipliers]);
 
   const loadRevenueData = async () => {
     setLoading(true);
     try {
-      const YEAR_1_TERRITORY_TARGET = 500;
-      
       const allJobs = await dataStore.getJobs();
       setJobs(allJobs);
 
@@ -150,84 +180,22 @@ export function AdminRevenueDashboard() {
       setSubcontractors(subcontractorUsers);
 
       const claims = await getFirst300ClaimedZips();
-      const totalClaimed = demoScale === 'actual' ? claims.length : YEAR_1_TERRITORY_TARGET;
+      const totalClaimed = demoScale === 'actual' ? claims.length : 0; // Start at 0
       setClaimedTerritories(totalClaimed);
 
-      const actualUserCount = contractorUsers.length + subcontractorUsers.length || 1;
-      const multiplier = demoScale === 'actual' ? 1 :
-        demoScale === '100' ? 100 / actualUserCount :
-        demoScale === '1k' ? 1000 / actualUserCount :
-        demoScale === '10k' ? 10000 / actualUserCount :
-        demoScale === '50k' ? 50000 / actualUserCount :
-        demoScale === '100k' ? 100000 / actualUserCount :
-        demoScale === '250k' ? 250000 / actualUserCount :
-        demoScale === '500k' ? 500000 / actualUserCount :
-        1000000 / actualUserCount;
-
-      const totalJobValue = allJobs.reduce((sum, job) => {
-        const cost = job.actualCost || job.estimatedCost?.max || 0;
-        return sum + cost;
-      }, 0) * multiplier;
-
-      const escrowAmount = allJobs
-        .filter(job => job.status === 'in_progress' && job.contractorId)
-        .reduce((sum, job) => {
-          const cost = job.actualCost || job.estimatedCost?.max || 0;
-          return sum + cost;
-        }, 0) * multiplier;
-
-      const estimatedEscrowAmount = allJobs
-        .filter(job => (job.status === 'posted' || job.status === 'bidding' || job.status === 'in_progress') && !job.contractorId)
-        .reduce((sum, job) => {
-          const cost = job.estimatedCost?.max || job.estimatedCost?.min || 0;
-          return sum + cost;
-        }, 0) * multiplier;
-
-      const completedContractorJobs = allJobs.filter(job => 
-        job.status === 'completed' && job.contractorId && (!(job as any).paymentStatus || (job as any).paymentStatus === 'pending')
-      );
-      const owedToContractors = completedContractorJobs
-        .reduce((sum, job) => {
-          const cost = job.actualCost || job.estimatedCost?.max || 0;
-          return sum + cost;
-        }, 0) * multiplier;
-
-      const subJobs = allJobs.filter(job => job.postedByContractor === true);
-      const completedSubJobs = subJobs.filter(job => 
-        job.status === 'completed' && (!(job as any).paymentStatus || (job as any).paymentStatus === 'pending')
-      );
-      const owedToSubcontractors = completedSubJobs
-        .reduce((sum, job) => {
-          const cost = job.actualCost || job.estimatedCost?.max || 0;
-          return sum + cost;
-        }, 0) * multiplier;
-
-      const jobsWithPaymentSchedules = allJobs.filter(job => 
-        job.status === 'assigned' || job.status === 'in_progress' || job.status === 'completed'
-      );
-      const drawScheduleRevenue = (jobsWithPaymentSchedules.length * 2 * 5 + jobsWithPaymentSchedules.length * 20) * multiplier;
-      const jobPostingRevenue = allJobs.length * 20 * multiplier;
-      const platformRevenue = jobPostingRevenue + drawScheduleRevenue;
-
-      const first300Count = 300;
-      const year1Territories = demoScale === 'actual' ? totalClaimed : YEAR_1_TERRITORY_TARGET;
-      const paidTerritories = Math.max(0, year1Territories - first300Count);
-      const territoryRevenue = paidTerritories * 12.99 * multiplier;
-
-      const partnerEarnings = platformRevenue * 0.1 * multiplier;
-
+      // Start all metrics at 0
       const newData = {
-        escrow: escrowAmount,
-        estimatedEscrow: estimatedEscrowAmount,
-        totalJobs: totalJobValue,
-        owedToContractors,
-        owedToSubcontractors,
-        platformRevenue,
-        territoryRevenue,
-        partnerEarnings,
-        completedJobs: Math.round(allJobs.filter(j => j.status === 'completed').length * multiplier),
-        activeJobs: Math.round(allJobs.filter(j => j.status === 'in_progress').length * multiplier),
-        pendingJobs: Math.round(allJobs.filter(j => j.status === 'posted' || j.status === 'bidding').length * multiplier),
+        escrow: 0,
+        estimatedEscrow: 0,
+        totalJobs: 0,
+        owedToContractors: 0,
+        owedToSubcontractors: 0,
+        platformRevenue: 0,
+        territoryRevenue: 0,
+        partnerEarnings: 0,
+        completedJobs: 0,
+        activeJobs: 0,
+        pendingJobs: 0,
       };
       
       setRevenueData(newData);
@@ -236,6 +204,21 @@ export function AdminRevenueDashboard() {
       }
     } catch (error) {
       console.error('Failed to load revenue data:', error);
+      // Set to 0 on error
+      const zeroData = {
+        escrow: 0,
+        estimatedEscrow: 0,
+        totalJobs: 0,
+        owedToContractors: 0,
+        owedToSubcontractors: 0,
+        platformRevenue: 0,
+        territoryRevenue: 0,
+        partnerEarnings: 0,
+        completedJobs: 0,
+        activeJobs: 0,
+        pendingJobs: 0,
+      };
+      setRevenueData(zeroData);
     } finally {
       setLoading(false);
     }

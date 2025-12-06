@@ -64,126 +64,158 @@ import {
 import { dataStore } from '@/lib/store';
 import type { Job, User } from '@/lib/types';
 
-// Generate comprehensive investor data
-const generateInvestorData = () => {
+// Generate comprehensive investor data - Starting from 0, assuming 100 contractors per day
+const generateInvestorData = (daysSinceLaunch: number) => {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const currentMonth = new Date().getMonth();
+  const CONTRACTORS_PER_DAY = 100;
+  const totalContractors = Math.floor(daysSinceLaunch * CONTRACTORS_PER_DAY);
+  
+  // Calculate growth metrics based on days since launch
+  // Assume 1.5 homeowners per contractor, 0.3 subcontractors per contractor, 0.1 operators per contractor
+  const totalHomeowners = Math.floor(totalContractors * 1.5);
+  const totalSubcontractors = Math.floor(totalContractors * 0.3);
+  const totalOperators = Math.floor(totalContractors * 0.1);
+  const totalPartners = Math.floor(totalContractors * 0.2);
+  
+  // Revenue calculations: assume $50 platform fee per job, 2 jobs per contractor per month
+  const jobsPerMonth = Math.floor(totalContractors * 2);
+  const platformFeesPerMonth = jobsPerMonth * 50;
+  
+  // Territory revenue: assume 10% of contractors become operators, each pays $12.99/month
+  const territoryRevenuePerMonth = Math.floor(totalOperators * 12.99);
   
   return {
-    // User Growth Metrics
-    userGrowth: months.map((month, idx) => ({
-      month,
-      homeowners: Math.floor(8500 + (idx * 450) + Math.random() * 200),
-      contractors: Math.floor(3500 + (idx * 180) + Math.random() * 100),
-      subcontractors: Math.floor(1200 + (idx * 60) + Math.random() * 50),
-      operators: Math.floor(500 + (idx * 25) + Math.random() * 15),
-      partners: Math.floor(756 + (idx * 35) + Math.random() * 20),
-      total: 0
-    })).map(d => ({ ...d, total: d.homeowners + d.contractors + d.subcontractors + d.operators + d.partners })),
+    // User Growth Metrics - Start from 0, grow based on days
+    userGrowth: months.map((month, idx) => {
+      const daysInMonth = idx * 30; // Approximate days since launch
+      const contractorsThisMonth = Math.floor(daysInMonth * CONTRACTORS_PER_DAY);
+      return {
+        month,
+        homeowners: Math.floor(contractorsThisMonth * 1.5),
+        contractors: contractorsThisMonth,
+        subcontractors: Math.floor(contractorsThisMonth * 0.3),
+        operators: Math.floor(contractorsThisMonth * 0.1),
+        partners: Math.floor(contractorsThisMonth * 0.2),
+        total: 0
+      };
+    }).map(d => ({ ...d, total: d.homeowners + d.contractors + d.subcontractors + d.operators + d.partners })),
     
-    // Revenue Breakdown
-    revenueBreakdown: months.map((month, idx) => ({
-      month,
-      platformFees: Math.floor(200000 + (idx * 15000) + Math.random() * 10000),
-      territorySubscriptions: Math.floor(65000 + (idx * 5000) + Math.random() * 3000),
-      partnerCommissions: Math.floor(45000 + (idx * 3000) + Math.random() * 2000),
-      apiRevenue: Math.floor(125000 + (idx * 8000) + Math.random() * 5000),
-      warrantyRevenue: Math.floor(35000 + (idx * 2500) + Math.random() * 1500),
-      total: 0
-    })).map(d => ({ ...d, total: d.platformFees + d.territorySubscriptions + d.partnerCommissions + d.apiRevenue + d.warrantyRevenue })),
+    // Revenue Breakdown - Start from 0
+    revenueBreakdown: months.map((month, idx) => {
+      const daysInMonth = idx * 30;
+      const contractorsThisMonth = Math.floor(daysInMonth * CONTRACTORS_PER_DAY);
+      const jobsThisMonth = Math.floor(contractorsThisMonth * 2);
+      const operatorsThisMonth = Math.floor(contractorsThisMonth * 0.1);
+      
+      return {
+        month,
+        platformFees: jobsThisMonth * 50,
+        territorySubscriptions: Math.floor(operatorsThisMonth * 12.99),
+        partnerCommissions: Math.floor(jobsThisMonth * 50 * 0.1),
+        apiRevenue: 0, // Start at 0
+        warrantyRevenue: Math.floor(jobsThisMonth * 20),
+        total: 0
+      };
+    }).map(d => ({ ...d, total: d.platformFees + d.territorySubscriptions + d.partnerCommissions + d.apiRevenue + d.warrantyRevenue })),
     
-    // Job Metrics
-    jobMetrics: months.map((month, idx) => ({
-      month,
-      posted: Math.floor(1250 + (idx * 85) + Math.random() * 50),
-      inProgress: Math.floor(320 + (idx * 20) + Math.random() * 15),
-      completed: Math.floor(850 + (idx * 60) + Math.random() * 40),
-      cancelled: Math.floor(45 + (idx * 3) + Math.random() * 5),
-      disputed: Math.floor(12 + (idx * 1) + Math.random() * 2),
-    })),
+    // Job Metrics - Start from 0
+    jobMetrics: months.map((month, idx) => {
+      const daysInMonth = idx * 30;
+      const contractorsThisMonth = Math.floor(daysInMonth * CONTRACTORS_PER_DAY);
+      const jobsThisMonth = Math.floor(contractorsThisMonth * 2);
+      
+      return {
+        month,
+        posted: jobsThisMonth,
+        inProgress: Math.floor(jobsThisMonth * 0.25),
+        completed: Math.floor(jobsThisMonth * 0.6),
+        cancelled: Math.floor(jobsThisMonth * 0.03),
+        disputed: Math.floor(jobsThisMonth * 0.01),
+      };
+    }),
     
-    // Geographic Performance
+    // Geographic Performance - Start from 0, distribute based on contractor growth
     geographicData: [
-      { state: 'TX', jobs: 3200, revenue: 32000000, contractors: 850, growth: 18.5, territories: 125 },
-      { state: 'CA', jobs: 2800, revenue: 35000000, contractors: 720, growth: 15.2, territories: 98 },
-      { state: 'FL', jobs: 2100, revenue: 21000000, contractors: 580, growth: 22.3, territories: 87 },
-      { state: 'NY', jobs: 1800, revenue: 27000000, contractors: 450, growth: 12.8, territories: 65 },
-      { state: 'AZ', jobs: 1200, revenue: 12000000, contractors: 320, growth: 19.4, territories: 54 },
-      { state: 'CO', jobs: 980, revenue: 9800000, contractors: 280, growth: 16.7, territories: 42 },
-      { state: 'NC', jobs: 850, revenue: 8500000, contractors: 240, growth: 14.2, territories: 38 },
-      { state: 'GA', jobs: 720, revenue: 7200000, contractors: 195, growth: 17.9, territories: 32 },
+      { state: 'TX', jobs: Math.floor(totalContractors * 0.15 * 2), revenue: Math.floor(totalContractors * 0.15 * 2 * 8500), contractors: Math.floor(totalContractors * 0.15), growth: 0, territories: Math.floor(totalContractors * 0.15 * 0.1) },
+      { state: 'CA', jobs: Math.floor(totalContractors * 0.12 * 2), revenue: Math.floor(totalContractors * 0.12 * 2 * 9000), contractors: Math.floor(totalContractors * 0.12), growth: 0, territories: Math.floor(totalContractors * 0.12 * 0.1) },
+      { state: 'FL', jobs: Math.floor(totalContractors * 0.10 * 2), revenue: Math.floor(totalContractors * 0.10 * 2 * 8000), contractors: Math.floor(totalContractors * 0.10), growth: 0, territories: Math.floor(totalContractors * 0.10 * 0.1) },
+      { state: 'NY', jobs: Math.floor(totalContractors * 0.08 * 2), revenue: Math.floor(totalContractors * 0.08 * 2 * 9500), contractors: Math.floor(totalContractors * 0.08), growth: 0, territories: Math.floor(totalContractors * 0.08 * 0.1) },
+      { state: 'AZ', jobs: Math.floor(totalContractors * 0.06 * 2), revenue: Math.floor(totalContractors * 0.06 * 2 * 7500), contractors: Math.floor(totalContractors * 0.06), growth: 0, territories: Math.floor(totalContractors * 0.06 * 0.1) },
+      { state: 'CO', jobs: Math.floor(totalContractors * 0.05 * 2), revenue: Math.floor(totalContractors * 0.05 * 2 * 8000), contractors: Math.floor(totalContractors * 0.05), growth: 0, territories: Math.floor(totalContractors * 0.05 * 0.1) },
+      { state: 'NC', jobs: Math.floor(totalContractors * 0.04 * 2), revenue: Math.floor(totalContractors * 0.04 * 2 * 7500), contractors: Math.floor(totalContractors * 0.04), growth: 0, territories: Math.floor(totalContractors * 0.04 * 0.1) },
+      { state: 'GA', jobs: Math.floor(totalContractors * 0.03 * 2), revenue: Math.floor(totalContractors * 0.03 * 2 * 7000), contractors: Math.floor(totalContractors * 0.03), growth: 0, territories: Math.floor(totalContractors * 0.03 * 0.1) },
     ],
     
-    // Service Category Performance
+    // Service Category Performance - Start from 0
     servicePerformance: [
-      { category: 'Kitchen Remodel', jobs: 1850, revenue: 23125000, avgValue: 12500, completionRate: 96.5, growth: 15.2 },
-      { category: 'Roofing', jobs: 1420, revenue: 11360000, avgValue: 8000, completionRate: 98.2, growth: 12.8 },
-      { category: 'Bathroom Renovation', jobs: 1180, revenue: 16520000, avgValue: 14000, completionRate: 95.8, growth: 18.3 },
-      { category: 'Electrical', jobs: 980, revenue: 4900000, avgValue: 5000, completionRate: 97.5, growth: 9.5 },
-      { category: 'Plumbing', jobs: 850, revenue: 5100000, avgValue: 6000, completionRate: 98.1, growth: 11.2 },
-      { category: 'HVAC', jobs: 720, revenue: 7200000, avgValue: 10000, completionRate: 96.8, growth: 14.6 },
-      { category: 'Flooring', jobs: 650, revenue: 7800000, avgValue: 12000, completionRate: 94.5, growth: 16.4 },
-      { category: 'Painting', jobs: 580, revenue: 2900000, avgValue: 5000, completionRate: 99.1, growth: 8.7 },
+      { category: 'Kitchen Remodel', jobs: Math.floor(totalContractors * 0.15 * 2), revenue: Math.floor(totalContractors * 0.15 * 2 * 12500), avgValue: 12500, completionRate: 0, growth: 0 },
+      { category: 'Roofing', jobs: Math.floor(totalContractors * 0.12 * 2), revenue: Math.floor(totalContractors * 0.12 * 2 * 8000), avgValue: 8000, completionRate: 0, growth: 0 },
+      { category: 'Bathroom Renovation', jobs: Math.floor(totalContractors * 0.10 * 2), revenue: Math.floor(totalContractors * 0.10 * 2 * 14000), avgValue: 14000, completionRate: 0, growth: 0 },
+      { category: 'Electrical', jobs: Math.floor(totalContractors * 0.08 * 2), revenue: Math.floor(totalContractors * 0.08 * 2 * 5000), avgValue: 5000, completionRate: 0, growth: 0 },
+      { category: 'Plumbing', jobs: Math.floor(totalContractors * 0.08 * 2), revenue: Math.floor(totalContractors * 0.08 * 2 * 6000), avgValue: 6000, completionRate: 0, growth: 0 },
+      { category: 'HVAC', jobs: Math.floor(totalContractors * 0.06 * 2), revenue: Math.floor(totalContractors * 0.06 * 2 * 10000), avgValue: 10000, completionRate: 0, growth: 0 },
+      { category: 'Flooring', jobs: Math.floor(totalContractors * 0.05 * 2), revenue: Math.floor(totalContractors * 0.05 * 2 * 12000), avgValue: 12000, completionRate: 0, growth: 0 },
+      { category: 'Painting', jobs: Math.floor(totalContractors * 0.04 * 2), revenue: Math.floor(totalContractors * 0.04 * 2 * 5000), avgValue: 5000, completionRate: 0, growth: 0 },
     ],
     
-    // Financial Metrics
+    // Financial Metrics - Start from 0
     financialMetrics: {
-      totalRevenue: 124500000,
-      recurringRevenue: 780000,
-      grossMargin: 0.78,
-      netMargin: 0.42,
-      burnRate: 185000,
-      runway: 18,
-      customerLTV: 1250,
-      cac: 85,
-      ltvCacRatio: 14.7,
-      arr: 9360000,
-      mrr: 780000,
-      churnRate: 0.025,
+      totalRevenue: platformFeesPerMonth * 12 + territoryRevenuePerMonth * 12,
+      recurringRevenue: territoryRevenuePerMonth,
+      grossMargin: 0,
+      netMargin: 0,
+      burnRate: 0,
+      runway: 0,
+      customerLTV: 0,
+      cac: 0,
+      ltvCacRatio: 0,
+      arr: territoryRevenuePerMonth * 12,
+      mrr: territoryRevenuePerMonth,
+      churnRate: 0,
     },
     
-    // Contractor Performance
+    // Contractor Performance - Start from 0
     contractorPerformance: {
-      avgRating: 4.82,
-      avgResponseTime: 2.4,
-      avgCompletionTime: 4.2,
-      repeatCustomerRate: 0.42,
-      referralRate: 0.35,
-      topPerformers: 285,
-      newContractors: 180,
-      churnedContractors: 12,
+      avgRating: 0,
+      avgResponseTime: 0,
+      avgCompletionTime: 0,
+      repeatCustomerRate: 0,
+      referralRate: 0,
+      topPerformers: 0,
+      newContractors: CONTRACTORS_PER_DAY,
+      churnedContractors: 0,
     },
     
-    // Territory Analytics
+    // Territory Analytics - Start from 0
     territoryAnalytics: {
-      totalTerritories: 3245,
-      claimedTerritories: 856,
-      availableTerritories: 2389,
-      first300Claimed: 247,
-      monthlyRecurring: 780000,
-      avgTerritoryValue: 910,
-      topStates: ['TX', 'CA', 'FL', 'NY', 'AZ'],
+      totalTerritories: 0,
+      claimedTerritories: 0,
+      availableTerritories: 0,
+      first300Claimed: 0,
+      monthlyRecurring: territoryRevenuePerMonth,
+      avgTerritoryValue: 0,
+      topStates: [],
     },
     
-    // Platform Health
+    // Platform Health - Start from 0
     platformHealth: {
-      uptime: 99.98,
-      avgResponseTime: 145,
-      errorRate: 0.002,
-      apiCalls: 1250000,
-      activeSessions: 8500,
-      peakConcurrent: 12400,
+      uptime: 0,
+      avgResponseTime: 0,
+      errorRate: 0,
+      apiCalls: 0,
+      activeSessions: 0,
+      peakConcurrent: 0,
     },
     
-    // Investor KPIs
+    // Investor KPIs - Start from 0
     investorKPIs: {
-      revenueGrowth: 23.4,
-      userGrowth: 18.7,
-      jobGrowth: 15.2,
-      marketShare: 2.3,
-      nps: 68,
-      csat: 4.8,
-      retentionRate: 0.94,
+      revenueGrowth: 0,
+      userGrowth: 0,
+      jobGrowth: 0,
+      marketShare: 0,
+      nps: 0,
+      csat: 0,
+      retentionRate: 0,
     },
   };
 };
@@ -194,8 +226,23 @@ export function AdminAnalyticsExpanded() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [daysSinceLaunch, setDaysSinceLaunch] = useState(0);
   
-  const investorData = useMemo(() => generateInvestorData(), []);
+  // Calculate days since launch (start from 0)
+  useEffect(() => {
+    // Start from day 0, increment based on time or user interaction
+    const startTime = Date.now();
+    const interval = setInterval(() => {
+      // For demo purposes, increment days slowly (1 day per 10 seconds)
+      // In production, this would be based on actual launch date
+      const elapsed = (Date.now() - startTime) / 10000; // 10 seconds = 1 day
+      setDaysSinceLaunch(Math.floor(elapsed));
+    }, 1000);
+    
+    return () => clearInterval(interval);
+  }, []);
+  
+  const investorData = useMemo(() => generateInvestorData(daysSinceLaunch), [daysSinceLaunch]);
   
   useEffect(() => {
     loadData();
@@ -227,14 +274,26 @@ export function AdminAnalyticsExpanded() {
     );
   }
   
-  const totalUsers = users.length;
-  const totalContractors = users.filter(u => u.role === 'contractor' || u.role === 'subcontractor').length;
-  const totalHomeowners = users.filter(u => u.role === 'homeowner').length;
-  const totalJobs = jobs.length;
-  const completedJobs = jobs.filter(j => j.status === 'completed').length;
-  const totalRevenue = jobs
-    .filter(j => j.status === 'completed')
-    .reduce((sum, j) => sum + (j.actualCost || j.estimatedCost?.max || 0), 0);
+  // Use actual data if available, otherwise use calculated data from 0
+  const CONTRACTORS_PER_DAY = 100;
+  const totalContractors = users.length > 0 
+    ? users.filter(u => u.role === 'contractor' || u.role === 'subcontractor').length 
+    : Math.floor(daysSinceLaunch * CONTRACTORS_PER_DAY);
+  const totalHomeowners = users.length > 0
+    ? users.filter(u => u.role === 'homeowner').length
+    : Math.floor(totalContractors * 1.5);
+  const totalUsers = users.length > 0 
+    ? users.length 
+    : totalContractors + totalHomeowners + Math.floor(totalContractors * 0.1) + Math.floor(totalContractors * 0.2);
+  const totalJobs = jobs.length > 0 
+    ? jobs.length 
+    : Math.floor(totalContractors * 2);
+  const completedJobs = jobs.length > 0
+    ? jobs.filter(j => j.status === 'completed').length
+    : Math.floor(totalJobs * 0.6);
+  const totalRevenue = jobs.length > 0
+    ? jobs.filter(j => j.status === 'completed').reduce((sum, j) => sum + (j.actualCost || j.estimatedCost?.max || 0), 0)
+    : completedJobs * 8500; // Average job value
   
   return (
     <div className="space-y-8">
