@@ -299,7 +299,7 @@ async function trackThreeOptions(
     await window.spark.kv.set(analyticsKey, data);
 
     const aggregateKey = 'three-options-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       created: 0,
       selected: 0,
       goodSelected: 0,

@@ -233,7 +233,7 @@ async function trackWeatherAlert(
     await window.spark.kv.set(analyticsKey, data);
 
     const aggregateKey = 'weather-alert-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       alertsShown: 0,
       moveDate: 0,
       keepAppointment: 0,

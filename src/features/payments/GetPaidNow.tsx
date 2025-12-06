@@ -158,7 +158,7 @@ async function trackGetPaidNow(
     await window.spark.kv.set(analyticsKey, data);
 
     const aggregateKey = 'get-paid-now-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       fast: 0,
       normal: 0,
       totalFees: 0,

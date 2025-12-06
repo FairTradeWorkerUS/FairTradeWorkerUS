@@ -419,7 +419,7 @@ async function trackReferralCard(
     await window.spark.kv.set(analyticsKey, data);
 
     const aggregateKey = 'referral-card-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       created: 0,
       downloaded: 0,
       mailed: 0,

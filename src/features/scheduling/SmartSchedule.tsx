@@ -283,7 +283,7 @@ async function trackSmartSchedule(
     await window.spark.kv.set(analyticsKey, data);
 
     const aggregateKey = 'smart-schedule-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       shown: 0,
       slotsSelected: 0,
       totalDriveTimeSaved: 0,

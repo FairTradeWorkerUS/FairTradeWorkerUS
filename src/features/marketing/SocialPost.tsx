@@ -233,7 +233,7 @@ async function trackSocialPost(
     await window.spark.kv.set(analyticsKey, data);
 
     const aggregateKey = 'social-post-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       created: 0,
       posted: 0,
       tiktok: 0,

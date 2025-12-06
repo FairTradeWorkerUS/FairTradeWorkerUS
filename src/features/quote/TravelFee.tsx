@@ -284,7 +284,7 @@ async function trackTravelFee(
     await window.spark.kv.set(analyticsKey, data);
 
     const aggregateKey = 'travel-fee-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       added: 0,
       skipped: 0,
       totalFees: 0,
