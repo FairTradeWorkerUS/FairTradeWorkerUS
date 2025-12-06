@@ -1,4 +1,5 @@
-import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, DotsThree, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold } from '@phosphor-icons/react';
+import { useState } from 'react';
+import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, DotsThree, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
@@ -17,32 +18,44 @@ interface SimplifiedNavProps {
 
 export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, isMobile = false, unreadCount = 0 }: SimplifiedNavProps) {
   const role = currentUser?.role || 'homeowner';
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   
-  // Core navigation items - reordered: Home, Jobs first
-  const coreNavItems: Array<{ id: string; label: string; icon: any; badge?: number }> = [
-    { id: 'home', label: 'Home', icon: House },
-    { id: 'jobs', label: 'Jobs', icon: Briefcase },
-    { id: 'messages', label: 'Messages', icon: ChatCircle, badge: unreadCount > 0 ? unreadCount : undefined },
+  // Contractor tools - all tools for contractors
+  const contractorTools: Array<{ id: string; label: string; icon: any; badge?: number }> = [
+    { id: 'quote', label: 'Quotes', icon: Quotes },
+    { id: 'invoice', label: 'Invoices', icon: FileText },
+    { id: 'schedule', label: 'Schedule', icon: Calendar },
+    { id: 'analytics', label: 'Analytics', icon: ChartBar },
+    { id: 'projects', label: 'Projects', icon: Folder },
+    { id: 'expenses', label: 'Expenses', icon: Receipt },
+    { id: 'tax', label: 'Tax Helper', icon: Calculator },
+    { id: 'equipment', label: 'Equipment', icon: Wrench },
+    { id: 'time', label: 'Time Tracker', icon: Clock },
+    { id: 'documents', label: 'Documents', icon: File },
+    { id: 'communication', label: 'Communication', icon: ChatCircleDots },
+    { id: 'leads', label: 'Leads', icon: Funnel },
+    { id: 'crm', label: 'CRM', icon: Users },
+    { id: 'reports', label: 'Reports', icon: ChartBar },
+    { id: 'inventory', label: 'Inventory', icon: Package },
+    { id: 'quality', label: 'Quality', icon: CheckCircle },
   ];
 
-  // Role-specific items - Territories for contractors, Find Pros for homeowners
-  const roleNavItems: Record<string, Array<{ id: string; label: string; icon: any; badge?: number }>> = {
-    homeowner: [
-      { id: 'browse-contractors', label: 'Find Pros', icon: User },
-    ],
-    contractor: [
-      { id: 'territories', label: 'Territories', icon: MapPin },
-    ],
-    subcontractor: [
-      { id: 'territories', label: 'Territories', icon: MapPin },
-    ],
-    admin: [
-      { id: 'admin', label: 'Admin', icon: Gear },
-      { id: 'territories', label: 'Territories', icon: MapPin },
-    ],
-  };
+  // Subcontractor tools - all tools for subcontractors
+  const subcontractorTools: Array<{ id: string; label: string; icon: any; badge?: number }> = [
+    { id: 'quote', label: 'Quotes', icon: Quotes },
+    { id: 'invoice', label: 'Invoices', icon: FileText },
+    { id: 'schedule', label: 'Schedule', icon: Calendar },
+    { id: 'analytics', label: 'Analytics', icon: ChartBar },
+    { id: 'projects', label: 'Projects', icon: Folder },
+    { id: 'expenses', label: 'Expenses', icon: Receipt },
+    { id: 'tax', label: 'Tax Helper', icon: Calculator },
+    { id: 'equipment', label: 'Equipment', icon: Wrench },
+    { id: 'time', label: 'Time Tracker', icon: Clock },
+    { id: 'documents', label: 'Documents', icon: File },
+    { id: 'communication', label: 'Communication', icon: ChatCircleDots },
+  ];
 
-  // Additional pages organized by category
+  // Additional pages organized by category for "More" menu
   const morePages = [
     { category: 'Business Tools', items: [
       { id: 'analytics', label: 'Analytics', icon: ChartBar },
@@ -90,15 +103,10 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     ]},
     { category: 'Platform', items: [
       { id: 'partners', label: 'Partners', icon: Handshake },
-      { id: 'warranty', label: 'Warranty', icon: Shield },
       { id: 'api', label: 'API', icon: Lightning },
       { id: 'dispatch', label: 'Dispatch Map', icon: MapTrifold },
       { id: 'learning', label: 'AI Learning', icon: Gear },
       { id: 'first300', label: 'First 300', icon: Trophy },
-    ]},
-    { category: 'Help & Support', items: [
-      { id: 'contact', label: 'Contact', icon: ChatCircle },
-      { id: 'help', label: 'Help Center', icon: Book },
     ]},
     { category: 'Tools', items: [
       { id: 'compare', label: 'Compare Contractors', icon: Users },
@@ -107,37 +115,56 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
       { id: 'directory', label: 'Contractor Directory', icon: Users },
       { id: 'portal', label: 'Client Portal', icon: User },
     ]},
-    { category: 'Financial', items: [
-      { id: 'payment', label: 'Payments', icon: CreditCard },
-    ]},
   ];
 
-  // More buttons - commonly used pages
-  const commonPages: Array<{ id: string; label: string; icon: any; badge?: number }> = [
-    { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'analytics', label: 'Analytics', icon: ChartBar },
-    { id: 'partners', label: 'Partners', icon: Handshake },
+  // Build navigation items in the requested order:
+  // Home, Jobs, Territories, Contractors (with tools), Sub Contractors (with tools), 
+  // Find Pros, Warranty, Payments, Contact, Help, Profile, More
+  const navItems: Array<{ id: string; label: string; icon: any; badge?: number; isGroup?: boolean; children?: Array<{ id: string; label: string; icon: any }> }> = [
+    { id: 'home', label: 'Home', icon: House },
+    { id: 'jobs', label: 'Jobs', icon: Briefcase },
+  ];
+
+  // Add Territories for contractors, subcontractors, and admins
+  if (role === 'contractor' || role === 'subcontractor' || role === 'admin') {
+    navItems.push({ id: 'territories', label: 'Territories', icon: MapPin });
+  }
+
+  // Add Contractors section with all tools (for contractors)
+  if (role === 'contractor') {
+    navItems.push({ 
+      id: 'contractors', 
+      label: 'Contractors', 
+      icon: User, 
+      isGroup: true,
+      children: contractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon }))
+    });
+  }
+
+  // Add Sub Contractors section with all tools (for subcontractors)
+  if (role === 'subcontractor') {
+    navItems.push({ 
+      id: 'subcontractors', 
+      label: 'Sub Contractors', 
+      icon: User, 
+      isGroup: true,
+      children: subcontractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon }))
+    });
+  }
+
+  // Add Find Pros for contractors and subcontractors (not homeowners)
+  if (role === 'contractor' || role === 'subcontractor' || role === 'admin') {
+    navItems.push({ id: 'browse-contractors', label: 'Find Pros', icon: User });
+  }
+
+  // Add Warranty, Payments, Contact, Help
+  navItems.push(
     { id: 'warranty', label: 'Warranty', icon: Shield },
-    { id: 'api', label: 'API', icon: Lightning },
+    { id: 'payment', label: 'Payments', icon: CreditCard },
     { id: 'contact', label: 'Contact', icon: ChatCircle },
     { id: 'help', label: 'Help', icon: Book },
-  ];
-
-  // Business tools for contractors
-  const businessTools: Array<{ id: string; label: string; icon: any; badge?: number }> = 
-    (role === 'contractor' || role === 'subcontractor') ? [
-      { id: 'quote', label: 'Quotes', icon: Quotes },
-      { id: 'invoice', label: 'Invoices', icon: FileText },
-      { id: 'schedule', label: 'Schedule', icon: Calendar },
-    ] : [];
-
-  const navItems = [
-    ...coreNavItems,
-    ...(roleNavItems[role] || []),
-    ...commonPages,
-    ...businessTools,
-    { id: 'profile', label: 'Profile', icon: User },
-  ];
+    { id: 'profile', label: 'Profile', icon: User }
+  );
 
   if (isMobile) {
     return (
@@ -174,7 +201,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
 
   // Desktop sidebar
   return (
-    <nav className="fixed left-0 top-0 w-64 border-r border-border bg-background h-screen flex flex-col z-40">
+    <nav className="fixed left-0 top-0 w-48 border-r border-border bg-background h-screen flex flex-col z-40">
       {/* Logo at top */}
       <div className="p-4 border-b border-border">
         <div 
@@ -194,6 +221,65 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
+          const isExpanded = item.isGroup && expandedGroups.has(item.id);
+          
+          // Handle grouped items (Contractors, Sub Contractors)
+          if (item.isGroup && item.children) {
+            return (
+              <div key={item.id}>
+                <button
+                  onClick={() => {
+                    const newExpanded = new Set(expandedGroups);
+                    if (newExpanded.has(item.id)) {
+                      newExpanded.delete(item.id);
+                    } else {
+                      newExpanded.add(item.id);
+                    }
+                    setExpandedGroups(newExpanded);
+                  }}
+                  className={cn(
+                    "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                    "hover:bg-muted text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <div className="relative">
+                    <Icon size={20} weight="regular" />
+                  </div>
+                  <span className="font-medium flex-1 text-left">{item.label}</span>
+                  {isExpanded ? (
+                    <CaretDown size={16} weight="bold" />
+                  ) : (
+                    <CaretRight size={16} weight="bold" />
+                  )}
+                </button>
+                {isExpanded && (
+                  <div className="ml-4 space-y-1">
+                    {item.children.map((child) => {
+                      const ChildIcon = child.icon;
+                      const isChildActive = activeTab === child.id;
+                      return (
+                        <button
+                          key={child.id}
+                          onClick={() => onTabChange(child.id)}
+                          className={cn(
+                            "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+                            isChildActive 
+                              ? "bg-primary text-primary-foreground" 
+                              : "hover:bg-muted text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          <ChildIcon size={18} weight={isChildActive ? "fill" : "regular"} />
+                          <span className="text-sm font-medium">{child.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          }
+          
+          // Regular navigation items
           return (
             <button
               key={item.id}
@@ -213,7 +299,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                   </Badge>
                 )}
               </div>
-              <span className="font-medium">{item.label}</span>
+              <span className="font-medium text-sm">{item.label}</span>
             </button>
           );
         })}

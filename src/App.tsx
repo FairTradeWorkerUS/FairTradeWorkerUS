@@ -973,10 +973,8 @@ function App() {
                 {/* Desktop Layout - No logo in header (moved to sidebar) */}
                 <div className="flex-1" />
 
-                <div className="flex-1" />
-
                 {/* Centered Post a Job button */}
-                <div className="flex items-center justify-center">
+                <div className="flex items-center justify-center flex-1">
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -985,7 +983,7 @@ function App() {
                           onClick={() => handleCreateJob()}
                           color="#f97316"
                           textColor="#ffffff"
-                          className="font-bold min-w-[140px] whitespace-nowrap"
+                          className="font-bold whitespace-nowrap px-6 py-2"
                           aria-label="Post a new job"
                         >
                           <Plus className="w-5 h-5 mr-2" weight="bold" />
@@ -1117,7 +1115,7 @@ function App() {
         </div>
       </motion.header>
       )}
-      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '0' : undefined }}>
+      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '192px' : undefined }}>
         <div className={`max-w-7xl mx-auto px-4 ${!isMobile ? 'pl-4' : ''}`} style={{ maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
             <motion.div

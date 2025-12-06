@@ -57,6 +57,7 @@ import { DispatchMap } from './DispatchMap';
 import { First300Page } from '@/pages/First300Page';
 import { LearningBrain } from './LearningBrain';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
+import { Button } from './ui/button';
 import type { User } from '@/lib/types';
 import type { Job } from '@/lib/types';
 
@@ -148,6 +149,29 @@ export function UnifiedDashboard({
   }
 
   if (activeTab === 'browse-contractors') {
+    // Restrict homeowners from browsing contractors directly - they must post a job first
+    if (currentUser?.role === 'homeowner') {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+          <Card className="p-8 max-w-md">
+            <h2 className="text-2xl font-bold mb-4">Post a Job First</h2>
+            <p className="text-muted-foreground mb-6">
+              To connect with contractors, please post a job first. Once you post a job, you'll be able to browse and compare contractor profiles who match your project.
+            </p>
+            <Button 
+              onClick={() => {
+                if (onPostJob) {
+                  onPostJob();
+                }
+              }}
+              className="w-full"
+            >
+              Post a Job
+            </Button>
+          </Card>
+        </div>
+      );
+    }
     return <ContractorBrowser />;
   }
 
