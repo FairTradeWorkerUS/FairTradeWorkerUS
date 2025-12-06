@@ -216,10 +216,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
 
   const renderInsurance = () => (
     <div className="space-y-6">
-      <div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
+      <div>
         <div className="flex items-center gap-3 mb-3">
           <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--card)' }}>
             <Shield className="w-7 h-7" style={{ color: 'var(--primary)' }} weight="duotone" />
@@ -265,13 +262,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               { type: 'Workers Compensation', contractors: '2,890', premium: 'State Minimum+' },
               { type: 'Professional Liability', contractors: '1,245', premium: '$500K-$1M' },
               { type: 'Tool & Equipment', contractors: '1,876', premium: '$50K-$200K' },
-            ].map((coverage, index) => (
-              <div
-                key={coverage.type}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
+            ].map((coverage) => (
+              <div key={coverage.type}>
                 <Card className="p-4" style={{ backgroundColor: 'var(--card)' }}>
                   <div className="flex items-center justify-between">
                     <div>
@@ -297,14 +289,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               'Risk assessment data & analytics',
               '8-12% commission on premiums',
               'Co-branded marketing materials',
-            ].map((benefit, index) => (
-              <div
-                key={benefit}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="flex items-start gap-3"
-              >
+            ].map((benefit) => (
+              <div key={benefit} className="flex items-start gap-3">
                 <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} weight="fill" />
                 <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
               </div>
@@ -321,10 +307,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
 
   const renderPrivateEquity = () => (
     <div className="space-y-6">
-      <div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
+      <div>
         <div className="flex items-center gap-3 mb-3">
           <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--card)' }}>
             <Bank className="w-7 h-7" style={{ color: 'var(--primary)' }} weight="duotone" />
@@ -369,13 +352,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 sublabel: 'Nationwide',
                 icon: Users 
               },
-            ].map((stat, index) => (
-              <div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
+            ].map((stat) => (
+              <div key={stat.label}>
                 <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
                   <stat.icon className="w-10 h-10 mx-auto mb-3" style={{ color: 'var(--primary)' }} weight="duotone" />
                   <p className="text-3xl font-bold mb-1" style={{ color: 'var(--card-foreground)' }}>{stat.value}</p>
@@ -463,10 +441,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
 
   const renderRealEstate = () => (
     <div className="space-y-6">
-      <div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
+      <div>
         <div className="flex items-center gap-3 mb-3">
           <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--card)' }}>
             <Buildings className="w-7 h-7" style={{ color: 'var(--primary)' }} weight="duotone" />
@@ -515,14 +490,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               'Commission on contractor referrals',
               'Co-marketing opportunities',
               'Dedicated real estate team',
-            ].map((benefit, index) => (
-              <div
-                key={benefit}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
-                className="flex items-start gap-3"
-              >
+            ].map((benefit) => (
+              <div key={benefit} className="flex items-start gap-3">
                 <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} weight="fill" />
                 <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
               </div>
@@ -539,13 +508,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               { title: 'Inspection Repairs', desc: 'Address buyer inspection items fast', commission: '5-7%' },
               { title: 'Buyer Move-In', desc: 'New homeowner renovation projects', commission: '5-10%' },
               { title: 'Investment Properties', desc: 'Renovation project management', commission: '7-12%' },
-            ].map((useCase, index) => (
-              <div
-                key={useCase.title}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
+            ].map((useCase) => (
+              <div key={useCase.title}>
                 <Card className="p-4" style={{ backgroundColor: 'var(--card)' }}>
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -569,11 +533,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
 
   const renderContactForm = () => (
     <div className="space-y-6 max-w-3xl mx-auto">
-      <div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-center"
-      >
+      <div className="text-center">
         <div className="inline-block p-4 rounded-full mb-4" style={{ backgroundColor: 'var(--muted)' }}>
           <Envelope className="w-12 h-12" style={{ color: 'var(--primary)' }} weight="duotone" />
         </div>

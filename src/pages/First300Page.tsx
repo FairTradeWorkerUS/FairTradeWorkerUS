@@ -153,13 +153,7 @@ export function First300Page() {
                 {claimedZips.map((claim, index) => {
                   const territory = territoryZips.find(t => t.zip === claim.zip);
                   return (
-                    <motion.div
-                      key={claim.zip}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ duration: 0.15, delay: index * 0.01 }}
-                      style={{ willChange: 'opacity' }}
-                    >
+                    <div key={claim.zip}>
                       <Card 
                         className="p-4 hover:shadow-md transition-shadow duration-200"
                         style={{ backgroundColor: 'var(--card)' }}
@@ -198,12 +192,7 @@ export function First300Page() {
 
         {/* CTA Section */}
         {!isComplete && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.15 }}
-            className="text-center"
-          >
+          <div className="text-center">
             <Card 
               className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20"
               style={{ backgroundColor: 'var(--card)' }}
@@ -225,7 +214,7 @@ export function First300Page() {
                 </PushableButton>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
         )}
 
         {/* Pricing Info */}
