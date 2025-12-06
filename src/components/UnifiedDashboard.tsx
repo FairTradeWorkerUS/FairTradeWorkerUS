@@ -11,6 +11,52 @@ import { TerritoryPage } from './TerritoryPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { PaymentScreen } from './PaymentScreen';
 import { NotificationsPage } from './NotificationsPage';
+import { PartnerDashboard } from './PartnerDashboard';
+import { WarrantySection } from './WarrantySection';
+import { FileAClaim } from './FileAClaim';
+import { ContactUsPage } from './ContactUsPage';
+import { HelpCenter } from './HelpCenter';
+import { ResourceCenter } from '@/pages/ResourceCenter';
+import { BlogPage } from '@/pages/BlogPage';
+import { CompareContractors } from './CompareContractors';
+import { PriceEstimator } from './PriceEstimator';
+import { ProjectGallery } from './ProjectGallery';
+import { InvoiceGenerator } from './InvoiceGenerator';
+import { ExpenseTracker } from './ExpenseTracker';
+import { TaxHelper } from './TaxHelper';
+import { TrainingAcademy } from '@/pages/TrainingAcademy';
+import { SuccessStories } from '@/pages/SuccessStories';
+import { CommunityForum } from './CommunityForum';
+import { ReviewsTestimonials } from './ReviewsTestimonials';
+import { ContractorNetwork } from './ContractorNetwork';
+import { AnalyticsDashboard } from './AnalyticsDashboard';
+import { ProjectManager } from './ProjectManager';
+import { ClientPortal } from './ClientPortal';
+import { EquipmentInventory } from './EquipmentInventory';
+import { TimeTracker } from './TimeTracker';
+import { QuoteBuilder } from './QuoteBuilder';
+import { ContractorDirectory } from './ContractorDirectory';
+import { PaymentProcessing } from './PaymentProcessing';
+import { DocumentManager } from './DocumentManager';
+import { SchedulingCalendar } from './SchedulingCalendar';
+import { CommunicationHub } from './CommunicationHub';
+import { NotificationCenter } from './NotificationCenter';
+import { AdvancedSearch } from './AdvancedSearch';
+import { LeadManagement } from './LeadManagement';
+import { CustomerRelationshipManager } from './CustomerRelationshipManager';
+import { ReportingSuite } from './ReportingSuite';
+import { InventoryManagement } from './InventoryManagement';
+import { QualityAssurance } from './QualityAssurance';
+import { ComplianceTracker } from './ComplianceTracker';
+import { WorkflowAutomation } from './WorkflowAutomation';
+import { KnowledgeBase } from './KnowledgeBase';
+import { ReferralProgram } from './ReferralProgram';
+import { LoyaltyProgram } from './LoyaltyProgram';
+import { IntelligenceAPIManager } from './IntelligenceAPI/IntelligenceAPIManager';
+import { DispatchMap } from './DispatchMap';
+import { First300Page } from '@/pages/First300Page';
+import { LearningBrain } from './LearningBrain';
+import { Card } from './ui/card';
 import type { User } from '@/lib/types';
 import type { Job } from '@/lib/types';
 
@@ -109,6 +155,88 @@ export function UnifiedDashboard({
       </Tabs>
     );
   }
+
+  // All legacy pages - ensure nothing is lost
+  if (activeTab === 'partners') return <PartnerDashboard activeSubTab={activeSubTab} />;
+  if (activeTab === 'warranty') {
+    if (activeSubTab === 'file-claim') return <FileAClaim />;
+    return <WarrantySection onFileClaimClick={() => {}} />;
+  }
+  if (activeTab === 'contact') return <ContactUsPage />;
+  if (activeTab === 'help') return <HelpCenter />;
+  if (activeTab === 'settings') return <SettingsPage />;
+  if (activeTab === 'resources') return <ResourceCenter />;
+  if (activeTab === 'blog') return <BlogPage />;
+  if (activeTab === 'compare') return <CompareContractors />;
+  if (activeTab === 'estimator') return <PriceEstimator />;
+  if (activeTab === 'gallery') return <ProjectGallery />;
+  if (activeTab === 'invoice') return <InvoiceGenerator />;
+  if (activeTab === 'expenses') return <ExpenseTracker />;
+  if (activeTab === 'tax') return <TaxHelper />;
+  if (activeTab === 'training') return <TrainingAcademy />;
+  if (activeTab === 'success') return <SuccessStories />;
+  if (activeTab === 'forum') return <CommunityForum />;
+  if (activeTab === 'reviews') return <ReviewsTestimonials />;
+  if (activeTab === 'network') return <ContractorNetwork />;
+  if (activeTab === 'analytics') return <AnalyticsDashboard />;
+  if (activeTab === 'projects') return <ProjectManager />;
+  if (activeTab === 'portal') return <ClientPortal />;
+  if (activeTab === 'equipment') return <EquipmentInventory />;
+  if (activeTab === 'time') return <TimeTracker />;
+  if (activeTab === 'quote') return <QuoteBuilder />;
+  if (activeTab === 'directory') return <ContractorDirectory />;
+  if (activeTab === 'payments') return <PaymentProcessing />;
+  if (activeTab === 'documents') return <DocumentManager />;
+  if (activeTab === 'schedule') return <SchedulingCalendar />;
+  if (activeTab === 'communication') return <CommunicationHub />;
+  if (activeTab === 'notifications-center') return <NotificationCenter />;
+  if (activeTab === 'notifications') return <NotificationsPage />;
+  if (activeTab === 'payment') return <PaymentScreen onPaymentComplete={() => {}} />;
+  if (activeTab === 'search') return <AdvancedSearch />;
+  if (activeTab === 'leads') return <LeadManagement />;
+  if (activeTab === 'crm') return <CustomerRelationshipManager />;
+  if (activeTab === 'reports') return <ReportingSuite />;
+  if (activeTab === 'inventory') return <InventoryManagement />;
+  if (activeTab === 'quality') return <QualityAssurance />;
+  if (activeTab === 'compliance') return <ComplianceTracker />;
+  if (activeTab === 'workflows') return <WorkflowAutomation />;
+  if (activeTab === 'knowledge') return <KnowledgeBase />;
+  if (activeTab === 'referrals') return <ReferralProgram />;
+  if (activeTab === 'loyalty') return <LoyaltyProgram />;
+  if (activeTab === 'api') return <IntelligenceAPIManager userId={currentUser?.id || ''} />;
+  if (activeTab === 'dispatch') return <DispatchMap />;
+  if (activeTab === 'learning') {
+    return (
+      <div className="min-h-screen bg-background -m-8 p-8">
+        <div className="container max-w-6xl mx-auto px-4 py-12">
+          <div className="text-center mb-12">
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
+              The AI Learns From Every Job
+            </h1>
+            <p className="text-xl text-muted-foreground mt-4 max-w-2xl mx-auto">
+              Every completed job — whether you upload an invoice or give feedback — makes every future estimate more accurate.
+            </p>
+          </div>
+          <LearningBrain />
+          <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Card className="p-6 text-center">
+              <div className="text-2xl font-semibold">Real Jobs Only</div>
+              <p className="text-muted-foreground mt-2">No synthetic data. Only real outcomes from your jobs.</p>
+            </Card>
+            <Card className="p-6 text-center">
+              <div className="text-2xl font-semibold">Zero Click Learning</div>
+              <p className="text-muted-foreground mt-2">Just upload invoice photos — AI reads and learns automatically.</p>
+            </Card>
+            <Card className="p-6 text-center">
+              <div className="text-2xl font-semibold">Exponential Growth</div>
+              <p className="text-muted-foreground mt-2">Accuracy compounds. 10 jobs → smarter. 100 jobs → unbeatable.</p>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (activeTab === 'first300') return <First300Page />;
 
   return null;
 }

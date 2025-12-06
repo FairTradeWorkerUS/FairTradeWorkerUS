@@ -1,6 +1,7 @@
-import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin } from '@phosphor-icons/react';
+import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, DotsThree, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import type { User as UserType } from '@/lib/types';
 
@@ -37,6 +38,78 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, isMobile = 
       { id: 'admin', label: 'Admin', icon: Gear },
     ],
   };
+
+  // Additional pages organized by category
+  const morePages = [
+    { category: 'Business Tools', items: [
+      { id: 'analytics', label: 'Analytics', icon: ChartBar },
+      { id: 'projects', label: 'Projects', icon: Folder },
+      { id: 'quote', label: 'Quotes', icon: Quotes },
+      { id: 'invoice', label: 'Invoices', icon: FileText },
+      { id: 'expenses', label: 'Expenses', icon: Receipt },
+      { id: 'tax', label: 'Tax Helper', icon: Calculator },
+      { id: 'equipment', label: 'Equipment', icon: Wrench },
+      { id: 'time', label: 'Time Tracker', icon: Clock },
+      { id: 'documents', label: 'Documents', icon: File },
+      { id: 'schedule', label: 'Schedule', icon: Calendar },
+    ]},
+    { category: 'Communication', items: [
+      { id: 'communication', label: 'Communication Hub', icon: ChatCircleDots },
+      { id: 'notifications', label: 'Notifications', icon: Bell },
+      { id: 'notifications-center', label: 'Notification Center', icon: Bell },
+    ]},
+    { category: 'Sales & Marketing', items: [
+      { id: 'leads', label: 'Leads', icon: Funnel },
+      { id: 'crm', label: 'CRM', icon: Users },
+      { id: 'reports', label: 'Reports', icon: ChartBar },
+      { id: 'search', label: 'Advanced Search', icon: MagnifyingGlass },
+    ]},
+    { category: 'Quality & Operations', items: [
+      { id: 'inventory', label: 'Inventory', icon: Package },
+      { id: 'quality', label: 'Quality Assurance', icon: CheckCircle },
+      { id: 'compliance', label: 'Compliance', icon: Shield },
+      { id: 'workflows', label: 'Workflows', icon: FlowArrow },
+    ]},
+    { category: 'Resources', items: [
+      { id: 'knowledge', label: 'Knowledge Base', icon: BookOpen },
+      { id: 'training', label: 'Training Academy', icon: GraduationCap },
+      { id: 'resources', label: 'Resource Center', icon: Book },
+      { id: 'blog', label: 'Blog', icon: Book },
+    ]},
+    { category: 'Community', items: [
+      { id: 'network', label: 'Contractor Network', icon: Network },
+      { id: 'forum', label: 'Forum', icon: Users },
+      { id: 'reviews', label: 'Reviews', icon: Trophy },
+      { id: 'success', label: 'Success Stories', icon: Trophy },
+    ]},
+    { category: 'Programs', items: [
+      { id: 'referrals', label: 'Referrals', icon: Handshake },
+      { id: 'loyalty', label: 'Loyalty Program', icon: Gift },
+    ]},
+    { category: 'Platform', items: [
+      { id: 'partners', label: 'Partners', icon: Handshake },
+      { id: 'warranty', label: 'Warranty', icon: Shield },
+      { id: 'api', label: 'API', icon: Lightning },
+      { id: 'dispatch', label: 'Dispatch Map', icon: MapTrifold },
+      { id: 'learning', label: 'AI Learning', icon: Gear },
+      { id: 'first300', label: 'First 300', icon: Trophy },
+    ]},
+    { category: 'Help & Support', items: [
+      { id: 'contact', label: 'Contact', icon: ChatCircle },
+      { id: 'help', label: 'Help Center', icon: Book },
+    ]},
+    { category: 'Tools', items: [
+      { id: 'compare', label: 'Compare Contractors', icon: Users },
+      { id: 'estimator', label: 'Price Estimator', icon: Calculator },
+      { id: 'gallery', label: 'Project Gallery', icon: Images },
+      { id: 'directory', label: 'Contractor Directory', icon: Users },
+      { id: 'portal', label: 'Client Portal', icon: User },
+    ]},
+    { category: 'Financial', items: [
+      { id: 'payment', label: 'Payments', icon: CreditCard },
+      { id: 'payments', label: 'Payment Processing', icon: CreditCard },
+    ]},
+  ];
 
   const navItems = [
     ...coreNavItems,
@@ -79,7 +152,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, isMobile = 
 
   // Desktop sidebar
   return (
-    <nav className="w-64 border-r border-border bg-background h-screen sticky top-0 flex flex-col">
+    <nav className="fixed left-0 top-0 w-64 border-r border-border bg-background h-screen flex flex-col z-40">
       <div className="p-4 border-b border-border">
         <h2 className="font-semibold text-lg">Navigation</h2>
       </div>
@@ -110,6 +183,44 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, isMobile = 
             </button>
           );
         })}
+        
+        {/* More Menu - All additional pages */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1 mt-2",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <DotsThree size={20} weight="regular" />
+              <span className="font-medium">More</span>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-64 max-h-[600px] overflow-y-auto">
+            {morePages.map((category) => (
+              <div key={category.category}>
+                <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground">
+                  {category.category}
+                </DropdownMenuLabel>
+                {category.items.map((page) => {
+                  const PageIcon = page.icon;
+                  return (
+                    <DropdownMenuItem
+                      key={page.id}
+                      onClick={() => onTabChange(page.id)}
+                      className="flex items-center gap-2"
+                    >
+                      <PageIcon size={16} />
+                      <span>{page.label}</span>
+                    </DropdownMenuItem>
+                  );
+                })}
+                <DropdownMenuSeparator />
+              </div>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </nav>
   );

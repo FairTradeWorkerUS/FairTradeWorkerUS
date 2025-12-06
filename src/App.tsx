@@ -577,8 +577,8 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%' }}>
-      {/* Simplified Navigation - Desktop sidebar or mobile bottom nav */}
+    <div className="min-h-screen flex overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%' }}>
+      {/* Simplified Navigation - Desktop sidebar */}
       {!isMobile && !showServiceMenu && (
         <SimplifiedNav
           currentUser={currentUser}
@@ -588,6 +588,7 @@ function App() {
         />
       )}
       
+      <div className={`flex-1 flex flex-col ${!isMobile ? 'ml-64' : ''}`}>
       {!showServiceMenu && (
       <motion.header
         initial={{ opacity: 0 }}
@@ -968,8 +969,7 @@ function App() {
               </>
             ) : (
               <>
-                {/* Desktop Layout */}
-                {/* Logo on left */}
+                {/* Desktop Layout - Simplified header with logo and actions only */}
                 <div 
                   onClick={() => handleNavClick('home')}
                   className="cursor-pointer flex-shrink-0 flex items-center mr-4 max-w-[160px] lg:max-w-[180px]"
@@ -980,88 +980,7 @@ function App() {
                     className="w-full h-auto max-h-[80px] md:max-h-[100px] lg:max-h-[120px] object-contain"
                   />
                 </div>
-                {/* Simplified Desktop Header - Navigation moved to sidebar */}
-                <div className="hidden md:flex items-center gap-2">
-                  {/* Logo and Post Job button only */}
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <motion.div
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.96 }}
-                    transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
-                  >
-                  <PushableButton
-                    size="sm"
-                    color={activeTab === 'homeowner' ? '#008bf8' : '#ffffff'}
-                    textColor={activeTab === 'homeowner' ? '#ffffff' : (isDark ? '#000000' : '#000000')}
-                    className="button-interactive min-w-[100px]"
-                  >
-                    <span className="font-bold" style={{ fontSize: '0.85rem' }}>Homeowners</span>
-                    <CaretDown className="w-4 h-4 ml-1" />
-                  </PushableButton>
-                  </motion.div>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-0" style={{ backgroundColor: 'var(--card)' }}>
-                  <DropdownMenuItem onClick={() => handleNavClick('homeowner', 'profile')}>
-                    Profile
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavClick('homeowner', 'my-jobs')}>
-                    My Jobs
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <motion.div
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.96 }}
-                    transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
-                  >
-                  <PushableButton
-                    size="sm"
-                    color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : '#ffffff'}
-                    textColor={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#ffffff' : (isDark ? '#000000' : '#000000')}
-                    className="button-interactive min-w-[110px]"
-                  >
-                    <span className="font-bold" style={{ fontSize: '0.85rem' }}>For Pros</span>
-                    <CaretDown className="w-3 h-3 ml-1" />
-                  </PushableButton>
-                  </motion.div>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="border-0" style={{ backgroundColor: 'var(--card)' }}>
-                  <DropdownMenuItem onClick={() => handleNavClick('contractors-browse')}>
-                    Browse Contractors
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel style={{ fontSize: '20px', fontWeight: 700 }}>Contractor</DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => handleNavClick('contractor', 'dashboard')}>
-                    Dashboard
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavClick('contractor', 'my-jobs')}>
-                    My Estimates
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavClick('contractor', 'route')}>
-                    Route Planner
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavClick('dispatch')}>
-                    Dispatch Map
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel style={{ fontSize: '20px', fontWeight: 700 }}>Subcontractor</DropdownMenuLabel>
-                  <DropdownMenuItem onClick={() => handleNavClick('subcontractor', 'dashboard')}>
-                    Dashboard
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavClick('subcontractor', 'my-jobs')}>
-                    My Estimates
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleNavClick('subcontractor', 'route')}>
-                    Route Planner
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-                </div>
+                <div className="flex-1" />
 
                 <TooltipProvider>
                   <Tooltip>
@@ -1325,7 +1244,7 @@ function App() {
         </div>
       </motion.header>
       )}
-      <main className={`flex-1 py-8 overflow-x-hidden ${!isMobile ? 'ml-64' : ''}`} style={{ maxWidth: '100vw', width: '100%' }}>
+      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%' }}>
         <div className="max-w-7xl mx-auto px-4" style={{ maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
             <motion.div
@@ -2368,6 +2287,7 @@ function App() {
         />
       )}
       <LegalFooter onNavigate={handleLegalNav} />
+      </div>
       {paymentJobData && (
         <PaymentModal
           open={showPaymentModal}
