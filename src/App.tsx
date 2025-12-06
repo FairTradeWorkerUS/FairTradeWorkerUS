@@ -66,6 +66,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LegalFooter } from '@/components/LegalFooter';
 import { LoginModal } from '@/components/LoginModal';
 import { useIsMobile } from '@/hooks/use-mobile';
+import logoImage from '@/assets/logo.png';
 import { MarketplaceBrowse } from '@/components/MarketplaceBrowse';
 import { UserProfile } from '@/components/UserProfile';
 import { MessagesView } from '@/components/MessagesView';
@@ -575,7 +576,7 @@ function App() {
                   className="cursor-pointer flex-shrink-0 flex items-center"
                 >
                   <img 
-                    src="/logo.png" 
+                    src={logoImage} 
                     alt="FairTradeWorker Logo" 
                     className="h-8 w-auto"
                     style={{ maxHeight: '32px' }}
@@ -676,7 +677,7 @@ function App() {
                                 className="cursor-pointer flex items-center"
                               >
                                 <img 
-                                  src="/logo.png" 
+                                  src={logoImage} 
                                   alt="FairTradeWorker Logo" 
                                   className="h-8 w-auto"
                                   style={{ maxHeight: '32px' }}
@@ -942,7 +943,7 @@ function App() {
                   className="cursor-pointer flex-shrink-0 flex items-center mr-4"
                 >
                   <img 
-                    src="/logo.png" 
+                    src={logoImage} 
                     alt="FairTradeWorker Logo" 
                     className="h-10 w-auto"
                     style={{ maxHeight: '40px' }}
