@@ -671,15 +671,16 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
       </div>
 
       {/* Partnership Types Explanation Section */}
-      <Card className="p-8 mb-8" style={{ backgroundColor: 'var(--card)' }}>
-        <h3 className="text-2xl font-bold mb-4 text-center" style={{ color: 'var(--card-foreground)' }}>
-          What Are Partnerships?
-        </h3>
-        <p className="text-sm mb-8 text-center max-w-3xl mx-auto leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
-          FairTradeWorker partners with businesses that serve our contractor and homeowner network. Each partnership type offers unique benefits and revenue opportunities.
-        </p>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div>
+        <Card className="p-8 mb-8" style={{ backgroundColor: 'var(--card)' }}>
+          <h3 className="text-2xl font-bold mb-4 text-center" style={{ color: 'var(--card-foreground)' }}>
+            What Are Partnerships?
+          </h3>
+          <p className="text-sm mb-8 text-center max-w-3xl mx-auto leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
+            FairTradeWorker partners with businesses that serve our contractor and homeowner network. Each partnership type offers unique benefits and revenue opportunities.
+          </p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
                 icon: Package,
