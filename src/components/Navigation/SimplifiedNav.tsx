@@ -111,9 +111,33 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, isMobile = 
     ]},
   ];
 
+  // Commonly used pages - show directly in navigation (expanded list)
+  const commonPages: Array<{ id: string; label: string; icon: any; badge?: number }> = [
+    { id: 'notifications', label: 'Notifications', icon: Bell },
+    { id: 'analytics', label: 'Analytics', icon: ChartBar },
+    { id: 'partners', label: 'Partners', icon: Handshake },
+    { id: 'warranty', label: 'Warranty', icon: Shield },
+    { id: 'api', label: 'API', icon: Lightning },
+    { id: 'contact', label: 'Contact', icon: ChatCircle },
+    { id: 'help', label: 'Help', icon: Book },
+    { id: 'first300', label: 'First 300', icon: Trophy },
+  ];
+
+  // Business tools for contractors
+  const businessTools: Array<{ id: string; label: string; icon: any; badge?: number }> = 
+    (role === 'contractor' || role === 'subcontractor') ? [
+      { id: 'quote', label: 'Quotes', icon: Quotes },
+      { id: 'invoice', label: 'Invoices', icon: FileText },
+      { id: 'expenses', label: 'Expenses', icon: Receipt },
+      { id: 'schedule', label: 'Schedule', icon: Calendar },
+      { id: 'projects', label: 'Projects', icon: Folder },
+    ] : [];
+
   const navItems = [
     ...coreNavItems,
     ...(roleNavItems[role] || []),
+    ...commonPages,
+    ...businessTools,
     { id: 'profile', label: 'Profile', icon: User },
   ];
 

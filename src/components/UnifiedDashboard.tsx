@@ -80,34 +80,24 @@ export function UnifiedDashboard({
 
   // Core tabs that everyone sees
   if (activeTab === 'home') {
-    if (!currentUser) {
-      // Show landing page for non-logged-in users
-      return (
-        <div className="space-y-8">
-          <div className="text-center py-12">
-            <h2 className="text-2xl font-bold mb-4">Welcome to FairTradeWorker</h2>
-            <p className="text-muted-foreground mb-6">
-              Sign in or create an account to get started
-            </p>
-          </div>
-        </div>
-      );
+    // Role-based dashboard - show dashboards for logged-in users
+    if (currentUser) {
+      switch (role) {
+        case 'homeowner':
+          return <HomeownerDashboard user={currentUser} activeSubTab={activeSubTab} />;
+        case 'contractor':
+          return <ContractorDashboard user={currentUser} subTab={activeSubTab} />;
+        case 'subcontractor':
+          return <SubcontractorDashboard user={currentUser} subTab={activeSubTab} />;
+        case 'admin':
+          // Admin dashboard is handled separately in App.tsx
+          return null;
+        default:
+          return <HomeownerDashboard user={currentUser} activeSubTab={activeSubTab} />;
+      }
     }
-
-    // Role-based dashboard
-    switch (role) {
-      case 'homeowner':
-        return <HomeownerDashboard user={currentUser} activeSubTab={activeSubTab} />;
-      case 'contractor':
-        return <ContractorDashboard user={currentUser} subTab={activeSubTab} />;
-      case 'subcontractor':
-        return <SubcontractorDashboard user={currentUser} subTab={activeSubTab} />;
-      case 'admin':
-        // Admin dashboard is handled separately in App.tsx
-        return null;
-      default:
-        return <HomeownerDashboard user={currentUser} activeSubTab={activeSubTab} />;
-    }
+    // For non-logged-in users, return null so App.tsx can show the original home screen
+    return null;
   }
 
   if (activeTab === 'jobs') {
