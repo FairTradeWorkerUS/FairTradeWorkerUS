@@ -2,7 +2,6 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { MapPin, CheckCircle, WarningCircle, Clock } from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -64,36 +63,25 @@ export function First300Page() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--background)' }}>
-      <div className="container max-w-7xl mx-auto px-4 py-12">
+      <div className="container max-w-7xl mx-auto px-4 py-16">
         {/* Header */}
-        <div className="text-center mb-12">
-          <motion.h1
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.15 }}
-            className="text-4xl md:text-6xl font-black tracking-tight mb-4"
-            style={{ color: 'var(--card-foreground)' }}
-          >
+        <div className="text-center mb-16">
+          <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6" style={{ color: 'var(--card-foreground)' }}>
             First Priority Launch
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.15, delay: 0.05 }}
-            className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto"
-          >
+          </h1>
+          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
             The first 300 operators get First Priority on every lead in their county — forever free.
             After that, pricing is FIPS-based and highly competitive (starting at $79 one-time + $7.99/month).
-          </motion.p>
+          </p>
         </div>
 
         {/* Countdown Counter */}
-        <div className="mb-8">
+        <div className="mb-12">
           <First300Counter />
         </div>
 
         {/* Main Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
           <Card style={{ backgroundColor: 'var(--card)' }}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2" style={{ color: 'var(--card-foreground)' }}>
@@ -147,7 +135,7 @@ export function First300Page() {
         </div>
 
         {/* List View of Claimed Territories */}
-        <Card className="mb-12" style={{ backgroundColor: 'var(--card)' }}>
+        <Card className="mb-16" style={{ backgroundColor: 'var(--card)' }}>
           <CardHeader>
             <CardTitle style={{ color: 'var(--card-foreground)' }}>First Priority Territories</CardTitle>
             <CardDescription>

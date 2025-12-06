@@ -560,19 +560,15 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   }
 
   return (
-    <div className="space-y-6 md:space-y-6 space-y-8" style={{ backgroundColor: 'transparent' }}>
+    <div className="space-y-8" style={{ backgroundColor: 'transparent' }}>
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
-      >
-        <div className="mb-6">
-          <div className="text-center mb-6">
-            <h1 className="text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Jobs Marketplace</h1>
+      <div>
+        <div className="mb-8">
+          <div className="text-center mb-8">
+            <h1 className="text-3xl font-bold mb-4" style={{ color: 'var(--card-foreground)' }}>Jobs Marketplace</h1>
             <p style={{ color: 'var(--muted-foreground)' }}>Find work opportunities in your area</p>
           </div>
-          <div className="flex justify-end mb-6" style={{ padding: 0, marginRight: 0 }}>
+          <div className="flex justify-end mb-8" style={{ padding: 0, marginRight: 0 }}>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -672,7 +668,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
         </TooltipProvider>
 
         {/* Search */}
-        <div className="mb-6">
+        <div className="mb-8">
           <TooltipProvider>
             <div className="relative max-w-2xl">
               <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5" style={{ color: 'var(--muted-foreground)' }} />
@@ -697,10 +693,10 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             </div>
           </TooltipProvider>
         </div>
-      </motion.div>
+      </div>
 
       {/* Filters */}
-      <div className="mb-6 flex flex-wrap items-center justify-center gap-3">
+      <div className="mb-8 flex flex-wrap items-center justify-center gap-4">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Urgency:</span>
           <div className="flex gap-2">
@@ -894,10 +890,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
 
       {/* Advanced Filters Panel */}
       {showAdvancedFilters && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
+        <div
           className="mb-6 p-6 rounded-lg border" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)' }}
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1010,28 +1003,19 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               onAction={searchTerm ? () => setSearchTerm('') : onPostJob}
             />
           ) : (
-            <motion.div 
+            <div 
               className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-0" 
               style={{ backgroundColor: 'transparent' }}
-              initial="hidden"
-              animate="visible"
-              variants={{
-                visible: {
-                  transition: {
-                    staggerChildren: 0.03
-                  }
-                }
-              }}
             >
-              {filteredJobs.map((job, index) => (
+              {filteredJobs.map((job) => (
                 <VideoJobThumbnail
                   key={job.id}
                   job={job}
                   onClick={() => setSelectedJob(job)}
-                  index={index}
+                  index={0}
                 />
               ))}
-            </motion.div>
+            </div>
           )}
         </TabsContent>
 

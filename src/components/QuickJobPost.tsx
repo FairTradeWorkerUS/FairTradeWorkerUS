@@ -6,7 +6,6 @@
 // 6. I DID NOT FUCK THIS UP. THIS CODE IS BULLETPROOF AND FAST.
 
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Plus, VideoCamera, Image as ImageIcon, FileText, MapPin } from '@phosphor-icons/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -19,7 +18,6 @@ interface QuickJobPostProps {
 }
 
 export function QuickJobPost({ onCreateJob, onExploreMap }: QuickJobPostProps) {
-  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [hoveredState, setHoveredState] = useState<string | null>(null);
 
   const postOptions = [
@@ -71,49 +69,28 @@ export function QuickJobPost({ onCreateJob, onExploreMap }: QuickJobPostProps) {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="space-y-3"
-    >
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h3 className="text-2xl font-bold">Post a Job</h3>
-          <p className="text-sm text-muted-foreground mt-1">Choose how you'd like to create your job listing</p>
-        </div>
+    <div className="space-y-6">
+      <div className="text-center mb-6">
+        <h3 className="text-2xl font-bold mb-2">Post a Job</h3>
+        <p className="text-sm text-muted-foreground">Choose how you'd like to create your job listing</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 grid grid-cols-3 gap-3">
-          {postOptions.map((option, index) => {
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <div className="lg:col-span-2 grid grid-cols-3 gap-4">
+          {postOptions.map((option) => {
             const Icon = option.icon;
             return (
-              <motion.div
+              <div
                 key={option.id}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: index * 0.05 }}
-                whileHover={{ y: -8 }}
-                whileTap={{ scale: 0.96 }}
-                onHoverStart={() => setHoveredCard(option.id)}
-                onHoverEnd={() => setHoveredCard(null)}
               >
                 <Card 
-                  className={`glass-card relative overflow-hidden cursor-pointer transition-all border-2 h-full ${
-                    hoveredCard === option.id ? 'border-primary shadow-lg' : 'border-border/50'
-                  }`}
+                  className="glass-card relative overflow-hidden cursor-pointer transition-all border-2 h-full border-border/50 hover:border-primary hover:shadow-lg"
                   onClick={() => onCreateJob(option.id as 'video' | 'photo' | 'text')}
                 >
                   <CardContent className="relative p-6 text-center space-y-3">
-                    <motion.div 
-                      className={`mx-auto w-14 h-14 ${option.color} flex items-center justify-center rounded-xl`}
-                      animate={{ 
-                        y: hoveredCard === option.id ? -4 : 0
-                      }}
-                      transition={{ duration: 0.11, ease: [0.32, 0, 0.67, 0] }}
-                    >
+                    <div className={`mx-auto w-14 h-14 ${option.color} flex items-center justify-center rounded-xl`}>
                       <Icon className="w-7 h-7 text-white" weight="fill" />
-                    </motion.div>
+                    </div>
                     
                     <div>
                       <div className="font-bold text-sm mb-1">{option.title}</div>
@@ -126,7 +103,7 @@ export function QuickJobPost({ onCreateJob, onExploreMap }: QuickJobPostProps) {
                     </div>
                   </CardContent>
                 </Card>
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -167,7 +144,7 @@ export function QuickJobPost({ onCreateJob, onExploreMap }: QuickJobPostProps) {
           </CardContent>
         </Card>
       </div>
-    </motion.div>
+    </div>
   );
 }
 

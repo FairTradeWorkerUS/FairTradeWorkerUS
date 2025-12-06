@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useKV } from '@/hooks/useKV';
-import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ChatCircle, 
   MagnifyingGlass, 
@@ -17,7 +16,6 @@ import {
 } from '@phosphor-icons/react';
 import { ContactBook } from '@/components/ContactBook';
 import { MessageTemplates } from '@/components/MessageTemplates';
-import { ConversationAnalytics } from '@/components/ConversationAnalytics';
 import { Input } from '@/components/ui/input';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -60,7 +58,7 @@ export function MessagesView({ userId }: MessagesViewProps) {
   const [showNewMessageDialog, setShowNewMessageDialog] = useState(false);
   const [showContacts, setShowContacts] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
-  const [activeTab, setActiveTab] = useState<'messages' | 'analytics'>('messages');
+  const [activeTab, setActiveTab] = useState<'messages'>('messages');
   const [jobContacts, setJobContacts] = useState<Array<{ user: UserType; job: Job; role: string }>>([]);
   const [currentUser, setCurrentUser] = useState<UserType | null>(null);
   const [conversations, setConversations] = useKV<Conversation[]>('conversations', [
@@ -232,8 +230,7 @@ export function MessagesView({ userId }: MessagesViewProps) {
             "Real-time messaging with contractors and homeowners",
             "Search conversations and contacts",
             "Share files and photos",
-            "Message templates for quick responses",
-            "Conversation analytics and insights"
+            "Message templates for quick responses"
           ]}
           linkTo="#help"
           linkText="Learn about messaging"
@@ -242,35 +239,21 @@ export function MessagesView({ userId }: MessagesViewProps) {
         />
       </div>
 
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 mb-6">
-          <TabsTrigger value="messages">
-            Messages
+      <div className="w-full">
+        <div className="mb-6">
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-bold">Messages</h2>
             <HelpIcon
               content="View and manage all your conversations. Send messages, share files, and coordinate with contractors or homeowners."
               variant="tooltip"
               size="sm"
-              className="ml-1"
             />
-          </TabsTrigger>
-          <TabsTrigger value="analytics">
-            Analytics
-            <HelpIcon
-              content="View conversation analytics, response times, and communication insights to improve your messaging efficiency."
-              variant="tooltip"
-              size="sm"
-              className="ml-1"
-            />
-          </TabsTrigger>
-        </TabsList>
+          </div>
+        </div>
 
-        <TabsContent value="messages" className="mt-0">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="md:col-span-1"
-            >
+        <div className="space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="md:col-span-1">
               <Card className="glass-card rounded-3xl h-full flex flex-col">
                 <div className="p-6 border-b border-border/50">
                   <div className="flex items-center justify-between mb-4">
@@ -304,14 +287,9 @@ export function MessagesView({ userId }: MessagesViewProps) {
 
           <ScrollArea className="flex-1 p-2">
             <div className="space-y-2">
-              {(conversations || []).map((conv, index) => (
-                <motion.button
+              {(conversations || []).map((conv) => (
+                <button
                   key={conv.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
                   onClick={() => setSelectedConversation(conv.id)}
                   className={`w-full p-4 rounded-2xl text-left transition-all ${
                     selectedConversation === conv.id
@@ -348,18 +326,14 @@ export function MessagesView({ userId }: MessagesViewProps) {
                       </div>
                     </div>
                   </div>
-                </motion.button>
+                </button>
               ))}
             </div>
           </ScrollArea>
         </Card>
-      </motion.div>
+      </div>
 
-      <motion.div
-        initial={{ opacity: 0, x: 20 }}
-        animate={{ opacity: 1, x: 0 }}
-        className="md:col-span-2"
-      >
+      <div className="md:col-span-2">
         <Card className="glass-card rounded-3xl h-full flex flex-col">
           {selectedConversation !== null ? (
             <>
@@ -377,22 +351,16 @@ export function MessagesView({ userId }: MessagesViewProps) {
                     </p>
                   </div>
                 </div>
-                <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                  <Button variant="ghost" size="icon">
-                    <DotsThree className="w-6 h-6" weight="bold" />
-                  </Button>
-                </motion.div>
+                <Button variant="ghost" size="icon">
+                  <DotsThree className="w-6 h-6" weight="bold" />
+                </Button>
               </div>
 
               <ScrollArea className="flex-1 p-6">
                 <div className="space-y-4">
-                  <AnimatePresence>
-                    {currentMessages.map((message, index) => (
-                      <motion.div
+                    {currentMessages.map((message) => (
+                      <div
                         key={message.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
                         className={`flex ${message.sender === 'me' ? 'justify-end' : 'justify-start'}`}
                       >
                         <div
@@ -411,30 +379,25 @@ export function MessagesView({ userId }: MessagesViewProps) {
                             {message.time}
                           </p>
                         </div>
-                      </motion.div>
+                      </div>
                     ))}
-                  </AnimatePresence>
                 </div>
               </ScrollArea>
 
               <div className="p-6 border-t border-border/50">
-                <div className="flex gap-2">
-                  <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                    <Button variant="ghost" size="icon" className="rounded-full">
-                      <Paperclip className="w-5 h-5" />
-                    </Button>
-                  </motion.div>
-                  <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="rounded-full"
-                      onClick={() => setShowTemplates(true)}
-                      title="Message Templates"
-                    >
-                      <FileText className="w-5 h-5" />
-                    </Button>
-                  </motion.div>
+                <div className="flex gap-3">
+                  <Button variant="ghost" size="icon" className="rounded-full">
+                    <Paperclip className="w-5 h-5" />
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="rounded-full"
+                    onClick={() => setShowTemplates(true)}
+                    title="Message Templates"
+                  >
+                    <FileText className="w-5 h-5" />
+                  </Button>
                   <Input
                     placeholder="Type a message..."
                     value={messageInput}
@@ -442,16 +405,12 @@ export function MessagesView({ userId }: MessagesViewProps) {
                     onKeyPress={(e) => e.key === 'Enter' && handleSend()}
                     className="flex-1 bg-background/50 border-border/50 rounded-2xl"
                   />
-                  <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-                    <Button variant="ghost" size="icon" className="rounded-full">
-                      <Smiley className="w-5 h-5" />
-                    </Button>
-                  </motion.div>
-                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button onClick={handleSend} className="rounded-full">
-                      <PaperPlaneRight className="w-5 h-5" weight="fill" />
-                    </Button>
-                  </motion.div>
+                  <Button variant="ghost" size="icon" className="rounded-full">
+                    <Smiley className="w-5 h-5" />
+                  </Button>
+                  <Button onClick={handleSend} className="rounded-full">
+                    <PaperPlaneRight className="w-5 h-5" weight="fill" />
+                  </Button>
                 </div>
               </div>
             </>
@@ -465,7 +424,7 @@ export function MessagesView({ userId }: MessagesViewProps) {
             </div>
           )}
         </Card>
-      </motion.div>
+      </div>
           </div>
         </TabsContent>
 
@@ -489,10 +448,8 @@ export function MessagesView({ userId }: MessagesViewProps) {
               <ScrollArea className="max-h-[60vh]">
                 <div className="space-y-2">
                   {jobContacts.map((contact) => (
-                    <motion.button
+                    <button
                       key={`${contact.user.id}-${contact.job.id}`}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
                       onClick={() => handleNewMessage(contact)}
                       className="w-full p-4 rounded-lg border hover:bg-muted/50 text-left transition-all"
                     >
@@ -520,7 +477,7 @@ export function MessagesView({ userId }: MessagesViewProps) {
                           </p>
                         </div>
                       </div>
-                    </motion.button>
+                    </button>
                   ))}
                 </div>
               </ScrollArea>
@@ -550,14 +507,6 @@ export function MessagesView({ userId }: MessagesViewProps) {
         </DialogContent>
       </Dialog>
 
-      {/* Analytics Tab */}
-      <TabsContent value="analytics" className="mt-0">
-        <ConversationAnalytics
-          conversations={conversations || []}
-          messages={messages || {}}
-          userId={userId}
-        />
-      </TabsContent>
       </Tabs>
     </div>
   );

@@ -465,52 +465,25 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
         {/* Stats Grid - Matching Subcontractor Dashboard Style */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="w-4 h-4" />
-                <span>Active Jobs</span>
-              </div>
-              <HelpIcon
-                content="Jobs currently in progress or assigned to you. Track progress, communicate with homeowners, and manage your workflow."
-                title="Active Jobs"
-                linkTo="#help"
-                variant="tooltip"
-                size="sm"
-              />
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+              <Clock className="w-4 h-4" />
+              <span>Active Jobs</span>
             </div>
             <p className="text-3xl font-bold text-primary font-mono">{activeJobs.length}</p>
           </Card>
 
           <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CheckCircle className="w-4 h-4" />
-                <span>Completed</span>
-              </div>
-              <HelpIcon
-                content="Total number of jobs you've successfully finished. Completed jobs contribute to your rating and portfolio."
-                title="Completed Jobs"
-                linkTo="#help"
-                variant="tooltip"
-                size="sm"
-              />
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+              <CheckCircle className="w-4 h-4" />
+              <span>Completed</span>
             </div>
             <p className="text-3xl font-bold text-accent font-mono">{completedJobs.length}</p>
           </Card>
 
           <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CurrencyDollar className="w-4 h-4" />
-                <span>Available Balance</span>
-              </div>
-              <HelpIcon
-                content="Funds ready to withdraw. This is 100% of your earnings - we take zero platform fees. Request payout anytime."
-                title="Available Balance"
-                linkTo="#earnings"
-                variant="tooltip"
-                size="sm"
-              />
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+              <CurrencyDollar className="w-4 h-4" />
+              <span>Available Balance</span>
             </div>
             <p className="text-3xl font-bold text-foreground font-mono">
               ${earnings?.availableBalance.toLocaleString() || 0}
@@ -518,18 +491,9 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           </Card>
 
           <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CurrencyDollar className="w-4 h-4" />
-                <span>Pending</span>
-              </div>
-              <HelpIcon
-                content="Earnings from jobs in progress, waiting for completion and homeowner approval. These will move to Available Balance once the job is marked complete."
-                title="Pending Balance"
-                linkTo="#earnings"
-                variant="tooltip"
-                size="sm"
-              />
+            <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+              <CurrencyDollar className="w-4 h-4" />
+              <span>Pending</span>
             </div>
             <p className="text-3xl font-bold text-muted-foreground font-mono">
               ${earnings?.pendingBalance.toLocaleString() || 0}
@@ -538,189 +502,73 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
         </div>
 
         {/* Insights Panel */}
-        <div className="mb-8">
+        <div className="mb-10">
           <DashboardInsightsPanel user={user} userRole="contractor" />
         </div>
 
-        {/* Feature Explanation for New Users */}
-        {activeTab === 'dashboard' && (
-          <div className="mb-6">
-            <FeatureExplanation
-              title="Welcome to Your Contractor Dashboard"
-              description="Manage all aspects of your contracting business from one place. Track jobs, earnings, optimize routes, and grow your business with AI-powered insights."
-              features={[
-                "View and manage all your active and completed jobs",
-                "Track earnings with 100% fee-free payouts",
-                "Optimize routes to save time and fuel",
-                "Access AI learning tools to improve estimates",
-                "Find subcontractors and manage your team",
-                "Monitor compliance and certifications"
-              ]}
-              linkTo="#help"
-              linkText="View full dashboard guide"
-              variant="guide"
-            />
-          </div>
-        )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="flex flex-wrap gap-2 w-full mb-8 p-2" style={{ backgroundColor: 'var(--card)' }}>
+          <TabsList className="flex flex-wrap gap-3 w-full mb-10 p-3" style={{ backgroundColor: 'var(--card)' }}>
             <TabsTrigger value="my-jobs" className="flex-shrink-0">
               <Briefcase className="w-4 h-4 mr-2" />
               My Jobs
-              <HelpIcon
-                content="View all jobs assigned to you. Track progress, communicate with homeowners, and manage deliverables."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="my-bids" className="flex-shrink-0">
               <Briefcase className="w-4 h-4 mr-2" />
               My Bids
-              <HelpIcon
-                content="All bids you've submitted on jobs. Track status, see if you're the best match, and manage your bidding strategy."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="active" className="flex-shrink-0">
               Active ({activeJobs.length})
-              <HelpIcon
-                content="Jobs currently in progress. Manage timelines, communicate with clients, and track milestones."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="route" className="flex-shrink-0">
               <Path className="w-4 h-4 mr-2" />
               Route Plan
-              <HelpIcon
-                content="Optimize your daily route to visit multiple job sites efficiently. Save time and fuel costs with AI-powered route planning."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="completed" className="flex-shrink-0">
               Completed
-              <HelpIcon
-                content="View your completed job history, ratings, and reviews. Build your portfolio and track your success."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="earnings" className="flex-shrink-0">
               Earnings
-              <HelpIcon
-                content="Track all your earnings with 100% fee-free payouts. View payment history and request withdrawals anytime."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="learning" className="flex-shrink-0">
               <Brain className="w-4 h-4 mr-2" />
               AI Learning
-              <HelpIcon
-                content="AI-powered tools to improve your estimate accuracy, learn from past jobs, and get smarter over time."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="compliance" className="flex-shrink-0">
               <Scales className="w-4 h-4 mr-2" />
               Compliance
-              <HelpIcon
-                content="Manage licenses, insurance, permits, and certifications. Stay compliant and verified."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="subcontractors" className="flex-shrink-0">
               <Users className="w-4 h-4 mr-2" />
               Find Help
-              <HelpIcon
-                content="Find and hire subcontractors for specialized work, manage your crew, and expand your capabilities."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="territories" className="flex-shrink-0">
               <MapTrifold className="w-4 h-4 mr-2" />
               My Territories
-              <HelpIcon
-                content="Manage territories you own as an operator. Build your contractor network and earn from territory activity."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="warranty" className="flex-shrink-0">
               <WarningCircle className="w-4 h-4 mr-2" />
               Warranty
-              <HelpIcon
-                content="Track warranty claims and manage warranty work. You have 3 opportunities to fix issues before removal."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="intelligence" className="flex-shrink-0">
               <Brain className="w-4 h-4 mr-2" />
               Intelligence
-              <HelpIcon
-                content="Business intelligence tools: job recommendations, performance benchmarking, and market insights."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="optimization" className="flex-shrink-0">
               <Path className="w-4 h-4 mr-2" />
               Optimization
-              <HelpIcon
-                content="Revenue optimization, schedule optimization, and lead scoring to maximize your business performance."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="analytics" className="flex-shrink-0">
               <Funnel className="w-4 h-4 mr-2" />
               Analytics
-              <HelpIcon
-                content="Deep analytics on your performance, portfolio insights, and business metrics to track growth."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="team" className="flex-shrink-0">
               <Users className="w-4 h-4 mr-2" />
               Team
-              <HelpIcon
-                content="Manage your team, track skills development, certifications, and collaboration tools."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
             <TabsTrigger value="financial" className="flex-shrink-0">
               <CurrencyDollar className="w-4 h-4 mr-2" />
               Financial
-              <HelpIcon
-                content="Financial planning, competitive analysis, tax helpers, and business financial management tools."
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
             </TabsTrigger>
           </TabsList>
 

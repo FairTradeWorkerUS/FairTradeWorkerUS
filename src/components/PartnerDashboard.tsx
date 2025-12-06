@@ -120,12 +120,9 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
   ];
 
   const renderMaterialsVendors = () => (
-    <div className="space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <div className="flex items-center gap-3 mb-3">
+    <div className="space-y-8">
+      <div>
+        <div className="flex items-center gap-3 mb-4">
           <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--card)' }}>
             <Package className="w-7 h-7" style={{ color: 'var(--primary)' }} weight="duotone" />
           </div>
@@ -134,20 +131,15 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             <p style={{ color: 'var(--muted-foreground)' }}>Partner with us to supply contractors</p>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
           { label: 'Active Vendors', value: '42', icon: Users },
           { label: 'Monthly Orders', value: '1,284', icon: Package },
           { label: 'Total Volume', value: '$2.4M', icon: CurrencyDollar },
-        ].map((stat, index) => (
-          <motion.div
-            key={stat.label}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
+        ].map((stat) => (
+          <div key={stat.label}>
             <Card className="glass-card p-6 border-0" style={{ backgroundColor: 'var(--card)' }}>
                 <div className="flex items-center justify-between mb-3">
                   <stat.icon className="w-8 h-8" style={{ color: 'var(--primary)' }} weight="duotone" />
@@ -156,7 +148,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{stat.label}</p>
                 <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>{stat.value}</p>
               </Card>
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -170,13 +162,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               { name: 'Elite Hardware Distributors', category: 'Tools & Equipment', volume: '$320K/mo', rating: 4.8 },
               { name: 'Premium Paint & Finishes', category: 'Paints & Coatings', volume: '$215K/mo', rating: 4.7 },
               { name: 'Roofing Materials Direct', category: 'Roofing Supplies', volume: '$380K/mo', rating: 4.9 },
-            ].map((vendor, index) => (
-              <motion.div
-                key={vendor.name}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
+            ].map((vendor) => (
+              <div key={vendor.name}>
                 <Card className="p-4 hover:shadow-lg transition-shadow" style={{ backgroundColor: 'var(--card)' }}>
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
@@ -192,7 +179,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                     </Button>
                   </div>
                 </Card>
-              </motion.div>
+              </div>
             ))}
           </div>
         </Card>
@@ -208,17 +195,14 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               'Bulk order discounts (15-30%)',
               'Dedicated account manager',
               'Marketing co-op opportunities',
-            ].map((benefit, index) => (
-              <motion.div
+            ].map((benefit) => (
+              <div
                 key={benefit}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.1 }}
                 className="flex items-start gap-3"
               >
                 <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} weight="fill" />
                 <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
-              </motion.div>
+              </div>
             ))}
             <Button className="w-full mt-4" size="lg" onClick={() => handlePartnerSignupClick('materials')}>
               <Package className="w-5 h-5 mr-2" weight="duotone" />
@@ -232,7 +216,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
 
   const renderInsurance = () => (
     <div className="space-y-6">
-      <motion.div
+      <div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -245,7 +229,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             <p style={{ color: 'var(--muted-foreground)' }}>Provide coverage to our contractor network</p>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
@@ -253,7 +237,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
           { label: 'Total Premium', value: '$8.2M', icon: CurrencyDollar },
           { label: 'Claims Processed', value: '142', icon: CheckCircle },
         ].map((stat, index) => (
-          <motion.div
+          <div
             key={stat.label}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -267,7 +251,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{stat.label}</p>
                 <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>{stat.value}</p>
               </Card>
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -282,7 +266,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               { type: 'Professional Liability', contractors: '1,245', premium: '$500K-$1M' },
               { type: 'Tool & Equipment', contractors: '1,876', premium: '$50K-$200K' },
             ].map((coverage, index) => (
-              <motion.div
+              <div
                 key={coverage.type}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -297,7 +281,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                     <Badge variant="secondary">{coverage.premium}</Badge>
                   </div>
                 </Card>
-              </motion.div>
+              </div>
             ))}
           </div>
         </Card>
@@ -314,7 +298,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               '8-12% commission on premiums',
               'Co-branded marketing materials',
             ].map((benefit, index) => (
-              <motion.div
+              <div
                 key={benefit}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -323,7 +307,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               >
                 <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} weight="fill" />
                 <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
-              </motion.div>
+              </div>
             ))}
             <Button className="w-full mt-4" size="lg" onClick={() => handlePartnerSignupClick('insurance')}>
               <Shield className="w-5 h-5 mr-2" weight="duotone" />
@@ -337,7 +321,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
 
   const renderPrivateEquity = () => (
     <div className="space-y-6">
-      <motion.div
+      <div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -350,7 +334,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             <p style={{ color: 'var(--muted-foreground)' }}>Explore investment opportunities with FairTradeWorker</p>
           </div>
         </div>
-      </motion.div>
+      </div>
 
         <Card className="glass-card p-8 border-0" style={{ backgroundColor: 'var(--card)' }}>
           <div className="text-center space-y-6">
@@ -386,7 +370,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 icon: Users 
               },
             ].map((stat, index) => (
-              <motion.div
+              <div
                 key={stat.label}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -398,7 +382,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                   <p className="text-sm font-semibold" style={{ color: 'var(--card-foreground)' }}>{stat.label}</p>
                   <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>{stat.sublabel}</p>
                 </Card>
-              </motion.div>
+              </div>
             ))}
           </div>
 
@@ -479,7 +463,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
 
   const renderRealEstate = () => (
     <div className="space-y-6">
-      <motion.div
+      <div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
@@ -492,7 +476,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             <p style={{ color: 'var(--muted-foreground)' }}>Connect your clients with trusted contractors</p>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {[
@@ -500,7 +484,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
           { label: 'Transactions', value: '3,240', icon: Buildings },
           { label: 'Commission Earned', value: '$184K', icon: CurrencyDollar },
         ].map((stat, index) => (
-          <motion.div
+          <div
             key={stat.label}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -514,7 +498,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{stat.label}</p>
                 <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>{stat.value}</p>
               </Card>
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -532,7 +516,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               'Co-marketing opportunities',
               'Dedicated real estate team',
             ].map((benefit, index) => (
-              <motion.div
+              <div
                 key={benefit}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -541,7 +525,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               >
                 <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} weight="fill" />
                 <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
-              </motion.div>
+              </div>
             ))}
           </div>
         </Card>
@@ -556,7 +540,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               { title: 'Buyer Move-In', desc: 'New homeowner renovation projects', commission: '5-10%' },
               { title: 'Investment Properties', desc: 'Renovation project management', commission: '7-12%' },
             ].map((useCase, index) => (
-              <motion.div
+              <div
                 key={useCase.title}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -571,7 +555,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                     <Badge variant="secondary">{useCase.commission}</Badge>
                   </div>
                 </Card>
-              </motion.div>
+              </div>
             ))}
           </div>
           <Button className="w-full mt-4" size="lg" onClick={() => handlePartnerSignupClick('real_estate')}>
@@ -585,7 +569,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
 
   const renderContactForm = () => (
     <div className="space-y-6 max-w-3xl mx-auto">
-      <motion.div
+      <div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="text-center"
@@ -597,7 +581,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
         <p style={{ color: 'var(--muted-foreground)' }}>
           We're always looking to expand our partner network. Tell us about your business and how we can work together.
         </p>
-      </motion.div>
+      </div>
 
       <Card className="glass-card p-8">
         <form onSubmit={handleContactSubmit} className="space-y-6">
@@ -675,39 +659,27 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
   );
 
   const renderOverview = () => (
-    <div className="space-y-6 max-w-7xl mx-auto px-4">
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <Handshake className="w-6 h-6" style={{ color: 'var(--primary)' }} weight="duotone" />
-              <h2 className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>Partner Dashboard</h2>
-            </div>
-            <p style={{ color: 'var(--muted-foreground)' }}>
-              Manage partnerships, track commissions, and explore partnership opportunities
-            </p>
-          </div>
+    <div className="space-y-8 max-w-7xl mx-auto px-4 py-8">
+      <div>
+        <div className="flex items-center gap-3 mb-4">
+          <Handshake className="w-6 h-6" style={{ color: 'var(--primary)' }} weight="duotone" />
+          <h2 className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>Partner Dashboard</h2>
         </div>
-      </motion.div>
+        <p className="text-muted-foreground leading-relaxed">
+          Manage partnerships, track commissions, and explore partnership opportunities
+        </p>
+      </div>
 
       {/* Partnership Types Explanation Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-      >
-        <Card className="glass-card p-6 mb-6">
-          <h3 className="text-2xl font-bold mb-4 text-center" style={{ color: 'var(--card-foreground)' }}>
-            What Are Partnerships?
-          </h3>
-          <p className="text-sm mb-6 text-center max-w-3xl mx-auto" style={{ color: 'var(--muted-foreground)' }}>
-            FairTradeWorker partners with businesses that serve our contractor and homeowner network. Each partnership type offers unique benefits and revenue opportunities.
-          </p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <Card className="p-8 mb-8" style={{ backgroundColor: 'var(--card)' }}>
+        <h3 className="text-2xl font-bold mb-4 text-center" style={{ color: 'var(--card-foreground)' }}>
+          What Are Partnerships?
+        </h3>
+        <p className="text-sm mb-8 text-center max-w-3xl mx-auto leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
+          FairTradeWorker partners with businesses that serve our contractor and homeowner network. Each partnership type offers unique benefits and revenue opportunities.
+        </p>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
                 icon: Package,
@@ -754,12 +726,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             ].map((partnership, index) => {
               const Icon = partnership.icon;
               return (
-                <motion.div
-                  key={partnership.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 + index * 0.1 }}
-                >
+              <div key={partnership.title}>
                   <Card className="p-5 h-full" style={{ backgroundColor: 'var(--card)', border: `2px solid ${partnership.color}20` }}>
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2 rounded-lg" style={{ backgroundColor: `${partnership.color}15` }}>
@@ -767,29 +734,25 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                       </div>
                       <h4 className="font-bold text-lg" style={{ color: 'var(--card-foreground)' }}>{partnership.title}</h4>
                     </div>
-                    <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{partnership.description}</p>
+                    <p className="text-sm leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>{partnership.description}</p>
                   </Card>
-                </motion.div>
+                </div>
               );
             })}
           </div>
         </Card>
-      </motion.div>
+      </div>
 
       {/* Partner Signup Section */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-      >
-        <Card className="glass-card p-8 mb-6" style={{ backgroundColor: 'var(--primary)', border: 'none' }}>
+      <div>
+        <Card className="p-10 mb-8" style={{ backgroundColor: 'var(--primary)', border: 'none' }}>
           <div className="text-center">
-            <Handshake className="w-16 h-16 mx-auto mb-4 text-white" weight="fill" />
-            <h3 className="text-3xl font-bold mb-3 text-white">Become a Partner</h3>
-            <p className="text-lg mb-6 text-white/90 max-w-2xl mx-auto">
+            <Handshake className="w-16 h-16 mx-auto mb-6 text-white" weight="fill" />
+            <h3 className="text-3xl font-bold mb-4 text-white">Become a Partner</h3>
+            <p className="text-lg mb-8 text-white/90 max-w-2xl mx-auto leading-relaxed">
               Join our partner network and unlock new revenue streams. Choose your partnership type and get started today.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
               <PushableButton
                 size="lg"
                 color="#ffffff"
@@ -832,13 +795,13 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             </p>
           </div>
         </Card>
-      </motion.div>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
         {stats.map((stat, index) => {
           const Icon = stat.icon;
           return (
-            <motion.div
+            <div
               key={stat.label}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -858,7 +821,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                     </div>
                   </div>
                 </Card>
-            </motion.div>
+            </div>
           );
         })}
       </div>
@@ -870,7 +833,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
           { icon: Buildings, label: 'Real Estate Agents', count: '684', color: 'from-accent to-primary' },
           { icon: Bank, label: 'Financial Partners', count: '12', color: 'from-primary via-secondary to-accent' },
         ].map((category, index) => (
-          <motion.div
+          <div
             key={category.label}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -883,7 +846,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{category.label}</p>
               <p className="text-2xl font-bold" style={{ color: 'var(--card-foreground)' }}>{category.count}</p>
               </Card>
-          </motion.div>
+          </div>
         ))}
       </div>
 
@@ -957,11 +920,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
   );
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
-    >
+    <div>
       {!activeSubTab && renderOverview()}
       {activeSubTab === 'materials' && renderMaterialsVendors()}
       {activeSubTab === 'insurance' && renderInsurance()}
@@ -970,10 +929,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
       {activeSubTab === 'contact' && renderContactForm()}
       {activeSubTab === 'ai' && (
         <div className="space-y-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
+          <div>
             <div className="flex items-center gap-3 mb-3">
               <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--card)' }}>
                 <Brain className="w-7 h-7" style={{ color: 'var(--primary)' }} weight="duotone" />
@@ -983,7 +939,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 <p style={{ color: 'var(--muted-foreground)' }}>Platform intelligence and learning systems</p>
               </div>
             </div>
-          </motion.div>
+          </div>
           <AILearningDashboard />
         </div>
       )}
@@ -996,6 +952,6 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
         }}
         partnerType={selectedPartnerType}
       />
-    </motion.div>
+    </div>
   );
 }

@@ -75,7 +75,7 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
         'Concierge support',
       ],
       rewards: ['$200 Platform Credit', 'Free Quarterly Inspections', 'Exclusive Contractor Access', 'Lifetime Platform Discount (10%)', 'Early Access to New Features'],
-      color: 'bg-gradient-to-br from-purple-500 to-pink-500',
+      color: 'bg-accent',
       popular: false,
       spicy: true,
     },
@@ -214,7 +214,7 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
                         <div className="text-xs font-semibold text-primary uppercase tracking-wide">Exclusive Rewards</div>
                         {tier.rewards.map((reward, i) => (
                           <div key={i} className="flex items-start gap-2">
-                            <span className="text-lg">🎁</span>
+                            <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" weight="fill" />
                             <span className="text-sm font-medium">{reward}</span>
                           </div>
                         ))}
