@@ -584,6 +584,7 @@ function App() {
           currentUser={currentUser}
           activeTab={activeTab}
           onTabChange={(tab) => handleNavClick(tab as MainTab)}
+          onPostJob={handleCreateJob}
           isMobile={false}
         />
       )}

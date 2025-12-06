@@ -1,29 +1,31 @@
-import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, DotsThree, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold } from '@phosphor-icons/react';
+import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, DotsThree, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, Plus } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import type { User as UserType } from '@/lib/types';
+import logoImage from '@/assets/logo.png';
 
 interface SimplifiedNavProps {
   currentUser: UserType | null;
   activeTab: string;
   onTabChange: (tab: string) => void;
+  onPostJob?: () => void;
   isMobile?: boolean;
   unreadCount?: number;
 }
 
-export function SimplifiedNav({ currentUser, activeTab, onTabChange, isMobile = false, unreadCount = 0 }: SimplifiedNavProps) {
+export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, isMobile = false, unreadCount = 0 }: SimplifiedNavProps) {
   const role = currentUser?.role || 'homeowner';
   
-  // Core navigation items - same for everyone
+  // Core navigation items - reordered: Home, Jobs first
   const coreNavItems: Array<{ id: string; label: string; icon: any; badge?: number }> = [
     { id: 'home', label: 'Home', icon: House },
     { id: 'jobs', label: 'Jobs', icon: Briefcase },
     { id: 'messages', label: 'Messages', icon: ChatCircle, badge: unreadCount > 0 ? unreadCount : undefined },
   ];
 
-  // Role-specific items
+  // Role-specific items - Territories for contractors, Find Pros for homeowners
   const roleNavItems: Record<string, Array<{ id: string; label: string; icon: any; badge?: number }>> = {
     homeowner: [
       { id: 'browse-contractors', label: 'Find Pros', icon: User },
@@ -36,6 +38,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, isMobile = 
     ],
     admin: [
       { id: 'admin', label: 'Admin', icon: Gear },
+      { id: 'territories', label: 'Territories', icon: MapPin },
     ],
   };
 
@@ -56,7 +59,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, isMobile = 
     { category: 'Communication', items: [
       { id: 'communication', label: 'Communication Hub', icon: ChatCircleDots },
       { id: 'notifications', label: 'Notifications', icon: Bell },
-      { id: 'notifications-center', label: 'Notification Center', icon: Bell },
     ]},
     { category: 'Sales & Marketing', items: [
       { id: 'leads', label: 'Leads', icon: Funnel },
@@ -107,37 +109,13 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, isMobile = 
     ]},
     { category: 'Financial', items: [
       { id: 'payment', label: 'Payments', icon: CreditCard },
-      { id: 'payments', label: 'Payment Processing', icon: CreditCard },
     ]},
   ];
 
-  // Commonly used pages - show directly in navigation (expanded list)
-  const commonPages: Array<{ id: string; label: string; icon: any; badge?: number }> = [
-    { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'analytics', label: 'Analytics', icon: ChartBar },
-    { id: 'partners', label: 'Partners', icon: Handshake },
-    { id: 'warranty', label: 'Warranty', icon: Shield },
-    { id: 'api', label: 'API', icon: Lightning },
-    { id: 'contact', label: 'Contact', icon: ChatCircle },
-    { id: 'help', label: 'Help', icon: Book },
-    { id: 'first300', label: 'First 300', icon: Trophy },
-  ];
-
-  // Business tools for contractors
-  const businessTools: Array<{ id: string; label: string; icon: any; badge?: number }> = 
-    (role === 'contractor' || role === 'subcontractor') ? [
-      { id: 'quote', label: 'Quotes', icon: Quotes },
-      { id: 'invoice', label: 'Invoices', icon: FileText },
-      { id: 'expenses', label: 'Expenses', icon: Receipt },
-      { id: 'schedule', label: 'Schedule', icon: Calendar },
-      { id: 'projects', label: 'Projects', icon: Folder },
-    ] : [];
-
+  // Simplified - only essential items directly visible
   const navItems = [
     ...coreNavItems,
     ...(roleNavItems[role] || []),
-    ...commonPages,
-    ...businessTools,
     { id: 'profile', label: 'Profile', icon: User },
   ];
 
@@ -177,8 +155,28 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, isMobile = 
   // Desktop sidebar
   return (
     <nav className="fixed left-0 top-0 w-64 border-r border-border bg-background h-screen flex flex-col z-40">
+      {/* Logo at top */}
       <div className="p-4 border-b border-border">
-        <h2 className="font-semibold text-lg">Navigation</h2>
+        <div 
+          onClick={() => onTabChange('home')}
+          className="cursor-pointer flex items-center justify-center mb-4"
+        >
+          <img 
+            src={logoImage} 
+            alt="FairTradeWorker Logo" 
+            className="h-12 w-auto object-contain"
+          />
+        </div>
+        {/* Post a Job button - bigger and different color */}
+        {onPostJob && (
+          <button
+            onClick={onPostJob}
+            className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 text-base"
+          >
+            <Plus size={20} weight="bold" />
+            Post a Job
+          </button>
+        )}
       </div>
       <div className="flex-1 overflow-y-auto p-2">
         {navItems.map((item) => {
