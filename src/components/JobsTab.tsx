@@ -564,9 +564,9 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
       {/* Header */}
       <div>
         <div className="mb-8">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold mb-4" style={{ color: 'var(--card-foreground)' }}>Jobs Marketplace</h1>
-            <p style={{ color: 'var(--muted-foreground)' }}>Find work opportunities in your area</p>
+          <div className="text-center mb-12 py-8">
+            <h1 className="text-5xl md:text-6xl font-bold mb-6" style={{ color: 'var(--card-foreground)' }}>Jobs Marketplace</h1>
+            <p className="text-xl md:text-2xl" style={{ color: 'var(--muted-foreground)' }}>Find work opportunities in your area</p>
           </div>
           <div className="flex justify-end mb-8" style={{ padding: 0, marginRight: 0 }}>
             <TooltipProvider>
@@ -695,12 +695,12 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
         </div>
       </div>
 
-      {/* Filters - Centered and Better Organized */}
+      {/* Filters - Centered and Better Organized - Mobile Responsive */}
       <div className="mb-8">
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-4">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Urgency:</span>
-            <div className="flex gap-2">
+        <div className="flex flex-col md:flex-row flex-wrap items-stretch md:items-center justify-center gap-4 md:gap-4 mb-4">
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-2 w-full md:w-auto">
+            <span className="text-sm font-medium whitespace-nowrap" style={{ color: 'var(--muted-foreground)' }}>Urgency:</span>
+            <div className="flex flex-wrap gap-2 w-full md:w-auto">
               <PushableButton
                 onClick={() => setSelectedUrgency('all')}
                 color={selectedUrgency === 'all' ? '#008bf8' : '#f3f4f6'}
@@ -740,10 +740,10 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>State:</span>
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-2 w-full md:w-auto">
+            <span className="text-sm font-medium whitespace-nowrap" style={{ color: 'var(--muted-foreground)' }}>State:</span>
             <Select value={selectedState} onValueChange={setSelectedState}>
-              <SelectTrigger className="w-[140px]" style={{
+              <SelectTrigger className="w-full md:w-[140px]" style={{
                 backgroundColor: 'var(--card)',
                 border: '1px solid rgba(226, 232, 240, 0.3)'
               }}>
@@ -760,9 +760,9 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             </Select>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Size:</span>
-            <div className="flex gap-2">
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-2 w-full md:w-auto">
+            <span className="text-sm font-medium whitespace-nowrap" style={{ color: 'var(--muted-foreground)' }}>Size:</span>
+            <div className="flex flex-wrap gap-2 w-full md:w-auto">
               <PushableButton
                 onClick={() => setSelectedSize('all')}
                 color={selectedSize === 'all' ? '#008bf8' : '#f3f4f6'}
@@ -812,8 +812,8 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
           </div>
         </div>
 
-        {/* Advanced Controls Bar - Centered */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-6 p-4 rounded-lg" style={{ backgroundColor: 'var(--card)' }}>
+        {/* Advanced Controls Bar - Centered - Mobile Responsive */}
+        <div className="flex flex-col md:flex-row flex-wrap items-stretch md:items-center justify-center gap-3 md:gap-4 mb-6 p-4 md:p-4 rounded-lg" style={{ backgroundColor: 'var(--card)' }}>
           <PushableButton
             onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
             color={showAdvancedFilters ? '#008bf8' : '#f3f4f6'}
@@ -887,12 +887,12 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
         </div>
       </div>
 
-      {/* Advanced Filters Panel */}
+      {/* Advanced Filters Panel - Mobile Responsive */}
       {showAdvancedFilters && (
         <div
-          className="mb-6 p-6 rounded-lg border" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)' }}
+          className="mb-6 p-4 md:p-6 rounded-lg border" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)' }}
         >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
             <div>
               <Label className="mb-3 block">Budget Range</Label>
               <div className="space-y-2">

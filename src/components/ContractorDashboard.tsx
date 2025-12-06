@@ -476,6 +476,97 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Active Jobs for Today Section - AT THE VERY TOP */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-bold">Active Jobs for Today</h2>
+            <Badge variant="secondary" className="text-lg">
+              {activeJobs.length} Active
+            </Badge>
+          </div>
+          {activeJobs.length === 0 ? (
+            <Card className="p-12 text-center">
+              <Clock className="w-20 h-20 text-muted-foreground mx-auto mb-4" weight="duotone" />
+              <h4 className="text-xl font-semibold mb-2">No Active Jobs</h4>
+              <p className="text-muted-foreground mb-6">
+                Browse available jobs to get started or check your accepted bids
+              </p>
+              <div className="flex gap-3 justify-center">
+                <Button onClick={() => { setActiveTab('my-bids'); window.location.hash = '#contractor'; }}>
+                  View My Bids
+                </Button>
+                <Button variant="outline" onClick={() => window.location.hash = '#jobs'}>
+                  Browse Jobs
+                </Button>
+              </div>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {activeJobs.map((job, index) => {
+                const urgency = job.urgency || 'normal';
+                const getUrgencyColor = (urgency: string) => {
+                  switch (urgency) {
+                    case 'emergency':
+                      return 'bg-red-500';
+                    case 'urgent':
+                      return 'bg-orange-500';
+                    default:
+                      return 'bg-blue-500';
+                  }
+                };
+                
+                return (
+                  <Card 
+                    key={job.id}
+                    className="overflow-hidden cursor-pointer hover:shadow-lg transition-all"
+                    onClick={() => setSelectedJob(job)}
+                  >
+                    <div className="relative aspect-video bg-muted overflow-hidden">
+                      {job.videoUrl || job.thumbnailUrl ? (
+                        <>
+                          <img
+                            src={job.thumbnailUrl || job.videoUrl}
+                            alt={job.title}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                          <div className="absolute inset-0" style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }} />
+                          <div className="absolute bottom-2 left-2 right-2">
+                            <Badge className={getUrgencyColor(urgency)}>
+                              {job.status.replace('_', ' ').toUpperCase()}
+                            </Badge>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: 'var(--card)' }}>
+                          <Badge className={getUrgencyColor(urgency)}>
+                            {job.status.replace('_', ' ').toUpperCase()}
+                          </Badge>
+                        </div>
+                      )}
+                    </div>
+                    <CardContent className="p-4">
+                      <h3 className="font-bold text-lg mb-2 line-clamp-2">{job.title}</h3>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
+                        <MapPin className="w-4 h-4" />
+                        <span>{job.address.city}, {job.address.state}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="text-lg font-bold text-primary">
+                          ${job.estimatedCost?.max?.toLocaleString() || 'N/A'}
+                        </div>
+                        <Badge variant="outline">{job.bids?.length || 0} bids</Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {/* Stats Grid - Matching Subcontractor Dashboard Style */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
@@ -520,9 +611,9 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           <DashboardInsightsPanel user={user} userRole="contractor" />
         </div>
 
-        {/* Navigation Buttons and Dropdown - Better Organized */}
+        {/* Navigation Buttons and Dropdown - Better Organized - Mobile Responsive */}
         <div className="mb-8">
-          <div className="flex flex-wrap items-center gap-3 mb-6">
+          <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-6">
             <PushableButton
               onClick={() => setActiveTab('my-jobs')}
               color={activeTab === 'my-jobs' ? '#008bf8' : '#f3f4f6'}
@@ -660,96 +751,6 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
               </SelectContent>
             </Select>
           </div>
-        </div>
-
-        {/* Active Jobs for Today Section - Similar to Homeowner Job Status */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-bold">Active Jobs for Today</h2>
-            <Badge variant="secondary" className="text-lg">
-              {activeJobs.length} Active
-            </Badge>
-          </div>
-          {activeJobs.length === 0 ? (
-            <Card className="p-12 text-center">
-              <Clock className="w-20 h-20 text-muted-foreground mx-auto mb-4" weight="duotone" />
-              <h4 className="text-xl font-semibold mb-2">No Active Jobs</h4>
-              <p className="text-muted-foreground mb-6">
-                Browse available jobs to get started or check your accepted bids
-              </p>
-              <Button onClick={() => { setActiveTab('my-bids'); window.location.hash = '#contractor'; }}>
-                View My Bids
-              </Button>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {activeJobs.map((job, index) => {
-                const urgency = job.urgency || 'normal';
-                const getUrgencyColor = (urgency: string) => {
-                  switch (urgency) {
-                    case 'emergency':
-                      return 'bg-red-500';
-                    case 'urgent':
-                      return 'bg-orange-500';
-                    default:
-                      return 'bg-blue-500';
-                  }
-                };
-                
-                return (
-                  <Card 
-                    key={job.id}
-                    className="overflow-hidden cursor-pointer hover:shadow-lg transition-all"
-                    onClick={() => setSelectedJob(job)}
-                  >
-                    <div className="relative aspect-video bg-muted overflow-hidden">
-                      {job.videoUrl || job.thumbnailUrl ? (
-                        <>
-                          <img
-                            src={job.thumbnailUrl || job.videoUrl}
-                            alt={job.title}
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
-                          <div className="absolute inset-0" style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }} />
-                          <div className="absolute bottom-2 left-2 right-2">
-                            <Badge className={getUrgencyColor(urgency)}>
-                              {job.status.replace('_', ' ').toUpperCase()}
-                            </Badge>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: 'var(--card)' }}>
-                          <Badge className={getUrgencyColor(urgency)}>
-                            {job.status.replace('_', ' ').toUpperCase()}
-                          </Badge>
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-4">
-                      <h3 className="font-bold text-lg mb-2 line-clamp-2">{job.title}</h3>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                        <MapPin className="w-4 h-4" />
-                        <span>{job.address.city}, {job.address.state}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div className="text-sm text-muted-foreground">
-                          {job.laborHours || 0}h estimated
-                        </div>
-                        <div className="text-right">
-                          <p className="text-lg font-bold text-accent">
-                            ${(job.estimatedCost?.min || 0).toLocaleString()}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>

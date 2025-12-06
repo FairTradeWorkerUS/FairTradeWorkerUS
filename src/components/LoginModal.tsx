@@ -358,9 +358,9 @@ export function LoginModal({ onLogin, onSignUp, onDemoLogin, onClose, initialMod
                   </div>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-4 mt-6">
                   <Label className="text-sm font-medium">I am a...</Label>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-3 md:gap-4">
                     {roles.map((role) => {
                       const Icon = role.icon;
                       return (
@@ -370,18 +370,18 @@ export function LoginModal({ onLogin, onSignUp, onDemoLogin, onClose, initialMod
                           onClick={() => setSelectedRole(role.id)}
                           whileHover={{ scale: 1.02, y: -2 }}
                           whileTap={{ scale: 0.98 }}
-                          className={`p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2 ${
+                          className={`p-3 md:p-4 rounded-xl border-2 transition-all flex flex-col items-center gap-2 ${
                             selectedRole === role.id
                               ? 'border-primary bg-primary/5 shadow-md'
                               : 'border-border bg-card hover:border-primary/50'
                           }`}
                         >
                           <div
-                            className={`w-12 h-12 rounded-lg ${role.color} flex items-center justify-center`}
+                            className={`w-10 h-10 md:w-12 md:h-12 rounded-lg ${role.color} flex items-center justify-center`}
                           >
-                            <Icon className="w-6 h-6 text-white" weight="fill" />
+                            <Icon className="w-5 h-5 md:w-6 md:h-6 text-white" weight="fill" />
                           </div>
-                          <span className="text-sm font-medium text-center">
+                          <span className="text-xs md:text-sm font-medium text-center">
                             {role.label}
                           </span>
                         </motion.button>

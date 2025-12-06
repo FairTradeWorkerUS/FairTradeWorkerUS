@@ -341,7 +341,7 @@ export function RealTimeTerritoryMap({ currentUser, onClaimClick }: RealTimeTerr
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="relative w-full h-[600px] rounded-lg overflow-hidden border-2 border-border">
+          <div className="relative w-full h-[400px] md:h-[600px] rounded-lg overflow-hidden border-2 border-border">
             {/* Legend */}
             <div className="absolute top-4 left-4 z-10 bg-background/90 backdrop-blur-sm rounded-lg p-3 border shadow-lg">
               <div className="space-y-2 text-sm">
@@ -360,25 +360,25 @@ export function RealTimeTerritoryMap({ currentUser, onClaimClick }: RealTimeTerr
               </div>
             </div>
 
-            {/* Stats Cards */}
-            <div className="absolute top-4 right-4 z-10 flex gap-2 flex-wrap max-w-2xl">
-              <Card className="bg-background/90 backdrop-blur-sm p-3 border shadow-lg text-center min-w-[100px]">
-                <div className="text-2xl font-bold text-primary">{stats.total.toLocaleString()}</div>
-                <div className="text-xs text-muted-foreground">Total Territories</div>
+            {/* Stats Cards - Mobile Responsive */}
+            <div className="absolute top-2 md:top-4 right-2 md:right-4 z-10 flex gap-1 md:gap-2 flex-wrap max-w-[calc(100%-8px)] md:max-w-2xl">
+              <Card className="bg-background/90 backdrop-blur-sm p-2 md:p-3 border shadow-lg text-center min-w-[70px] md:min-w-[100px]">
+                <div className="text-lg md:text-2xl font-bold text-primary">{stats.total.toLocaleString()}</div>
+                <div className="text-[10px] md:text-xs text-muted-foreground">Total</div>
               </Card>
-              <Card className="bg-background/90 backdrop-blur-sm p-3 border shadow-lg text-center min-w-[100px]">
-                <div className="text-2xl font-bold text-green-600">{stats.available.toLocaleString()}</div>
-                <div className="text-xs text-muted-foreground">Available Now</div>
+              <Card className="bg-background/90 backdrop-blur-sm p-2 md:p-3 border shadow-lg text-center min-w-[70px] md:min-w-[100px]">
+                <div className="text-lg md:text-2xl font-bold text-green-600">{stats.available.toLocaleString()}</div>
+                <div className="text-[10px] md:text-xs text-muted-foreground">Available</div>
               </Card>
-              <Card className="bg-background/90 backdrop-blur-sm p-3 border shadow-lg text-center min-w-[100px]">
-                <div className="text-2xl font-bold text-blue-600">
+              <Card className="bg-background/90 backdrop-blur-sm p-2 md:p-3 border shadow-lg text-center min-w-[70px] md:min-w-[100px]">
+                <div className="text-lg md:text-2xl font-bold text-blue-600">
                   {stats.yours > 0 ? stats.yours : '—'}
                 </div>
-                <div className="text-xs text-muted-foreground">Your Territories</div>
+                <div className="text-[10px] md:text-xs text-muted-foreground">Yours</div>
               </Card>
-              <Card className="bg-background/90 backdrop-blur-sm p-3 border shadow-lg text-center min-w-[100px]">
-                <div className="text-2xl font-bold text-red-600">{stats.states}</div>
-                <div className="text-xs text-muted-foreground">States Available</div>
+              <Card className="bg-background/90 backdrop-blur-sm p-2 md:p-3 border shadow-lg text-center min-w-[70px] md:min-w-[100px]">
+                <div className="text-lg md:text-2xl font-bold text-red-600">{stats.states}</div>
+                <div className="text-[10px] md:text-xs text-muted-foreground">States</div>
               </Card>
             </div>
 

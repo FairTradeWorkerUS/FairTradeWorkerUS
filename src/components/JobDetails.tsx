@@ -34,6 +34,17 @@ interface JobDetailsProps {
   onJobSelect?: (job: Job) => void;
 }
 
+export interface JobComment {
+  id: string;
+  jobId: string;
+  userId: string;
+  userName: string;
+  userRole: string;
+  content: string;
+  timestamp: Date;
+  replies?: JobComment[];
+}
+
 export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: JobDetailsProps) {
   const [activeTab, setActiveTab] = useState('details');
   const [bidAmount, setBidAmount] = useState((job.estimatedCost?.min || 0).toString());
@@ -47,6 +58,10 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
   const [actualLaborHours, setActualLaborHours] = useState('');
   const [showCompletionForm, setShowCompletionForm] = useState(false);
   const [serviceBidFields, setServiceBidFields] = useState<Record<string, any>>({});
+  const [comments, setComments] = useState<JobComment[]>((job as any).comments || []);
+  const [newComment, setNewComment] = useState('');
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState('');
 
   // Get service selection from job
   const jobService = (job as any).serviceSelection as ServiceSelection | undefined;
@@ -233,6 +248,83 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
     }
   };
 
+  const handleAddComment = async () => {
+    if (!newComment.trim()) return;
+    
+    setSubmitting(true);
+    try {
+      const comment: JobComment = {
+        id: `comment-${Date.now()}`,
+        jobId: job.id,
+        userId: user.id,
+        userName: user.name,
+        userRole: user.role,
+        content: newComment.trim(),
+        timestamp: new Date(),
+        replies: []
+      };
+
+      const updatedComments = [...comments, comment];
+      setComments(updatedComments);
+      
+      // Save to job
+      const updatedJob = await dataStore.getJobById(job.id);
+      if (updatedJob) {
+        (updatedJob as any).comments = updatedComments;
+        await dataStore.saveJob(updatedJob);
+      }
+      
+      setNewComment('');
+      toast.success('Comment added');
+      onJobUpdated();
+    } catch (error) {
+      toast.error('Failed to add comment');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleAddReply = async (commentId: string) => {
+    if (!replyText.trim()) return;
+    
+    setSubmitting(true);
+    try {
+      const reply: JobComment = {
+        id: `reply-${Date.now()}`,
+        jobId: job.id,
+        userId: user.id,
+        userName: user.name,
+        userRole: user.role,
+        content: replyText.trim(),
+        timestamp: new Date()
+      };
+
+      const updatedComments = comments.map(comment => 
+        comment.id === commentId
+          ? { ...comment, replies: [...(comment.replies || []), reply] }
+          : comment
+      );
+      
+      setComments(updatedComments);
+      
+      // Save to job
+      const updatedJob = await dataStore.getJobById(job.id);
+      if (updatedJob) {
+        (updatedJob as any).comments = updatedComments;
+        await dataStore.saveJob(updatedJob);
+      }
+      
+      setReplyText('');
+      setReplyingTo(null);
+      toast.success('Reply added');
+      onJobUpdated();
+    } catch (error) {
+      toast.error('Failed to add reply');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -264,6 +356,15 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
               Messages ({job.messages.length})
               <HelpIcon
                 content="Communicate directly with the homeowner/contractor. Ask questions, share updates, and coordinate the project."
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
+            <TabsTrigger value="comments" className="flex-shrink-0">
+              Comments ({comments.length})
+              <HelpIcon
+                content="Public comments and discussions about this job posting. Share insights, ask questions, or provide feedback."
                 variant="tooltip"
                 size="sm"
                 className="ml-1"
@@ -770,6 +871,114 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
                 <Button onClick={handleSendMessage} size="icon" className="flex-shrink-0">
                   <PaperPlane className="w-5 h-5" weight="fill" />
                 </Button>
+              </div>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="comments" className="space-y-4">
+            <div className="space-y-4">
+              {comments.length === 0 ? (
+                <Card className="p-8 text-center">
+                  <ChatCircle className="w-12 h-12 text-muted-foreground mx-auto mb-4" weight="duotone" />
+                  <p className="text-muted-foreground mb-2">No comments yet</p>
+                  <p className="text-sm text-muted-foreground">Be the first to comment on this job posting</p>
+                </Card>
+              ) : (
+                <div className="space-y-4">
+                  {comments.map(comment => (
+                    <Card key={comment.id} className="p-4">
+                      <div className="flex items-start gap-3">
+                        <Avatar className="w-10 h-10 flex-shrink-0">
+                          <AvatarFallback className="bg-primary/10 text-primary">
+                            {comment.userName[0]?.toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="font-semibold text-sm">{comment.userName}</span>
+                            <Badge variant="outline" className="text-xs">{comment.userRole}</Badge>
+                            <span className="text-xs text-muted-foreground">
+                              {new Date(comment.timestamp).toLocaleString()}
+                            </span>
+                          </div>
+                          <p className="text-sm text-foreground mb-2">{comment.content}</p>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-xs h-7"
+                            onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}
+                          >
+                            Reply
+                          </Button>
+                          {replyingTo === comment.id && (
+                            <div className="mt-2 flex gap-2">
+                              <Input
+                                placeholder="Write a reply..."
+                                value={replyText}
+                                onChange={(e) => setReplyText(e.target.value)}
+                                className="text-sm"
+                                onKeyPress={(e) => {
+                                  if (e.key === 'Enter' && !e.shiftKey) {
+                                    e.preventDefault();
+                                    handleAddReply(comment.id);
+                                  }
+                                }}
+                              />
+                              <Button size="sm" onClick={() => handleAddReply(comment.id)}>
+                                Post
+                              </Button>
+                            </div>
+                          )}
+                          {comment.replies && comment.replies.length > 0 && (
+                            <div className="mt-3 ml-4 space-y-2 border-l-2 border-border pl-3">
+                              {comment.replies.map(reply => (
+                                <div key={reply.id} className="flex items-start gap-2">
+                                  <Avatar className="w-8 h-8 flex-shrink-0">
+                                    <AvatarFallback className="bg-muted text-xs">
+                                      {reply.userName[0]?.toUpperCase()}
+                                    </AvatarFallback>
+                                  </Avatar>
+                                  <div className="flex-1">
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <span className="font-semibold text-xs">{reply.userName}</span>
+                                      <span className="text-xs text-muted-foreground">
+                                        {new Date(reply.timestamp).toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <p className="text-xs text-foreground">{reply.content}</p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <Card className="p-4">
+              <div className="space-y-2">
+                <Label>Add a comment</Label>
+                <div className="flex gap-2">
+                  <Textarea
+                    placeholder="Share your thoughts, ask questions, or provide insights..."
+                    value={newComment}
+                    onChange={(e) => setNewComment(e.target.value)}
+                    rows={3}
+                    className="flex-1"
+                  />
+                  <Button 
+                    onClick={handleAddComment} 
+                    disabled={!newComment.trim() || submitting}
+                    size="icon"
+                    className="flex-shrink-0 h-auto"
+                  >
+                    <PaperPlane className="w-5 h-5" weight="fill" />
+                  </Button>
+                </div>
               </div>
             </Card>
           </TabsContent>

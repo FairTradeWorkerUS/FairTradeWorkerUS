@@ -26,6 +26,10 @@ import {
   ArrowRight,
   Brain,
   Wrench,
+  Copy,
+  QrCode,
+  Link,
+  ShareNetwork,
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { useState } from 'react';
@@ -35,6 +39,33 @@ import { PartnerSignupModal } from '@/components/PartnerSignupModal';
 interface PartnerDashboardProps {
   activeSubTab?: string | null;
 }
+
+// Partnership type IDs for unique identification
+const PARTNERSHIP_TYPE_IDS = {
+  materials: 'PART-MAT-',
+  insurance: 'PART-INS-',
+  real_estate: 'PART-RE-',
+  financial: 'PART-FIN-',
+  technology: 'PART-TECH-',
+  training: 'PART-TRAIN-',
+  marketing: 'PART-MKT-',
+  equipment: 'PART-EQP-',
+} as const;
+
+// Generate unique partnership ID
+const generatePartnershipId = (type: keyof typeof PARTNERSHIP_TYPE_IDS): string => {
+  const prefix = PARTNERSHIP_TYPE_IDS[type];
+  const timestamp = Date.now();
+  const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+  return `${prefix}${timestamp}-${random}`;
+};
+
+// Custom referral code generator per partnership type
+const generateReferralCode = (type: keyof typeof PARTNERSHIP_TYPE_IDS, partnerId: string): string => {
+  const typeCode = type.substring(0, 3).toUpperCase();
+  const shortId = partnerId.split('-').pop()?.substring(0, 6) || 'XXXXXX';
+  return `REF-${typeCode}-${shortId}`;
+};
 
 export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
   const [showSignupModal, setShowSignupModal] = useState(false);
@@ -46,10 +77,42 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
     company: '',
     message: '',
   });
+  const [partnerReferrals, setPartnerReferrals] = useState<Record<string, {
+    partnerId: string;
+    referralCode: string;
+    totalReferrals: number;
+    activeReferrals: number;
+    commissionEarned: number;
+    customSettings: Record<string, any>;
+  }>>({});
   
   const handlePartnerSignupClick = (type: 'materials' | 'insurance' | 'real_estate' | 'financial' | 'technology' | 'training' | 'marketing' | 'equipment') => {
     setSelectedPartnerType(type);
     setShowSignupModal(true);
+  };
+
+  // Initialize or get partner referral data
+  const getPartnerData = (type: keyof typeof PARTNERSHIP_TYPE_IDS) => {
+    if (!partnerReferrals[type]) {
+      const partnerId = generatePartnershipId(type);
+      const referralCode = generateReferralCode(type, partnerId);
+      const newData = {
+        partnerId,
+        referralCode,
+        totalReferrals: 0,
+        activeReferrals: 0,
+        commissionEarned: 0,
+        customSettings: {
+          commissionRate: type === 'materials' ? 0.15 : type === 'insurance' ? 0.20 : 0.10,
+          minReferrals: 5,
+          tier: 'standard',
+          customFields: {}
+        }
+      };
+      setPartnerReferrals(prev => ({ ...prev, [type]: newData }));
+      return newData;
+    }
+    return partnerReferrals[type];
   };
 
   const handleContactSubmit = async (e: React.FormEvent) => {
@@ -878,11 +941,62 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
         </Card>
       </div>
 
-      {/* Partnership Revenue Dashboard - Redesigned */}
+      {/* Partnership Revenue Dashboard - Redesigned with Deep Features */}
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h3 className="text-2xl font-bold" style={{ color: 'var(--card-foreground)' }}>Partnership Overview</h3>
         </div>
+
+        {/* Custom Referral Codes Section - NEW */}
+        <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+          <div className="flex items-center gap-2 mb-4">
+            <TrendUp className="w-5 h-5 text-primary" weight="duotone" />
+            <h3 className="text-xl font-bold">Custom Referral System</h3>
+          </div>
+          <Separator className="mb-4" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {Object.entries(PARTNERSHIP_TYPE_IDS).map(([type, prefix]) => {
+              const data = getPartnerData(type as keyof typeof PARTNERSHIP_TYPE_IDS);
+              return (
+                <Card key={type} className="p-4" style={{ backgroundColor: 'var(--muted)' }}>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold text-muted-foreground uppercase">{type.replace('_', ' ')}</span>
+                    <Badge variant="outline" className="text-xs">{data.activeReferrals} active</Badge>
+                  </div>
+                  <div className="space-y-2">
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Partner ID</p>
+                      <p className="text-sm font-mono font-bold break-all">{data.partnerId}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1">Referral Code</p>
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-mono font-bold">{data.referralCode}</p>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-6 w-6 p-0"
+                          onClick={() => {
+                            navigator.clipboard.writeText(data.referralCode);
+                            toast.success('Referral code copied!');
+                          }}
+                        >
+                          <Copy className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-border">
+                      <span className="text-xs text-muted-foreground">Commission</span>
+                      <span className="text-sm font-bold text-primary">
+                        ${data.commissionEarned.toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </Card>
 
         {/* Main Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -965,6 +1079,65 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             <p className="text-2xl font-bold">12</p>
           </Card>
         </div>
+
+        {/* Referral Tracking by Partnership Type - NEW DEEP FEATURE */}
+        <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+          <div className="flex items-center gap-2 mb-4">
+            <ShareNetwork className="w-5 h-5 text-primary" weight="duotone" />
+            <h3 className="text-xl font-bold">Referral Tracking by Partnership Type</h3>
+          </div>
+          <Separator className="mb-4" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {Object.entries(PARTNERSHIP_TYPE_IDS).map(([type, prefix]) => {
+              const data = getPartnerData(type as keyof typeof PARTNERSHIP_TYPE_IDS);
+              return (
+                <Card key={type} className="p-4" style={{ backgroundColor: 'var(--muted)' }}>
+                  <div className="flex items-center gap-2 mb-3">
+                    {type === 'materials' && <Package className="w-5 h-5 text-primary" weight="duotone" />}
+                    {type === 'insurance' && <Shield className="w-5 h-5 text-primary" weight="duotone" />}
+                    {type === 'real_estate' && <Buildings className="w-5 h-5 text-primary" weight="duotone" />}
+                    {type === 'financial' && <Bank className="w-5 h-5 text-primary" weight="duotone" />}
+                    {type === 'technology' && <Brain className="w-5 h-5 text-primary" weight="duotone" />}
+                    {type === 'training' && <Users className="w-5 h-5 text-primary" weight="duotone" />}
+                    {type === 'marketing' && <TrendUp className="w-5 h-5 text-primary" weight="duotone" />}
+                    {type === 'equipment' && <Wrench className="w-5 h-5 text-primary" weight="duotone" />}
+                    <span className="text-sm font-semibold capitalize">{type.replace('_', ' ')}</span>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">Total Referrals</span>
+                      <span className="text-sm font-bold">{data.totalReferrals}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-muted-foreground">Active</span>
+                      <Badge variant="outline" className="text-xs">{data.activeReferrals}</Badge>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-border">
+                      <span className="text-xs text-muted-foreground">Commission</span>
+                      <span className="text-sm font-bold text-primary">
+                        ${data.commissionEarned.toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="pt-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="w-full text-xs"
+                        onClick={() => {
+                          navigator.clipboard.writeText(data.referralCode);
+                          toast.success(`${type} referral code copied!`);
+                        }}
+                      >
+                        <Copy className="w-3 h-3 mr-1" />
+                        Copy Code
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </Card>
 
         {/* Commission & Finance Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

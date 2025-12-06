@@ -579,7 +579,7 @@ function App() {
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
                     className="w-auto"
-                    style={{ height: '72px', maxHeight: '72px' }}
+                    style={{ height: '60px', maxHeight: '60px' }}
                   />
                 </div>
                 
@@ -603,23 +603,23 @@ function App() {
                   {/* Hamburger Menu Button */}
                   <PushableButton 
                     size="sm"
-                    className="h-[44px] w-[44px] p-0"
+                    className="h-[52px] w-[52px] p-0"
                     onClick={() => setMobileMenuOpen(true)}
                     color="#ffffff"
                     textColor={isDark ? '#000000' : '#000000'}
                     aria-label="Open menu"
                   >
                     <svg 
-                      width="24" 
-                      height="24" 
+                      width="32" 
+                      height="32" 
                       viewBox="0 0 24 24" 
                       fill="none" 
                       xmlns="http://www.w3.org/2000/svg"
                       style={{ color: isDark ? '#000000' : '#000000' }}
                     >
-                      <line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                      <line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                      <line x1="3" y1="18" x2="21" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                      <line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
+                      <line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
+                      <line x1="3" y1="18" x2="21" y2="18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
                     </svg>
                   </PushableButton>
                   
@@ -679,8 +679,8 @@ function App() {
                                 <img 
                                   src={logoImage} 
                                   alt="FairTradeWorker Logo" 
-                                  className="h-12 w-auto"
-                                  style={{ maxHeight: '48px' }}
+                                  className="h-10 w-auto"
+                                  style={{ maxHeight: '40px' }}
                                 />
                               </div>
                               <PushableButton 
@@ -946,7 +946,7 @@ function App() {
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
                     className="w-auto"
-                    style={{ height: '90px', maxHeight: '90px' }}
+                    style={{ height: '75px', maxHeight: '75px' }}
                   />
                 </div>
                 {/* LEFT SIDE NAVIGATION */}
