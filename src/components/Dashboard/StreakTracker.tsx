@@ -13,7 +13,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Fire, Star, MessageCircle, Camera, Trophy, TrendingUp } from 'lucide-react';
+import { Flame, Star, MessageCircle, Camera, Trophy, TrendingUp } from 'lucide-react';
 import { isEnabled } from '@/lib/feature-flags';
 import { motion } from 'framer-motion';
 
@@ -30,8 +30,8 @@ interface StreakTrackerProps {
   contractorId: string;
 }
 
-const streakConfig: Record<StreakType, { icon: typeof Fire; label: string; emoji: string }> = {
-  job: { icon: Fire, label: 'Job Streak', emoji: '🔥' },
+const streakConfig: Record<StreakType, { icon: typeof Flame; label: string; emoji: string }> = {
+  job: { icon: Flame, label: 'Job Streak', emoji: '🔥' },
   rating: { icon: Star, label: 'Rating Streak', emoji: '⭐' },
   response: { icon: MessageCircle, label: 'Response Streak', emoji: '💬' },
   photo: { icon: Camera, label: 'Photo Streak', emoji: '📸' },
@@ -98,7 +98,7 @@ export function StreakTracker({ contractorId }: StreakTrackerProps) {
     return (
       <Card>
         <CardContent className="p-6 text-center text-gray-500">
-          <Fire className="w-12 h-12 mx-auto mb-2 opacity-50" />
+          <Flame className="w-12 h-12 mx-auto mb-2 opacity-50" />
           <p className="text-sm">Start building your streaks!</p>
           <p className="text-xs mt-1">Complete jobs, get great ratings, respond quickly</p>
         </CardContent>
@@ -116,20 +116,20 @@ export function StreakTracker({ contractorId }: StreakTrackerProps) {
           exit={{ scale: 0 }}
           className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none"
         >
-          <div className="bg-yellow-400 text-yellow-900 rounded-full p-8 text-center shadow-2xl">
-            <Fire className="w-16 h-16 mx-auto mb-2" />
-            <div className="text-4xl font-bold">{celebratedMilestone}</div>
-            <div className="text-lg">Streak Milestone!</div>
-          </div>
+            <div className="bg-yellow-400 text-yellow-900 rounded-full p-8 text-center shadow-2xl">
+              <Flame className="w-16 h-16 mx-auto mb-2" />
+              <div className="text-4xl font-bold">{celebratedMilestone}</div>
+              <div className="text-lg">Streak Milestone!</div>
+            </div>
         </motion.div>
       )}
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Fire className="w-5 h-5 text-orange-500" />
-            Your Streaks
-          </CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Flame className="w-5 h-5 text-orange-500" />
+          Your Streaks
+        </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {streaks.map((streak) => {
