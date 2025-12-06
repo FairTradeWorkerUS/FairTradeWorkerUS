@@ -166,8 +166,17 @@ import { WorkflowAutomation } from '@/components/WorkflowAutomation';
 import { KnowledgeBase } from '@/components/KnowledgeBase';
 import { ReferralProgram } from '@/components/ReferralProgram';
 import { LoyaltyProgram } from '@/components/LoyaltyProgram';
+import { SimplifiedNav } from '@/components/Navigation/SimplifiedNav';
+import { UnifiedDashboard } from '@/components/UnifiedDashboard';
 
-type MainTab = 'home' | 'territories' | 'jobs' | 'contractors-browse' | 'homeowner' | 'contractor' | 'subcontractor' | 'api' | 'warranty' | 'partners' | 'messages' | 'payment' | 'notifications' | 'dispatch' | 'learning' | 'first300' | 'admin' | 'contact' | 'help' | 'settings' | 'resources' | 'blog' | 'compare' | 'estimator' | 'gallery' | 'invoice' | 'expenses' | 'tax' | 'training' | 'success' | 'forum' | 'reviews' | 'network' | 'analytics' | 'projects' | 'portal' | 'equipment' | 'time' | 'quote' | 'directory' | 'payments' | 'documents' | 'schedule' | 'communication' | 'notifications-center' | 'search' | 'leads' | 'crm' | 'reports' | 'inventory' | 'quality' | 'compliance' | 'workflows' | 'knowledge' | 'referrals' | 'loyalty';
+// Simplified navigation - core tabs + legacy tabs for backward compatibility
+type MainTab = 'home' | 'jobs' | 'messages' | 'browse-contractors' | 'territories' | 'profile' | 'admin' | 
+  'homeowner' | 'contractor' | 'subcontractor' | 'contractors-browse' | 'partners' | 'warranty' | 'contact' | 'help' | 
+  'settings' | 'resources' | 'blog' | 'compare' | 'estimator' | 'gallery' | 'invoice' | 'expenses' | 'tax' | 
+  'training' | 'success' | 'forum' | 'reviews' | 'network' | 'analytics' | 'projects' | 'portal' | 'equipment' | 
+  'time' | 'quote' | 'directory' | 'payments' | 'documents' | 'schedule' | 'communication' | 'notifications-center' | 
+  'search' | 'leads' | 'crm' | 'reports' | 'inventory' | 'quality' | 'compliance' | 'workflows' | 'knowledge' | 
+  'referrals' | 'loyalty' | 'api' | 'notifications' | 'payment' | 'dispatch' | 'learning' | 'first300';
 type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' | 'post-job' | 'profile' | 'dashboard' | 'route';
 
 function App() {
@@ -490,7 +499,16 @@ function App() {
   };
 
   const handleNavClick = (tab: MainTab, subTab?: SubTab) => {
-    setActiveTab(tab);
+    // Map legacy tabs to simplified tabs
+    const tabMap: Record<string, MainTab> = {
+      'homeowner': 'home',
+      'contractor': 'home',
+      'subcontractor': 'home',
+      'contractors-browse': 'browse-contractors',
+    };
+    
+    const mappedTab = tabMap[tab] || tab;
+    setActiveTab(mappedTab);
     setActiveSubTab(subTab || null);
     setShowProfile(false);
     setShowJobPost(false);
@@ -560,6 +578,16 @@ function App() {
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%' }}>
+      {/* Simplified Navigation - Desktop sidebar or mobile bottom nav */}
+      {!isMobile && !showServiceMenu && (
+        <SimplifiedNav
+          currentUser={currentUser}
+          activeTab={activeTab}
+          onTabChange={(tab) => handleNavClick(tab as MainTab)}
+          isMobile={false}
+        />
+      )}
+      
       {!showServiceMenu && (
       <motion.header
         initial={{ opacity: 0 }}
@@ -952,37 +980,9 @@ function App() {
                     className="w-full h-auto max-h-[80px] md:max-h-[100px] lg:max-h-[120px] object-contain"
                   />
                 </div>
-                {/* LEFT SIDE NAVIGATION */}
-                <nav className="hidden md:flex items-center gap-1.5">
-              <PushableButton
-                onClick={() => handleNavClick('home')}
-                size="sm"
-                color={activeTab === 'home' ? '#008bf8' : '#ffffff'}
-                textColor={activeTab === 'home' ? '#ffffff' : (isDark ? '#000000' : '#000000')}
-                className="button-interactive min-w-[100px]"
-              >
-                <span className="font-bold" style={{ fontSize: '0.85rem' }}>Home</span>
-              </PushableButton>
-
-              <PushableButton
-                onClick={() => handleNavClick('territories', 'overview')}
-                size="sm"
-                color={activeTab === 'territories' ? '#008bf8' : '#ffffff'}
-                textColor={activeTab === 'territories' ? '#ffffff' : (isDark ? '#000000' : '#000000')}
-                className="button-interactive min-w-[110px]"
-              >
-                <span className="font-bold" style={{ fontSize: '0.85rem' }}>Territories</span>
-              </PushableButton>
-
-              <PushableButton
-                onClick={() => handleNavClick('jobs')}
-                size="sm"
-                color={activeTab === 'jobs' ? '#008bf8' : '#ffffff'}
-                textColor={activeTab === 'jobs' ? '#ffffff' : (isDark ? '#000000' : '#000000')}
-                className="button-interactive min-w-[110px]"
-              >
-                <span className="font-bold" style={{ fontSize: '0.85rem' }}>Jobs</span>
-              </PushableButton>
+                {/* Simplified Desktop Header - Navigation moved to sidebar */}
+                <div className="hidden md:flex items-center gap-2">
+                  {/* Logo and Post Job button only */}
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -1061,7 +1061,7 @@ function App() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-                </nav>
+                </div>
 
                 <TooltipProvider>
                   <Tooltip>
@@ -1325,7 +1325,7 @@ function App() {
         </div>
       </motion.header>
       )}
-      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%' }}>
+      <main className={`flex-1 py-8 overflow-x-hidden ${!isMobile ? 'ml-64' : ''}`} style={{ maxWidth: '100vw', width: '100%' }}>
         <div className="max-w-7xl mx-auto px-4" style={{ maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
             <motion.div
@@ -1380,12 +1380,19 @@ function App() {
               />
               {!showProfile && !showJobPost && (
                 <>
-                  {activeTab === 'payment' && <PaymentScreen onPaymentComplete={() => {
-                    setActiveTab('home');
-                    toast.success('Payment completed successfully!');
-                  }} />}
-                  {activeTab === 'notifications' && <NotificationsPage />}
-                  {activeTab === 'home' && (
+                  {/* Simplified unified dashboard handles most routing */}
+                  <UnifiedDashboard
+                    currentUser={currentUser}
+                    activeTab={activeTab}
+                    onJobSelect={(job) => setSelectedJob(job)}
+                    onPostJob={handleCreateJob}
+                    onJobCreated={() => {
+                      setShowJobPost(false);
+                      setActiveTab('home');
+                    }}
+                  />
+                  {/* Legacy routes for special pages */}
+                  {activeTab === 'home' && !currentUser && (
                     <div className="space-y-8 text-base">
                       {/* Service Categories at top */}
                       <ServiceCategoriesShowcase
@@ -2307,141 +2314,6 @@ function App() {
                         </ScrollAnimatedSection>
                     </div>
                   )}
-                  {activeTab === 'jobs' && (
-                    <JobsTab 
-                      user={currentUser || undefined}
-                      onPostJob={handleCreateJob}
-                      onJobSelect={(job) => {
-                        setSelectedJob(job);
-                      }}
-                      initialSearchTerm={jobsSearchQuery}
-                    />
-                  )}
-                  {activeTab === 'contractors-browse' && <ContractorBrowser />}
-                  {activeTab === 'homeowner' && (
-                    currentUser ? (
-                      <HomeownerDashboard user={currentUser} activeSubTab={activeSubTab} />
-                    ) : (
-                      <div className="space-y-6">
-                        <div className="text-center py-12">
-                          <h2 className="text-2xl font-bold mb-4">Homeowner Dashboard</h2>
-                          <p className="text-muted-foreground mb-6">
-                            Sign in or create an account to access your homeowner dashboard
-                          </p>
-                          <div className="flex gap-4 justify-center">
-                            <PushableButton
-                              onClick={() => {
-                                setLoginModalMode('login');
-                                setShowLogin(true);
-                              }}
-                              size="md"
-                              color="#008bf8"
-                            >
-                              <SignIn className="w-4 h-4 mr-2" />
-                              Sign In
-                            </PushableButton>
-                            <PushableButton
-                              onClick={() => {
-                                setLoginModalMode('signup');
-                                setShowLogin(true);
-                              }}
-                              size="md"
-                              color="#ffffff"
-                              className="border-2 border-primary text-primary"
-                            >
-                              <UserPlus className="w-4 h-4 mr-2" />
-                              Sign Up
-                            </PushableButton>
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  )}
-                  {activeTab === 'territories' && (
-                    <TerritoryPage currentUser={currentUser} />
-                  )}
-                  {activeTab === 'contractor' && (
-                    currentUser ? (
-                      <ContractorDashboard user={currentUser} subTab={activeSubTab} />
-                    ) : (
-                      <div className="space-y-6">
-                        <div className="text-center py-12">
-                          <h2 className="text-2xl font-bold mb-4">Contractor Dashboard</h2>
-                          <p className="text-muted-foreground mb-6">
-                            Sign in or create a contractor account to access your dashboard
-                          </p>
-                          <div className="flex gap-4 justify-center">
-                            <Button
-                              onClick={() => {
-                                setLoginModalMode('login');
-                                setShowLogin(true);
-                              }}
-                            >
-                              <SignIn className="w-4 h-4 mr-2" />
-                              Sign In
-                            </Button>
-                            <Button
-                              variant="outline"
-                              onClick={() => {
-                                setLoginModalMode('signup');
-                                setShowLogin(true);
-                              }}
-                            >
-                              <UserPlus className="w-4 h-4 mr-2" />
-                              Sign Up
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    )
-                  )}
-                  {activeTab === 'subcontractor' && <SubcontractorDashboard user={currentUser || undefined} subTab={activeSubTab} />}
-                  {activeTab === 'dispatch' && <DispatchMap />}
-                  {activeTab === 'messages' && <MessagesView userId={currentUser?.id || ''} />}
-                  {activeTab === 'api' && <IntelligenceAPIManager userId={currentUser?.id || ''} />}
-                  {activeTab === 'partners' && <PartnerDashboard activeSubTab={activeSubTab} />}
-                  {activeTab === 'warranty' && activeSubTab === 'file-claim' && <FileAClaim />}
-                  {activeTab === 'warranty' && activeSubTab !== 'file-claim' && (
-                    <WarrantySection onFileClaimClick={() => handleNavClick('warranty', 'file-claim')} />
-                  )}
-                  {activeTab === 'contact' && <ContactUsPage />}
-                  {activeTab === 'help' && <HelpCenter />}
-                  {activeTab === 'settings' && <SettingsPage />}
-                  {activeTab === 'resources' && <ResourceCenter />}
-                  {activeTab === 'blog' && <BlogPage />}
-                  {activeTab === 'compare' && <CompareContractors />}
-                  {activeTab === 'estimator' && <PriceEstimator />}
-                  {activeTab === 'gallery' && <ProjectGallery />}
-                  {activeTab === 'invoice' && <InvoiceGenerator />}
-                  {activeTab === 'expenses' && <ExpenseTracker />}
-                  {activeTab === 'tax' && <TaxHelper />}
-                  {activeTab === 'training' && <TrainingAcademy />}
-                  {activeTab === 'success' && <SuccessStories />}
-                  {activeTab === 'forum' && <CommunityForum />}
-                  {activeTab === 'reviews' && <ReviewsTestimonials />}
-                  {activeTab === 'network' && <ContractorNetwork />}
-                  {activeTab === 'analytics' && <AnalyticsDashboard />}
-                  {activeTab === 'projects' && <ProjectManager />}
-                  {activeTab === 'portal' && <ClientPortal />}
-                  {activeTab === 'equipment' && <EquipmentInventory />}
-                  {activeTab === 'time' && <TimeTracker />}
-                  {activeTab === 'quote' && <QuoteBuilder />}
-                  {activeTab === 'directory' && <ContractorDirectory />}
-                  {activeTab === 'payments' && <PaymentProcessing />}
-                  {activeTab === 'documents' && <DocumentManager />}
-                  {activeTab === 'schedule' && <SchedulingCalendar />}
-                  {activeTab === 'communication' && <CommunicationHub />}
-                  {activeTab === 'notifications-center' && <NotificationCenter />}
-                  {activeTab === 'search' && <AdvancedSearch />}
-                  {activeTab === 'leads' && <LeadManagement />}
-                  {activeTab === 'crm' && <CustomerRelationshipManager />}
-                  {activeTab === 'reports' && <ReportingSuite />}
-                  {activeTab === 'inventory' && <InventoryManagement />}
-                  {activeTab === 'quality' && <QualityAssurance />}
-                  {activeTab === 'compliance' && <ComplianceTracker />}
-                  {activeTab === 'workflows' && <WorkflowAutomation />}
-                  {activeTab === 'knowledge' && <KnowledgeBase />}
-                  {activeTab === 'referrals' && <ReferralProgram />}
                   {activeTab === 'loyalty' && <LoyaltyProgram />}
                   {legalPage === 'terms' && <TermsOfService />}
                   {legalPage === 'privacy' && <PrivacyPolicy />}
@@ -2486,6 +2358,15 @@ function App() {
           </AnimatePresence>
         </div>
       </main>
+      {/* Mobile Bottom Navigation */}
+      {isMobile && !showServiceMenu && (
+        <SimplifiedNav
+          currentUser={currentUser}
+          activeTab={activeTab}
+          onTabChange={(tab) => handleNavClick(tab as MainTab)}
+          isMobile={true}
+        />
+      )}
       <LegalFooter onNavigate={handleLegalNav} />
       {paymentJobData && (
         <PaymentModal
