@@ -572,9 +572,14 @@ function App() {
                 {/* Logo on left */}
                 <div 
                   onClick={() => handleNavClick('home')}
-                  className="cursor-pointer flex-shrink-0"
+                  className="cursor-pointer flex-shrink-0 flex items-center"
                 >
-                  <span className="text-lg font-bold text-foreground">FairTradeWorker</span>
+                  <img 
+                    src="/logo.png" 
+                    alt="FairTradeWorker Logo" 
+                    className="h-8 w-auto"
+                    style={{ maxHeight: '32px' }}
+                  />
                 </div>
                 
                 <div className="flex-1" />
@@ -668,9 +673,14 @@ function App() {
                             <div className="flex items-center justify-between p-6 border-b" style={{ borderColor: '#e5e7eb' }}>
                               <div 
                                 onClick={() => handleNavClick('home')}
-                                className="cursor-pointer"
+                                className="cursor-pointer flex items-center"
                               >
-                                <span className="text-lg font-bold text-foreground">FairTradeWorker</span>
+                                <img 
+                                  src="/logo.png" 
+                                  alt="FairTradeWorker Logo" 
+                                  className="h-8 w-auto"
+                                  style={{ maxHeight: '32px' }}
+                                />
                               </div>
                               <PushableButton 
                                 size="sm"
@@ -926,6 +936,18 @@ function App() {
             ) : (
               <>
                 {/* Desktop Layout */}
+                {/* Logo on left */}
+                <div 
+                  onClick={() => handleNavClick('home')}
+                  className="cursor-pointer flex-shrink-0 flex items-center mr-4"
+                >
+                  <img 
+                    src="/logo.png" 
+                    alt="FairTradeWorker Logo" 
+                    className="h-10 w-auto"
+                    style={{ maxHeight: '40px' }}
+                  />
+                </div>
                 {/* LEFT SIDE NAVIGATION */}
                 <nav className="hidden md:flex items-center gap-1.5">
               <PushableButton
