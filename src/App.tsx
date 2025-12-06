@@ -970,17 +970,7 @@ function App() {
               </>
             ) : (
               <>
-                {/* Desktop Layout - Simplified header with logo and actions only */}
-                <div 
-                  onClick={() => handleNavClick('home')}
-                  className="cursor-pointer flex-shrink-0 flex items-center mr-4 max-w-[160px] lg:max-w-[180px]"
-                >
-                  <img 
-                    src={logoImage} 
-                    alt="FairTradeWorker Logo" 
-                    className="w-full h-auto max-h-[80px] md:max-h-[100px] lg:max-h-[120px] object-contain"
-                  />
-                </div>
+                {/* Desktop Layout - No logo in header (moved to sidebar) */}
                 <div className="flex-1" />
 
                 <TooltipProvider>

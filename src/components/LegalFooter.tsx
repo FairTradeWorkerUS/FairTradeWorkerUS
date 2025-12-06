@@ -129,6 +129,42 @@ export function LegalFooter({ onNavigate }: LegalFooterProps) {
                   Contact
                 </a>
               </li>
+              <li>
+                <a 
+                  href="#first300" 
+                  onClick={(e) => handleLinkClick(e, 'first300')}
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    color: footerTextMuted,
+                    textDecoration: 'none',
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
+                >
+                  First 300
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="#blog" 
+                  onClick={(e) => handleLinkClick(e, 'blog')}
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    color: footerTextMuted,
+                    textDecoration: 'none',
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
+                >
+                  Blog
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -226,10 +262,143 @@ export function LegalFooter({ onNavigate }: LegalFooterProps) {
                   Resource Center
                 </a>
               </li>
+              <li>
+                <a 
+                  href="#training" 
+                  onClick={(e) => handleLinkClick(e, 'training')}
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    color: footerTextMuted,
+                    textDecoration: 'none',
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
+                >
+                  Training Academy
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="#warranty" 
+                  onClick={(e) => handleLinkClick(e, 'warranty')}
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    color: footerTextMuted,
+                    textDecoration: 'none',
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
+                >
+                  Warranty
+                </a>
+              </li>
             </ul>
           </div>
 
-          {/* Column 3: Legal */}
+          {/* Column 3: For Contractors */}
+          <div 
+            style={{
+              flex: 1,
+              minWidth: '200px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '16px'
+            }}
+          >
+            <h4 
+              style={{
+                fontSize: '15px',
+                fontWeight: 600,
+                color: footerText,
+                marginBottom: '8px',
+                margin: 0
+              }}
+            >
+              For Contractors
+            </h4>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <li>
+                <a 
+                  href="#territories" 
+                  onClick={(e) => handleLinkClick(e, 'territories')}
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    color: footerTextMuted,
+                    textDecoration: 'none',
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
+                >
+                  Territories
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="#analytics" 
+                  onClick={(e) => handleLinkClick(e, 'analytics')}
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    color: footerTextMuted,
+                    textDecoration: 'none',
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
+                >
+                  Analytics
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="#referrals" 
+                  onClick={(e) => handleLinkClick(e, 'referrals')}
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    color: footerTextMuted,
+                    textDecoration: 'none',
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
+                >
+                  Referrals
+                </a>
+              </li>
+              <li>
+                <a 
+                  href="#network" 
+                  onClick={(e) => handleLinkClick(e, 'network')}
+                  style={{
+                    fontSize: '14px',
+                    fontWeight: 400,
+                    color: footerTextMuted,
+                    textDecoration: 'none',
+                    transition: 'color 0.2s ease',
+                    cursor: 'pointer'
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.color = footerText}
+                  onMouseLeave={(e) => e.currentTarget.style.color = footerTextMuted}
+                >
+                  Contractor Network
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Legal */}
           <div 
             style={{
               flex: 1,
@@ -308,7 +477,7 @@ export function LegalFooter({ onNavigate }: LegalFooterProps) {
             </ul>
           </div>
 
-          {/* Column 4: Social */}
+          {/* Column 5: Social */}
           <div 
             style={{
               flex: 1,
