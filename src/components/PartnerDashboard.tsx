@@ -233,13 +233,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
           { label: 'Active Policies', value: '2,845', icon: Shield },
           { label: 'Total Premium', value: '$8.2M', icon: CurrencyDollar },
           { label: 'Claims Processed', value: '142', icon: CheckCircle },
-        ].map((stat, index) => (
-          <div
-            key={stat.label}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
+        ].map((stat) => (
+          <div key={stat.label}>
             <Card className="glass-card p-6 border-0 bg-transparent">
                 <div className="flex items-center justify-between mb-3">
                   <stat.icon className="w-8 h-8" style={{ color: 'var(--primary)' }} weight="duotone" />
@@ -458,13 +453,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
           { label: 'Partner Agents', value: '684', icon: Users },
           { label: 'Transactions', value: '3,240', icon: Buildings },
           { label: 'Commission Earned', value: '$184K', icon: CurrencyDollar },
-        ].map((stat, index) => (
-          <div
-            key={stat.label}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
+        ].map((stat) => (
+          <div key={stat.label}>
             <Card className="glass-card p-6 border-0 bg-transparent">
                 <div className="flex items-center justify-between mb-3">
                   <stat.icon className="w-8 h-8" style={{ color: 'var(--primary)' }} weight="duotone" />
