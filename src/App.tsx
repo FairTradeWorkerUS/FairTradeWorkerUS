@@ -1379,25 +1379,25 @@ function App() {
 
                       {/* Top section with Post Job */}
                       <ScrollAnimatedSection>
-                        <div>
+                        <div className="flex justify-center">
                           <Card 
-                            className="glass-card p-4 md:p-5 border-0 bg-transparent hover:bg-transparent cursor-pointer"
+                            className="glass-card p-4 md:p-5 border-0 bg-transparent hover:bg-transparent cursor-pointer max-w-4xl w-full"
                             onClick={() => handleCreateJob()}
                           >
-                            <div className="flex flex-col gap-4">
-                              <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-                                <div className="flex items-center gap-3 flex-1 min-w-0 w-full md:w-auto">
+                            <div className="flex flex-col gap-4 items-center text-center">
+                              <div className="flex flex-col items-center gap-4 w-full">
+                                <div className="flex flex-col items-center gap-3 w-full">
                                   <div className="p-2.5 rounded-xl bg-primary flex-shrink-0">
                                     <Plus className="w-5 h-5 text-white" weight="bold" />
                                   </div>
-                                  <div className="min-w-0">
+                                  <div className="w-full">
                                     <h3 className="text-base md:text-lg font-bold mb-0.5">Post a New Job</h3>
-                                    <p className="text-sm md:text-xs text-muted-foreground line-clamp-1">
+                                    <p className="text-sm md:text-xs text-muted-foreground">
                                       Get estimates from qualified contractors in your area
                                     </p>
                                   </div>
                                 </div>
-                                <div className="flex flex-col items-center gap-1 w-full md:w-auto">
+                                <div className="flex flex-col items-center gap-1 w-full">
                                   <PushableButton
                                     onClick={() => handleCreateJob()}
                                     color="#2563eb"
@@ -1411,7 +1411,7 @@ function App() {
                                   </p>
                                 </div>
                               </div>
-                              <div className="flex flex-wrap gap-4 text-sm md:text-base text-muted-foreground">
+                              <div className="flex flex-wrap justify-center gap-4 text-sm md:text-base text-muted-foreground">
                                 <div className="flex items-center gap-2">
                                   <VideoCamera className="w-5 h-5 md:w-6 md:h-6" />
                                   <span>Post by video, photos, or text</span>
@@ -1427,13 +1427,13 @@ function App() {
                               </div>
                               
                               {/* How It Works Section */}
-                              <div className="pt-6">
-                                <h4 className="text-base md:text-lg font-semibold mb-6 flex items-center gap-2">
+                              <div className="pt-6 w-full">
+                                <h4 className="text-base md:text-lg font-semibold mb-6 flex items-center justify-center gap-2">
                                   <Brain className="w-5 h-5 md:w-6 md:h-6 text-primary" />
                                   How It Works
                                 </h4>
                                 <div 
-                                  className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 relative"
+                                  className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 relative max-w-4xl mx-auto"
                                   style={{ 
                                     backgroundColor: 'var(--card)',
                                     padding: '24px',
@@ -1565,7 +1565,7 @@ function App() {
                                           margin: 0
                                         }}
                                       >
-                                  What Homeowners Are Saying
+                                        What Homeowners Are Saying
                                       </h2>
                                     </div>
 

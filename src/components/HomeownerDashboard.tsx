@@ -278,41 +278,8 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
         {/* Insights Panel */}
         <DashboardInsightsPanel user={user} userRole="homeowner" />
 
-        {/* Feature Explanation for New Users */}
-        {activeTab === 'profile' && (
-          <div className="mb-6">
-            <FeatureExplanation
-              title="Welcome to Your Homeowner Dashboard"
-              description="Manage all your home improvement projects from start to finish. Post jobs, compare bids, track progress, and make secure payments."
-              features={[
-                "Post jobs and get matched with verified contractors",
-                "Review and compare contractor bids side-by-side",
-                "Track project progress in real-time",
-                "Communicate directly with contractors",
-                "Make secure payments with multiple options",
-                "Rate and review completed work"
-              ]}
-              linkTo="#help"
-              linkText="View full homeowner guide"
-              variant="guide"
-            />
-          </div>
-        )}
-
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full max-w-2xl grid-cols-2 mb-8">
-            <TabsTrigger value="profile">
-              <UserCircle className="w-4 h-4 mr-2" />
-              Profile
-              <HelpIcon
-                content="Manage your personal information, saved payment methods, notification preferences, and account settings."
-                title="Profile Settings"
-                linkTo="#help"
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
-            </TabsTrigger>
             <TabsTrigger value="my-jobs">
               <Package className="w-4 h-4 mr-2" />
               Job Status
@@ -325,11 +292,19 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                 className="ml-1"
               />
             </TabsTrigger>
+            <TabsTrigger value="profile">
+              <UserCircle className="w-4 h-4 mr-2" />
+              Profile
+              <HelpIcon
+                content="Manage your personal information, saved payment methods, notification preferences, and account settings."
+                title="Profile Settings"
+                linkTo="#help"
+                variant="tooltip"
+                size="sm"
+                className="ml-1"
+              />
+            </TabsTrigger>
           </TabsList>
-
-          <TabsContent value="profile">
-            <HomeownerProfileForm />
-          </TabsContent>
 
           <TabsContent value="my-jobs">
             {myJobs.length === 0 ? (
@@ -496,6 +471,27 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
           </TabsContent>
 
         </Tabs>
+
+        {/* Compact Guide Section - Out of the way, only on profile tab */}
+        {activeTab === 'profile' && (
+          <div className="mt-8 max-w-2xl">
+            <FeatureExplanation
+              title="Quick Guide"
+              description="Manage all your home improvement projects from start to finish."
+              features={[
+                "Post jobs and get matched with verified contractors",
+                "Review and compare contractor bids side-by-side",
+                "Track project progress in real-time",
+                "Communicate directly with contractors",
+                "Make secure payments with multiple options",
+                "Rate and review completed work"
+              ]}
+              linkTo="#help"
+              linkText="View full homeowner guide"
+              variant="guide"
+            />
+          </div>
+        )}
       </motion.div>
 
       {showNewJobModal && (

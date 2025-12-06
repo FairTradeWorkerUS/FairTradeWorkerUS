@@ -695,125 +695,125 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="mb-8 flex flex-wrap items-center justify-center gap-4">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Urgency:</span>
-          <div className="flex gap-2">
-            <PushableButton
-              onClick={() => setSelectedUrgency('all')}
-              color={selectedUrgency === 'all' ? '#008bf8' : '#f3f4f6'}
-              textColor={selectedUrgency === 'all' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
-              size="sm"
-              className="button-interactive"
-            >
-              All
-            </PushableButton>
-            <PushableButton
-              onClick={() => setSelectedUrgency('emergency')}
-              color={selectedUrgency === 'emergency' ? '#008bf8' : '#f3f4f6'}
-              textColor={selectedUrgency === 'emergency' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
-              size="sm"
-              className="button-interactive"
-            >
-              Emergency
-            </PushableButton>
-            <PushableButton
-              onClick={() => setSelectedUrgency('urgent')}
-              color={selectedUrgency === 'urgent' ? '#008bf8' : '#f3f4f6'}
-              textColor={selectedUrgency === 'urgent' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
-              size="sm"
-              className="button-interactive"
-            >
-              Urgent
-            </PushableButton>
-            <PushableButton
-              onClick={() => setSelectedUrgency('normal')}
-              color={selectedUrgency === 'normal' ? '#008bf8' : '#f3f4f6'}
-              textColor={selectedUrgency === 'normal' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
-              size="sm"
-              className="button-interactive"
-            >
-              Normal
-            </PushableButton>
+      {/* Filters - Centered and Better Organized */}
+      <div className="mb-8">
+        <div className="flex flex-wrap items-center justify-center gap-4 mb-4">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Urgency:</span>
+            <div className="flex gap-2">
+              <PushableButton
+                onClick={() => setSelectedUrgency('all')}
+                color={selectedUrgency === 'all' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedUrgency === 'all' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                All
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedUrgency('emergency')}
+                color={selectedUrgency === 'emergency' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedUrgency === 'emergency' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                Emergency
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedUrgency('urgent')}
+                color={selectedUrgency === 'urgent' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedUrgency === 'urgent' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                Urgent
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedUrgency('normal')}
+                color={selectedUrgency === 'normal' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedUrgency === 'normal' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                Normal
+              </PushableButton>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>State:</span>
+            <Select value={selectedState} onValueChange={setSelectedState}>
+              <SelectTrigger className="w-[140px]" style={{
+                backgroundColor: 'var(--card)',
+                border: '1px solid rgba(226, 232, 240, 0.3)'
+              }}>
+                <SelectValue placeholder="All States" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All States</SelectItem>
+                {statesWithJobs.map(state => (
+                  <SelectItem key={state} value={state}>
+                    {state} ({jobsByState[state]?.length || 0})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Size:</span>
+            <div className="flex gap-2">
+              <PushableButton
+                onClick={() => setSelectedSize('all')}
+                color={selectedSize === 'all' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedSize === 'all' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                All
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedSize('small')}
+                color={selectedSize === 'small' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedSize === 'small' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                Small
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedSize('medium')}
+                color={selectedSize === 'medium' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedSize === 'medium' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                Medium
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedSize('large')}
+                color={selectedSize === 'large' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedSize === 'large' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                Large
+              </PushableButton>
+              <PushableButton
+                onClick={() => setSelectedSize('extra-large')}
+                color={selectedSize === 'extra-large' ? '#008bf8' : '#f3f4f6'}
+                textColor={selectedSize === 'extra-large' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                size="sm"
+                className="button-interactive"
+              >
+                Extra Large
+              </PushableButton>
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>State:</span>
-          <Select value={selectedState} onValueChange={setSelectedState}>
-            <SelectTrigger className="w-[140px]" style={{
-              backgroundColor: 'var(--card)',
-              border: '1px solid rgba(226, 232, 240, 0.3)'
-            }}>
-              <SelectValue placeholder="All States" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All States</SelectItem>
-              {statesWithJobs.map(state => (
-                <SelectItem key={state} value={state}>
-                  {state} ({jobsByState[state]?.length || 0})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Size:</span>
-          <div className="flex gap-2">
-            <PushableButton
-              onClick={() => setSelectedSize('all')}
-              color={selectedSize === 'all' ? '#008bf8' : '#f3f4f6'}
-              textColor={selectedSize === 'all' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
-              size="sm"
-              className="button-interactive"
-            >
-              All
-            </PushableButton>
-            <PushableButton
-              onClick={() => setSelectedSize('small')}
-              color={selectedSize === 'small' ? '#008bf8' : '#f3f4f6'}
-              textColor={selectedSize === 'small' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
-              size="sm"
-              className="button-interactive"
-            >
-              Small
-            </PushableButton>
-            <PushableButton
-              onClick={() => setSelectedSize('medium')}
-              color={selectedSize === 'medium' ? '#008bf8' : '#f3f4f6'}
-              textColor={selectedSize === 'medium' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
-              size="sm"
-              className="button-interactive"
-            >
-              Medium
-            </PushableButton>
-            <PushableButton
-              onClick={() => setSelectedSize('large')}
-              color={selectedSize === 'large' ? '#008bf8' : '#f3f4f6'}
-              textColor={selectedSize === 'large' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
-              size="sm"
-              className="button-interactive"
-            >
-              Large
-            </PushableButton>
-            <PushableButton
-              onClick={() => setSelectedSize('extra-large')}
-              color={selectedSize === 'extra-large' ? '#008bf8' : '#f3f4f6'}
-              textColor={selectedSize === 'extra-large' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
-              size="sm"
-              className="button-interactive"
-            >
-              Extra Large
-            </PushableButton>
-          </div>
-        </div>
-      </div>
-
-      {/* Advanced Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-6 p-4 rounded-lg" style={{ backgroundColor: 'var(--card)' }}>
-        <div className="flex items-center gap-3">
+        {/* Advanced Controls Bar - Centered */}
+        <div className="flex flex-wrap items-center justify-center gap-4 mb-6 p-4 rounded-lg" style={{ backgroundColor: 'var(--card)' }}>
           <PushableButton
             onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
             color={showAdvancedFilters ? '#008bf8' : '#f3f4f6'}
@@ -840,16 +840,16 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
 
           <div className="flex items-center gap-2">
             <PushableButton
-              onClick={() => setViewMode('grid')}
-              color={viewMode === 'grid' ? '#008bf8' : '#f3f4f6'}
+              onClick={() => { setViewMode('grid'); if (activeTab === 'map') setActiveTab('all'); }}
+              color={viewMode === 'grid' && activeTab !== 'map' ? '#008bf8' : '#f3f4f6'}
               size="sm"
               className="button-interactive"
             >
               <GridFour className="w-4 h-4" />
             </PushableButton>
             <PushableButton
-              onClick={() => setViewMode('list')}
-              color={viewMode === 'list' ? '#008bf8' : '#f3f4f6'}
+              onClick={() => { setViewMode('list'); if (activeTab === 'map') setActiveTab('all'); }}
+              color={viewMode === 'list' && activeTab !== 'map' ? '#008bf8' : '#f3f4f6'}
               size="sm"
               className="button-interactive"
             >
@@ -857,18 +857,17 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             </PushableButton>
             <PushableButton
               onClick={() => { setViewMode('map'); setActiveTab('map'); }}
-              color={viewMode === 'map' ? '#008bf8' : '#f3f4f6'}
+              color={activeTab === 'map' ? '#008bf8' : '#f3f4f6'}
               size="sm"
               className="button-interactive"
             >
               <MapTrifold className="w-4 h-4" />
+              Map View
             </PushableButton>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
           {selectedJobs.size > 0 && (
-            <Badge variant="secondary" className="mr-2">
+            <Badge variant="secondary">
               {selectedJobs.size} selected
             </Badge>
           )}

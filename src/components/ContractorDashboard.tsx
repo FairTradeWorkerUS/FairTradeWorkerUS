@@ -33,6 +33,7 @@ import { DashboardInsightsPanel } from './DashboardInsightsPanel';
 import { ContractorWarrantyAwareness } from '@/components/ContractorWarrantyAwareness';
 import { ContractorPerformanceInsights } from './ContractorPerformanceInsights';
 import { ContractorBusinessIntelligence } from './ContractorBusinessIntelligence';
+import { ContractorSkillsPage } from './ContractorSkillsPage';
 import { ContractorRevenueOptimizer } from './ContractorRevenueOptimizer';
 import { ContractorLeadScoring } from './ContractorLeadScoring';
 import { ContractorScheduleOptimizer } from './ContractorScheduleOptimizer';
@@ -458,10 +459,6 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="mb-8">
-          <EstimateAccuracyTrend contractorId={user.id} />
-        </div>
-
         {/* Stats Grid - Matching Subcontractor Dashboard Style */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
@@ -506,70 +503,144 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           <DashboardInsightsPanel user={user} userRole="contractor" />
         </div>
 
-
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="flex flex-wrap gap-3 w-full mb-10 p-3" style={{ backgroundColor: 'var(--card)' }}>
-            <TabsTrigger value="my-jobs" className="flex-shrink-0">
+        {/* Navigation Buttons and Dropdown - Better Organized */}
+        <div className="mb-8">
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <PushableButton
+              onClick={() => setActiveTab('my-jobs')}
+              color={activeTab === 'my-jobs' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'my-jobs' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               <Briefcase className="w-4 h-4 mr-2" />
               My Jobs
-            </TabsTrigger>
-            <TabsTrigger value="my-bids" className="flex-shrink-0">
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('my-bids')}
+              color={activeTab === 'my-bids' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'my-bids' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               <Briefcase className="w-4 h-4 mr-2" />
               My Bids
-            </TabsTrigger>
-            <TabsTrigger value="active" className="flex-shrink-0">
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('active')}
+              color={activeTab === 'active' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'active' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               Active ({activeJobs.length})
-            </TabsTrigger>
-            <TabsTrigger value="route" className="flex-shrink-0">
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('route')}
+              color={activeTab === 'route' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'route' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               <Path className="w-4 h-4 mr-2" />
               Route Plan
-            </TabsTrigger>
-            <TabsTrigger value="completed" className="flex-shrink-0">
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('completed')}
+              color={activeTab === 'completed' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'completed' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               Completed
-            </TabsTrigger>
-            <TabsTrigger value="earnings" className="flex-shrink-0">
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('earnings')}
+              color={activeTab === 'earnings' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'earnings' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               Earnings
-            </TabsTrigger>
-            <TabsTrigger value="learning" className="flex-shrink-0">
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('learning')}
+              color={activeTab === 'learning' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'learning' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               <Brain className="w-4 h-4 mr-2" />
               AI Learning
-            </TabsTrigger>
-            <TabsTrigger value="compliance" className="flex-shrink-0">
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('compliance')}
+              color={activeTab === 'compliance' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'compliance' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               <Scales className="w-4 h-4 mr-2" />
               Compliance
-            </TabsTrigger>
-            <TabsTrigger value="subcontractors" className="flex-shrink-0">
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('subcontractors')}
+              color={activeTab === 'subcontractors' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'subcontractors' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               <Users className="w-4 h-4 mr-2" />
               Find Help
-            </TabsTrigger>
-            <TabsTrigger value="territories" className="flex-shrink-0">
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('territories')}
+              color={activeTab === 'territories' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'territories' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               <MapTrifold className="w-4 h-4 mr-2" />
               My Territories
-            </TabsTrigger>
-            <TabsTrigger value="warranty" className="flex-shrink-0">
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('warranty')}
+              color={activeTab === 'warranty' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'warranty' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
               <WarningCircle className="w-4 h-4 mr-2" />
               Warranty
-            </TabsTrigger>
-            <TabsTrigger value="intelligence" className="flex-shrink-0">
-              <Brain className="w-4 h-4 mr-2" />
-              Intelligence
-            </TabsTrigger>
-            <TabsTrigger value="optimization" className="flex-shrink-0">
-              <Path className="w-4 h-4 mr-2" />
-              Optimization
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex-shrink-0">
-              <Funnel className="w-4 h-4 mr-2" />
-              Analytics
-            </TabsTrigger>
-            <TabsTrigger value="team" className="flex-shrink-0">
-              <Users className="w-4 h-4 mr-2" />
-              Team
-            </TabsTrigger>
-            <TabsTrigger value="financial" className="flex-shrink-0">
-              <CurrencyDollar className="w-4 h-4 mr-2" />
-              Financial
-            </TabsTrigger>
+            </PushableButton>
+            <PushableButton
+              onClick={() => setActiveTab('skills')}
+              color={activeTab === 'skills' ? '#008bf8' : '#f3f4f6'}
+              textColor={activeTab === 'skills' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              size="sm"
+              className="button-interactive"
+            >
+              <Star className="w-4 h-4 mr-2" />
+              Skills
+            </PushableButton>
+            <Select value={activeTab} onValueChange={setActiveTab}>
+              <SelectTrigger className="w-[180px]" style={{ backgroundColor: 'var(--card)' }}>
+                <SelectValue placeholder="More Options" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="intelligence">Intelligence</SelectItem>
+                <SelectItem value="optimization">Optimization</SelectItem>
+                <SelectItem value="analytics">Analytics</SelectItem>
+                <SelectItem value="team">Team</SelectItem>
+                <SelectItem value="financial">Financial</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="hidden">
+            <TabsTrigger value={activeTab} />
           </TabsList>
 
           <TabsContent value="my-jobs">
@@ -937,6 +1008,10 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
             />
           </TabsContent>
 
+          <TabsContent value="skills">
+            <ContractorSkillsPage user={user} />
+          </TabsContent>
+
           <TabsContent value="intelligence" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <ContractorBusinessIntelligence contractorId={user.id} />
@@ -986,6 +1061,11 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
             </div>
           </TabsContent>
         </Tabs>
+
+        {/* AI Estimates Accuracy - Moved to Bottom */}
+        <div className="mt-12">
+          <EstimateAccuracyTrend contractorId={user.id} />
+        </div>
       </div>
 
       {selectedJob && (
