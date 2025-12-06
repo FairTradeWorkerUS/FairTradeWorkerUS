@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Package, Shield, Buildings, Bank, Brain, Users, TrendUp } from '@phosphor-icons/react';
+import { X, Package, Shield, Buildings, Bank, Brain, Users, TrendUp, Wrench } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,7 +13,7 @@ import { createClient } from '@supabase/supabase-js';
 interface PartnerSignupModalProps {
   isOpen: boolean;
   onClose: () => void;
-  partnerType: 'materials' | 'insurance' | 'real_estate' | 'financial' | 'technology' | 'training' | 'marketing' | null;
+  partnerType: 'materials' | 'insurance' | 'real_estate' | 'financial' | 'technology' | 'training' | 'marketing' | 'equipment' | null;
 }
 
 const PARTNER_TYPE_LABELS: Record<string, string> = {
@@ -24,6 +24,7 @@ const PARTNER_TYPE_LABELS: Record<string, string> = {
   technology: 'Technology Partner',
   training: 'Training Partner',
   marketing: 'Marketing Partner',
+  equipment: 'Equipment Partner',
 };
 
 const PARTNER_TYPE_ICONS: Record<string, any> = {
@@ -34,6 +35,7 @@ const PARTNER_TYPE_ICONS: Record<string, any> = {
   technology: Brain,
   training: Users,
   marketing: TrendUp,
+  equipment: Wrench,
 };
 
 export function PartnerSignupModal({ isOpen, onClose, partnerType }: PartnerSignupModalProps) {
