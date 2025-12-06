@@ -22,7 +22,7 @@ interface ReferralCardProps {
   onCardCreated: (card: ReferralCardData) => Promise<void>;
 }
 
-interface ReferralCardData {
+export interface ReferralCardData {
   id: string;
   photoUrl: string;
   couponCode: string;

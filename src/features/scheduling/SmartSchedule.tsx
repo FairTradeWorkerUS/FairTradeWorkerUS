@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { MapPin, Clock, CheckCircle, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 
-interface ScheduledJob {
+export interface ScheduledJob {
   id: string;
   title: string;
   location: { lat: number; lng: number; address: string };

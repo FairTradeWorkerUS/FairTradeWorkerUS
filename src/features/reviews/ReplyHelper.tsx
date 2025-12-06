@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Star, MessageSquare, Send, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { toast } from 'sonner';
 
-interface Review {
+export interface Review {
   id: string;
   jobId: string;
   customerName: string;

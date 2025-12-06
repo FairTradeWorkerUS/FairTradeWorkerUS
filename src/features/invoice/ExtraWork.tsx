@@ -350,7 +350,7 @@ async function trackExtraWorkRequest(
     await window.spark.kv.set(analyticsKey, data);
 
     const aggregateKey = 'extra-work-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       requested: 0,
       approved: 0,
       declined: 0,

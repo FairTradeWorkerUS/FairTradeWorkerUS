@@ -21,7 +21,7 @@ interface SocialPostProps {
   onPostCreated: (post: SocialPostData) => Promise<void>;
 }
 
-interface SocialPostData {
+export interface SocialPostData {
   id: string;
   jobId: string;
   contractorId: string;

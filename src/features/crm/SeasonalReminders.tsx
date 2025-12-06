@@ -14,7 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Calendar, MessageSquare, Send, Leaf, Snowflake, Sun } from 'lucide-react';
 import { toast } from 'sonner';
 
-interface SeasonalReminder {
+export interface SeasonalReminder {
   id: string;
   customerName: string;
   customerEmail: string;
@@ -273,7 +273,7 @@ async function trackSeasonalReminders(
     await window.spark.kv.set(analyticsKey, data);
 
     const aggregateKey = 'seasonal-reminders-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       shown: 0,
       sent: 0,
       totalSent: 0,

@@ -144,7 +144,7 @@ async function trackFinishTodayOffer(
 
     // Also track in aggregate
     const aggregateKey = 'finish-today-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       offered: 0,
       accepted: 0,
       declined: 0,

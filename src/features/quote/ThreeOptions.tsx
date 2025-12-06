@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { CheckCircle, Star } from 'lucide-react';
 import { toast } from 'sonner';
 
-interface QuoteOption {
+export interface QuoteOption {
   id: string;
   name: string;
   price: number;

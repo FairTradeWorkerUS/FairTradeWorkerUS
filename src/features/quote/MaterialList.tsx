@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Plus, Trash2, Package } from 'lucide-react';
 import { toast } from 'sonner';
 
-interface MaterialItem {
+export interface MaterialItem {
   id: string;
   name: string;
   quantity: number;

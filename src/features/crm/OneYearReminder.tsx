@@ -20,7 +20,7 @@ interface OneYearReminderProps {
   onDismiss: () => void;
 }
 
-interface ReminderData {
+export interface ReminderData {
   id: string;
   jobId: string;
   customerName: string;
@@ -30,7 +30,7 @@ interface ReminderData {
   jobType: string;
 }
 
-interface ReminderMessage {
+export interface ReminderMessage {
   reminderId: string;
   message: string;
   includeDiscount: boolean;
@@ -247,7 +247,7 @@ async function trackOneYearReminder(
     await window.spark.kv.set(analyticsKey, data);
 
     const aggregateKey = 'one-year-reminder-stats';
-    const stats = await window.spark.kv.get(aggregateKey) || {
+    const stats: any = await window.spark.kv.get(aggregateKey) || {
       shown: 0,
       sent: 0,
       dismissed: 0,
