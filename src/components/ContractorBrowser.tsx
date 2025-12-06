@@ -292,19 +292,19 @@ export function ContractorBrowser() {
           </Card>
           <Card className="p-4 text-center" style={{ backgroundColor: 'var(--card)' }}>
             <div className="text-2xl font-bold text-accent mb-1">
-              {sortedContractors.filter(c => c.contractorProfile?.availability === 'available').length}
+              {sortedContractors.filter(c => c.contractor.contractorProfile?.availability === 'available').length}
             </div>
             <div className="text-sm text-muted-foreground">Available Now</div>
           </Card>
           <Card className="p-4 text-center" style={{ backgroundColor: 'var(--card)' }}>
             <div className="text-2xl font-bold text-green-600 mb-1">
-              {sortedContractors.filter(c => c.contractorProfile?.verified).length}
+              {sortedContractors.filter(c => c.contractor.contractorProfile?.verified).length}
             </div>
             <div className="text-sm text-muted-foreground">Verified</div>
           </Card>
           <Card className="p-4 text-center" style={{ backgroundColor: 'var(--card)' }}>
             <div className="text-2xl font-bold text-primary mb-1">
-              {Math.round(sortedContractors.reduce((sum, c) => sum + (c.contractorProfile?.rating || 0), 0) / (sortedContractors.length || 1))}
+              {Math.round(sortedContractors.reduce((sum, c) => sum + (c.contractor.contractorProfile?.rating || 0), 0) / (sortedContractors.length || 1))}
             </div>
             <div className="text-sm text-muted-foreground">Avg Rating</div>
           </Card>
