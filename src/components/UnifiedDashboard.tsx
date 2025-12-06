@@ -56,7 +56,7 @@ import { IntelligenceAPIManager } from './IntelligenceAPI/IntelligenceAPIManager
 import { DispatchMap } from './DispatchMap';
 import { First300Page } from '@/pages/First300Page';
 import { LearningBrain } from './LearningBrain';
-import { Card } from './ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
 import type { User } from '@/lib/types';
 import type { Job } from '@/lib/types';
 
