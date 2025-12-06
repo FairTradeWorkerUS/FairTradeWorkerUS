@@ -25,6 +25,7 @@ import {
   Calendar,
   ArrowRight,
   Brain,
+  Wrench,
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { useState } from 'react';
@@ -37,7 +38,7 @@ interface PartnerDashboardProps {
 
 export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
   const [showSignupModal, setShowSignupModal] = useState(false);
-  const [selectedPartnerType, setSelectedPartnerType] = useState<'materials' | 'insurance' | 'real_estate' | 'financial' | 'technology' | 'training' | 'marketing' | null>(null);
+  const [selectedPartnerType, setSelectedPartnerType] = useState<'materials' | 'insurance' | 'real_estate' | 'financial' | 'technology' | 'training' | 'marketing' | 'equipment' | null>(null);
   const [contactForm, setContactForm] = useState({
     name: '',
     email: '',
@@ -46,7 +47,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
     message: '',
   });
   
-  const handlePartnerSignupClick = (type: 'materials' | 'insurance' | 'real_estate' | 'financial' | 'technology' | 'training' | 'marketing') => {
+  const handlePartnerSignupClick = (type: 'materials' | 'insurance' | 'real_estate' | 'financial' | 'technology' | 'training' | 'marketing' | 'equipment') => {
     setSelectedPartnerType(type);
     setShowSignupModal(true);
   };
@@ -521,6 +522,93 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
     </div>
   );
 
+  const renderEquipment = () => (
+    <div className="space-y-6">
+      <div>
+        <div className="flex items-center gap-3 mb-3">
+          <div className="p-3 rounded-xl" style={{ backgroundColor: 'var(--card)' }}>
+            <Wrench className="w-7 h-7" style={{ color: 'var(--primary)' }} weight="duotone" />
+          </div>
+          <div>
+            <h2 className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>Equipment Partners</h2>
+            <p style={{ color: 'var(--muted-foreground)' }}>Rent or sell equipment to our contractor network</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {[
+          { label: 'Equipment Rentals', value: '1,240', icon: Wrench },
+          { label: 'Monthly Revenue', value: '$185K', icon: CurrencyDollar },
+          { label: 'Active Partners', value: '28', icon: Users },
+        ].map((stat) => (
+          <div key={stat.label}>
+            <Card className="glass-card p-6 border-0 bg-transparent">
+                <div className="flex items-center justify-between mb-3">
+                  <stat.icon className="w-8 h-8" style={{ color: 'var(--primary)' }} weight="duotone" />
+                  <TrendUp className="w-5 h-5" style={{ color: 'var(--primary)' }} weight="bold" />
+                </div>
+                <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{stat.label}</p>
+                <p className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>{stat.value}</p>
+              </Card>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card className="glass-card p-6 border-0 bg-transparent">
+            <h3 className="text-xl font-bold mb-4" style={{ color: 'var(--card-foreground)' }}>Partnership Benefits</h3>
+          <Separator className="mb-4" />
+          <div className="space-y-4">
+            {[
+              'Access to 3,500+ verified contractors',
+              'Automated booking and scheduling',
+              'Real-time equipment availability',
+              'Competitive rental rates (10-20% commission)',
+              'Equipment delivery coordination',
+              'Maintenance and service tracking',
+              'Dedicated equipment support team',
+            ].map((benefit) => (
+              <div key={benefit} className="flex items-start gap-3">
+                <CheckCircle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--primary)' }} weight="fill" />
+                <p className="text-sm" style={{ color: 'var(--card-foreground)' }}>{benefit}</p>
+              </div>
+            ))}
+          </div>
+          <Button className="w-full mt-4" size="lg" onClick={() => handlePartnerSignupClick('equipment')}>
+            <Wrench className="w-5 h-5 mr-2" weight="duotone" />
+            Become an Equipment Partner
+          </Button>
+        </Card>
+
+        <Card className="glass-card p-6 border-0 bg-transparent">
+            <h3 className="text-xl font-bold mb-4" style={{ color: 'var(--card-foreground)' }}>Equipment Categories</h3>
+          <Separator className="mb-4" />
+          <div className="space-y-3">
+            {[
+              { title: 'Heavy Machinery', desc: 'Excavators, bulldozers, cranes', revenue: '$85K/mo' },
+              { title: 'Power Tools', desc: 'Drills, saws, generators', revenue: '$45K/mo' },
+              { title: 'Lifting Equipment', desc: 'Forklifts, scissor lifts, hoists', revenue: '$32K/mo' },
+              { title: 'Specialty Tools', desc: 'Concrete mixers, tile cutters', revenue: '$23K/mo' },
+            ].map((category) => (
+              <div key={category.title}>
+                <Card className="p-4" style={{ backgroundColor: 'var(--card)' }}>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <h4 className="font-semibold mb-1" style={{ color: 'var(--card-foreground)' }}>{category.title}</h4>
+                      <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>{category.desc}</p>
+                    </div>
+                    <Badge variant="secondary">{category.revenue}</Badge>
+                  </div>
+                </Card>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+    </div>
+  );
+
   const renderContactForm = () => (
     <div className="space-y-6 max-w-3xl mx-auto">
       <div className="text-center">
@@ -674,6 +762,12 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 description: 'Help contractors grow their businesses with digital marketing, SEO, and lead generation services. Access verified contractor network.',
                 color: '#ec4899',
               },
+              {
+                icon: Wrench,
+                title: 'Equipment Partners',
+                description: 'Rent or sell heavy equipment, tools, and machinery to contractors. Access our network of 3,500+ contractors needing equipment for their projects.',
+                color: '#10b981',
+              },
             ].map((partnership) => {
               const Icon = partnership.icon;
               return (
@@ -739,6 +833,33 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               >
                 <Bank className="w-5 h-5 mr-2" />
                 Financial Partner Signup
+              </PushableButton>
+              <PushableButton
+                size="lg"
+                color="#ffffff"
+                onClick={() => handlePartnerSignupClick('equipment')}
+                className="text-primary"
+              >
+                <Wrench className="w-5 h-5 mr-2" />
+                Equipment Partner Signup
+              </PushableButton>
+              <PushableButton
+                size="lg"
+                color="#ffffff"
+                onClick={() => handlePartnerSignupClick('technology')}
+                className="text-primary"
+              >
+                <Brain className="w-5 h-5 mr-2" />
+                Technology Partner Signup
+              </PushableButton>
+              <PushableButton
+                size="lg"
+                color="#ffffff"
+                onClick={() => handlePartnerSignupClick('training')}
+                className="text-primary"
+              >
+                <Users className="w-5 h-5 mr-2" />
+                Training Partner Signup
               </PushableButton>
             </div>
             <p className="text-sm mt-4 text-white/80">
@@ -867,6 +988,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
       {activeSubTab === 'insurance' && renderInsurance()}
       {activeSubTab === 'private_equity' && renderPrivateEquity()}
       {activeSubTab === 'real_estate' && renderRealEstate()}
+      {activeSubTab === 'equipment' && renderEquipment()}
       {activeSubTab === 'contact' && renderContactForm()}
       {activeSubTab === 'ai' && (
         <div className="space-y-6">

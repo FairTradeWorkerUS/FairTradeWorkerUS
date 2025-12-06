@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { MagnifyingGlass, MapPin, Star, CheckCircle, UserPlus, Phone, EnvelopeSimple } from '@phosphor-icons/react';
+import { MagnifyingGlass, MapPin, Star, CheckCircle, UserPlus, Phone, EnvelopeSimple, Buildings } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -78,14 +78,18 @@ export function SubcontractorFinder({ contractorId, onInvite }: SubcontractorFin
       );
     }
 
-    // Filter by search term
+    // Filter by search term (name, business name, or skills)
     if (searchTerm) {
-      filtered = filtered.filter(sub =>
-        sub.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        sub.contractorProfile?.skills.some(skill => 
-          skill.toLowerCase().includes(searchTerm.toLowerCase())
-        )
-      );
+      filtered = filtered.filter(sub => {
+        const businessName = (sub.contractorProfile as any)?.businessName || '';
+        return (
+          sub.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          businessName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          sub.contractorProfile?.skills.some(skill => 
+            skill.toLowerCase().includes(searchTerm.toLowerCase())
+          )
+        );
+      });
     }
 
     // Match by service if selected
@@ -328,6 +332,12 @@ export function SubcontractorFinder({ contractorId, onInvite }: SubcontractorFin
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-bold text-lg">{subcontractor.name}</h3>
+                      {(profile as any)?.businessName && (
+                        <div className="flex items-center gap-1 mt-1">
+                          <Buildings className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-sm font-semibold text-foreground">{(profile as any).businessName}</span>
+                        </div>
+                      )}
                       {profile.verified && (
                         <CheckCircle className="w-5 h-5 text-accent" weight="fill" />
                       )}

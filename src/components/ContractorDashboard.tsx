@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useKV } from '@github/spark/hooks';
-import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold, Hammer, WarningCircle, ChartBar } from '@phosphor-icons/react';
+import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold, Hammer, WarningCircle, ChartBar, Lightning, Buildings } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { Card, CardContent } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -440,6 +440,12 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
                     Contractor
                   </Badge>
                 </div>
+                {(profile as any)?.businessName && (
+                  <div className="flex items-center gap-2 mt-1">
+                    <Buildings className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-lg font-semibold text-foreground">{(profile as any).businessName}</span>
+                  </div>
+                )}
                 <div className="flex items-center gap-4 mt-1">
                   <div className="flex items-center gap-1">
                     <Star className="w-4 h-4 text-accent" weight="fill" />
@@ -516,7 +522,7 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
 
         {/* Navigation Buttons and Dropdown - Better Organized */}
         <div className="mb-8">
-          <div className="flex flex-wrap items-center gap-3 mb-4">
+          <div className="flex flex-wrap items-center gap-3 mb-6">
             <PushableButton
               onClick={() => setActiveTab('my-jobs')}
               color={activeTab === 'my-jobs' ? '#008bf8' : '#f3f4f6'}
@@ -634,7 +640,14 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
               <Star className="w-4 h-4 mr-2" />
               Skills
             </PushableButton>
-            <Select value={activeTab} onValueChange={setActiveTab}>
+            <Select 
+              value={['intelligence', 'optimization', 'analytics', 'team', 'financial'].includes(activeTab) ? activeTab : 'more'} 
+              onValueChange={(value) => {
+                if (value !== 'more') {
+                  setActiveTab(value as any);
+                }
+              }}
+            >
               <SelectTrigger className="w-[180px]" style={{ backgroundColor: 'var(--card)' }}>
                 <SelectValue placeholder="More Options" />
               </SelectTrigger>
@@ -647,6 +660,96 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
               </SelectContent>
             </Select>
           </div>
+        </div>
+
+        {/* Active Jobs for Today Section - Similar to Homeowner Job Status */}
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-bold">Active Jobs for Today</h2>
+            <Badge variant="secondary" className="text-lg">
+              {activeJobs.length} Active
+            </Badge>
+          </div>
+          {activeJobs.length === 0 ? (
+            <Card className="p-12 text-center">
+              <Clock className="w-20 h-20 text-muted-foreground mx-auto mb-4" weight="duotone" />
+              <h4 className="text-xl font-semibold mb-2">No Active Jobs</h4>
+              <p className="text-muted-foreground mb-6">
+                Browse available jobs to get started or check your accepted bids
+              </p>
+              <Button onClick={() => { setActiveTab('my-bids'); window.location.hash = '#contractor'; }}>
+                View My Bids
+              </Button>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {activeJobs.map((job, index) => {
+                const urgency = job.urgency || 'normal';
+                const getUrgencyColor = (urgency: string) => {
+                  switch (urgency) {
+                    case 'emergency':
+                      return 'bg-red-500';
+                    case 'urgent':
+                      return 'bg-orange-500';
+                    default:
+                      return 'bg-blue-500';
+                  }
+                };
+                
+                return (
+                  <Card 
+                    key={job.id}
+                    className="overflow-hidden cursor-pointer hover:shadow-lg transition-all"
+                    onClick={() => setSelectedJob(job)}
+                  >
+                    <div className="relative aspect-video bg-muted overflow-hidden">
+                      {job.videoUrl || job.thumbnailUrl ? (
+                        <>
+                          <img
+                            src={job.thumbnailUrl || job.videoUrl}
+                            alt={job.title}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                          <div className="absolute inset-0" style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }} />
+                          <div className="absolute bottom-2 left-2 right-2">
+                            <Badge className={getUrgencyColor(urgency)}>
+                              {job.status.replace('_', ' ').toUpperCase()}
+                            </Badge>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: 'var(--card)' }}>
+                          <Badge className={getUrgencyColor(urgency)}>
+                            {job.status.replace('_', ' ').toUpperCase()}
+                          </Badge>
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-4">
+                      <h3 className="font-bold text-lg mb-2 line-clamp-2">{job.title}</h3>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
+                        <MapPin className="w-4 h-4" />
+                        <span>{job.address.city}, {job.address.state}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="text-sm text-muted-foreground">
+                          {job.laborHours || 0}h estimated
+                        </div>
+                        <div className="text-right">
+                          <p className="text-lg font-bold text-accent">
+                            ${(job.estimatedCost?.min || 0).toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -712,54 +815,97 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           </TabsContent>
 
           <TabsContent value="route">
-            <div className="mb-6">
-              <FeatureExplanation
-                title="Route Planner"
-                description="Optimize your daily route to visit multiple job sites efficiently. Save time and fuel costs with AI-powered route planning that considers traffic, distance, and job priorities."
-                features={[
-                  "Automatically optimize route order for efficiency",
-                  "Calculate total distance, time, and fuel costs",
-                  "Avoid tolls, highways, or ferries as needed",
-                  "Get turn-by-turn directions for optimized route",
-                  "Save time and reduce fuel expenses"
-                ]}
-                linkTo="#help"
-                linkText="Learn about route planning"
-                variant="tip"
-              />
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-2xl font-bold mb-2">Route Optimization</h3>
+                  <p className="text-muted-foreground">Plan your daily route to maximize efficiency</p>
+                </div>
+                <Badge variant="secondary" className="text-base px-4 py-2">
+                  <Path className="w-5 h-5 mr-2" />
+                  {activeJobs.length} Stops
+                </Badge>
+              </div>
+
+              {activeJobs.length === 0 ? (
+                <Card className="p-12 text-center border-2 border-dashed">
+                  <Path className="w-20 h-20 text-muted-foreground mx-auto mb-4" weight="duotone" />
+                  <h4 className="text-xl font-semibold mb-2">No Active Jobs to Route</h4>
+                  <p className="text-muted-foreground mb-6">Accept some jobs to start optimizing your route</p>
+                  <div className="flex gap-3 justify-center">
+                    <Button onClick={() => window.location.hash = '#jobs'}>
+                      Browse Jobs
+                    </Button>
+                    <Button variant="outline" onClick={() => setActiveTab('my-bids')}>
+                      View My Bids
+                    </Button>
+                  </div>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="lg:col-span-2">
+                    <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+                      <RouteOptimizer
+                        jobs={activeJobs.map(job => ({
+                          id: job.id,
+                          title: job.title,
+                          address: `${job.address.street}, ${job.address.city}, ${job.address.state} ${job.address.zip}`,
+                          location: {
+                            lat: job.address.lat || 0,
+                            lng: job.address.lng || 0,
+                          },
+                          urgency: job.urgency,
+                          estimatedDuration: job.laborHours ? (job.laborHours * 3600) : undefined,
+                        }))}
+                        contractorLocation={{
+                          lat: profile.location.lat,
+                          lng: profile.location.lng,
+                          address: profile.location.address,
+                        }}
+                        onRouteOptimized={(route) => {
+                          console.log('Route optimized:', route);
+                          toast.success('Route optimized successfully!');
+                        }}
+                      />
+                    </Card>
+                  </div>
+                  <div className="space-y-4">
+                    <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+                      <h4 className="font-semibold mb-4 flex items-center gap-2">
+                        <Clock className="w-5 h-5 text-primary" />
+                        Route Stats
+                      </h4>
+                      <div className="space-y-3">
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Total Distance</span>
+                          <span className="font-semibold">—</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Estimated Time</span>
+                          <span className="font-semibold">—</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Fuel Cost</span>
+                          <span className="font-semibold">—</span>
+                        </div>
+                      </div>
+                    </Card>
+                    <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
+                      <h4 className="font-semibold mb-4 flex items-center gap-2">
+                        <Lightning className="w-5 h-5 text-accent" />
+                        Quick Tips
+                      </h4>
+                      <ul className="space-y-2 text-sm text-muted-foreground">
+                        <li>• Routes are optimized by distance and urgency</li>
+                        <li>• Consider traffic patterns when scheduling</li>
+                        <li>• Group jobs by location when possible</li>
+                        <li>• Update job status to keep route current</li>
+                      </ul>
+                    </Card>
+                  </div>
+                </div>
+              )}
             </div>
-            {activeJobs.length === 0 ? (
-              <Card className="p-8 text-center">
-                <Path className="w-16 h-16 text-muted-foreground mx-auto mb-4" weight="duotone" />
-                <h4 className="text-lg font-semibold mb-2">No Active Jobs to Route</h4>
-                <p className="text-muted-foreground mb-4">Accept some jobs to optimize your route</p>
-                <Button onClick={() => window.location.hash = '#jobs'}>
-                  Browse Jobs
-                </Button>
-              </Card>
-            ) : (
-              <RouteOptimizer
-                jobs={activeJobs.map(job => ({
-                  id: job.id,
-                  title: job.title,
-                  address: `${job.address.street}, ${job.address.city}, ${job.address.state} ${job.address.zip}`,
-                  location: {
-                    lat: job.address.lat || 0,
-                    lng: job.address.lng || 0,
-                  },
-                  urgency: job.urgency,
-                  estimatedDuration: job.laborHours ? (job.laborHours * 3600) : undefined,
-                }))}
-                contractorLocation={{
-                  lat: profile.location.lat,
-                  lng: profile.location.lng,
-                  address: profile.location.address,
-                }}
-                onRouteOptimized={(route) => {
-                  console.log('Route optimized:', route);
-                }}
-              />
-            )}
           </TabsContent>
 
           <TabsContent value="completed">

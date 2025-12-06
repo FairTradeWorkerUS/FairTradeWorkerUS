@@ -205,108 +205,36 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
 
   return (
     <div className="space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="flex items-center justify-between"
-      >
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Welcome, {user.name}</h1>
-          <p className="text-muted-foreground mt-1">Manage your home improvement projects</p>
-        </div>
-      </motion.div>
+      {/* Job Status Section - At Very Top */}
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList className="grid w-full max-w-2xl grid-cols-2 mb-6">
+          <TabsTrigger value="my-jobs">
+            <Package className="w-4 h-4 mr-2" />
+            Job Status
+            <HelpIcon
+              content="View all your posted jobs, track their status, review contractor bids, and manage project communications."
+              title="My Jobs"
+              linkTo="#help"
+              variant="tooltip"
+              size="sm"
+              className="ml-1"
+            />
+          </TabsTrigger>
+          <TabsTrigger value="profile">
+            <UserCircle className="w-4 h-4 mr-2" />
+            Profile
+            <HelpIcon
+              content="Manage your personal information, saved payment methods, notification preferences, and account settings."
+              title="Profile Settings"
+              linkTo="#help"
+              variant="tooltip"
+              size="sm"
+              className="ml-1"
+            />
+          </TabsTrigger>
+        </TabsList>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card className="p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="w-4 h-4" />
-                <span>Active Projects</span>
-              </div>
-              <HelpIcon
-                content="Projects currently in progress or waiting for contractor bids. Track progress and communicate with contractors."
-                title="Active Projects"
-                linkTo="#help"
-                variant="tooltip"
-                size="sm"
-              />
-            </div>
-            <p className="text-3xl font-bold text-primary font-mono">{activeJobs.length}</p>
-          </Card>
-
-          <Card className="p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CheckCircle className="w-4 h-4" />
-                <span>Completed Projects</span>
-              </div>
-              <HelpIcon
-                content="Successfully completed home improvement projects. View before/after photos and contractor reviews."
-                title="Completed Projects"
-                linkTo="#help"
-                variant="tooltip"
-                size="sm"
-              />
-            </div>
-            <p className="text-3xl font-bold text-secondary font-mono">{completedJobs.length}</p>
-          </Card>
-
-          <Card className="p-6">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Users className="w-4 h-4" />
-                <span>Total Jobs</span>
-              </div>
-              <HelpIcon
-                content="Total number of jobs you've posted on the platform, including active, completed, and cancelled projects."
-                title="Total Jobs"
-                linkTo="#help"
-                variant="tooltip"
-                size="sm"
-              />
-            </div>
-            <p className="text-3xl font-bold text-foreground font-mono">{myJobs.length}</p>
-          </Card>
-        </div>
-
-        {/* Insights Panel */}
-        <DashboardInsightsPanel user={user} userRole="homeowner" />
-
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full max-w-2xl grid-cols-2 mb-8">
-            <TabsTrigger value="my-jobs">
-              <Package className="w-4 h-4 mr-2" />
-              Job Status
-              <HelpIcon
-                content="View all your posted jobs, track their status, review contractor bids, and manage project communications."
-                title="My Jobs"
-                linkTo="#help"
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
-            </TabsTrigger>
-            <TabsTrigger value="profile">
-              <UserCircle className="w-4 h-4 mr-2" />
-              Profile
-              <HelpIcon
-                content="Manage your personal information, saved payment methods, notification preferences, and account settings."
-                title="Profile Settings"
-                linkTo="#help"
-                variant="tooltip"
-                size="sm"
-                className="ml-1"
-              />
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="my-jobs">
+        <TabsContent value="my-jobs">
             {myJobs.length === 0 ? (
               <Card className="p-12 text-center">
                   <div className="max-w-md mx-auto">
@@ -471,6 +399,81 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
           </TabsContent>
 
         </Tabs>
+
+        {/* Welcome Section and Stats - Below Job Status */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="flex items-center justify-between"
+        >
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Welcome, {user.name}</h1>
+            <p className="text-muted-foreground mt-1">Manage your home improvement projects</p>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <Card className="p-6">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Clock className="w-4 h-4" />
+                  <span>Active Projects</span>
+                </div>
+                <HelpIcon
+                  content="Projects currently in progress or waiting for contractor bids. Track progress and communicate with contractors."
+                  title="Active Projects"
+                  linkTo="#help"
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
+              <p className="text-3xl font-bold text-primary font-mono">{activeJobs.length}</p>
+            </Card>
+
+            <Card className="p-6">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <CheckCircle className="w-4 h-4" />
+                  <span>Completed Projects</span>
+                </div>
+                <HelpIcon
+                  content="Successfully completed home improvement projects. View before/after photos and contractor reviews."
+                  title="Completed Projects"
+                  linkTo="#help"
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
+              <p className="text-3xl font-bold text-secondary font-mono">{completedJobs.length}</p>
+            </Card>
+
+            <Card className="p-6">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Users className="w-4 h-4" />
+                  <span>Total Jobs</span>
+                </div>
+                <HelpIcon
+                  content="Total number of jobs you've posted on the platform, including active, completed, and cancelled projects."
+                  title="Total Jobs"
+                  linkTo="#help"
+                  variant="tooltip"
+                  size="sm"
+                />
+              </div>
+              <p className="text-3xl font-bold text-foreground font-mono">{myJobs.length}</p>
+            </Card>
+          </div>
+
+          {/* Insights Panel */}
+          <DashboardInsightsPanel user={user} userRole="homeowner" />
+        </motion.div>
 
         {/* Compact Guide Section - Out of the way, only on profile tab */}
         {activeTab === 'profile' && (

@@ -578,8 +578,8 @@ function App() {
                   <img 
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
-                    className="h-8 w-auto"
-                    style={{ maxHeight: '32px' }}
+                    className="h-12 w-auto"
+                    style={{ maxHeight: '48px' }}
                   />
                 </div>
                 
@@ -945,8 +945,8 @@ function App() {
                   <img 
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
-                    className="h-10 w-auto"
-                    style={{ maxHeight: '40px' }}
+                    className="h-15 w-auto"
+                    style={{ maxHeight: '60px' }}
                   />
                 </div>
                 {/* LEFT SIDE NAVIGATION */}
@@ -1400,432 +1400,182 @@ function App() {
                         onSearch={handleSearch}
                       />
 
-                      {/* Top section with Post Job */}
-                      <ScrollAnimatedSection>
-                        <div className="flex justify-center">
-                          <Card 
-                            className="glass-card p-4 md:p-5 border-0 bg-transparent hover:bg-transparent cursor-pointer max-w-4xl w-full"
-                            onClick={() => handleCreateJob()}
-                          >
-                            <div className="flex flex-col gap-4 items-center text-center">
-                              <div className="flex flex-col items-center gap-4 w-full">
-                                <div className="flex flex-col items-center gap-3 w-full">
-                                  <div className="p-2.5 rounded-xl bg-primary flex-shrink-0">
-                                    <Plus className="w-5 h-5 text-white" weight="bold" />
-                                  </div>
-                                  <div className="w-full">
-                                    <h3 className="text-base md:text-lg font-bold mb-0.5">Post a New Job</h3>
-                                    <p className="text-sm md:text-xs text-muted-foreground">
-                                      Get estimates from qualified contractors in your area
-                                    </p>
-                                  </div>
+                      {/* Card 1: Post a New Job - Larger text, no animations */}
+                      <div className="flex justify-center mb-8">
+                        <Card 
+                          className="glass-card p-6 md:p-8 border-0 bg-transparent hover:bg-transparent cursor-pointer max-w-4xl w-full"
+                          onClick={() => handleCreateJob()}
+                          style={{ backgroundColor: 'var(--card)' }}
+                        >
+                          <div className="flex flex-col gap-6 items-center text-center">
+                            <div className="flex flex-col items-center gap-4 w-full">
+                              <div className="p-4 rounded-xl bg-primary flex-shrink-0">
+                                <Plus className="w-8 h-8 text-white" weight="bold" />
+                              </div>
+                              <div className="w-full">
+                                <h3 className="text-2xl md:text-3xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Post a New Job</h3>
+                                <p className="text-lg md:text-xl text-muted-foreground">
+                                  Get estimates from qualified contractors in your area
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex flex-col items-center gap-2 w-full">
+                              <PushableButton
+                                onClick={() => handleCreateJob()}
+                                color="#2563eb"
+                                size="lg"
+                                className="w-full md:w-auto px-8 py-4"
+                              >
+                                <span className="text-lg font-bold">Get Started</span>
+                              </PushableButton>
+                              <p className="text-sm md:text-base" style={{ color: '#6b7280' }}>
+                                Free to post • No credit card required
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap justify-center gap-6 text-base md:text-lg text-muted-foreground mt-2">
+                              <div className="flex items-center gap-2">
+                                <VideoCamera className="w-6 h-6 md:w-7 md:h-7" />
+                                <span>Post by video, photos, or text</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Lightning className="w-6 h-6 md:w-7 md:h-7" />
+                                <span>Instant matches to nearby pros</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <ShieldCheck className="w-6 h-6 md:w-7 md:h-7" />
+                                <span>No platform fees for contractors</span>
+                              </div>
+                            </div>
+                          </div>
+                        </Card>
+                      </div>
+
+                      {/* Card 2: How It Works - Two Column Layout */}
+                      <div className="flex justify-center mb-8">
+                        <Card className="max-w-6xl w-full p-6 md:p-8" style={{ backgroundColor: 'var(--card)' }}>
+                          <h4 className="text-xl md:text-2xl font-semibold mb-6 flex items-center justify-center gap-2">
+                            <Brain className="w-6 h-6 md:w-7 md:h-7 text-primary" />
+                            How It Works
+                          </h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="flex gap-4 p-4 rounded-lg" style={{ backgroundColor: 'var(--muted)' }}>
+                              <div className="p-4 rounded-lg flex-shrink-0" style={{ backgroundColor: 'var(--card)' }}>
+                                <span className="text-2xl md:text-3xl font-bold" style={{ color: 'var(--primary)' }}>1</span>
+                              </div>
+                              <div className="flex-1">
+                                <p className="text-lg md:text-xl font-semibold mb-2" style={{ color: 'var(--card-foreground)' }}>
+                                  Post Your Job
+                                </p>
+                                <p className="text-base md:text-lg text-muted-foreground">
+                                  Upload video, photos, or describe your project
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex gap-4 p-4 rounded-lg" style={{ backgroundColor: 'var(--muted)' }}>
+                              <div className="p-4 rounded-lg flex-shrink-0" style={{ backgroundColor: 'var(--card)' }}>
+                                <span className="text-2xl md:text-3xl font-bold" style={{ color: 'var(--primary)' }}>2</span>
+                              </div>
+                              <div className="flex-1">
+                                <p className="text-lg md:text-xl font-semibold mb-2" style={{ color: 'var(--card-foreground)' }}>
+                                  Get Matched
+                                </p>
+                                <p className="text-base md:text-lg text-muted-foreground">
+                                  AI connects you with verified local contractors
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex gap-4 p-4 rounded-lg md:col-span-2" style={{ backgroundColor: 'var(--muted)' }}>
+                              <div className="p-4 rounded-lg flex-shrink-0" style={{ backgroundColor: 'var(--card)' }}>
+                                <span className="text-2xl md:text-3xl font-bold" style={{ color: 'var(--primary)' }}>3</span>
+                              </div>
+                              <div className="flex-1">
+                                <p className="text-lg md:text-xl font-semibold mb-2" style={{ color: 'var(--card-foreground)' }}>
+                                  Compare & Choose
+                                </p>
+                                <p className="text-base md:text-lg text-muted-foreground">
+                                  Review bids, ratings, and select the best fit
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </Card>
+                      </div>
+
+                      {/* Card 3: What Homeowners Are Saying - Two Column Layout */}
+                      <div className="flex justify-center mb-8">
+                        <Card className="max-w-6xl w-full p-6 md:p-8" style={{ backgroundColor: 'var(--card)' }}>
+                          <div className="flex items-center justify-center gap-3 mb-6">
+                            <Quotes size={32} color="#0066FF" weight="duotone" />
+                            <h2 className="text-2xl md:text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>
+                              What Homeowners Are Saying
+                            </h2>
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Testimonial 1 */}
+                            <Card className="p-6" style={{ backgroundColor: 'var(--muted)' }}>
+                              <div className="flex gap-2 mb-4">
+                                {[1, 2, 3, 4, 5].map((i) => (
+                                  <Star key={i} size={20} weight="fill" color="#F59E0B" />
+                                ))}
+                              </div>
+                              <p className="text-base md:text-lg text-muted-foreground mb-4" style={{ color: 'var(--card-foreground)' }}>
+                                "Got 5 quotes in 24 hours. Way faster than Angi or Thumbtack."
+                              </p>
+                              <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                                  <UserCircle size={24} color="#9CA3AF" weight="duotone" />
                                 </div>
-                                <div className="flex flex-col items-center gap-1 w-full">
-                                  <PushableButton
-                                    onClick={() => handleCreateJob()}
-                                    color="#2563eb"
-                                    fullWidth
-                                    className="w-full md:w-auto"
-                                  >
-                                    Get Started
-                                  </PushableButton>
-                                  <p className="text-xs" style={{ color: '#6b7280' }}>
-                                    Free to post • No credit card required
-                                  </p>
+                                <div>
+                                  <p className="font-semibold text-foreground">Sarah M.</p>
+                                  <p className="text-sm text-muted-foreground">Seattle, WA</p>
                                 </div>
                               </div>
-                              <div className="flex flex-wrap justify-center gap-4 text-sm md:text-base text-muted-foreground">
-                                <div className="flex items-center gap-2">
-                                  <VideoCamera className="w-5 h-5 md:w-6 md:h-6" />
-                                  <span>Post by video, photos, or text</span>
+                            </Card>
+
+                            {/* Testimonial 2 */}
+                            <Card className="p-6" style={{ backgroundColor: 'var(--muted)' }}>
+                              <div className="flex gap-2 mb-4">
+                                {[1, 2, 3, 4, 5].map((i) => (
+                                  <Star key={i} size={20} weight="fill" color="#F59E0B" />
+                                ))}
+                              </div>
+                              <p className="text-base md:text-lg text-muted-foreground mb-4" style={{ color: 'var(--card-foreground)' }}>
+                                "Finally, a platform that doesn't charge contractors crazy fees. Better pros signed up."
+                              </p>
+                              <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                                  <UserCircle size={24} color="#9CA3AF" weight="duotone" />
                                 </div>
-                                <div className="flex items-center gap-2">
-                                  <Lightning className="w-5 h-5 md:w-6 md:h-6" />
-                                  <span>Instant matches to nearby pros</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <ShieldCheck className="w-5 h-5 md:w-6 md:h-6" />
-                                  <span>No platform fees for contractors</span>
+                                <div>
+                                  <p className="font-semibold text-foreground">Marcus T.</p>
+                                  <p className="text-sm text-muted-foreground">Denver, CO</p>
                                 </div>
                               </div>
-                              
-                              {/* How It Works Section */}
-                              <div className="pt-6 w-full">
-                                <h4 className="text-base md:text-lg font-semibold mb-6 flex items-center justify-center gap-2">
-                                  <Brain className="w-5 h-5 md:w-6 md:h-6 text-primary" />
-                                  How It Works
-                                </h4>
-                                <div 
-                                  className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 relative max-w-4xl mx-auto"
-                                  style={{ 
-                                    backgroundColor: 'var(--card)',
-                                    padding: '24px',
-                                    borderRadius: '12px'
-                                  }}
-                                >
-                                  {/* Connection line for desktop */}
-                                  <div className="hidden md:block absolute top-8 left-0 right-0 h-0.5 bg-border/30" style={{ margin: '0 8%' }} />
-                                  
-                                  <ScrollAnimatedSection staggerDelay={0}>
-                                    <motion.div 
-                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
-                                      style={{ backgroundColor: 'var(--card)' }}
-                                      whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
-                                    >
-                                      <div className="flex flex-col md:flex-row items-start gap-4">
-                                        <div className="p-3 rounded-lg flex-shrink-0 shadow-sm" style={{ backgroundColor: 'var(--muted)' }}>
-                                          <span className="text-lg md:text-xl font-bold" style={{ color: 'var(--primary)' }}>1</span>
-                                        </div>
-                                        <div className="flex-1">
-                                          <p 
-                                            className="text-sm md:text-base font-semibold mb-1"
-                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-                                          >
-                                            Post Your Job
-                                          </p>
-                                          <p 
-                                            className="text-xs md:text-sm"
-                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-                                          >
-                                            Upload video, photos, or describe your project
-                                          </p>
-                                        </div>
-                                      </div>
-                                    </motion.div>
-                                  </ScrollAnimatedSection>
-                                  
-                                  <ScrollAnimatedSection staggerDelay={0.15}>
-                                    <motion.div 
-                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
-                                      style={{ backgroundColor: 'var(--card)' }}
-                                      whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
-                                    >
-                                      <div className="flex flex-col md:flex-row items-start gap-4">
-                                        <div className="p-3 rounded-lg flex-shrink-0 shadow-sm" style={{ backgroundColor: 'var(--muted)' }}>
-                                          <span className="text-lg md:text-xl font-bold" style={{ color: 'var(--primary)' }}>2</span>
-                                        </div>
-                                        <div className="flex-1">
-                                          <p 
-                                            className="text-sm md:text-base font-semibold mb-1"
-                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-                                          >
-                                            Get Matched
-                                          </p>
-                                          <p 
-                                            className="text-xs md:text-sm"
-                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-                                          >
-                                            AI connects you with verified local contractors
-                                          </p>
-                                        </div>
-                                      </div>
-                                    </motion.div>
-                                  </ScrollAnimatedSection>
-                                  
-                                  <ScrollAnimatedSection staggerDelay={0.3}>
-                                    <motion.div 
-                                      className="relative border-0 rounded-lg p-4 md:p-5 shadow-sm hover:shadow-md transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]"
-                                      style={{ backgroundColor: 'var(--card)' }}
-                                      whileHover={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)' }}
-                                    >
-                                      <div className="flex flex-col md:flex-row items-start gap-4">
-                                        <div className="p-3 rounded-lg flex-shrink-0 shadow-sm" style={{ backgroundColor: 'var(--muted)' }}>
-                                          <span className="text-lg md:text-xl font-bold" style={{ color: 'var(--primary)' }}>3</span>
-                                        </div>
-                                        <div className="flex-1">
-                                          <p 
-                                            className="text-sm md:text-base font-semibold mb-1"
-                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-                                          >
-                                            Compare & Choose
-                                          </p>
-                                          <p 
-                                            className="text-xs md:text-sm"
-                                            style={{ color: isDark ? '#FFFFFF' : '#000000' }}
-                                          >
-                                            Review bids, ratings, and select the best fit
-                                          </p>
-                                        </div>
-                                      </div>
-                                    </motion.div>
-                                  </ScrollAnimatedSection>
+                            </Card>
+
+                            {/* Testimonial 3 */}
+                            <Card className="p-6 md:col-span-2" style={{ backgroundColor: 'var(--muted)' }}>
+                              <div className="flex gap-2 mb-4">
+                                {[1, 2, 3, 4, 5].map((i) => (
+                                  <Star key={i} size={20} weight="fill" color="#F59E0B" />
+                                ))}
+                              </div>
+                              <p className="text-base md:text-lg text-muted-foreground mb-4" style={{ color: 'var(--card-foreground)' }}>
+                                "Posted a video of my leaky roof. Contractor knew exactly what to quote. So easy."
+                              </p>
+                              <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                                  <UserCircle size={24} color="#9CA3AF" weight="duotone" />
+                                </div>
+                                <div>
+                                  <p className="font-semibold text-foreground">Jennifer L.</p>
+                                  <p className="text-sm text-muted-foreground">Phoenix, AZ</p>
                                 </div>
                               </div>
-
-                              {/* Testimonials Section */}
-                              <ScrollAnimatedSection>
-                                <div 
-                                  style={{ 
-                                    background: 'var(--card)',
-                                    padding: '80px 24px',
-                                    width: '100%',
-                                    marginTop: '48px'
-                                  }}
-                                >
-                                  <div style={{ maxWidth: '1392px', margin: '0 auto' }}>
-                                    {/* Section Header */}
-                                    <div 
-                                      style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '12px',
-                                        marginBottom: '48px',
-                                        textAlign: 'center',
-                                        maxWidth: '800px',
-                                        marginLeft: 'auto',
-                                        marginRight: 'auto',
-                                        justifyContent: 'center'
-                                      }}
-                                    >
-                                      <Quotes size={32} color="#0066FF" weight="duotone" />
-                                      <h2 
-                                        style={{
-                                          fontSize: '32px',
-                                          fontWeight: 700,
-                                          color: 'var(--card-foreground)',
-                                          lineHeight: 1.2,
-                                          letterSpacing: '-0.01em',
-                                          margin: 0
-                                        }}
-                                      >
-                                        What Homeowners Are Saying
-                                      </h2>
-                                    </div>
-
-                                    {/* Testimonials Grid */}
-                                    <div 
-                                      style={{
-                                        display: 'grid',
-                                        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                                        gap: '24px',
-                                        width: '100%'
-                                      }}
-                                      className="grid-cols-1 md:grid-cols-3"
-                                    >
-                                  {/* Testimonial Card 1 */}
-                                      <motion.div
-                                        className="testimonial-card"
-                                        style={{
-                                          background: 'var(--card)',
-                                          border: 'none',
-                                          borderRadius: '12px',
-                                          padding: '32px 24px',
-                                          display: 'flex',
-                                          flexDirection: 'column',
-                                          minHeight: '220px',
-                                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                          cursor: 'pointer'
-                                        }}
-                                        whileHover={{
-                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
-                                          y: -2
-                                        }}
-                                      >
-                                        {/* Stars Rating */}
-                                        <div style={{ display: 'flex', gap: '4px', marginBottom: '16px' }}>
-                                      {[1, 2, 3, 4, 5].map((i) => (
-                                            <Star key={i} size={20} weight="fill" color="#F59E0B" />
-                                      ))}
-                                    </div>
-
-                                        {/* Testimonial Text */}
-                                        <p 
-                                          style={{
-                                            fontSize: '15px',
-                                            fontWeight: 400,
-                                            color: 'var(--muted-foreground)',
-                                            lineHeight: 1.6,
-                                            marginBottom: '20px',
-                                            flex: 1
-                                          }}
-                                        >
-                                          <span style={{ color: 'var(--muted-foreground)' }}>"</span>
-                                          Got 5 quotes in 24 hours. Way faster than Angi or Thumbtack.
-                                          <span style={{ color: 'var(--muted-foreground)' }}>"</span>
-                                        </p>
-
-                                        {/* Author Info */}
-                                        <div 
-                                          style={{
-                                            marginTop: 'auto',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '12px'
-                                          }}
-                                        >
-                                          <div 
-                                            style={{
-                                              width: '40px',
-                                              height: '40px',
-                                              borderRadius: '50%',
-                                              background: '#F3F4F6',
-                                              display: 'flex',
-                                              alignItems: 'center',
-                                              justifyContent: 'center',
-                                              flexShrink: 0
-                                            }}
-                                          >
-                                            <UserCircle size={24} color="#9CA3AF" weight="duotone" />
-                                          </div>
-                                          <div>
-                                            <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--card-foreground)', margin: 0 }}>
-                                              Sarah M.
-                                            </p>
-                                            <p style={{ fontSize: '13px', fontWeight: 400, color: 'var(--muted-foreground)', margin: 0 }}>
-                                              Seattle, WA
-                                    </p>
-                                  </div>
-                                        </div>
-                                      </motion.div>
-
-                                  {/* Testimonial Card 2 */}
-                                      <motion.div
-                                        className="testimonial-card"
-                                        style={{
-                                          background: 'var(--card)',
-                                          border: 'none',
-                                          borderRadius: '12px',
-                                          padding: '32px 24px',
-                                          display: 'flex',
-                                          flexDirection: 'column',
-                                          minHeight: '220px',
-                                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                          cursor: 'pointer'
-                                        }}
-                                        whileHover={{
-                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
-                                          y: -2
-                                        }}
-                                      >
-                                        <div style={{ display: 'flex', gap: '4px', marginBottom: '16px' }}>
-                                      {[1, 2, 3, 4, 5].map((i) => (
-                                            <Star key={i} size={20} weight="fill" color="#F59E0B" />
-                                      ))}
-                                    </div>
-                                        <p 
-                                          style={{
-                                            fontSize: '15px',
-                                            fontWeight: 400,
-                                            color: '#4B5563',
-                                            lineHeight: 1.6,
-                                            marginBottom: '20px',
-                                            flex: 1
-                                          }}
-                                        >
-                                          <span style={{ color: '#9CA3AF' }}>"</span>
-                                          Finally, a platform that doesn't charge contractors crazy fees. Better pros signed up.
-                                          <span style={{ color: '#9CA3AF' }}>"</span>
-                                        </p>
-                                        <div 
-                                          style={{
-                                            marginTop: 'auto',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '12px'
-                                          }}
-                                        >
-                                          <div 
-                                            style={{
-                                              width: '40px',
-                                              height: '40px',
-                                              borderRadius: '50%',
-                                              background: '#F3F4F6',
-                                              display: 'flex',
-                                              alignItems: 'center',
-                                              justifyContent: 'center',
-                                              flexShrink: 0
-                                            }}
-                                          >
-                                            <UserCircle size={24} color="#9CA3AF" weight="duotone" />
-                                          </div>
-                                          <div>
-                                            <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--card-foreground)', margin: 0 }}>
-                                              Marcus T.
-                                            </p>
-                                            <p style={{ fontSize: '13px', fontWeight: 400, color: 'var(--muted-foreground)', margin: 0 }}>
-                                              Denver, CO
-                                    </p>
-                                  </div>
-                                        </div>
-                                      </motion.div>
-
-                                  {/* Testimonial Card 3 */}
-                                      <motion.div
-                                        className="testimonial-card"
-                                        style={{
-                                          background: 'var(--card)',
-                                          border: 'none',
-                                          borderRadius: '12px',
-                                          padding: '32px 24px',
-                                          display: 'flex',
-                                          flexDirection: 'column',
-                                          minHeight: '220px',
-                                          boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04)',
-                                          transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                                          cursor: 'pointer'
-                                        }}
-                                        whileHover={{
-                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
-                                          y: -2
-                                        }}
-                                      >
-                                        <div style={{ display: 'flex', gap: '4px', marginBottom: '16px' }}>
-                                      {[1, 2, 3, 4, 5].map((i) => (
-                                            <Star key={i} size={20} weight="fill" color="#F59E0B" />
-                                      ))}
-                                    </div>
-                                        <p 
-                                          style={{
-                                            fontSize: '15px',
-                                            fontWeight: 400,
-                                            color: '#4B5563',
-                                            lineHeight: 1.6,
-                                            marginBottom: '20px',
-                                            flex: 1
-                                          }}
-                                        >
-                                          <span style={{ color: '#9CA3AF' }}>"</span>
-                                          Posted a video of my leaky roof. Contractor knew exactly what to quote. So easy.
-                                          <span style={{ color: '#9CA3AF' }}>"</span>
-                                        </p>
-                                        <div 
-                                          style={{
-                                            marginTop: 'auto',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '12px'
-                                          }}
-                                        >
-                                          <div 
-                                            style={{
-                                              width: '40px',
-                                              height: '40px',
-                                              borderRadius: '50%',
-                                              background: '#F3F4F6',
-                                              display: 'flex',
-                                              alignItems: 'center',
-                                              justifyContent: 'center',
-                                              flexShrink: 0
-                                            }}
-                                          >
-                                            <UserCircle size={24} color="#9CA3AF" weight="duotone" />
-                                          </div>
-                                          <div>
-                                            <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--card-foreground)', margin: 0 }}>
-                                              Jennifer L.
-                                            </p>
-                                            <p style={{ fontSize: '13px', fontWeight: 400, color: 'var(--muted-foreground)', margin: 0 }}>
-                                              Phoenix, AZ
-                                            </p>
-                                          </div>
-                                        </div>
-                                      </motion.div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </ScrollAnimatedSection>
+                            </Card>
+                          </div>
+                        </Card>
+                      </div>
 
                               {/* Featured Pros Section */}
                               <ScrollAnimatedSection>

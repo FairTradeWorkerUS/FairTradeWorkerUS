@@ -18,6 +18,7 @@ import {
   Wrench,
   ArrowRight,
   MagnifyingGlass,
+  Buildings,
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -186,6 +187,12 @@ export function SubcontractorDashboard({ user, subTab }: SubcontractorDashboardP
                     Subcontractor
                   </Badge>
                 </div>
+                {(profile as any)?.businessName && (
+                  <div className="flex items-center gap-2 mt-1">
+                    <Buildings className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-lg font-semibold text-foreground">{(profile as any).businessName}</span>
+                  </div>
+                )}
                 <div className="flex items-center gap-4 mt-1">
                   <div className="flex items-center gap-1">
                     <Star className="w-4 h-4 text-accent" weight="fill" />

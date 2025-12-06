@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { EnvelopeSimple, Lock, Eye, EyeSlash, UserCircle, Hammer, HardHat, House, MapTrifold, X, Question, Gift } from '@phosphor-icons/react';
+import { EnvelopeSimple, Lock, Eye, EyeSlash, UserCircle, Hammer, HardHat, House, MapTrifold, X, Question, Gift, Handshake } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Input } from '@/components/ui/input';
@@ -75,6 +75,12 @@ export function LoginModal({ onLogin, onSignUp, onDemoLogin, onClose, initialMod
       color: 'bg-secondary',
     },
   ];
+
+  const handlePartnerSignup = () => {
+    // Navigate to partner signup
+    window.location.hash = '#partners';
+    if (onClose) onClose();
+  };
 
   if (showSplash) {
     return (
@@ -414,6 +420,26 @@ export function LoginModal({ onLogin, onSignUp, onDemoLogin, onClose, initialMod
                   {isLogin ? 'Sign In' : 'Create Account'}
                 </PushableButton>
               </form>
+
+              {/* Partner Signup Option */}
+              {!isLogin && (
+                <div className="mt-4 pt-4 border-t">
+                  <div className="text-center mb-3">
+                    <p className="text-sm text-muted-foreground mb-2">Business Partner?</p>
+                    <PushableButton
+                      type="button"
+                      size="sm"
+                      fullWidth
+                      color="#f3f4f6"
+                      textColor="#000000"
+                      onClick={handlePartnerSignup}
+                    >
+                      <Handshake className="w-4 h-4 mr-2" />
+                      Partner Sign Up
+                    </PushableButton>
+                  </div>
+                </div>
+              )}
 
               {/* Referral Button for Sign Up */}
               {!isLogin && (
