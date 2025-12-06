@@ -276,14 +276,14 @@ export function MessagesView({ userId }: MessagesViewProps) {
                       </Button>
                     </div>
                   </div>
-            <div className="relative">
-              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Search conversations..."
-                className="pl-10 bg-background/50 border-border/50 rounded-2xl"
-              />
-            </div>
-          </div>
+                  <div className="relative">
+                    <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Search conversations..."
+                      className="pl-10 bg-background/50 border-border/50 rounded-2xl"
+                    />
+                  </div>
+                </div>
 
           <ScrollArea className="flex-1 p-2">
             <div className="space-y-2">
@@ -425,6 +425,7 @@ export function MessagesView({ userId }: MessagesViewProps) {
           )}
         </Card>
       </div>
+          </div>
         </div>
       </div>
 

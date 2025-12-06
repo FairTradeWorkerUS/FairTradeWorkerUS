@@ -908,6 +908,9 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
       </div>
     </div>
   );
+
+  return (
+    <div>
       {!activeSubTab && renderOverview()}
       {activeSubTab === 'materials' && renderMaterialsVendors()}
       {activeSubTab === 'insurance' && renderInsurance()}
