@@ -950,7 +950,7 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               </Select>
             </div>
           </div>
-        </motion.div>
+        </div>
       )}
 
       {/* Tabs */}

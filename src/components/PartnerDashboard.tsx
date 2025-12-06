@@ -723,11 +723,11 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
                 description: 'Help contractors grow their businesses with digital marketing, SEO, and lead generation services. Access verified contractor network.',
                 color: '#ec4899',
               },
-            ].map((partnership, index) => {
+            ].map((partnership) => {
               const Icon = partnership.icon;
               return (
-              <div key={partnership.title}>
-                  <Card className="p-5 h-full" style={{ backgroundColor: 'var(--card)', border: `2px solid ${partnership.color}20` }}>
+                <div key={partnership.title}>
+                  <Card className="p-6 h-full" style={{ backgroundColor: 'var(--card)', border: `1px solid ${partnership.color}30` }}>
                     <div className="flex items-center gap-3 mb-3">
                       <div className="p-2 rounded-lg" style={{ backgroundColor: `${partnership.color}15` }}>
                         <Icon className="w-6 h-6" style={{ color: partnership.color }} weight="duotone" />
@@ -798,15 +798,10 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
-        {stats.map((stat, index) => {
+        {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div
-              key={stat.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-            >
+            <div key={stat.label}>
                 <Card className="glass-card p-6 border-0" style={{ backgroundColor: 'var(--card)' }}>
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -832,13 +827,8 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
           { icon: Shield, label: 'Insurance Partners', count: '18', color: 'from-secondary to-accent' },
           { icon: Buildings, label: 'Real Estate Agents', count: '684', color: 'from-accent to-primary' },
           { icon: Bank, label: 'Financial Partners', count: '12', color: 'from-primary via-secondary to-accent' },
-        ].map((category, index) => (
-          <div
-            key={category.label}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: index * 0.1 }}
-          >
+        ].map((category) => (
+          <div key={category.label}>
               <Card className="glass-card p-6 border-0 hover:shadow-xl transition-shadow cursor-pointer" style={{ backgroundColor: 'var(--card)' }}>
               <div className="p-3 rounded-xl mb-4 inline-block" style={{ backgroundColor: 'var(--card)' }}>
                 <category.icon className="w-7 h-7" style={{ color: 'var(--primary)' }} weight="duotone" />
@@ -918,9 +908,6 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
       </div>
     </div>
   );
-
-  return (
-    <div>
       {!activeSubTab && renderOverview()}
       {activeSubTab === 'materials' && renderMaterialsVendors()}
       {activeSubTab === 'insurance' && renderInsurance()}

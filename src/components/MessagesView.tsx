@@ -425,8 +425,8 @@ export function MessagesView({ userId }: MessagesViewProps) {
           )}
         </Card>
       </div>
-          </div>
-        </TabsContent>
+        </div>
+      </div>
 
       {/* New Message Dialog */}
       <Dialog open={showNewMessageDialog} onOpenChange={setShowNewMessageDialog}>
@@ -506,8 +506,6 @@ export function MessagesView({ userId }: MessagesViewProps) {
           </ScrollArea>
         </DialogContent>
       </Dialog>
-
-      </Tabs>
     </div>
   );
 }
