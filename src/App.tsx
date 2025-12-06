@@ -1068,7 +1068,7 @@ function App() {
                 size="sm"
                 color={activeTab === 'first300' ? '#008bf8' : '#ffffff'}
                 textColor={activeTab === 'first300' ? '#ffffff' : (isDark ? '#000000' : '#000000')}
-                className="button-interactive min-w-[110px] px-3 py-1.5 rounded-full"
+                className="button-interactive min-w-[110px] px-3 py-1.5 rounded-full whitespace-nowrap"
               >
                 <span className="font-bold" style={{ fontSize: '0.85rem' }}>First 300 Launch</span>
               </PushableButton>
