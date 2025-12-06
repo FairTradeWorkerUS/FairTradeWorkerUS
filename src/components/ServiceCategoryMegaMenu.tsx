@@ -141,7 +141,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
   const filteredSubcategories = selectedCategory && searchQuery
     ? selectedCategory.subcategories.filter(sub =>
         sub.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        sub.description.toLowerCase().includes(searchQuery.toLowerCase())
+        sub.services.some(service => service.toLowerCase().includes(searchQuery.toLowerCase()))
       )
     : selectedCategory?.subcategories || [];
 
