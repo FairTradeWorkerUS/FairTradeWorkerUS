@@ -38,7 +38,7 @@ export interface DashboardStats {
 export async function getFeatureAnalytics(featureName: string): Promise<FeatureAnalytics> {
   try {
     const statsKey = `${featureName}-stats`;
-    const stats = await window.spark.kv.get(statsKey) || {};
+    const stats: any = await window.spark.kv.get(statsKey) || {};
 
     // Calculate revenue and earnings based on feature
     let revenue = 0;
@@ -62,7 +62,7 @@ export async function getFeatureAnalytics(featureName: string): Promise<FeatureA
         usage = stats.added || 0;
         break;
       case 'weather-alert':
-        revenue = stats.weatherGuarantee * 25 || 0; // $25 per guarantee
+        revenue = (stats.weatherGuarantee || 0) * 25; // $25 per guarantee
         contractorEarnings = revenue; // Contractor gets paid if rained out
         usage = stats.alertsShown || 0;
         break;
