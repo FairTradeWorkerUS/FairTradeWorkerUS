@@ -2063,6 +2063,7 @@ function App() {
                                       </motion.div>
                                   </div>
                                 </div>
+                              </div>
                               </ScrollAnimatedSection>
 
                               {/* Benefits & Stats */}
