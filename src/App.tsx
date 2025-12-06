@@ -925,28 +925,31 @@ function App() {
               <PushableButton
                 onClick={() => handleNavClick('home')}
                 size="sm"
-                color={activeTab === 'home' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                color={activeTab === 'home' ? '#008bf8' : 'var(--card)'}
+                textColor={activeTab === 'home' ? '#ffffff' : 'var(--card-foreground)'}
                 className="button-interactive min-w-[100px]"
               >
-                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.85rem' }}>Home</span>
+                <span className="font-bold" style={{ fontSize: '0.85rem' }}>Home</span>
               </PushableButton>
 
               <PushableButton
                 onClick={() => handleNavClick('territories', 'overview')}
                 size="sm"
-                color={activeTab === 'territories' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                color={activeTab === 'territories' ? '#008bf8' : 'var(--card)'}
+                textColor={activeTab === 'territories' ? '#ffffff' : 'var(--card-foreground)'}
                 className="button-interactive min-w-[110px]"
               >
-                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.85rem' }}>Territories</span>
+                <span className="font-bold" style={{ fontSize: '0.85rem' }}>Territories</span>
               </PushableButton>
 
               <PushableButton
                 onClick={() => handleNavClick('jobs')}
                 size="sm"
-                color={activeTab === 'jobs' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                color={activeTab === 'jobs' ? '#008bf8' : 'var(--card)'}
+                textColor={activeTab === 'jobs' ? '#ffffff' : 'var(--card-foreground)'}
                 className="button-interactive min-w-[110px]"
               >
-                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.85rem' }}>Jobs</span>
+                <span className="font-bold" style={{ fontSize: '0.85rem' }}>Jobs</span>
               </PushableButton>
 
               <DropdownMenu>
@@ -958,11 +961,12 @@ function App() {
                   >
                   <PushableButton
                     size="sm"
-                    color={activeTab === 'homeowner' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                    color={activeTab === 'homeowner' ? '#008bf8' : 'var(--card)'}
+                    textColor={activeTab === 'homeowner' ? '#ffffff' : 'var(--card-foreground)'}
                     className="button-interactive min-w-[100px]"
                   >
-                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.85rem' }}>Homeowners</span>
-                    <CaretDown className="w-4 h-4 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
+                    <span className="font-bold" style={{ fontSize: '0.85rem' }}>Homeowners</span>
+                    <CaretDown className="w-4 h-4 ml-1" />
                   </PushableButton>
                   </motion.div>
                 </DropdownMenuTrigger>
@@ -985,11 +989,12 @@ function App() {
                   >
                   <PushableButton
                     size="sm"
-                    color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                    color={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#008bf8' : 'var(--card)'}
+                    textColor={(activeTab === 'contractor' || activeTab === 'subcontractor' || activeTab === 'contractors-browse') ? '#ffffff' : 'var(--card-foreground)'}
                     className="button-interactive min-w-[110px]"
                   >
-                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.85rem' }}>For Pros</span>
-                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
+                    <span className="font-bold" style={{ fontSize: '0.85rem' }}>For Pros</span>
+                    <CaretDown className="w-3 h-3 ml-1" />
                   </PushableButton>
                   </motion.div>
                 </DropdownMenuTrigger>
@@ -1053,29 +1058,32 @@ function App() {
               <PushableButton
                 onClick={() => handleNavClick('first300')}
                 size="sm"
-                color={activeTab === 'first300' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                color={activeTab === 'first300' ? '#008bf8' : 'var(--card)'}
+                textColor={activeTab === 'first300' ? '#ffffff' : 'var(--card-foreground)'}
                 className="button-interactive min-w-[110px] px-3 py-1.5 rounded-full"
               >
-                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.80rem' }}>First 300 Launch</span>
+                <span className="font-bold" style={{ fontSize: '0.80rem' }}>First 300 Launch</span>
               </PushableButton>
               <PushableButton
                 onClick={() => handleNavClick('partners')}
                 size="sm"
-                color={activeTab === 'partners' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                color={activeTab === 'partners' ? '#008bf8' : 'var(--card)'}
+                textColor={activeTab === 'partners' ? '#ffffff' : 'var(--card-foreground)'}
                 className="button-interactive min-w-[110px]"
               >
-                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.85rem' }}>Partners</span>
+                <span className="font-bold" style={{ fontSize: '0.85rem' }}>Partners</span>
               </PushableButton>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <PushableButton
                     size="sm"
-                    color={activeTab === 'warranty' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                    color={activeTab === 'warranty' ? '#008bf8' : 'var(--card)'}
+                    textColor={activeTab === 'warranty' ? '#ffffff' : 'var(--card-foreground)'}
                     className="button-interactive min-w-[100px]"
                   >
-                    <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Warranty</span>
-                    <CaretDown className="w-3 h-3 ml-1" style={{ color: isDark ? '#ffffff' : '#000000' }} />
+                    <span className="font-bold" style={{ fontSize: '0.70rem' }}>Warranty</span>
+                    <CaretDown className="w-3 h-3 ml-1" />
                   </PushableButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="border-0" style={{ backgroundColor: 'var(--card)' }}>
@@ -1091,10 +1099,11 @@ function App() {
               <PushableButton
                 onClick={() => handleNavClick('contact')}
                 size="sm"
-                color={activeTab === 'contact' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                color={activeTab === 'contact' ? '#008bf8' : 'var(--card)'}
+                textColor={activeTab === 'contact' ? '#ffffff' : 'var(--card-foreground)'}
                 className="button-interactive min-w-[100px]"
               >
-                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Contact</span>
+                <span className="font-bold" style={{ fontSize: '0.70rem' }}>Contact</span>
               </PushableButton>
                 </nav>
 
@@ -1102,18 +1111,20 @@ function App() {
                 <PushableButton
                   onClick={() => handleNavClick('messages')}
                   size="sm"
-                color={activeTab === 'messages' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
-                className="button-interactive min-w-[100px] relative"
+                  color={activeTab === 'messages' ? '#008bf8' : 'var(--card)'}
+                  textColor={activeTab === 'messages' ? '#ffffff' : 'var(--card-foreground)'}
+                  className="button-interactive min-w-[100px] relative"
                 >
-                <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Messages</span>
+                  <span className="font-bold" style={{ fontSize: '0.70rem' }}>Messages</span>
                   <span className="absolute top-1 right-1 w-2 h-2 bg-accent rounded-full" />
                 </PushableButton>
 
 
                 <PushableButton 
                   size="md"
-                color={activeTab === 'notifications' ? '#008bf8' : (isDark ? '#1a1a1a' : '#f3f4f6')}
-                className="button-interactive relative h-10 w-10 !p-0"
+                  color={activeTab === 'notifications' ? '#008bf8' : 'var(--card)'}
+                  textColor={activeTab === 'notifications' ? '#ffffff' : 'var(--card-foreground)'}
+                  className="button-interactive relative h-10 w-10 !p-0"
                   onClick={() => handleNavClick('notifications')}
                 >
                 <div className="flex items-center justify-center w-full h-full relative" style={{ padding: 0 }}>
@@ -1134,10 +1145,11 @@ function App() {
                 <PushableButton
                   onClick={() => handleNavClick('admin')}
                   size="sm"
-                  color={activeTab === 'admin' ? '#008bf8' : (isDark ? '#000000' : '#f3f4f6')}
+                  color={activeTab === 'admin' ? '#008bf8' : 'var(--card)'}
+                  textColor={activeTab === 'admin' ? '#ffffff' : 'var(--card-foreground)'}
                   className="button-interactive min-w-[100px]"
                 >
-                  <span className="font-bold" style={{ color: isDark ? '#ffffff' : '#000000', fontSize: '0.70rem' }}>Admin</span>
+                  <span className="font-bold" style={{ fontSize: '0.70rem' }}>Admin</span>
                 </PushableButton>
               )}
 
@@ -1148,7 +1160,8 @@ function App() {
                   setActiveSubTab(null);
                   setShowProfile(false);
                 }}
-                color={activeTab === 'payment' ? '#008bf8' : (isDark ? '#1a1a1a' : '#f3f4f6')}
+                color={activeTab === 'payment' ? '#008bf8' : 'var(--card)'}
+                textColor={activeTab === 'payment' ? '#ffffff' : 'var(--card-foreground)'}
                 className="button-interactive h-10 w-10 !p-0"
                 title="Make a Payment"
               >
@@ -1156,7 +1169,6 @@ function App() {
                   <CreditCard 
                     className="w-6 h-6" 
                     style={{ 
-                      color: activeTab === 'payment' ? '#ffffff' : (isDark ? '#ffffff' : '#111827'),
                       zIndex: 10,
                       display: 'block'
                     }} 

@@ -43,10 +43,34 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
     return () => observer.disconnect();
   }, []);
 
+  // Get computed color value if CSS variable
+  const getComputedColor = (colorValue: string): string => {
+    if (colorValue.startsWith('var(')) {
+      // Extract CSS variable name
+      const varName = colorValue.match(/var\(([^)]+)\)/)?.[1];
+      if (varName && typeof window !== 'undefined') {
+        const computed = getComputedStyle(document.documentElement).getPropertyValue(varName.trim());
+        return computed.trim() || colorValue;
+      }
+      return colorValue;
+    }
+    return colorValue;
+  };
+
+  const computedColor = getComputedColor(color);
+
   // Generate darker shades for edge and shadow
   const adjustBrightness = (hexColor: string, amount: number): string => {
+    // Handle CSS variables - use a default darkening approach
+    if (hexColor.startsWith('var(') || hexColor.startsWith('rgb')) {
+      // For CSS variables or rgb, use a semi-transparent overlay approach
+      return hexColor;
+    }
+    
     const hex = hexColor.replace('#', '');
     const num = parseInt(hex, 16);
+
+    if (isNaN(num)) return hexColor;
 
     let r = (num >> 16) + amount;
     let g = ((num >> 8) & 0x00ff) + amount;
@@ -59,14 +83,20 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
     return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
   };
 
-  const edgeColor = adjustBrightness(color, -20);
-  const shadowColor = adjustBrightness(color, -40);
+  const edgeColor = adjustBrightness(computedColor, -20);
+  const shadowColor = adjustBrightness(computedColor, -40);
 
   // Determine text color: use provided textColor, or auto-detect based on dark mode and button color
   // For light backgrounds (#f3f4f6, white, etc.), use black in light mode, white in dark mode
   // For colored backgrounds (blue, etc.), use white text
   const getTextColor = (): string => {
     if (textColor) return textColor;
+    
+    // Handle CSS variables
+    if (color.startsWith('var(')) {
+      // For CSS variables, use the textColor prop or default based on dark mode
+      return isDark ? '#ffffff' : '#000000';
+    }
     
     // If button is a light gray/white color, use dark mode-aware text
     const isLightBackground = color === '#f3f4f6' || color === '#ffffff' || color === '#fff' || color.toLowerCase() === 'white';
@@ -111,7 +141,9 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
       {/* Shadow */}
       <motion.div
         className="absolute inset-0 rounded-lg opacity-30"
-        style={{ backgroundColor: shadowColor }}
+        style={{ 
+          backgroundColor: shadowColor.startsWith('var(') ? 'rgba(0, 0, 0, 0.2)' : shadowColor 
+        }}
         animate={{
           y: disabled ? 2 : (isPressed ? 1 : 2),
         }}
@@ -121,14 +153,16 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
       {/* Edge */}
       <div
         className="absolute inset-0 rounded-lg"
-        style={{ backgroundColor: edgeColor }}
+        style={{ 
+          backgroundColor: edgeColor.startsWith('var(') ? 'rgba(0, 0, 0, 0.1)' : edgeColor 
+        }}
       />
 
       {/* Front */}
       <motion.div
         className="relative rounded-lg flex items-center justify-center"
         style={{ 
-          backgroundColor: color,
+          backgroundColor: computedColor,
           padding: className?.includes('!p-0') ? '0' : currentSizeStyle.padding,
         }}
         animate={{
