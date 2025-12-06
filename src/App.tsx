@@ -575,13 +575,12 @@ function App() {
                 {/* Logo on left */}
                 <div 
                   onClick={() => handleNavClick('home')}
-                  className="cursor-pointer flex-shrink-0 flex items-center"
+                  className="cursor-pointer flex-shrink-0 flex items-center max-w-[120px] sm:max-w-[140px]"
                 >
                   <img 
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
-                    className="w-auto"
-                    style={{ height: '112px', maxHeight: '112px' }}
+                    className="w-full h-auto max-h-[60px] sm:max-h-[80px] object-contain"
                   />
                 </div>
                 
@@ -675,13 +674,12 @@ function App() {
                             <div className="flex items-center justify-between p-6 border-b" style={{ borderColor: '#e5e7eb' }}>
                               <div 
                                 onClick={() => handleNavClick('home')}
-                                className="cursor-pointer flex items-center"
+                                className="cursor-pointer flex items-center max-w-[120px]"
                               >
                                 <img 
                                   src={logoImage} 
                                   alt="FairTradeWorker Logo" 
-                                  className="h-12 w-auto"
-                                  style={{ maxHeight: '67px' }}
+                                  className="w-full h-auto max-h-[50px] object-contain"
                                 />
                               </div>
                               <PushableButton 
@@ -940,13 +938,12 @@ function App() {
                 {/* Logo on left */}
                 <div 
                   onClick={() => handleNavClick('home')}
-                  className="cursor-pointer flex-shrink-0 flex items-center mr-4"
+                  className="cursor-pointer flex-shrink-0 flex items-center mr-4 max-w-[160px] lg:max-w-[180px]"
                 >
                   <img 
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
-                    className="w-auto"
-                    style={{ height: '133px', maxHeight: '133px' }}
+                    className="w-full h-auto max-h-[80px] md:max-h-[100px] lg:max-h-[120px] object-contain"
                   />
                 </div>
                 {/* LEFT SIDE NAVIGATION */}
