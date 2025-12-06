@@ -14,7 +14,8 @@ import {
   Bug,
   Cube,
   Buildings,
-  Toolbox
+  Toolbox,
+  MagnifyingGlass
 } from '@phosphor-icons/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -22,6 +23,7 @@ import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { SERVICE_CATEGORIES, type ServiceCategory, type ServiceSubcategory, type ServiceSelection } from '@/types/service-categories';
 
 interface ServiceCategoryMegaMenuProps {
@@ -54,16 +56,21 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
   const [view, setView] = useState<ViewState>('categories');
   const [selectedCategory, setSelectedCategory] = useState<ServiceCategory | null>(null);
   const [selectedSubcategory, setSelectedSubcategory] = useState<ServiceSubcategory | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   // When opened with an initial category, jump straight into its subcategories view
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setSearchQuery('');
+      return;
+    }
     if (initialCategoryId) {
       const category = SERVICE_CATEGORIES.find(cat => cat.id === initialCategoryId);
       if (category) {
         setSelectedCategory(category);
         setSelectedSubcategory(null);
         setView('subcategories');
+        setSearchQuery('');
         return;
       }
     }
@@ -71,6 +78,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
     setView('categories');
     setSelectedCategory(null);
     setSelectedSubcategory(null);
+    setSearchQuery('');
   }, [open, initialCategoryId]);
 
   const handleCategorySelect = (category: ServiceCategory) => {
@@ -122,32 +130,98 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
 
   const IconComponent = selectedCategory ? iconMap[selectedCategory.icon] || House : null;
 
+  // Filter categories/subcategories/services based on search
+  const filteredCategories = searchQuery
+    ? SERVICE_CATEGORIES.filter(cat =>
+        cat.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        cat.description.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : SERVICE_CATEGORIES;
+
+  const filteredSubcategories = selectedCategory && searchQuery
+    ? selectedCategory.subcategories.filter(sub =>
+        sub.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        sub.description.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : selectedCategory?.subcategories || [];
+
+  const filteredServices = selectedSubcategory && searchQuery
+    ? selectedSubcategory.services.filter(service =>
+        service.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : selectedSubcategory?.services || [];
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="!max-w-[98vw] !w-[98vw] sm:!max-w-[98vw] md:!max-w-[98vw] lg:!max-w-[98vw] xl:!max-w-[98vw] !max-h-[95vh] !h-[95vh] p-0 overflow-hidden">
         <DialogHeader className="px-6 pt-6 pb-5 border-b" style={{ backgroundColor: 'var(--card)' }}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              {view !== 'categories' && (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                {view !== 'categories' && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleBack}
+                    className="h-9 w-9 hover:bg-primary/10 transition-colors"
+                    aria-label="Go back"
+                  >
+                    <ArrowLeft className="h-5 w-5" />
+                  </Button>
+                )}
+                <DialogTitle className="text-2xl md:text-3xl font-bold">{title}</DialogTitle>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleClose}
+                className="h-9 w-9 hover:bg-destructive/10 transition-colors"
+                aria-label="Close"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+            {/* Search Bar - More User Intuitive */}
+            <div className="relative">
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder={view === 'categories' ? 'Search categories...' : view === 'subcategories' ? 'Search subcategories...' : 'Search services...'}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 h-12 text-base"
+              />
+              {searchQuery && (
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={handleBack}
-                  className="h-9 w-9 hover:bg-primary/10 transition-colors"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8"
                 >
-                  <ArrowLeft className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </Button>
               )}
-              <DialogTitle className="text-2xl md:text-3xl font-bold">{title}</DialogTitle>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleClose}
-              className="h-9 w-9 hover:bg-destructive/10 transition-colors"
-            >
-              <X className="h-5 w-5" />
-            </Button>
+            {/* Breadcrumb Navigation - More User Intuitive */}
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className={view === 'categories' ? 'font-semibold text-foreground' : 'cursor-pointer hover:text-primary'} onClick={() => { setView('categories'); setSelectedCategory(null); setSearchQuery(''); }}>
+                Categories
+              </span>
+              {selectedCategory && (
+                <>
+                  <span>/</span>
+                  <span className={view === 'subcategories' ? 'font-semibold text-foreground' : 'cursor-pointer hover:text-primary'} onClick={() => { setView('subcategories'); setSelectedSubcategory(null); setSearchQuery(''); }}>
+                    {selectedCategory.title}
+                  </span>
+                </>
+              )}
+              {selectedSubcategory && (
+                <>
+                  <span>/</span>
+                  <span className="font-semibold text-foreground">{selectedSubcategory.title}</span>
+                </>
+              )}
+            </div>
           </div>
         </DialogHeader>
 
@@ -165,7 +239,12 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                 >
                   {/* Wider multi-column grid layout - More user-friendly */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6">
-                    {SERVICE_CATEGORIES.map((category, index) => {
+                    {filteredCategories.length === 0 ? (
+                      <div className="col-span-full text-center py-12">
+                        <p className="text-muted-foreground">No categories found matching "{searchQuery}"</p>
+                      </div>
+                    ) : (
+                      filteredCategories.map((category, index) => {
                       const Icon = iconMap[category.icon] || House;
                       return (
                         <motion.div
@@ -209,7 +288,7 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                           </Card>
                         </motion.div>
                       );
-                    })}
+                    }))}
                   </div>
                 </motion.div>
               )}
@@ -235,7 +314,12 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                     </div>
                   </div>
 
-                  {selectedCategory.subcategories.map((subcategory, index) => (
+                  {filteredSubcategories.length === 0 ? (
+                    <div className="text-center py-12">
+                      <p className="text-muted-foreground">No subcategories found matching "{searchQuery}"</p>
+                    </div>
+                  ) : (
+                    filteredSubcategories.map((subcategory, index) => (
                     <motion.div
                       key={subcategory.id}
                       initial={{ opacity: 0, y: 10 }}
@@ -327,7 +411,12 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                    {selectedSubcategory.services.map((service, index) => (
+                    {filteredServices.length === 0 ? (
+                      <div className="col-span-full text-center py-12">
+                        <p className="text-muted-foreground">No services found matching "{searchQuery}"</p>
+                      </div>
+                    ) : (
+                      filteredServices.map((service, index) => (
                       <motion.div
                         key={service}
                         initial={{ opacity: 0, y: 10 }}

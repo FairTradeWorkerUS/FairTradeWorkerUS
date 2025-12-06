@@ -579,7 +579,7 @@ function App() {
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
                     className="w-auto"
-                    style={{ height: '60px', maxHeight: '60px' }}
+                    style={{ height: '80px', maxHeight: '80px' }}
                   />
                 </div>
                 
@@ -679,8 +679,8 @@ function App() {
                                 <img 
                                   src={logoImage} 
                                   alt="FairTradeWorker Logo" 
-                                  className="h-10 w-auto"
-                                  style={{ maxHeight: '40px' }}
+                                  className="h-12 w-auto"
+                                  style={{ maxHeight: '48px' }}
                                 />
                               </div>
                               <PushableButton 
@@ -946,7 +946,7 @@ function App() {
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
                     className="w-auto"
-                    style={{ height: '75px', maxHeight: '75px' }}
+                    style={{ height: '95px', maxHeight: '95px' }}
                   />
                 </div>
                 {/* LEFT SIDE NAVIGATION */}

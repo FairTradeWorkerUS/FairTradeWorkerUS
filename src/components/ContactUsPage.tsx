@@ -7,7 +7,8 @@ import {
   Clock,
   PaperPlaneTilt,
   CheckCircle,
-  ChatCircle
+  ChatCircle,
+  User
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -15,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { createClient } from '@supabase/supabase-js';
@@ -177,7 +179,7 @@ export function ContactUsPage() {
             </Card>
           </div>
 
-          {/* Contact Form */}
+          {/* Contact Form - More User Intuitive */}
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>
@@ -185,6 +187,9 @@ export function ContactUsPage() {
                   <ChatCircle className="w-5 h-5" />
                   Send us a Message
                 </CardTitle>
+                <p className="text-sm text-muted-foreground mt-2">
+                  Fill out the form below and we'll respond within 24 hours. All fields marked with * are required.
+                </p>
               </CardHeader>
               <CardContent>
                 {submitted ? (
@@ -193,93 +198,143 @@ export function ContactUsPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     className="text-center py-12"
                   >
-                    <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                    <h3 className="text-xl font-semibold mb-2">Message Sent!</h3>
-                    <p className="text-muted-foreground">
-                      We'll get back to you within 24 hours.
+                    <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" weight="fill" />
+                    <h3 className="text-xl font-semibold mb-2">Message Sent Successfully!</h3>
+                    <p className="text-muted-foreground mb-4">
+                      We've received your message and will get back to you within 24 hours.
                     </p>
+                    <Button variant="outline" onClick={() => setSubmitted(false)}>
+                      Send Another Message
+                    </Button>
                   </motion.div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="name">Name *</Label>
-                        <Input
-                          id="name"
-                          value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          required
-                        />
+                    {/* Personal Information Section */}
+                    <div className="space-y-4">
+                      <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                        <User className="w-4 h-4" />
+                        Personal Information
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="name" className="text-sm font-medium">
+                            Full Name *
+                            <span className="text-xs text-muted-foreground ml-1 font-normal">(as it appears on your account)</span>
+                          </Label>
+                          <Input
+                            id="name"
+                            placeholder="John Doe"
+                            value={formData.name}
+                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                            required
+                            className="h-11"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="email" className="text-sm font-medium">
+                            Email Address *
+                            <span className="text-xs text-muted-foreground ml-1 font-normal">(we'll respond here)</span>
+                          </Label>
+                          <Input
+                            id="email"
+                            type="email"
+                            placeholder="john@example.com"
+                            value={formData.email}
+                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                            required
+                            className="h-11"
+                          />
+                        </div>
                       </div>
                       <div>
-                        <Label htmlFor="email">Email *</Label>
-                        <Input
-                          id="email"
-                          type="email"
-                          value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="phone">Phone</Label>
+                        <Label htmlFor="phone" className="text-sm font-medium">
+                          Phone Number
+                          <span className="text-xs text-muted-foreground ml-1 font-normal">(optional - for urgent matters)</span>
+                        </Label>
                         <Input
                           id="phone"
                           type="tel"
+                          placeholder="(555) 123-4567"
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                          className="h-11 mt-2"
                         />
                       </div>
-                      <div>
-                        <Label htmlFor="category">Category *</Label>
-                        <Select
-                          value={formData.category}
-                          onValueChange={(value) => setFormData({ ...formData, category: value })}
+                    </div>
+
+                    <Separator />
+
+                    {/* Inquiry Details Section */}
+                    <div className="space-y-4">
+                      <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                        <ChatCircle className="w-4 h-4" />
+                        Inquiry Details
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="category" className="text-sm font-medium">
+                            Category *
+                            <span className="text-xs text-muted-foreground ml-1 font-normal">(helps us route your inquiry)</span>
+                          </Label>
+                          <Select
+                            value={formData.category}
+                            onValueChange={(value) => setFormData({ ...formData, category: value })}
+                            required
+                          >
+                            <SelectTrigger className="h-11">
+                              <SelectValue placeholder="Choose a category..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="general">📋 General Inquiry</SelectItem>
+                              <SelectItem value="support">🔧 Technical Support</SelectItem>
+                              <SelectItem value="billing">💳 Billing Question</SelectItem>
+                              <SelectItem value="partnership">🤝 Partnership</SelectItem>
+                              <SelectItem value="feedback">💬 Feedback</SelectItem>
+                              <SelectItem value="contractor">👷 Contractor Application</SelectItem>
+                              <SelectItem value="territory">🗺️ Territory Questions</SelectItem>
+                              <SelectItem value="warranty">🛡️ Warranty Claim</SelectItem>
+                              <SelectItem value="api">🔌 API Access</SelectItem>
+                              <SelectItem value="media">📰 Media Inquiry</SelectItem>
+                              <SelectItem value="other">❓ Other</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="subject" className="text-sm font-medium">
+                            Subject *
+                            <span className="text-xs text-muted-foreground ml-1 font-normal">(brief summary)</span>
+                          </Label>
+                          <Input
+                            id="subject"
+                            placeholder="e.g., Question about billing"
+                            value={formData.subject}
+                            onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                            required
+                            className="h-11"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="message" className="text-sm font-medium">
+                          Message *
+                          <span className="text-xs text-muted-foreground ml-1 font-normal">(provide as much detail as possible)</span>
+                        </Label>
+                        <Textarea
+                          id="message"
+                          placeholder="Please describe your inquiry in detail. Include any relevant information that will help us assist you better..."
+                          value={formData.message}
+                          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                          rows={6}
                           required
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a category" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="general">General Inquiry</SelectItem>
-                            <SelectItem value="support">Technical Support</SelectItem>
-                            <SelectItem value="billing">Billing Question</SelectItem>
-                            <SelectItem value="partnership">Partnership</SelectItem>
-                            <SelectItem value="feedback">Feedback</SelectItem>
-                            <SelectItem value="contractor">Contractor Application</SelectItem>
-                            <SelectItem value="territory">Territory Questions</SelectItem>
-                            <SelectItem value="warranty">Warranty Claim</SelectItem>
-                            <SelectItem value="api">API Access</SelectItem>
-                            <SelectItem value="media">Media Inquiry</SelectItem>
-                            <SelectItem value="other">Other</SelectItem>
-                          </SelectContent>
-                        </Select>
+                          className="resize-none"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          {formData.message.length} characters
+                        </p>
                       </div>
                     </div>
 
-                    <div>
-                      <Label htmlFor="subject">Subject *</Label>
-                      <Input
-                        id="subject"
-                        value={formData.subject}
-                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="message">Message *</Label>
-                      <Textarea
-                        id="message"
-                        value={formData.message}
-                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        rows={6}
-                        required
-                      />
-                    </div>
+                    <Separator />
 
                     <Button
                       type="submit"
@@ -288,7 +343,10 @@ export function ContactUsPage() {
                       size="lg"
                     >
                       {submitting ? (
-                        'Sending...'
+                        <>
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                          Sending...
+                        </>
                       ) : (
                         <>
                           <PaperPlaneTilt className="w-4 h-4 mr-2" />

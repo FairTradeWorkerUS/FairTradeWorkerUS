@@ -947,49 +947,81 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
           <h3 className="text-2xl font-bold" style={{ color: 'var(--card-foreground)' }}>Partnership Overview</h3>
         </div>
 
-        {/* Custom Referral Codes Section - NEW */}
+        {/* Enhanced Custom Referral System - IMPROVED */}
         <Card className="p-6" style={{ backgroundColor: 'var(--card)' }}>
-          <div className="flex items-center gap-2 mb-4">
-            <TrendUp className="w-5 h-5 text-primary" weight="duotone" />
-            <h3 className="text-xl font-bold">Custom Referral System</h3>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <TrendUp className="w-5 h-5 text-primary" weight="duotone" />
+              <h3 className="text-xl font-bold">Custom Referral System</h3>
+            </div>
+            <Badge variant="secondary" className="text-sm">8 Partnership Types</Badge>
           </div>
           <Separator className="mb-4" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {Object.entries(PARTNERSHIP_TYPE_IDS).map(([type, prefix]) => {
               const data = getPartnerData(type as keyof typeof PARTNERSHIP_TYPE_IDS);
               return (
-                <Card key={type} className="p-4" style={{ backgroundColor: 'var(--muted)' }}>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold text-muted-foreground uppercase">{type.replace('_', ' ')}</span>
-                    <Badge variant="outline" className="text-xs">{data.activeReferrals} active</Badge>
+                <Card key={type} className="p-5 hover:shadow-lg transition-shadow" style={{ backgroundColor: 'var(--muted)', border: '2px solid var(--border)' }}>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm font-bold text-foreground capitalize">{type.replace('_', ' ')}</span>
+                    <Badge variant={data.activeReferrals > 0 ? 'default' : 'outline'} className="text-xs">
+                      {data.activeReferrals} active
+                    </Badge>
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     <div>
-                      <p className="text-xs text-muted-foreground mb-1">Partner ID</p>
-                      <p className="text-sm font-mono font-bold break-all">{data.partnerId}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground mb-1">Referral Code</p>
+                      <p className="text-xs text-muted-foreground mb-1.5 font-medium">Partner ID</p>
                       <div className="flex items-center gap-2">
-                        <p className="text-sm font-mono font-bold">{data.referralCode}</p>
+                        <p className="text-xs font-mono font-bold break-all text-foreground">{data.partnerId}</p>
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-6 w-6 p-0"
+                          className="h-5 w-5 p-0 flex-shrink-0"
                           onClick={() => {
-                            navigator.clipboard.writeText(data.referralCode);
-                            toast.success('Referral code copied!');
+                            navigator.clipboard.writeText(data.partnerId);
+                            toast.success('Partner ID copied!');
                           }}
+                          title="Copy Partner ID"
                         >
                           <Copy className="w-3 h-3" />
                         </Button>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-border">
-                      <span className="text-xs text-muted-foreground">Commission</span>
-                      <span className="text-sm font-bold text-primary">
-                        ${data.commissionEarned.toLocaleString()}
-                      </span>
+                    <div>
+                      <p className="text-xs text-muted-foreground mb-1.5 font-medium">Referral Code</p>
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-mono font-bold text-primary">{data.referralCode}</p>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-6 w-6 p-0 flex-shrink-0"
+                          onClick={() => {
+                            navigator.clipboard.writeText(data.referralCode);
+                            toast.success('Referral code copied!');
+                          }}
+                          title="Copy Referral Code"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="pt-2 border-t border-border space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-muted-foreground">Total Referrals</span>
+                        <span className="text-sm font-bold text-foreground">{data.totalReferrals}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-muted-foreground">Commission Rate</span>
+                        <span className="text-sm font-bold text-primary">
+                          {(data.customSettings.commissionRate * 100).toFixed(0)}%
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between pt-1 border-t border-border/50">
+                        <span className="text-xs font-semibold text-muted-foreground">Earned</span>
+                        <span className="text-base font-bold text-primary">
+                          ${data.commissionEarned.toLocaleString()}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </Card>
