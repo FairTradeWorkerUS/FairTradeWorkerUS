@@ -33,7 +33,6 @@ import {
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { useState } from 'react';
-import { AILearningDashboard } from '@/components/AILearningDashboard';
 import { PartnerSignupModal } from '@/components/PartnerSignupModal';
 
 interface PartnerDashboardProps {
@@ -761,12 +760,12 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
 
   const renderOverview = () => (
     <div className="space-y-8 max-w-7xl mx-auto px-4 py-8">
-      <div>
-        <div className="flex items-center gap-3 mb-4">
+      <div className="text-center mb-8">
+        <div className="flex items-center justify-center gap-3 mb-4">
           <Handshake className="w-6 h-6" style={{ color: 'var(--primary)' }} weight="duotone" />
           <h2 className="text-3xl font-bold" style={{ color: 'var(--card-foreground)' }}>Partner Dashboard</h2>
         </div>
-        <p className="text-muted-foreground leading-relaxed">
+        <p className="text-muted-foreground leading-relaxed max-w-2xl mx-auto">
           Manage partnerships, track commissions, and explore partnership opportunities
         </p>
       </div>
@@ -1207,27 +1206,53 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
             </div>
             <Separator className="mb-4" />
             <div className="space-y-3">
-              <Button variant="outline" className="w-full justify-start" style={{ 
-                borderColor: 'var(--border)',
-                color: 'var(--card-foreground)',
-                backgroundColor: 'var(--card)'
-              }}>
+              <Button 
+                variant="outline" 
+                className="w-full justify-start hover:bg-primary/10 transition-colors" 
+                style={{ 
+                  borderColor: 'var(--border)',
+                  color: 'var(--card-foreground)',
+                  backgroundColor: 'var(--card)'
+                }}
+                onClick={() => {
+                  toast.info('Payout request feature coming soon. Contact support for immediate payouts.');
+                  // TODO: Implement payout request modal
+                }}
+              >
                 <CurrencyDollar className="w-5 h-5 mr-2 text-primary" weight="duotone" />
                 Request Payout
               </Button>
-              <Button variant="outline" className="w-full justify-start" style={{ 
-                borderColor: 'var(--border)',
-                color: 'var(--card-foreground)',
-                backgroundColor: 'var(--card)'
-              }}>
+              <Button 
+                variant="outline" 
+                className="w-full justify-start hover:bg-primary/10 transition-colors" 
+                style={{ 
+                  borderColor: 'var(--border)',
+                  color: 'var(--card-foreground)',
+                  backgroundColor: 'var(--card)'
+                }}
+                onClick={() => {
+                  // Show payment history modal or navigate to payment history page
+                  toast.info('Opening payment history...');
+                  // TODO: Implement payment history view
+                }}
+              >
                 <ChartLine className="w-5 h-5 mr-2 text-primary" weight="duotone" />
                 View Payment History
               </Button>
-              <Button variant="outline" className="w-full justify-start" style={{ 
-                borderColor: 'var(--border)',
-                color: 'var(--card-foreground)',
-                backgroundColor: 'var(--card)'
-              }}>
+              <Button 
+                variant="outline" 
+                className="w-full justify-start hover:bg-primary/10 transition-colors" 
+                style={{ 
+                  borderColor: 'var(--border)',
+                  color: 'var(--card-foreground)',
+                  backgroundColor: 'var(--card)'
+                }}
+                onClick={() => {
+                  // Show commission settings modal
+                  toast.info('Opening commission settings...');
+                  // TODO: Implement commission settings modal
+                }}
+              >
                 <Percent className="w-5 h-5 mr-2 text-primary" weight="duotone" />
                 Commission Settings
               </Button>
@@ -1260,7 +1285,7 @@ export function PartnerDashboard({ activeSubTab }: PartnerDashboardProps) {
               </div>
             </div>
           </div>
-          <AILearningDashboard />
+          {/* Partner Analytics removed per user request */}
         </div>
       )}
       

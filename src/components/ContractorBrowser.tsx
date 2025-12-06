@@ -162,15 +162,15 @@ export function ContractorBrowser() {
   return (
     <div className="min-h-screen">
       <div className="sticky top-16 z-40 bg-background/95 backdrop-blur-sm border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex items-center gap-4 mb-4">
-            <Users className="w-8 h-8 text-primary" weight="fill" />
-            <div>
-              <h1 className="text-3xl font-bold">Find Contractors</h1>
-              <p className="text-sm text-muted-foreground">
-                Browse verified professionals in your area
-              </p>
+        <div className="max-w-7xl mx-auto px-4 py-8">
+          <div className="text-center mb-8">
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <Users className="w-10 h-10 text-primary" weight="fill" />
+              <h1 className="text-4xl md:text-5xl font-bold">Browse Contractors</h1>
             </div>
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+              Find and connect with verified professional contractors in your area
+            </p>
           </div>
           {/* Filter Section - Territory Style */}
           <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -284,6 +284,32 @@ export function ContractorBrowser() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Expanded Stats Section */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <Card className="p-4 text-center" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="text-2xl font-bold text-primary mb-1">{sortedContractors.length}</div>
+            <div className="text-sm text-muted-foreground">Total Contractors</div>
+          </Card>
+          <Card className="p-4 text-center" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="text-2xl font-bold text-accent mb-1">
+              {sortedContractors.filter(c => c.contractorProfile?.availability === 'available').length}
+            </div>
+            <div className="text-sm text-muted-foreground">Available Now</div>
+          </Card>
+          <Card className="p-4 text-center" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="text-2xl font-bold text-green-600 mb-1">
+              {sortedContractors.filter(c => c.contractorProfile?.verified).length}
+            </div>
+            <div className="text-sm text-muted-foreground">Verified</div>
+          </Card>
+          <Card className="p-4 text-center" style={{ backgroundColor: 'var(--card)' }}>
+            <div className="text-2xl font-bold text-primary mb-1">
+              {Math.round(sortedContractors.reduce((sum, c) => sum + (c.contractorProfile?.rating || 0), 0) / (sortedContractors.length || 1))}
+            </div>
+            <div className="text-sm text-muted-foreground">Avg Rating</div>
+          </Card>
+        </div>
+
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <Star className="w-6 h-6 text-accent" weight="fill" />
@@ -298,12 +324,15 @@ export function ContractorBrowser() {
           <Card className="p-12 text-center">
             <MagnifyingGlass className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
             <h4 className="text-xl font-bold mb-2">No Contractors Found</h4>
-            <p className="text-muted-foreground">
+            <p className="text-muted-foreground mb-4">
               {searchTerm ? 'Try a different search term' : 'No contractors available'}
             </p>
+            <Button variant="outline" onClick={() => { setSearchTerm(''); setSelectedService(null); }}>
+              Clear Filters
+            </Button>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {sortedContractors.map(({ contractor, match }) => (
               <motion.div
                 key={contractor.id}

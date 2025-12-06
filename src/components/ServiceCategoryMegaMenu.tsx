@@ -237,8 +237,8 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                   transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                   className="w-full"
                 >
-                  {/* Wider multi-column grid layout - More user-friendly */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6">
+                  {/* Enhanced grid layout - Better fit and spacing */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
                     {filteredCategories.length === 0 ? (
                       <div className="col-span-full text-center py-12">
                         <p className="text-muted-foreground">No categories found matching "{searchQuery}"</p>
@@ -254,34 +254,41 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                           transition={{ delay: index * 0.05, duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                         >
                           <Card
-                            className="h-full min-h-[220px] p-6 cursor-pointer border-2 border-primary/20 hover:border-primary/40 transition-all duration-300 shadow-md group"
+                            className="h-full min-h-[280px] p-6 md:p-8 cursor-pointer border-2 border-primary/20 hover:border-primary/60 transition-all duration-300 shadow-lg hover:shadow-xl group"
                             style={{ backgroundColor: 'var(--card)' }}
                             onClick={() => handleCategorySelect(category)}
                           >
-                            <div className="flex flex-col gap-4 h-full">
-                              <div className="flex items-start gap-4">
-                                <div className="p-4 rounded-xl bg-primary/15 group-hover:bg-primary/25 transition-all duration-300 flex-shrink-0">
+                            <div className="flex flex-col gap-5 h-full">
+                              <div className="flex items-start gap-5">
+                                <div className="p-5 rounded-2xl bg-primary/15 group-hover:bg-primary/25 transition-all duration-300 flex-shrink-0">
                                   <Icon 
-                                    size={36} 
+                                    size={48} 
                                     className="text-primary" 
                                     weight="duotone"
                                   />
                                 </div>
-                                <div className="flex-1">
-                                  <h3 className="font-bold text-xl md:text-2xl mb-2 text-foreground">
+                                <div className="flex-1 min-w-0">
+                                  <h3 className="font-bold text-2xl md:text-3xl mb-3 text-foreground group-hover:text-primary transition-colors">
                                     {category.title}
                                   </h3>
-                                  <p className="text-sm md:text-base text-muted-foreground leading-relaxed">
+                                  <p className="text-base md:text-lg text-muted-foreground leading-relaxed line-clamp-3">
                                     {category.description}
                                   </p>
                                 </div>
                               </div>
-                              <div className="mt-auto pt-3 border-t border-border/50">
+                              <div className="mt-auto pt-4 border-t-2 border-border/50">
                                 <div className="flex items-center justify-between">
-                                  <span className="text-sm font-semibold text-primary">
-                                    {category.subcategories.length} subcategories
-                                  </span>
-                                  <CaretRight className="w-5 h-5 text-primary/60 group-hover:text-primary transition-colors" />
+                                  <div className="flex flex-col">
+                                    <span className="text-base font-bold text-primary">
+                                      {category.subcategories.length} Subcategories
+                                    </span>
+                                    <span className="text-xs text-muted-foreground mt-1">
+                                      {category.subcategories.reduce((sum, sub) => sum + sub.services.length, 0)} total services
+                                    </span>
+                                  </div>
+                                  <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                                    <CaretRight className="w-6 h-6 text-primary group-hover:translate-x-1 transition-transform" />
+                                  </div>
                                 </div>
                               </div>
                             </div>
@@ -329,42 +336,42 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                       whileTap={{ scale: 0.98 }}
                     >
                       <Card
-                        className="p-5 md:p-6 cursor-pointer border-2 hover:border-primary transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] shadow-sm hover:shadow-md group"
+                        className="p-6 md:p-8 cursor-pointer border-2 hover:border-primary/60 transition-all duration-300 shadow-md hover:shadow-xl group"
                         style={{ backgroundColor: 'var(--card)' }}
                         onClick={() => handleSubcategorySelect(subcategory)}
                       >
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-start justify-between gap-5">
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-3 mb-3 flex-wrap">
-                              <h3 className="font-bold text-lg md:text-xl group-hover:text-primary transition-colors">{subcategory.title}</h3>
-                              <Badge variant="secondary" className="text-sm font-semibold px-2.5 py-1" style={{ backgroundColor: 'var(--muted)', color: 'var(--primary)', borderColor: 'var(--border)' }}>
+                            <div className="flex items-center gap-3 mb-4 flex-wrap">
+                              <h3 className="font-bold text-xl md:text-2xl group-hover:text-primary transition-colors">{subcategory.title}</h3>
+                              <Badge variant="secondary" className="text-sm font-bold px-3 py-1.5" style={{ backgroundColor: 'var(--muted)', color: 'var(--primary)', borderColor: 'var(--border)' }}>
                                 {subcategory.services.length} services
                               </Badge>
                             </div>
-                            <div className="flex flex-wrap gap-2 mb-3">
-                              {subcategory.services.slice(0, 3).map((service) => (
-                                <Badge key={service} variant="outline" className="text-xs md:text-sm px-2.5 py-1 bg-background hover:bg-primary/5 transition-colors">
+                            <div className="flex flex-wrap gap-2 mb-4">
+                              {subcategory.services.slice(0, 4).map((service) => (
+                                <Badge key={service} variant="outline" className="text-sm px-3 py-1.5 bg-background hover:bg-primary/10 transition-colors border-primary/30">
                                   {service}
                                 </Badge>
                               ))}
-                              {subcategory.services.length > 3 && (
-                                <Badge variant="outline" className="text-xs md:text-sm px-2.5 py-1 font-medium" style={{ backgroundColor: 'var(--muted)', color: 'var(--primary)', borderColor: 'var(--border)' }}>
-                                  +{subcategory.services.length - 3} more
+                              {subcategory.services.length > 4 && (
+                                <Badge variant="outline" className="text-sm px-3 py-1.5 font-bold" style={{ backgroundColor: 'var(--muted)', color: 'var(--primary)', borderColor: 'var(--border)' }}>
+                                  +{subcategory.services.length - 4} more
                                 </Badge>
                               )}
                             </div>
-                            <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
-                              <span className="font-semibold text-foreground">Avg: <span className="text-primary">${subcategory.avgJobValue.toLocaleString()}</span></span>
+                            <div className="flex items-center gap-4 text-base text-muted-foreground flex-wrap mb-2">
+                              <span className="font-bold text-foreground">Avg Value: <span className="text-primary text-lg">${subcategory.avgJobValue.toLocaleString()}</span></span>
                               <span className="text-muted-foreground/50">•</span>
-                              <span className="flex items-center gap-1.5">
-                                <Hammer className="w-4 h-4" />
-                                {subcategory.requiredLicenses.join(', ')}
+                              <span className="flex items-center gap-2">
+                                <Hammer className="w-5 h-5" />
+                                <span className="font-medium">{subcategory.requiredLicenses.join(', ')}</span>
                               </span>
                             </div>
                           </div>
                           <div className="flex-shrink-0">
-                            <div className="p-3 rounded-lg transition-colors" style={{ backgroundColor: 'var(--muted)' }}>
-                              <CaretRight className="w-6 h-6 text-primary group-hover:translate-x-1 transition-transform" />
+                            <div className="p-4 rounded-xl transition-all group-hover:scale-110" style={{ backgroundColor: 'var(--muted)' }}>
+                              <CaretRight className="w-7 h-7 text-primary group-hover:translate-x-2 transition-transform" weight="bold" />
                             </div>
                           </div>
                         </div>
@@ -427,16 +434,16 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                         whileTap={{ scale: 0.98 }}
                       >
                         <Card
-                          className="p-5 cursor-pointer border-2 hover:border-primary transition-all duration-300 shadow-sm hover:shadow-md group"
+                          className="p-6 md:p-7 cursor-pointer border-2 hover:border-primary/60 transition-all duration-300 shadow-md hover:shadow-xl group"
                           style={{ backgroundColor: 'var(--card)' }}
                           onClick={() => handleServiceSelect(service)}
                         >
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="font-semibold text-base md:text-lg group-hover:text-primary transition-colors flex-1">
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="font-bold text-lg md:text-xl group-hover:text-primary transition-colors flex-1">
                               {service}
                             </span>
-                            <div className="flex-shrink-0 p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                              <CaretRight className="w-5 h-5 text-primary group-hover:translate-x-1 transition-transform" />
+                            <div className="flex-shrink-0 p-3 rounded-xl bg-primary/10 group-hover:bg-primary/25 transition-all">
+                              <CaretRight className="w-6 h-6 text-primary group-hover:translate-x-2 transition-transform" weight="bold" />
                             </div>
                           </div>
                         </Card>

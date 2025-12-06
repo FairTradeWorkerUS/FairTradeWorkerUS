@@ -74,6 +74,7 @@ import { HomeownerDashboard } from '@/components/HomeownerDashboard';
 import { TerritoryPage } from '@/components/TerritoryPage';
 import { ReferralSystem } from '@/components/ReferralSystem';
 import { AnalyticsDashboard } from '@/components/AnalyticsDashboard';
+import { AnalyticsDashboardEnhanced } from '@/components/AnalyticsDashboardEnhanced';
 import { PaymentManagement } from '@/components/PaymentManagement';
 import { PartnerDashboard } from '@/components/PartnerDashboard';
 import { JobBrowser } from '@/components/JobBrowser';
@@ -82,6 +83,7 @@ import { ContractorDashboard } from '@/components/ContractorDashboard';
 import { ContractorBrowser } from '@/components/ContractorBrowser';
 import { AdminLearningDashboard } from '@/components/AdminDashboard/AdminLearningDashboard';
 import { AdminRevenueDashboard } from '@/components/AdminRevenueDashboard';
+import { AdminAnalyticsExpanded } from '@/components/AdminAnalyticsExpanded';
 import { AILearningDashboard } from '@/components/AILearningDashboard';
 import { TerritoryTeaser } from '@/components/TerritoryTeaser';
 import { PaymentModal } from '@/components/PaymentModal';
@@ -579,7 +581,7 @@ function App() {
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
                     className="w-auto"
-                    style={{ height: '140px', maxHeight: '140px' }}
+                    style={{ height: '112px', maxHeight: '112px' }}
                   />
                 </div>
                 
@@ -590,10 +592,9 @@ function App() {
                   <PushableButton
                     size="sm"
                     onClick={() => handleCreateJob()}
-                    color="#ffffff"
-                    textColor={isDark ? '#000000' : '#000000'}
+                    color="#f97316"
+                    textColor="#ffffff"
                     className="font-bold whitespace-nowrap"
-                    style={{ backgroundColor: '#ffffff' }}
                     aria-label="Post a new job"
                   >
                     <Plus className="w-4 h-4 mr-1" weight="bold" />
@@ -680,7 +681,7 @@ function App() {
                                   src={logoImage} 
                                   alt="FairTradeWorker Logo" 
                                   className="h-12 w-auto"
-                                  style={{ maxHeight: '84px' }}
+                                  style={{ maxHeight: '67px' }}
                                 />
                               </div>
                               <PushableButton 
@@ -912,20 +913,19 @@ function App() {
                               )}
                               
                               {/* Post a Job Button */}
-                              <PushableButton
-                                onClick={() => {
-                                  handleCreateJob();
-                                  setMobileMenuOpen(false);
-                                }}
-                                size="md"
-                                fullWidth
-                                color="#ffffff"
-                                textColor={isDark ? '#000000' : '#000000'}
-                                className="whitespace-nowrap"
-                                style={{ backgroundColor: '#ffffff' }}
-                              >
-                                Post a Job
-                              </PushableButton>
+                      <PushableButton
+                        onClick={() => {
+                          handleCreateJob();
+                          setMobileMenuOpen(false);
+                        }}
+                        size="md"
+                        fullWidth
+                        color="#f97316"
+                        textColor="#ffffff"
+                        className="whitespace-nowrap"
+                      >
+                        Post a Job
+                      </PushableButton>
                             </nav>
                           </div>
                         </motion.div>
@@ -946,7 +946,7 @@ function App() {
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
                     className="w-auto"
-                    style={{ height: '166px', maxHeight: '166px' }}
+                    style={{ height: '133px', maxHeight: '133px' }}
                   />
                 </div>
                 {/* LEFT SIDE NAVIGATION */}
@@ -1066,14 +1066,13 @@ function App() {
                       <PushableButton
                         size="sm"
                         onClick={() => handleCreateJob()}
-                        color="#ffffff"
-                        textColor={isDark ? '#000000' : '#000000'}
+                        color="#f97316"
+                        textColor="#ffffff"
                         className="font-bold ml-2 md:ml-4 min-w-[110px] whitespace-nowrap"
-                        style={{ backgroundColor: '#ffffff' }}
                         aria-label="Post a new job"
                       >
-                        <Plus className="w-4 h-4 mr-1.5 md:mr-2" style={{ color: isDark ? '#000000' : '#000000' }} weight="bold" />
-                        <span className="font-bold" style={{ color: isDark ? '#000000' : '#000000', fontSize: '0.85rem' }}>Post a Job</span>
+                        <Plus className="w-4 h-4 mr-1.5 md:mr-2" weight="bold" />
+                        <span className="font-bold" style={{ fontSize: '0.85rem' }}>Post a Job</span>
                       </PushableButton>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -2549,7 +2548,7 @@ function App() {
               </TabsContent>
 
               <TabsContent value="analytics">
-                <AnalyticsDashboard />
+                <AdminAnalyticsExpanded />
               </TabsContent>
 
     <TabsContent value="api-docs">

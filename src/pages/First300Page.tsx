@@ -41,7 +41,11 @@ export function First300Page() {
   }, []);
 
   const handleClaimClick = () => {
-    window.location.href = '/#territories';
+    window.location.hash = '#territories';
+    // Also trigger navigation if needed
+    if (window.location.hash) {
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }
   };
 
   const territoriesClaimed = useMemo(() => FIRST_300_TOTAL - (count || 0), [count]);
