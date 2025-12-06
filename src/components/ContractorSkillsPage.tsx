@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, X, CheckCircle, Star, Award, Trash } from '@phosphor-icons/react';
+import { Plus, X, CheckCircle, Star, Medal, Trash } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -63,7 +63,8 @@ export function ContractorSkillsPage({ user }: ContractorSkillsPageProps) {
             serviceSpecialties: updatedSkills,
           },
         };
-        await dataStore.updateUser(user.id, updatedUser);
+        await dataStore.saveUser(updatedUser);
+        await dataStore.setCurrentUser(updatedUser);
         toast.success('Skill added successfully');
       }
 
@@ -98,7 +99,8 @@ export function ContractorSkillsPage({ user }: ContractorSkillsPageProps) {
             serviceSpecialties: updatedSkills,
           },
         };
-        await dataStore.updateUser(user.id, updatedUser);
+        await dataStore.saveUser(updatedUser);
+        await dataStore.setCurrentUser(updatedUser);
         toast.success('Skill removed successfully');
       }
     } catch (error) {
@@ -329,7 +331,7 @@ export function ContractorSkillsPage({ user }: ContractorSkillsPageProps) {
                   
                   <div className="flex items-center gap-4 text-sm">
                     <div className="flex items-center gap-1">
-                      <Award className="w-4 h-4 text-muted-foreground" />
+                      <Medal className="w-4 h-4 text-muted-foreground" />
                       <span className="text-muted-foreground">{skill.yearsExperience} years</span>
                     </div>
                   </div>

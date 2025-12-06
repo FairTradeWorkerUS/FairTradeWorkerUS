@@ -236,6 +236,17 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
   const [expandRelated, setExpandRelated] = useState(false);
   const [sortBy, setSortBy] = useState<'match' | 'distance' | 'value' | 'urgency'>('match');
   const [hasInitialized, setHasInitialized] = useState(false);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const checkDarkMode = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
+    checkDarkMode();
+    const observer = new MutationObserver(checkDarkMode);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (subTab) {

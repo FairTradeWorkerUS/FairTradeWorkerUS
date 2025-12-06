@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { MapPin, CheckCircle, WarningCircle, Clock, Lightning, Star, ArrowRight, Trophy, Users, TrendingUp, ShieldCheck } from '@phosphor-icons/react';
+import { MapPin, CheckCircle, WarningCircle, Clock, Lightning, Star, ArrowRight, Trophy, Users, TrendUp, ShieldCheck } from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { PushableButton } from '@/components/PushableButton';
