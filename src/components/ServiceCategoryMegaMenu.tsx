@@ -370,7 +370,8 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                         </div>
                       </Card>
                     </motion.div>
-                  ))}
+                    ))
+                  )}
                 </motion.div>
               )}
 
@@ -440,7 +441,8 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                           </div>
                         </Card>
                       </motion.div>
-                    ))}
+                      ))
+                    )}
                   </div>
                 </motion.div>
               )}
