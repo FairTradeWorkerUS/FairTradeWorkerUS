@@ -90,8 +90,41 @@ export function UnifiedDashboard({
         case 'subcontractor':
           return <SubcontractorDashboard user={currentUser} subTab={activeSubTab} />;
         case 'admin':
-          // Admin dashboard is handled separately in App.tsx
-          return null;
+          // Admin home page
+          return (
+            <div className="space-y-6">
+              <div className="text-center py-8">
+                <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
+                <p className="text-muted-foreground">Platform management and analytics</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Platform Analytics</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">View comprehensive platform metrics and insights</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>User Management</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">Manage users, roles, and permissions</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>System Health</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">Monitor platform performance and status</p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          );
         default:
           return <HomeownerDashboard user={currentUser} activeSubTab={activeSubTab} />;
       }

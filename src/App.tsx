@@ -973,26 +973,31 @@ function App() {
                 {/* Desktop Layout - No logo in header (moved to sidebar) */}
                 <div className="flex-1" />
 
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <PushableButton
-                        size="sm"
-                        onClick={() => handleCreateJob()}
-                        color="#f97316"
-                        textColor="#ffffff"
-                        className="font-bold ml-2 md:ml-4 min-w-[110px] whitespace-nowrap"
-                        aria-label="Post a new job"
-                      >
-                        <Plus className="w-4 h-4 mr-1.5 md:mr-2" weight="bold" />
-                        <span className="font-bold" style={{ fontSize: '0.85rem' }}>Post a Job</span>
-                      </PushableButton>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Create a new job posting to connect with qualified contractors</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <div className="flex-1" />
+
+                {/* Centered Post a Job button */}
+                <div className="flex items-center justify-center">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <PushableButton
+                          size="md"
+                          onClick={() => handleCreateJob()}
+                          color="#f97316"
+                          textColor="#ffffff"
+                          className="font-bold min-w-[140px] whitespace-nowrap"
+                          aria-label="Post a new job"
+                        >
+                          <Plus className="w-5 h-5 mr-2" weight="bold" />
+                          <span className="font-bold">Post a Job</span>
+                        </PushableButton>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>Create a new job posting to connect with qualified contractors</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
 
                 <div className="flex-1" />
 
@@ -1112,8 +1117,8 @@ function App() {
         </div>
       </motion.header>
       )}
-      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%' }}>
-        <div className="max-w-7xl mx-auto px-4" style={{ maxWidth: '100%' }}>
+      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '0' : undefined }}>
+        <div className={`max-w-7xl mx-auto px-4 ${!isMobile ? 'pl-4' : ''}`} style={{ maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
             <motion.div
               key={`${activeTab}-${activeSubTab}-${showProfile}-${showJobPost}`}

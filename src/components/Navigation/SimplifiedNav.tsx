@@ -184,11 +184,13 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <img 
             src={logoImage} 
             alt="FairTradeWorker Logo" 
-            className="h-36 w-auto object-contain"
+            className="h-16 w-auto object-contain"
           />
         </div>
       </div>
-      <div className="flex-1 overflow-y-auto p-2">
+      <div 
+        className="flex-1 overflow-y-auto p-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+      >
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
