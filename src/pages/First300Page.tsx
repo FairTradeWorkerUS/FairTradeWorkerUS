@@ -182,7 +182,7 @@ export function First300Page() {
                           </div>
                         </div>
                       </Card>
-                    </motion.div>
+                    </div>
                   );
                 })}
               </div>
