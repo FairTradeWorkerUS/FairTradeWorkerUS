@@ -1577,8 +1577,8 @@ function App() {
                         </Card>
                       </div>
 
-                              {/* Featured Pros Section */}
-                              <ScrollAnimatedSection>
+                      {/* Featured Pros Section */}
+                      <ScrollAnimatedSection>
                                 <div 
                                   style={{ 
                                     background: 'var(--card)',
@@ -2063,7 +2063,6 @@ function App() {
                                       </motion.div>
                                   </div>
                                 </div>
-                              </div>
                               </ScrollAnimatedSection>
 
                               {/* Benefits & Stats */}
@@ -2099,11 +2098,7 @@ function App() {
                                 </div>
                               </div>
                               </ScrollAnimatedSection>
-                            </div>
-                          </Card>
-                        </div>
-                      </ScrollAnimatedSection>
-                      
+
                       <ScrollAnimatedSection>
                         <h2 className="text-2xl font-bold mb-6" style={{ color: 'var(--card-foreground)' }}>Quick Actions</h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

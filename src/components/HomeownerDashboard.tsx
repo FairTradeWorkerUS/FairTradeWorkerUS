@@ -495,7 +495,6 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
             />
           </div>
         )}
-      </motion.div>
 
       {showNewJobModal && (
         <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 overflow-y-auto flex items-center justify-center p-4">
