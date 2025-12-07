@@ -1111,7 +1111,7 @@ function App() {
         </div>
       </motion.header>
       )}
-      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '132px' : undefined, paddingRight: !isMobile ? '64px' : undefined }}>
+      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '128px' : undefined, paddingRight: !isMobile ? '96px' : undefined }}>
         <div className={`max-w-7xl mx-auto ${!isMobile ? 'pl-0 pr-0' : 'px-4'}`} style={{ maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
             <motion.div

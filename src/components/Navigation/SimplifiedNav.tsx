@@ -161,11 +161,10 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     navItems.push({ id: 'partners', label: 'Partners', icon: Handshake });
   }
 
-  // Add Warranty, Payments, Contact (Help will be at bottom with Profile)
+  // Add Warranty, Payments (Contact and Help will be at bottom with Profile)
   navItems.push(
     { id: 'warranty', label: 'Warranty', icon: Shield },
-    { id: 'payment', label: 'Payments', icon: CreditCard },
-    { id: 'contact', label: 'Contact', icon: ChatCircle }
+    { id: 'payment', label: 'Payments', icon: CreditCard }
   );
 
   if (isMobile) {
@@ -219,7 +218,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
 
   // Desktop sidebar
   return (
-    <nav className="fixed left-0 top-0 w-44 border-r border-border bg-background h-screen flex flex-col z-40">
+    <nav className="fixed left-0 top-0 w-52 border-r border-border bg-background h-screen flex flex-col z-40">
       {/* Logo at top */}
       <div className="p-4 border-b border-border">
         <div 
@@ -485,20 +484,22 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-80">
-            <DropdownMenuLabel className="text-xs font-semibold">Communication</DropdownMenuLabel>
+          <DropdownMenuContent align="start" className="w-[800px] max-h-[600px] overflow-y-auto">
+            <DropdownMenuLabel className="text-lg font-bold mb-4 px-4 pt-4">Communication Hub</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <div className="grid grid-cols-3 gap-1 p-2">
+            <div className="grid grid-cols-5 gap-4 p-6">
               {morePages.find(c => c.category === 'Communication')?.items.map((page) => {
                 const PageIcon = page.icon;
                 return (
                   <DropdownMenuItem
                     key={page.id}
                     onClick={() => onTabChange(page.id)}
-                    className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                    className="flex flex-col items-center gap-3 p-6 cursor-pointer rounded-lg hover:bg-muted border-2 border-border transition-all hover:scale-105"
                   >
-                    <PageIcon size={18} />
-                    <span className="text-xs text-center">{page.label}</span>
+                    <div className="p-4 rounded-full bg-primary/10">
+                      <PageIcon size={40} weight="duotone" className="text-primary" />
+                    </div>
+                    <span className="text-base font-semibold text-center">{page.label}</span>
                   </DropdownMenuItem>
                 );
               })}
@@ -612,7 +613,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         </DropdownMenu>
       </div>
       
-      {/* Help and Profile at bottom */}
+      {/* Help, Contact, and Profile at bottom */}
       <div className="border-t border-border p-2 space-y-1">
         <button
           onClick={() => onTabChange('help')}
@@ -625,6 +626,18 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         >
           <Book size={20} weight={activeTab === 'help' ? "fill" : "regular"} />
           <span className="font-medium text-sm whitespace-nowrap truncate">Help</span>
+        </button>
+        <button
+          onClick={() => onTabChange('contact')}
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+            activeTab === 'contact'
+              ? "bg-primary text-primary-foreground"
+              : "hover:bg-muted text-muted-foreground hover:text-foreground"
+          )}
+        >
+          <ChatCircle size={20} weight={activeTab === 'contact' ? "fill" : "regular"} />
+          <span className="font-medium text-sm whitespace-nowrap truncate">Contact</span>
         </button>
         <button
           onClick={() => onTabChange('profile')}
