@@ -236,7 +236,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <img 
             src={logoImage} 
             alt="FairTradeWorker Logo" 
-            className="h-24 w-auto object-contain"
+            className="h-32 w-auto object-contain brightness-110 dark:brightness-150"
           />
         </div>
       </div>

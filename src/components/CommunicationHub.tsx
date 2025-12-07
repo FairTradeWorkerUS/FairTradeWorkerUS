@@ -20,7 +20,8 @@ import {
   Bell,
   BellSlash,
   DotsThree,
-  Trash
+  Trash,
+  User as UserIcon
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -45,6 +46,8 @@ interface Conversation {
   isArchived: boolean;
   project?: string;
   avatar?: string;
+  phone?: string;
+  email?: string;
 }
 
 interface Message {
@@ -59,6 +62,9 @@ interface Message {
 }
 
 export function CommunicationHub() {
+  const [isCalling, setIsCalling] = useState(false);
+  const [isVideoCalling, setIsVideoCalling] = useState(false);
+  const [callType, setCallType] = useState<'phone' | 'video' | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([
     {
       id: '1',
@@ -70,6 +76,8 @@ export function CommunicationHub() {
       isPinned: true,
       isArchived: false,
       project: 'Kitchen Remodel - Johnson',
+      phone: '(555) 123-4567',
+      email: 'sarah@email.com',
     },
     {
       id: '2',
@@ -81,6 +89,8 @@ export function CommunicationHub() {
       isPinned: false,
       isArchived: false,
       project: 'Roof Replacement - Wilson',
+      phone: '(555) 234-5678',
+      email: 'john@email.com',
     },
     {
       id: '3',
@@ -91,6 +101,8 @@ export function CommunicationHub() {
       unreadCount: 1,
       isPinned: false,
       isArchived: false,
+      phone: '(555) 345-6789',
+      email: 'mike@email.com',
     },
   ]);
 
@@ -201,11 +213,29 @@ export function CommunicationHub() {
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline">
+              <Button 
+                variant="outline"
+                onClick={() => {
+                  if (selectedConv) {
+                    setCallType('phone');
+                    setIsCalling(true);
+                    toast.success(`Calling ${selectedConv.participant}...`);
+                  }
+                }}
+              >
                 <Phone className="w-4 h-4 mr-2" />
                 Call
               </Button>
-              <Button variant="outline">
+              <Button 
+                variant="outline"
+                onClick={() => {
+                  if (selectedConv) {
+                    setCallType('video');
+                    setIsVideoCalling(true);
+                    toast.success(`Starting video call with ${selectedConv.participant}...`);
+                  }
+                }}
+              >
                 <VideoCamera className="w-4 h-4 mr-2" />
                 Video
               </Button>
@@ -315,10 +345,26 @@ export function CommunicationHub() {
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="ghost" size="icon">
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      onClick={() => {
+                        setCallType('phone');
+                        setIsCalling(true);
+                        toast.success(`Calling ${selectedConv.participant}...`);
+                      }}
+                    >
                       <Phone className="w-4 h-4" />
                     </Button>
-                    <Button variant="ghost" size="icon">
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      onClick={() => {
+                        setCallType('video');
+                        setIsVideoCalling(true);
+                        toast.success(`Starting video call with ${selectedConv.participant}...`);
+                      }}
+                    >
                       <VideoCamera className="w-4 h-4" />
                     </Button>
                     <Button variant="ghost" size="icon">
@@ -413,6 +459,97 @@ export function CommunicationHub() {
           </div>
         </div>
       </div>
+
+      {/* Phone Call Modal */}
+      {isCalling && selectedConv && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
+          <Card className="w-full max-w-md p-8">
+            <div className="text-center space-y-6">
+              <div className="w-24 h-24 rounded-full bg-primary/20 flex items-center justify-center mx-auto">
+                <Avatar className="w-20 h-20">
+                  <AvatarFallback className="text-2xl">{selectedConv.participant[0]}</AvatarFallback>
+                </Avatar>
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold mb-2">Calling {selectedConv.participant}</h3>
+                <p className="text-muted-foreground">{selectedConv.phone || 'Phone number'}</p>
+              </div>
+              <div className="flex items-center justify-center gap-4">
+                <Button
+                  size="lg"
+                  variant="destructive"
+                  className="rounded-full w-16 h-16"
+                  onClick={() => {
+                    setIsCalling(false);
+                    setCallType(null);
+                    toast.info('Call ended');
+                  }}
+                >
+                  <Phone className="w-6 h-6" weight="fill" />
+                </Button>
+              </div>
+              <p className="text-sm text-muted-foreground">Connecting...</p>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Video Call Modal */}
+      {isVideoCalling && selectedConv && (
+        <div className="fixed inset-0 z-50 bg-black">
+          <div className="relative w-full h-full">
+            {/* Remote Video */}
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
+              <div className="text-center space-y-4">
+                <Avatar className="w-32 h-32 mx-auto">
+                  <AvatarFallback className="text-4xl">{selectedConv.participant[0]}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <h3 className="text-3xl font-bold text-white mb-2">{selectedConv.participant}</h3>
+                  <p className="text-white/70">Connecting...</p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Local Video Preview */}
+            <div className="absolute bottom-4 right-4 w-48 h-36 rounded-lg bg-background border-2 border-primary overflow-hidden">
+              <div className="w-full h-full bg-muted flex items-center justify-center">
+                <UserIcon className="w-12 h-12 text-muted-foreground" />
+              </div>
+            </div>
+
+            {/* Controls */}
+            <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4">
+              <Button
+                size="lg"
+                variant="outline"
+                className="rounded-full w-14 h-14 bg-white/10 backdrop-blur"
+              >
+                <Phone className="w-6 h-6" />
+              </Button>
+              <Button
+                size="lg"
+                variant="destructive"
+                className="rounded-full w-16 h-16"
+                onClick={() => {
+                  setIsVideoCalling(false);
+                  setCallType(null);
+                  toast.info('Video call ended');
+                }}
+              >
+                <Phone className="w-6 h-6" weight="fill" />
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="rounded-full w-14 h-14 bg-white/10 backdrop-blur"
+              >
+                <VideoCamera className="w-6 h-6" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

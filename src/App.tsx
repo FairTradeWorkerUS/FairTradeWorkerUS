@@ -336,13 +336,8 @@ function App() {
 
   const initialize = async () => {
     await initializeDemoData();
-    const user = await dataStore.getCurrentUser();
-    
-    // Allow users to browse without logging in
-    if (user) {
-      setCurrentUser(user);
-    }
-    
+    // Don't auto-login - users should start as logged out
+    // Allow browsing without authentication
     setLoading(false);
   };
 
@@ -625,7 +620,7 @@ function App() {
                   <img 
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
-                    className="w-full h-auto max-h-[60px] sm:max-h-[80px] object-contain"
+                    className="w-full h-auto max-h-[80px] sm:max-h-[100px] object-contain brightness-110 dark:brightness-150"
                   />
                 </div>
                 

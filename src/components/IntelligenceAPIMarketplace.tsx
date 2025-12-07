@@ -528,15 +528,31 @@ export function IntelligenceAPIMarketplace() {
             {API_ENDPOINTS.slice(0, 6).map((endpoint) => {
               const Icon = endpoint.icon;
               return (
-                <div key={endpoint.name} className="flex items-start gap-3 p-3 rounded-lg bg-card border border-border">
-                  <Icon className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                  <div className="space-y-1">
-                    <h4 className="font-semibold text-sm">{endpoint.name}</h4>
-                    <p className="text-xs text-muted-foreground line-clamp-2">
-                      {endpoint.description}
-                    </p>
-                  </div>
-                </div>
+                <Card key={endpoint.name} className="relative overflow-hidden">
+                  <CardContent className="p-4">
+                    <div className="flex items-start gap-3 mb-3">
+                      <Icon className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                      <div className="space-y-1 flex-1">
+                        <div className="flex items-center justify-between">
+                          <h4 className="font-semibold text-sm">{endpoint.name}</h4>
+                          <Badge variant="outline" className="text-xs">Premium</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground line-clamp-2">
+                          {endpoint.description}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="pt-3 border-t border-border">
+                      <Button className="w-full" size="sm" variant="default">
+                        <CurrencyDollar className="w-4 h-4 mr-2" />
+                        Purchase Access
+                      </Button>
+                      <p className="text-xs text-center text-muted-foreground mt-2">
+                        View pricing plans
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
               );
             })}
           </div>

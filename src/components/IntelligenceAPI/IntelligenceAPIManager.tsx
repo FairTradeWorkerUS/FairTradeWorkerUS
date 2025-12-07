@@ -7,7 +7,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Key, Code, TrendUp, Lightning, Lock, CheckCircle, Copy, Eye, EyeSlash, CreditCard, Bank, Wallet, QrCode } from '@phosphor-icons/react';
+import { Key, Code, TrendUp, Lightning, Lock, CheckCircle, Copy, Eye, EyeSlash, CreditCard, Bank, Wallet, QrCode, CurrencyDollar } from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -571,30 +571,39 @@ function EndpointsDocumentation() {
         <CardContent>
           <div className="space-y-4">
             {nuclearAPIs.map((api, index) => (
-              <Card key={index} className="bg-muted/30 border-border/50">
+              <Card key={index} className="bg-muted/30 border-border/50 relative overflow-hidden">
                 <CardContent className="pt-4">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <Badge variant={api.method === 'GET' ? 'outline' : 'default'} className="font-mono">
                         {api.method}
                       </Badge>
-                      <code className="text-sm font-mono text-foreground">{api.endpoint}</code>
+                      <div className="flex flex-col">
+                        <code className="text-sm font-mono text-foreground opacity-50 blur-sm select-none">
+                          {api.endpoint}
+                        </code>
+                        <span className="text-xs text-muted-foreground mt-1">Premium Endpoint</span>
+                      </div>
                     </div>
                     <Badge className={api.tier === 'Enterprise' ? 'bg-gradient-to-r from-accent to-secondary' : 'bg-primary'}>
                       {api.tier}
                     </Badge>
                   </div>
                   <p className="text-sm text-muted-foreground mb-3">{api.description}</p>
-                  {Object.keys(api.params).length > 0 && (
-                    <div className="bg-background/50 rounded px-3 py-2 text-xs font-mono">
-                      {Object.entries(api.params).map(([key, type]) => (
-                        <div key={key} className="flex gap-2">
-                          <span className="text-primary">{key}:</span>
-                          <span className="text-muted-foreground">{type}</span>
-                        </div>
-                      ))}
+                  <div className="bg-background/50 rounded px-3 py-2 text-xs font-mono opacity-30 blur-sm select-none">
+                    <div className="flex gap-2">
+                      <span className="text-primary">Parameters hidden</span>
                     </div>
-                  )}
+                  </div>
+                  <div className="mt-4 pt-4 border-t border-border">
+                    <Button className="w-full" size="sm">
+                      <CurrencyDollar className="w-4 h-4 mr-2" />
+                      Purchase Access
+                    </Button>
+                    <p className="text-xs text-center text-muted-foreground mt-2">
+                      Starting at $99/month
+                    </p>
+                  </div>
                 </CardContent>
               </Card>
             ))}
