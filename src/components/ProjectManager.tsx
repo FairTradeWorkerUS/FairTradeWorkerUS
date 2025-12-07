@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useMemo } from 'react';
 import {
   Folder,
   Calendar,
@@ -30,6 +29,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
+import { Input } from '@/components/ui/input';
+import { toast } from 'sonner';
 
 interface Project {
   id: string;
@@ -104,12 +105,80 @@ export function ProjectManager() {
   const [showNewProject, setShowNewProject] = useState(false);
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterPriority, setFilterPriority] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState<'name' | 'budget' | 'progress' | 'date'>('date');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const filteredProjects = projects.filter(project => {
-    const matchesStatus = filterStatus === 'all' || project.status === filterStatus;
-    const matchesPriority = filterPriority === 'all' || project.priority === filterPriority;
-    return matchesStatus && matchesPriority;
-  });
+  const filteredProjects = useMemo(() => {
+    let filtered = projects.filter(project => {
+      const matchesStatus = filterStatus === 'all' || project.status === filterStatus;
+      const matchesPriority = filterPriority === 'all' || project.priority === filterPriority;
+      const matchesSearch = !searchQuery || 
+        project.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        project.client.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        project.category.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchesStatus && matchesPriority && matchesSearch;
+    });
+
+    // Sort projects
+    filtered.sort((a, b) => {
+      let comparison = 0;
+      switch (sortBy) {
+        case 'name':
+          comparison = a.name.localeCompare(b.name);
+          break;
+        case 'budget':
+          comparison = a.budget - b.budget;
+          break;
+        case 'progress':
+          comparison = a.progress - b.progress;
+          break;
+        case 'date':
+          comparison = new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+          break;
+      }
+      return sortOrder === 'asc' ? comparison : -comparison;
+    });
+
+    return filtered;
+  }, [projects, filterStatus, filterPriority, searchQuery, sortBy, sortOrder]);
+
+  // Export projects to CSV
+  const exportToCSV = () => {
+    try {
+      const headers = ['Name', 'Client', 'Status', 'Priority', 'Budget', 'Spent', 'Progress', 'Start Date', 'End Date'];
+      const rows = filteredProjects.map(p => [
+        p.name,
+        p.client,
+        p.status,
+        p.priority,
+        p.budget.toString(),
+        p.spent.toString(),
+        p.progress.toString(),
+        p.startDate,
+        p.endDate
+      ]);
+      
+      const csvContent = [
+        headers.join(','),
+        ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+      ].join('\n');
+      
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `projects-${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('Projects exported successfully');
+    } catch (err) {
+      setError('Failed to export projects');
+      console.error('Export error:', err);
+    }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -258,10 +327,19 @@ export function ProjectManager() {
 
         {!selectedProject ? (
           <div>
-            {/* Filters */}
+            {/* Filters and Search */}
             <Card className="p-4 mb-6">
-              <div className="flex gap-4">
-                <div className="flex-1">
+              <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
+                <div className="lg:col-span-2">
+                  <Label>Search Projects</Label>
+                  <Input
+                    placeholder="Search by name, client, or category..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
                   <Label>Status</Label>
                   <Select value={filterStatus} onValueChange={setFilterStatus}>
                     <SelectTrigger>
@@ -276,7 +354,7 @@ export function ProjectManager() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex-1">
+                <div>
                   <Label>Priority</Label>
                   <Select value={filterPriority} onValueChange={setFilterPriority}>
                     <SelectTrigger>
@@ -291,12 +369,73 @@ export function ProjectManager() {
                     </SelectContent>
                   </Select>
                 </div>
+                <div>
+                  <Label>Sort By</Label>
+                  <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="date">Date</SelectItem>
+                      <SelectItem value="name">Name</SelectItem>
+                      <SelectItem value="budget">Budget</SelectItem>
+                      <SelectItem value="progress">Progress</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant={sortOrder === 'asc' ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+                  >
+                    {sortOrder === 'asc' ? '↑ Ascending' : '↓ Descending'}
+                  </Button>
+                  <span className="text-sm text-muted-foreground">
+                    {filteredProjects.length} project{filteredProjects.length !== 1 ? 's' : ''}
+                  </span>
+                </div>
+                <Button variant="outline" size="sm" onClick={exportToCSV}>
+                  <FileText className="w-4 h-4 mr-2" />
+                  Export CSV
+                </Button>
+              </div>
+              {error && (
+                <div className="mt-2 p-2 bg-destructive/10 text-destructive text-sm rounded">
+                  {error}
+                </div>
+              )}
             </Card>
 
             {/* Projects Grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredProjects.map((project) => (
+            {filteredProjects.length === 0 ? (
+              <Card className="p-12 text-center">
+                <Folder className="w-16 h-16 text-muted-foreground mx-auto mb-4" weight="duotone" />
+                <h3 className="text-xl font-bold mb-2">No Projects Found</h3>
+                <p className="text-muted-foreground mb-4">
+                  {searchQuery ? 'No projects match your search. Try adjusting your filters.' : 'Create your first project to get started.'}
+                </p>
+                {searchQuery && (
+                  <Button variant="outline" onClick={() => {
+                    setSearchQuery('');
+                    setFilterStatus('all');
+                    setFilterPriority('all');
+                  }}>
+                    Clear Filters
+                  </Button>
+                )}
+                {!searchQuery && (
+                  <PushableButton onClick={() => setShowNewProject(true)} size="lg" color="#008bf8">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create Project
+                  </PushableButton>
+                )}
+              </Card>
+            ) : (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredProjects.map((project) => (
                 <Card
                   key={project.id}
                   className="p-6 hover:shadow-lg transition-shadow cursor-pointer"
@@ -358,7 +497,8 @@ export function ProjectManager() {
                   </PushableButton>
                 </Card>
               ))}
-            </div>
+              </div>
+            )}
           </div>
         ) : (
           /* Project Detail View */
@@ -501,14 +641,31 @@ export function ProjectManager() {
 
               <TabsContent value="files">
                 <Card className="p-6">
-                  <h3 className="text-xl font-bold mb-4">Project Files</h3>
-                  <div className="text-center py-12 border-2 border-dashed rounded-lg">
-                    <FileText className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                    <p className="text-muted-foreground mb-4">No files uploaded yet</p>
-                    <Button>
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-xl font-bold">Project Files</h3>
+                    <Button
+                      onClick={() => {
+                        const input = document.createElement('input');
+                        input.type = 'file';
+                        input.multiple = true;
+                        input.onchange = async (e) => {
+                          const files = Array.from((e.target as HTMLInputElement).files || []);
+                          if (files.length > 0) {
+                            toast.success(`${files.length} file${files.length !== 1 ? 's' : ''} ready to upload`);
+                            // TODO: Implement actual file upload to storage
+                          }
+                        };
+                        input.click();
+                      }}
+                    >
                       <Image className="w-4 h-4 mr-2" />
                       Upload Files
                     </Button>
+                  </div>
+                  <div className="text-center py-12 border-2 border-dashed rounded-lg">
+                    <FileText className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground mb-4">No files uploaded yet</p>
+                    <p className="text-xs text-muted-foreground">Upload photos, documents, contracts, and more</p>
                   </div>
                 </Card>
               </TabsContent>

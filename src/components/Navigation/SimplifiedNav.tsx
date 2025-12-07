@@ -227,7 +227,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   // Desktop sidebar
   return (
     <nav className="fixed left-0 top-0 w-60 border-r border-border bg-background h-screen flex flex-col z-40">
-      {/* Logo at top */}
+      {/* Logo at top - bigger */}
       <div className="p-4 border-b border-border">
         <div 
           onClick={() => onTabChange('home')}
@@ -236,7 +236,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <img 
             src={logoImage} 
             alt="FairTradeWorker Logo" 
-            className="h-32 w-auto object-contain brightness-110 dark:brightness-150"
+            className="h-48 w-auto object-contain brightness-110 dark:brightness-150"
           />
         </div>
       </div>
@@ -263,7 +263,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                     setExpandedGroups(newExpanded);
                   }}
                   className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
                     "hover:bg-muted text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -279,7 +279,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                 </button>
                 {isExpanded && (
                   <div className="ml-4 mt-2">
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-5 gap-2">
                       {item.children.map((child) => {
                         const ChildIcon = child.icon;
                         const isChildActive = activeTab === child.id;
@@ -323,7 +323,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               key={item.id}
               onClick={() => onTabChange(item.id)}
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
                 isActive 
                   ? "bg-primary text-primary-foreground" 
                   : "hover:bg-muted text-muted-foreground hover:text-foreground"
@@ -348,7 +348,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuTrigger asChild>
             <button
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1 mt-2",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5 mt-2",
                 "hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
@@ -360,7 +360,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuContent align="start" className="w-96 max-h-[600px] overflow-y-auto">
             <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Business Tools</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <div className="grid grid-cols-4 gap-2 p-3">
+            <div className="grid grid-cols-5 gap-2 p-3">
               {[
                 ...(morePages.find(c => c.category === 'Business Tools')?.items || []),
                 ...(morePages.find(c => c.category === 'Tools')?.items || [])
@@ -390,7 +390,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuTrigger asChild>
             <button
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
                 "hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
@@ -402,7 +402,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuContent align="start" className="w-96">
             <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Resources</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <div className="grid grid-cols-4 gap-2 p-3">
+            <div className="grid grid-cols-5 gap-2 p-3">
               {morePages.find(c => c.category === 'Resources')?.items.map((page) => {
                 const PageIcon = page.icon;
                 return (
@@ -427,7 +427,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuTrigger asChild>
             <button
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
                 "hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
@@ -439,7 +439,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuContent align="start" className="w-96">
             <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Community</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <div className="grid grid-cols-4 gap-2 p-3">
+            <div className="grid grid-cols-5 gap-2 p-3">
               {morePages.find(c => c.category === 'Community')?.items.map((page) => {
                 const PageIcon = page.icon;
                 return (
@@ -464,7 +464,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuTrigger asChild>
             <button
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
                 "hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
@@ -476,7 +476,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuContent align="start" className="w-96">
             <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Platform</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <div className="grid grid-cols-4 gap-2 p-3">
+            <div className="grid grid-cols-5 gap-2 p-3">
               {morePages.find(c => c.category === 'Platform')?.items.map((page) => {
                 const PageIcon = page.icon;
                 return (
@@ -502,7 +502,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuTrigger asChild>
             <button
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
                 "hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
@@ -511,10 +511,10 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-80">
-            <DropdownMenuLabel className="text-xs font-semibold">Communication</DropdownMenuLabel>
+          <DropdownMenuContent align="start" className="w-96">
+            <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Communication</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <div className="grid grid-cols-3 gap-1 p-2">
+            <div className="grid grid-cols-5 gap-2 p-3">
               {morePages.find(c => c.category === 'Communication')?.items.map((page) => {
                 const PageIcon = page.icon;
                 return (
@@ -537,7 +537,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuTrigger asChild>
             <button
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
                 "hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
@@ -549,7 +549,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuContent align="start" className="w-96">
             <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Sales & Marketing</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <div className="grid grid-cols-4 gap-2 p-3">
+            <div className="grid grid-cols-5 gap-2 p-3">
               {morePages.find(c => c.category === 'Sales & Marketing')?.items.map((page) => {
                 const PageIcon = page.icon;
                 return (
@@ -574,7 +574,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuTrigger asChild>
             <button
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
                 "hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
@@ -586,7 +586,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuContent align="start" className="w-96">
             <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Quality & Operations</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <div className="grid grid-cols-4 gap-2 p-3">
+            <div className="grid grid-cols-5 gap-2 p-3">
               {morePages.find(c => c.category === 'Quality & Operations')?.items.map((page) => {
                 const PageIcon = page.icon;
                 return (
@@ -611,7 +611,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuTrigger asChild>
             <button
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
                 "hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
@@ -623,7 +623,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <DropdownMenuContent align="start" className="w-96">
             <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Programs</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <div className="grid grid-cols-4 gap-2 p-3">
+            <div className="grid grid-cols-5 gap-2 p-3">
               {morePages.find(c => c.category === 'Programs')?.items.map((page) => {
                 const PageIcon = page.icon;
                 return (
@@ -649,7 +649,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         <button
           onClick={() => onTabChange('help')}
           className={cn(
-            "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
             activeTab === 'help'
               ? "bg-primary text-primary-foreground"
               : "hover:bg-muted text-muted-foreground hover:text-foreground"
@@ -661,7 +661,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         <button
           onClick={() => onTabChange('contact')}
           className={cn(
-            "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
             activeTab === 'contact'
               ? "bg-primary text-primary-foreground"
               : "hover:bg-muted text-muted-foreground hover:text-foreground"
@@ -673,7 +673,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         <button
           onClick={() => onTabChange('profile')}
           className={cn(
-            "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+            "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
             activeTab === 'profile'
               ? "bg-primary text-primary-foreground"
               : "hover:bg-muted text-muted-foreground hover:text-foreground"

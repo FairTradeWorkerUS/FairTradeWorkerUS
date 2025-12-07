@@ -66,6 +66,8 @@ export interface ContractorProfile {
   territoryId?: string;
   operatorId?: string;
   specialties?: string[];
+  warrantyStrikes?: number;
+  forgivenessWeeksRemaining?: number;
   // New service category-based fields
   serviceSpecialties?: {
     categoryId: string;

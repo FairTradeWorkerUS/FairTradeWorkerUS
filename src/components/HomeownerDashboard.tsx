@@ -10,7 +10,6 @@ import { HomeownerProfileForm } from './HomeownerProfileForm';
 import { DashboardInsightsPanel } from './DashboardInsightsPanel';
 import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
-import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import type { User } from '@/lib/types';
 // Depth Pack v2.0 - Homeowner Features
@@ -271,12 +270,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                   };
                   
                   return (
-                    <motion.div
-                      key={job.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.05 }}
-                    >
+                    <div key={job.id}>
                       <Card 
                         className="overflow-hidden cursor-pointer hover:shadow-md transition-all"
                         onClick={() => setSelectedJobId(job.id)}
@@ -394,7 +388,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                           </div>
                         </div>
                       </Card>
-                    </motion.div>
+                    </div>
                   );
                 })}
               </div>
@@ -404,23 +398,14 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
         </Tabs>
 
         {/* Welcome Section and Stats - Below Job Status */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="flex items-center justify-between"
-        >
+        <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Welcome, {user.name}</h1>
             <p className="text-muted-foreground mt-1">Manage your home improvement projects</p>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-        >
+        <div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <Card className="p-6">
               <div className="flex items-center justify-between mb-2">
@@ -476,7 +461,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
 
           {/* Insights Panel */}
           <DashboardInsightsPanel user={user} userRole="homeowner" />
-        </motion.div>
+        </div>
 
         {/* Compact Guide Section - Out of the way, only on profile tab */}
         {activeTab === 'profile' && (
@@ -501,12 +486,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
 
       {showNewJobModal && (
         <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 overflow-y-auto flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.2 }}
-            className="w-full max-w-2xl"
-          >
+          <div className="w-full max-w-2xl">
             <Card className="border-2">
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">
@@ -544,18 +524,13 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                 </div>
               </div>
             </Card>
-          </motion.div>
+          </div>
         </div>
       )}
 
       {selectedJob && (
         <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 overflow-y-auto flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.2 }}
-            className="w-full max-w-4xl"
-          >
+          <div className="w-full max-w-4xl">
             <Card className="border-2">
                 <div className="p-6">
                   <div className="flex items-center justify-between mb-6">
@@ -608,7 +583,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                   </div>
                 </div>
             </Card>
-          </motion.div>
+          </div>
         </div>
       )}
     </div>

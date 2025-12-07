@@ -876,17 +876,50 @@ export function CommunicationHub() {
                       <Button 
                         variant="ghost" 
                         size="icon"
-                        onClick={() => {
-                          const input = document.createElement('input');
-                          input.type = 'file';
-                          input.accept = '*/*';
-                          input.onchange = (e) => {
-                            const file = (e.target as HTMLInputElement).files?.[0];
-                            if (file) {
-                              toast.success(`File "${file.name}" selected (upload functionality coming soon)`);
-                            }
-                          };
-                          input.click();
+                        onClick={async () => {
+                          try {
+                            const input = document.createElement('input');
+                            input.type = 'file';
+                            input.accept = '*/*';
+                            input.onchange = async (e) => {
+                              const file = (e.target as HTMLInputElement).files?.[0];
+                              if (file) {
+                                // Validate file size (10MB limit)
+                                if (file.size > 10 * 1024 * 1024) {
+                                  toast.error('File size must be less than 10MB');
+                                  return;
+                                }
+                                
+                                // Add file to message attachments
+                                const newMessage: Message = {
+                                  id: Date.now().toString(),
+                                  sender: 'You',
+                                  senderRole: 'contractor',
+                                  content: `📎 ${file.name}`,
+                                  timestamp: new Date().toISOString(),
+                                  read: false,
+                                  type: 'file',
+                                  attachments: [file.name]
+                                };
+                                
+                                setMessages([...messages, newMessage]);
+                                toast.success(`File "${file.name}" attached`);
+                                
+                                // Update conversation last message
+                                if (selectedConversation) {
+                                  setConversations(prev => prev.map(conv => 
+                                    conv.id === selectedConversation 
+                                      ? { ...conv, lastMessage: `📎 ${file.name}`, lastMessageTime: 'Just now' }
+                                      : conv
+                                  ));
+                                }
+                              }
+                            };
+                            input.click();
+                          } catch (err) {
+                            toast.error('Failed to attach file');
+                            console.error('File attachment error:', err);
+                          }
                         }}
                         title="Attach file"
                       >
@@ -895,17 +928,60 @@ export function CommunicationHub() {
                       <Button 
                         variant="ghost" 
                         size="icon"
-                        onClick={() => {
-                          const input = document.createElement('input');
-                          input.type = 'file';
-                          input.accept = 'image/*';
-                          input.onchange = (e) => {
-                            const file = (e.target as HTMLInputElement).files?.[0];
-                            if (file) {
-                              toast.success(`Image "${file.name}" selected (upload functionality coming soon)`);
-                            }
-                          };
-                          input.click();
+                        onClick={async () => {
+                          try {
+                            const input = document.createElement('input');
+                            input.type = 'file';
+                            input.accept = 'image/*';
+                            input.onchange = async (e) => {
+                              const file = (e.target as HTMLInputElement).files?.[0];
+                              if (file) {
+                                // Validate file size (5MB limit for images)
+                                if (file.size > 5 * 1024 * 1024) {
+                                  toast.error('Image size must be less than 5MB');
+                                  return;
+                                }
+                                
+                                // Validate file type
+                                if (!file.type.startsWith('image/')) {
+                                  toast.error('Please select an image file');
+                                  return;
+                                }
+                                
+                                // Create preview
+                                const reader = new FileReader();
+                                reader.onload = (e) => {
+                                  const newMessage: Message = {
+                                    id: Date.now().toString(),
+                                    sender: 'You',
+                                    senderRole: 'contractor',
+                                    content: `📷 ${file.name}`,
+                                    timestamp: new Date().toISOString(),
+                                    read: false,
+                                    type: 'image',
+                                    attachments: [file.name]
+                                  };
+                                  
+                                  setMessages([...messages, newMessage]);
+                                  toast.success(`Image "${file.name}" attached`);
+                                  
+                                  // Update conversation last message
+                                  if (selectedConversation) {
+                                    setConversations(prev => prev.map(conv => 
+                                      conv.id === selectedConversation 
+                                        ? { ...conv, lastMessage: `📷 ${file.name}`, lastMessageTime: 'Just now' }
+                                        : conv
+                                    ));
+                                  }
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            };
+                            input.click();
+                          } catch (err) {
+                            toast.error('Failed to attach image');
+                            console.error('Image attachment error:', err);
+                          }
                         }}
                         title="Attach image"
                       >

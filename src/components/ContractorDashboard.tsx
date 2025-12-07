@@ -1318,8 +1318,8 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
           <TabsContent value="warranty">
             <ContractorWarrantyAwareness 
               contractorId={user.id}
-              warrantyStrikes={0} // TODO: Load from user profile
-              forgivenessWeeksRemaining={0} // TODO: Load from user profile
+              warrantyStrikes={user.contractorProfile?.warrantyStrikes || 0}
+              forgivenessWeeksRemaining={user.contractorProfile?.forgivenessWeeksRemaining || 0}
             />
           </TabsContent>
 
