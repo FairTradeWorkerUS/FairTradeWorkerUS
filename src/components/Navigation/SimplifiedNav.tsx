@@ -20,12 +20,11 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   const role = currentUser?.role || 'homeowner';
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   
-  // Contractor tools - all tools for contractors
+  // Contractor tools - all tools for contractors (Analytics removed - admin only)
   const contractorTools: Array<{ id: string; label: string; icon: any; badge?: number }> = [
     { id: 'quote', label: 'Quotes', icon: Quotes },
     { id: 'invoice', label: 'Invoices', icon: FileText },
     { id: 'schedule', label: 'Schedule', icon: Calendar },
-    { id: 'analytics', label: 'Analytics', icon: ChartBar },
     { id: 'projects', label: 'Projects', icon: Folder },
     { id: 'expenses', label: 'Expenses', icon: Receipt },
     { id: 'tax', label: 'Tax Helper', icon: Calculator },
@@ -125,8 +124,8 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     { id: 'jobs', label: 'Jobs', icon: Briefcase },
   ];
 
-  // Add Territories for contractors, subcontractors, and admins
-  if (role === 'contractor' || role === 'subcontractor' || role === 'admin') {
+  // Add Territories for contractors, subcontractors, admins, and logged out users
+  if (role === 'contractor' || role === 'subcontractor' || role === 'admin' || !currentUser) {
     navItems.push({ id: 'territories', label: 'Territories', icon: MapPin });
   }
 
@@ -317,30 +316,42 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               <span className="font-medium">More</span>
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-72 max-h-[600px] overflow-y-auto">
-            {morePages.map((category, idx) => (
-              <div key={category.category}>
-                {idx > 0 && <DropdownMenuSeparator className="my-2" />}
-                <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground px-2 py-1.5">
-                  {category.category}
-                </DropdownMenuLabel>
-                <div className="grid grid-cols-2 gap-1 px-2 py-1">
-                  {category.items.map((page) => {
-                    const PageIcon = page.icon;
-                    return (
-                      <DropdownMenuItem
-                        key={page.id}
-                        onClick={() => onTabChange(page.id)}
-                        className="flex items-center gap-2 cursor-pointer rounded px-2 py-1.5 hover:bg-muted"
-                      >
-                        <PageIcon size={16} />
-                        <span className="text-sm">{page.label}</span>
-                      </DropdownMenuItem>
-                    );
-                  })}
+          <DropdownMenuContent align="start" className="w-96 max-h-[600px] overflow-y-auto">
+            {morePages.map((category, idx) => {
+              // Filter out Analytics for non-admin users
+              const filteredItems = category.items.filter(item => {
+                if (item.id === 'analytics' && role !== 'admin') {
+                  return false;
+                }
+                return true;
+              });
+              
+              if (filteredItems.length === 0) return null;
+              
+              return (
+                <div key={category.category}>
+                  {idx > 0 && <DropdownMenuSeparator className="my-2" />}
+                  <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground px-2 py-1.5">
+                    {category.category}
+                  </DropdownMenuLabel>
+                  <div className="grid grid-cols-3 gap-1 px-2 py-1">
+                    {filteredItems.map((page) => {
+                      const PageIcon = page.icon;
+                      return (
+                        <DropdownMenuItem
+                          key={page.id}
+                          onClick={() => onTabChange(page.id)}
+                          className="flex items-center gap-2 cursor-pointer rounded px-2 py-1.5 hover:bg-muted"
+                        >
+                          <PageIcon size={16} />
+                          <span className="text-sm">{page.label}</span>
+                        </DropdownMenuItem>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

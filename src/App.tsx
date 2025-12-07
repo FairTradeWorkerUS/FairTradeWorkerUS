@@ -971,10 +971,8 @@ function App() {
             ) : (
               <>
                 {/* Desktop Layout - No logo in header (moved to sidebar) */}
-                <div className="flex-1" />
-
-                {/* Centered Post a Job button */}
-                <div className="flex items-center justify-center flex-1">
+                {/* Post a Job button - aligned with content below */}
+                <div className="flex items-center justify-start w-full max-w-5xl mx-auto">
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -996,8 +994,6 @@ function App() {
                     </Tooltip>
                   </TooltipProvider>
                 </div>
-
-                <div className="flex-1" />
 
                 {/* Right side - only user actions, no navigation */}
             <div className="flex items-center gap-2">
@@ -1115,7 +1111,7 @@ function App() {
         </div>
       </motion.header>
       )}
-      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '192px' : undefined }}>
+      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '160px' : undefined }}>
         <div className={`max-w-7xl mx-auto px-4 ${!isMobile ? 'pl-4' : ''}`} style={{ maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
             <motion.div
