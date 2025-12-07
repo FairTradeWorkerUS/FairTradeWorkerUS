@@ -982,7 +982,7 @@ function App() {
                   <img 
                     src={logoImage} 
                     alt="FairTradeWorker Logo" 
-                    className="h-20 w-auto object-contain brightness-110 dark:brightness-150"
+                    className="h-32 w-auto object-contain brightness-110 dark:brightness-150"
                   />
                 </div>
                 
