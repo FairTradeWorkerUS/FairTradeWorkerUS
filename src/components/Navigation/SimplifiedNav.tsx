@@ -1,8 +1,6 @@
 import { useState } from 'react';
-import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, DotsThree, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight } from '@phosphor-icons/react';
-import { Button } from '@/components/ui/button';
+import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight } from '@phosphor-icons/react';
 import { Badge } from '@/components/ui/badge';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import type { User as UserType } from '@/lib/types';
 import logoImage from '@/assets/logo.png';
@@ -156,6 +154,11 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     navItems.push({ id: 'browse-contractors', label: 'Find Pros', icon: User });
   }
 
+  // Add Partners for unsigned users
+  if (!currentUser) {
+    navItems.push({ id: 'partners', label: 'Partners', icon: Handshake });
+  }
+
   // Add Warranty, Payments, Contact, Help
   navItems.push(
     { id: 'warranty', label: 'Warranty', icon: Shield },
@@ -164,6 +167,21 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     { id: 'help', label: 'Help', icon: Book },
     { id: 'profile', label: 'Profile', icon: User }
   );
+
+  // Flatten all morePages items into direct navigation items (remove More tab)
+  morePages.forEach((category) => {
+    category.items.forEach((page) => {
+      // Filter out Analytics for non-admin users
+      if (page.id === 'analytics' && role !== 'admin') {
+        return;
+      }
+      // Check if item already exists in navItems
+      const exists = navItems.some(item => item.id === page.id);
+      if (!exists) {
+        navItems.push({ id: page.id, label: page.label, icon: page.icon });
+      }
+    });
+  });
 
   if (isMobile) {
     return (
@@ -210,7 +228,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           <img 
             src={logoImage} 
             alt="FairTradeWorker Logo" 
-            className="h-16 w-auto object-contain"
+            className="h-24 w-auto object-contain"
           />
         </div>
       </div>
@@ -252,26 +270,28 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                   )}
                 </button>
                 {isExpanded && (
-                  <div className="ml-4 space-y-1">
-                    {item.children.map((child) => {
-                      const ChildIcon = child.icon;
-                      const isChildActive = activeTab === child.id;
-                      return (
-                        <button
-                          key={child.id}
-                          onClick={() => onTabChange(child.id)}
-                          className={cn(
-                            "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
-                            isChildActive 
-                              ? "bg-primary text-primary-foreground" 
-                              : "hover:bg-muted text-muted-foreground hover:text-foreground"
-                          )}
-                        >
-                          <ChildIcon size={18} weight={isChildActive ? "fill" : "regular"} />
-                          <span className="text-sm font-medium">{child.label}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="ml-4">
+                    <div className="grid grid-cols-3 gap-1">
+                      {item.children.map((child) => {
+                        const ChildIcon = child.icon;
+                        const isChildActive = activeTab === child.id;
+                        return (
+                          <button
+                            key={child.id}
+                            onClick={() => onTabChange(child.id)}
+                            className={cn(
+                              "flex flex-col items-center gap-1 px-2 py-2 rounded-lg transition-colors",
+                              isChildActive 
+                                ? "bg-primary text-primary-foreground" 
+                                : "hover:bg-muted text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            <ChildIcon size={16} weight={isChildActive ? "fill" : "regular"} />
+                            <span className="text-xs font-medium text-center leading-tight">{child.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
@@ -302,58 +322,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
             </button>
           );
         })}
-        
-        {/* More Menu - All additional pages */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1 mt-2",
-                "hover:bg-muted text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <DotsThree size={20} weight="regular" />
-              <span className="font-medium">More</span>
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-96 max-h-[600px] overflow-y-auto">
-            {morePages.map((category, idx) => {
-              // Filter out Analytics for non-admin users
-              const filteredItems = category.items.filter(item => {
-                if (item.id === 'analytics' && role !== 'admin') {
-                  return false;
-                }
-                return true;
-              });
-              
-              if (filteredItems.length === 0) return null;
-              
-              return (
-                <div key={category.category}>
-                  {idx > 0 && <DropdownMenuSeparator className="my-2" />}
-                  <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground px-2 py-1.5">
-                    {category.category}
-                  </DropdownMenuLabel>
-                  <div className="grid grid-cols-3 gap-1 px-2 py-1">
-                    {filteredItems.map((page) => {
-                      const PageIcon = page.icon;
-                      return (
-                        <DropdownMenuItem
-                          key={page.id}
-                          onClick={() => onTabChange(page.id)}
-                          className="flex items-center gap-2 cursor-pointer rounded px-2 py-1.5 hover:bg-muted"
-                        >
-                          <PageIcon size={16} />
-                          <span className="text-sm">{page.label}</span>
-                        </DropdownMenuItem>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
     </nav>
   );

@@ -971,20 +971,20 @@ function App() {
             ) : (
               <>
                 {/* Desktop Layout - No logo in header (moved to sidebar) */}
-                {/* Post a Job button - aligned with content below */}
-                <div className="flex items-center justify-start w-full max-w-5xl mx-auto">
+                {/* Post a Job button - aligned with plumbing card (3rd column in 5-column grid) */}
+                <div className="flex items-center justify-start w-full max-w-7xl mx-auto" style={{ paddingLeft: 'calc(20% + 16px)' }}>
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <PushableButton
-                          size="md"
+                          size="sm"
                           onClick={() => handleCreateJob()}
                           color="#f97316"
                           textColor="#ffffff"
-                          className="font-bold whitespace-nowrap px-6 py-2"
+                          className="font-bold whitespace-nowrap px-4 py-1.5 text-sm"
                           aria-label="Post a new job"
                         >
-                          <Plus className="w-5 h-5 mr-2" weight="bold" />
+                          <Plus className="w-4 h-4 mr-1.5" weight="bold" />
                           <span className="font-bold">Post a Job</span>
                         </PushableButton>
                       </TooltipTrigger>
@@ -1111,8 +1111,8 @@ function App() {
         </div>
       </motion.header>
       )}
-      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '160px' : undefined }}>
-        <div className={`max-w-7xl mx-auto px-4 ${!isMobile ? 'pl-4' : ''}`} style={{ maxWidth: '100%' }}>
+      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '140px' : undefined }}>
+        <div className={`max-w-7xl mx-auto ${!isMobile ? 'pl-0' : 'px-4'}`} style={{ maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
             <motion.div
               key={`${activeTab}-${activeSubTab}-${showProfile}-${showJobPost}`}
