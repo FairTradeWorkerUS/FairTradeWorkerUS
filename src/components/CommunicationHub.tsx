@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useMemo } from 'react';
 import {
   ChatCircle,
   Phone,
@@ -113,6 +112,11 @@ export function CommunicationHub() {
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [messageInput, setMessageInput] = useState('');
+  const [messageSearchQuery, setMessageSearchQuery] = useState('');
+  const [filterByType, setFilterByType] = useState<'all' | 'text' | 'image' | 'file'>('all');
+  const [filterByRead, setFilterByRead] = useState<'all' | 'read' | 'unread'>('all');
+  const [showMessageSearch, setShowMessageSearch] = useState(false);
+  const [messageReactions, setMessageReactions] = useState<Record<string, string[]>>({});
 
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -147,55 +151,147 @@ export function CommunicationHub() {
   const selectedConv = conversations.find(c => c.id === selectedConversation);
   const filteredConversations = conversations.filter(conv =>
     conv.participant.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    conv.project?.toLowerCase().includes(searchQuery.toLowerCase())
+    conv.project?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    conv.lastMessage.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleSendMessage = () => {
-    if (!messageInput.trim()) return;
+  // Enhanced message filtering with search
+  const filteredMessages = useMemo(() => {
+    let filtered = messages;
     
-    const newMessage: Message = {
-      id: Date.now().toString(),
-      sender: 'You',
-      senderRole: 'contractor',
-      content: messageInput,
-      timestamp: new Date().toISOString(),
-      read: false,
-      type: 'text',
-    };
-    
-    setMessages([...messages, newMessage]);
-    setMessageInput('');
-    
-    // Update conversation last message
-    setConversations(prev => prev.map(conv => 
-      conv.id === selectedConversation 
-        ? { ...conv, lastMessage: messageInput, lastMessageTime: 'Just now', unreadCount: 0 }
-        : conv
-    ));
-    
-    // Simulate auto-reply if enabled
-    if (autoReplyEnabled && selectedConv) {
-      setTimeout(() => {
-        const autoReply: Message = {
-          id: (Date.now() + 1).toString(),
-          sender: selectedConv.participant,
-          senderRole: selectedConv.participantRole,
-          content: 'Thanks for your message! I\'ll get back to you soon.',
-          timestamp: new Date().toISOString(),
-          read: false,
-          type: 'text',
-        };
-        setMessages(prev => [...prev, autoReply]);
-        setConversations(prev => prev.map(conv => 
-          conv.id === selectedConversation 
-            ? { ...conv, lastMessage: autoReply.content, lastMessageTime: 'Just now', unreadCount: conv.unreadCount + 1 }
-            : conv
-        ));
-        toast.info('Auto-reply sent');
-      }, 2000);
+    // Filter by message search query
+    if (messageSearchQuery) {
+      filtered = filtered.filter(msg => 
+        msg.content.toLowerCase().includes(messageSearchQuery.toLowerCase()) ||
+        msg.sender.toLowerCase().includes(messageSearchQuery.toLowerCase())
+      );
     }
     
-    toast.success('Message sent');
+    // Filter by type
+    if (filterByType !== 'all') {
+      filtered = filtered.filter(msg => msg.type === filterByType);
+    }
+    
+    // Filter by read status
+    if (filterByRead === 'read') {
+      filtered = filtered.filter(msg => msg.read);
+    } else if (filterByRead === 'unread') {
+      filtered = filtered.filter(msg => !msg.read);
+    }
+    
+    return filtered;
+  }, [messages, messageSearchQuery, filterByType, filterByRead]);
+
+  // Add reaction to message
+  const addReaction = (messageId: string, reaction: string) => {
+    setMessageReactions(prev => ({
+      ...prev,
+      [messageId]: [...(prev[messageId] || []), reaction]
+    }));
+  };
+
+  // Pin/unpin conversation
+  const togglePin = (conversationId: string) => {
+    setConversations(prev => prev.map(conv =>
+      conv.id === conversationId
+        ? { ...conv, isPinned: !conv.isPinned }
+        : conv
+    ));
+  };
+
+  // Archive conversation
+  const archiveConversation = (conversationId: string) => {
+    setConversations(prev => prev.map(conv =>
+      conv.id === conversationId
+        ? { ...conv, isArchived: true }
+        : conv
+    ));
+    if (selectedConversation === conversationId) {
+      setSelectedConversation(null);
+    }
+  };
+
+  // Mark message as read
+  const markAsRead = (messageId: string) => {
+    setMessages(prev => prev.map(msg =>
+      msg.id === messageId ? { ...msg, read: true } : msg
+    ));
+  };
+
+  // Mark all messages in conversation as read
+  const markAllAsRead = () => {
+    if (selectedConversation) {
+      setMessages(prev => prev.map(msg => ({ ...msg, read: true })));
+      setConversations(prev => prev.map(conv =>
+        conv.id === selectedConversation
+          ? { ...conv, unreadCount: 0 }
+          : conv
+      ));
+    }
+  };
+
+  const handleSendMessage = async () => {
+    if (!messageInput.trim() || sendingMessage) return;
+    
+    const messageContent = messageInput.trim();
+    setSendingMessage(true);
+    setError(null);
+    
+    try {
+      const newMessage: Message = {
+        id: Date.now().toString(),
+        sender: 'You',
+        senderRole: 'contractor',
+        content: messageContent,
+        timestamp: new Date().toISOString(),
+        read: false,
+        type: 'text',
+      };
+      
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
+      setMessages([...messages, newMessage]);
+      setMessageInput('');
+      
+      // Update conversation last message
+      setConversations(prev => prev.map(conv => 
+        conv.id === selectedConversation 
+          ? { ...conv, lastMessage: messageContent, lastMessageTime: 'Just now', unreadCount: 0 }
+          : conv
+      ));
+      
+      toast.success('Message sent');
+      
+      // Simulate auto-reply if enabled
+      if (autoReplyEnabled && selectedConv) {
+        setTimeout(() => {
+          const autoReply: Message = {
+            id: (Date.now() + 1).toString(),
+            sender: selectedConv.participant,
+            senderRole: selectedConv.participantRole,
+            content: 'Thanks for your message! I\'ll get back to you soon.',
+            timestamp: new Date().toISOString(),
+            read: false,
+            type: 'text',
+          };
+          setMessages(prev => [...prev, autoReply]);
+          setConversations(prev => prev.map(conv => 
+            conv.id === selectedConversation 
+              ? { ...conv, lastMessage: autoReply.content, lastMessageTime: 'Just now', unreadCount: conv.unreadCount + 1 }
+              : conv
+          ));
+          toast.info('Auto-reply sent');
+        }, 2000);
+      }
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to send message';
+      setError(errorMessage);
+      toast.error(errorMessage);
+      console.error('Failed to send message:', err);
+    } finally {
+      setSendingMessage(false);
+    }
   };
 
   const unreadTotal = conversations.reduce((sum, conv) => sum + conv.unreadCount, 0);
@@ -208,6 +304,9 @@ export function CommunicationHub() {
   const [showTemplates, setShowTemplates] = useState(false);
   const [autoReplyEnabled, setAutoReplyEnabled] = useState(false);
   const [typingIndicator, setTypingIndicator] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sendingMessage, setSendingMessage] = useState(false);
 
   return (
     <div className="min-h-screen bg-background p-6">
@@ -302,70 +401,170 @@ export function CommunicationHub() {
 
               <Tabs defaultValue="all" className="mb-4">
                 <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="all">All</TabsTrigger>
-                  <TabsTrigger value="unread">Unread</TabsTrigger>
-                  <TabsTrigger value="archived">Archived</TabsTrigger>
+                  <TabsTrigger value="all" onClick={() => setConversations(prev => prev.filter(c => !c.isArchived))}>
+                    All ({conversations.filter(c => !c.isArchived).length})
+                  </TabsTrigger>
+                  <TabsTrigger value="unread" onClick={() => setConversations(prev => prev.filter(c => c.unreadCount > 0 && !c.isArchived))}>
+                    Unread ({conversations.filter(c => c.unreadCount > 0 && !c.isArchived).length})
+                  </TabsTrigger>
+                  <TabsTrigger value="archived" onClick={() => setConversations(prev => prev.filter(c => c.isArchived))}>
+                    Archived ({conversations.filter(c => c.isArchived).length})
+                  </TabsTrigger>
                 </TabsList>
               </Tabs>
 
               <div className="space-y-2 max-h-[600px] overflow-y-auto">
-                {filteredConversations.map((conv) => (
-                  <div
-                    key={conv.id}
-                    className={`p-3 rounded-lg cursor-pointer transition-colors ${
-                      selectedConversation === conv.id
-                        ? 'bg-primary text-white'
-                        : conv.unreadCount > 0
-                        ? 'bg-muted hover:bg-muted/80'
-                        : 'hover:bg-muted'
-                    }`}
-                    onClick={() => setSelectedConversation(conv.id)}
-                  >
-                    <div className="flex items-start gap-3">
-                      <Avatar>
-                        <AvatarFallback>{conv.participant[0]}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-semibold truncate">{conv.participant}</span>
-                          {conv.isPinned && (
-                            <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                          )}
-                        </div>
-                        <p className={`text-sm truncate ${
-                          selectedConversation === conv.id
-                            ? 'text-white/80'
-                            : 'text-muted-foreground'
-                        }`}>
-                          {conv.lastMessage}
-                        </p>
-                        <div className="flex items-center justify-between mt-1">
-                          <span className={`text-xs ${
+                {/* Pinned conversations first */}
+                {filteredConversations
+                  .filter(conv => conv.isPinned && !conv.isArchived)
+                  .sort((a, b) => new Date(b.lastMessageTime).getTime() - new Date(a.lastMessageTime).getTime())
+                  .map((conv) => (
+                    <div
+                      key={conv.id}
+                      className={`p-3 rounded-lg cursor-pointer transition-colors relative group ${
+                        selectedConversation === conv.id
+                          ? 'bg-primary text-white'
+                          : conv.unreadCount > 0
+                          ? 'bg-muted hover:bg-muted/80'
+                          : 'hover:bg-muted'
+                      }`}
+                      onClick={() => setSelectedConversation(conv.id)}
+                    >
+                      <div className="flex items-start gap-3">
+                        <Avatar>
+                          <AvatarFallback>{conv.participant[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="font-semibold truncate">{conv.participant}</span>
+                            <div className="flex items-center gap-1">
+                              <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  archiveConversation(conv.id);
+                                }}
+                                className="opacity-0 group-hover:opacity-100 p-1 hover:bg-background/20 rounded"
+                                title="Archive"
+                              >
+                                <Archive className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                          <p className={`text-sm truncate ${
                             selectedConversation === conv.id
-                              ? 'text-white/60'
+                              ? 'text-white/80'
                               : 'text-muted-foreground'
                           }`}>
-                            {conv.lastMessageTime}
-                          </span>
-                          {conv.unreadCount > 0 && (
-                            <Badge className={`${
+                            {conv.lastMessage}
+                          </p>
+                          <div className="flex items-center justify-between mt-1">
+                            <span className={`text-xs ${
                               selectedConversation === conv.id
-                                ? 'bg-white text-primary'
-                                : 'bg-primary text-white'
+                                ? 'text-white/60'
+                                : 'text-muted-foreground'
                             }`}>
-                              {conv.unreadCount}
+                              {conv.lastMessageTime}
+                            </span>
+                            {conv.unreadCount > 0 && (
+                              <Badge className={`${
+                                selectedConversation === conv.id
+                                  ? 'bg-white text-primary'
+                                  : 'bg-primary text-white'
+                              }`}>
+                                {conv.unreadCount}
+                              </Badge>
+                            )}
+                          </div>
+                          {conv.project && (
+                            <Badge variant="outline" className="mt-1 text-xs">
+                              {conv.project}
                             </Badge>
                           )}
                         </div>
-                        {conv.project && (
-                          <Badge variant="outline" className="mt-1 text-xs">
-                            {conv.project}
-                          </Badge>
-                        )}
                       </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                {/* Unpinned conversations */}
+                {filteredConversations
+                  .filter(conv => !conv.isPinned && !conv.isArchived)
+                  .sort((a, b) => new Date(b.lastMessageTime).getTime() - new Date(a.lastMessageTime).getTime())
+                  .map((conv) => (
+                    <div
+                      key={conv.id}
+                      className={`p-3 rounded-lg cursor-pointer transition-colors relative group ${
+                        selectedConversation === conv.id
+                          ? 'bg-primary text-white'
+                          : conv.unreadCount > 0
+                          ? 'bg-muted hover:bg-muted/80'
+                          : 'hover:bg-muted'
+                      }`}
+                      onClick={() => setSelectedConversation(conv.id)}
+                    >
+                      <div className="flex items-start gap-3">
+                        <Avatar>
+                          <AvatarFallback>{conv.participant[0]}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="font-semibold truncate">{conv.participant}</span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  togglePin(conv.id);
+                                }}
+                                className="opacity-0 group-hover:opacity-100 p-1 hover:bg-background/20 rounded"
+                                title="Pin conversation"
+                              >
+                                <Star className="w-3 h-3" />
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  archiveConversation(conv.id);
+                                }}
+                                className="opacity-0 group-hover:opacity-100 p-1 hover:bg-background/20 rounded"
+                                title="Archive"
+                              >
+                                <Archive className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                          <p className={`text-sm truncate ${
+                            selectedConversation === conv.id
+                              ? 'text-white/80'
+                              : 'text-muted-foreground'
+                          }`}>
+                            {conv.lastMessage}
+                          </p>
+                          <div className="flex items-center justify-between mt-1">
+                            <span className={`text-xs ${
+                              selectedConversation === conv.id
+                                ? 'text-white/60'
+                                : 'text-muted-foreground'
+                            }`}>
+                              {conv.lastMessageTime}
+                            </span>
+                            {conv.unreadCount > 0 && (
+                              <Badge className={`${
+                                selectedConversation === conv.id
+                                  ? 'bg-white text-primary'
+                                  : 'bg-primary text-white'
+                              }`}>
+                                {conv.unreadCount}
+                              </Badge>
+                            )}
+                          </div>
+                          {conv.project && (
+                            <Badge variant="outline" className="mt-1 text-xs">
+                              {conv.project}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
               </div>
             </Card>
           </div>
@@ -381,7 +580,12 @@ export function CommunicationHub() {
                       <AvatarFallback>{selectedConv.participant[0]}</AvatarFallback>
                     </Avatar>
                     <div>
-                      <h3 className="font-semibold">{selectedConv.participant}</h3>
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-semibold">{selectedConv.participant}</h3>
+                        {selectedConv.isPinned && (
+                          <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                        )}
+                      </div>
                       <p className="text-sm text-muted-foreground">
                         {selectedConv.participantRole} • {selectedConv.project}
                       </p>
@@ -415,6 +619,14 @@ export function CommunicationHub() {
                     <Button 
                       variant="ghost" 
                       size="icon"
+                      onClick={() => setShowMessageSearch(!showMessageSearch)}
+                      title="Search messages"
+                    >
+                      <MagnifyingGlass className="w-4 h-4" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
                       onClick={() => setShowTemplates(!showTemplates)}
                       title="Message templates"
                     >
@@ -435,11 +647,85 @@ export function CommunicationHub() {
                         <BellSlash className="w-4 h-4" />
                       )}
                     </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      onClick={() => markAllAsRead()}
+                      title="Mark all as read"
+                    >
+                      <CheckCircle className="w-4 h-4" />
+                    </Button>
                     <Button variant="ghost" size="icon">
                       <DotsThree className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
+
+                {/* Message Search Bar */}
+                {showMessageSearch && (
+                  <div className="p-3 border-b bg-muted/30">
+                    <div className="relative mb-2">
+                      <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Search messages..."
+                        value={messageSearchQuery}
+                        onChange={(e) => setMessageSearchQuery(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant={filterByType === 'all' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setFilterByType('all')}
+                      >
+                        All Types
+                      </Button>
+                      <Button
+                        variant={filterByType === 'text' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setFilterByType('text')}
+                      >
+                        Text
+                      </Button>
+                      <Button
+                        variant={filterByType === 'image' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setFilterByType('image')}
+                      >
+                        Images
+                      </Button>
+                      <Button
+                        variant={filterByType === 'file' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setFilterByType('file')}
+                      >
+                        Files
+                      </Button>
+                      <Button
+                        variant={filterByRead === 'all' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setFilterByRead('all')}
+                      >
+                        All
+                      </Button>
+                      <Button
+                        variant={filterByRead === 'read' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setFilterByRead('read')}
+                      >
+                        Read
+                      </Button>
+                      <Button
+                        variant={filterByRead === 'unread' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setFilterByRead('unread')}
+                      >
+                        Unread
+                      </Button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Message Templates Panel */}
                 {showTemplates && (
@@ -483,47 +769,108 @@ export function CommunicationHub() {
 
                 {/* Messages */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                  {messages.map((message) => {
-                    const isOwn = message.sender === 'You';
-                    return (
-                      <div
-                        key={message.id}
-                        className={`flex gap-3 ${isOwn ? 'flex-row-reverse' : ''} group`}
+                  {filteredMessages.length === 0 ? (
+                    <div className="text-center text-muted-foreground py-8">
+                      <p>No messages match your filters</p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-2"
+                        onClick={() => {
+                          setMessageSearchQuery('');
+                          setFilterByType('all');
+                          setFilterByRead('all');
+                        }}
                       >
-                        <Avatar className="w-8 h-8">
-                          <AvatarFallback>{message.sender[0]}</AvatarFallback>
-                        </Avatar>
-                        <div className={`flex flex-col max-w-[70%] ${isOwn ? 'items-end' : 'items-start'}`}>
-                          {message.sender !== 'You' && (
-                            <div className="text-xs font-semibold mb-1 text-muted-foreground">
-                              {message.sender}
-                            </div>
-                          )}
-                          <div className={`rounded-lg p-3 ${
-                            isOwn
-                              ? 'bg-primary text-white'
-                              : 'bg-muted'
-                          }`}>
-                            <p>{message.content}</p>
-                          </div>
-                          <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-                            <span>{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                            {isOwn && (
-                              message.read ? (
-                                <CheckCircleIcon className="w-3 h-3 text-blue-500" weight="fill" />
-                              ) : (
-                                <ClockIcon className="w-3 h-3" />
-                              )
+                        Clear filters
+                      </Button>
+                    </div>
+                  ) : (
+                    filteredMessages.map((message) => {
+                      const isOwn = message.sender === 'You';
+                      const reactions = messageReactions[message.id] || [];
+                      return (
+                        <div
+                          key={message.id}
+                          className={`flex gap-3 ${isOwn ? 'flex-row-reverse' : ''} group`}
+                          onDoubleClick={() => !isOwn && markAsRead(message.id)}
+                        >
+                          <Avatar className="w-8 h-8">
+                            <AvatarFallback>{message.sender[0]}</AvatarFallback>
+                          </Avatar>
+                          <div className={`flex flex-col max-w-[70%] ${isOwn ? 'items-end' : 'items-start'}`}>
+                            {message.sender !== 'You' && (
+                              <div className="text-xs font-semibold mb-1 text-muted-foreground">
+                                {message.sender}
+                              </div>
                             )}
+                            <div className={`rounded-lg p-3 relative ${
+                              isOwn
+                                ? 'bg-primary text-white'
+                                : 'bg-muted'
+                            } ${!message.read && !isOwn ? 'ring-2 ring-primary/50' : ''}`}>
+                              <p>{message.content}</p>
+                              {message.attachments && message.attachments.length > 0 && (
+                                <div className="mt-2 space-y-1">
+                                  {message.attachments.map((att, idx) => (
+                                    <Badge key={idx} variant="outline" className="text-xs">
+                                      {att}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              )}
+                              {/* Reactions */}
+                              {reactions.length > 0 && (
+                                <div className="flex gap-1 mt-2 flex-wrap">
+                                  {reactions.map((reaction, idx) => (
+                                    <Badge key={idx} variant="secondary" className="text-xs">
+                                      {reaction}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              )}
+                              {/* Reaction picker on hover */}
+                              {!isOwn && (
+                                <div className="absolute -bottom-6 left-0 opacity-0 group-hover:opacity-100 flex gap-1 bg-background border rounded-lg p-1">
+                                      {['👍', '❤️', '😊', '🎉', '✅'].map((emoji) => (
+                                        <button
+                                          key={emoji}
+                                          onClick={() => addReaction(message.id, emoji)}
+                                          className="p-1 hover:bg-muted rounded"
+                                        >
+                                          {emoji}
+                                        </button>
+                                      ))}
+                                </div>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
+                              <span>{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                              {isOwn && (
+                                message.read ? (
+                                  <CheckCircleIcon className="w-3 h-3 text-blue-500" weight="fill" />
+                                ) : (
+                                  <ClockIcon className="w-3 h-3" />
+                                )
+                              )}
+                              {!isOwn && !message.read && (
+                                <Badge variant="destructive" className="text-xs">New</Badge>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
 
                 {/* Message Input */}
-                <div className="p-4 border-t">
+                <div className="p-4 border-t relative">
+                  {error && (
+                    <div className="absolute bottom-full mb-2 left-4 right-4 p-2 bg-destructive/10 text-destructive text-xs rounded border border-destructive/20">
+                      {error}
+                    </div>
+                  )}
                   <div className="flex items-end gap-2">
                     <div className="flex gap-1">
                       <Button 
@@ -579,12 +926,16 @@ export function CommunicationHub() {
                     </div>
                     <Textarea
                       value={messageInput}
-                      onChange={(e) => setMessageInput(e.target.value)}
+                      onChange={(e) => {
+                        setMessageInput(e.target.value);
+                        if (error) setError(null); // Clear error on input
+                      }}
                       placeholder="Type a message..."
                       rows={2}
                       className="flex-1"
+                      maxLength={5000}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
+                        if (e.key === 'Enter' && !e.shiftKey && !sendingMessage) {
                           e.preventDefault();
                           handleSendMessage();
                         }
@@ -594,8 +945,13 @@ export function CommunicationHub() {
                       onClick={handleSendMessage}
                       size="lg"
                       color="#008bf8"
+                      disabled={!messageInput.trim() || sendingMessage}
                     >
-                      <PaperPlaneTilt className="w-4 h-4" />
+                      {sendingMessage ? (
+                        <Clock className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <PaperPlaneTilt className="w-4 h-4" />
+                      )}
                     </PushableButton>
                   </div>
                 </div>

@@ -165,19 +165,19 @@ img {
   --glass-bg: oklch(1 0.001 264 / 0.85);
   --glass-border: oklch(0.898 0.003 264 / 0.25);
   
-  --press-duration: 200ms;
-  --hover-duration: 500ms;
+  --press-duration: 100ms;
+  --hover-duration: 150ms;
   
-  /* Ultra-smooth animation easing */
-  --ease-ultra-smooth: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-liquid: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --success-duration: 500ms;
-  --map-zoom-duration: 500ms;
+  /* Minimal animation easing */
+  --ease-ultra-smooth: ease;
+  --ease-liquid: ease;
+  --success-duration: 200ms;
+  --map-zoom-duration: 200ms;
   
-  /* Liquid, smooth easing curves for 100% fluid animations */
-  --ease-mechanical: cubic-bezier(0.16, 1, 0.3, 1); /* Ultra-smooth, liquid ease */
-  --ease-lift: cubic-bezier(0.16, 1, 0.3, 1); /* Ultra-smooth lift */
-  --ease-map-zoom: cubic-bezier(0.16, 1, 0.3, 1); /* Smooth zoom */
+  /* Simplified easing curves */
+  --ease-mechanical: ease;
+  --ease-lift: ease;
+  --ease-map-zoom: ease;
 
   /* Design System Variables - Matching Partners Page */
   --primary-bg: #FFFFFF;
@@ -453,17 +453,8 @@ button.success-pulse {
   0% {
     transform: translateX(-100%);
   }
-  50% {
-    transform: translateX(0%);
-  }
-  80% {
-    transform: translateX(200%);
-  }
-  80.1% {
-    transform: translateX(-100%);
-  }
   100% {
-    transform: translateX(-100%);
+    transform: translateX(100%);
   }
 }
 
@@ -471,53 +462,25 @@ button.success-pulse {
   transition: transform var(--map-zoom-duration) var(--ease-map-zoom);
 }
 
-/* Enhanced micro-interactions */
+/* Enhanced micro-interactions - simplified */
 
-/* Ripple effect base */
-.ripple-effect {
-  position: relative;
-  overflow: hidden;
-}
+/* Ripple effect base - removed for reduced animations */
 
-.ripple-effect::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.ripple-effect:active::after {
-  width: 200%;
-  height: 200%;
-  opacity: 0.15;
-  transition: width 0.3s ease-out, height 0.3s ease-out, opacity 0.3s ease-out;
-}
-
-/* Interactive card hover effect */
+/* Interactive card hover effect - minimal */
 .card-interactive {
   transition: 
-    transform var(--hover-duration) var(--ease-lift),
-    box-shadow var(--hover-duration) var(--ease-lift),
+    box-shadow var(--hover-duration) ease,
     border-color var(--hover-duration) ease;
 }
 
 .card-interactive:hover {
-  transform: translateY(-0.75px); /* Reduced by 50% more */
   box-shadow: 
     0 0 0 1px var(--glass-border),
-    0 8px 16px -4px oklch(0 0 0 / 0.12),
-    0 20px 40px -8px oklch(0 0 0 / 0.15);
+    0 4px 8px -2px oklch(0 0 0 / 0.08);
 }
 
 .card-interactive:active {
-  transform: translateY(-0.25px) scale(0.99); /* Reduced by 50% more */
+  transform: none;
 }
 
 /* Form input focus animation */
@@ -533,117 +496,61 @@ button.success-pulse {
   box-shadow: 0 0 0 3px oklch(from var(--ring) l c h / 0.15);
 }
 
-/* Error shake animation */
+/* Error shake animation - minimal */
 .shake-error {
-  animation: shakeError 0.4s ease-in-out;
+  animation: shakeError 0.2s ease-in-out;
 }
 
 @keyframes shakeError {
   0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-4px); }
-  40%, 80% { transform: translateX(4px); }
+  50% { transform: translateX(-2px); }
 }
 
-/* Success checkmark animation */
+/* Success checkmark animation - minimal */
 .success-check {
-  animation: successCheck 0.3s ease-out forwards;
+  animation: successCheck 0.15s ease-out forwards;
 }
 
 @keyframes successCheck {
   0% { 
     opacity: 0; 
-    transform: scale(0.5); 
-  }
-  50% { 
-    transform: scale(1.1); 
   }
   100% { 
     opacity: 1; 
-    transform: scale(1); 
   }
 }
 
-/* Pulse animation for notifications */
-.pulse-notification {
-  animation: pulseNotification 2s ease-in-out infinite;
-}
+/* Pulse animation for notifications - removed */
 
-@keyframes pulseNotification {
-  0%, 100% { 
-    opacity: 1; 
-    transform: scale(1); 
-  }
-  50% { 
-    opacity: 0.7; 
-    transform: scale(1.05); 
-  }
-}
-
-/* Badge pop-in animation */
+/* Badge pop-in animation - minimal */
 .badge-pop {
-  animation: badgePop 0.3s var(--ease-lift);
+  animation: badgePop 0.1s ease-out;
 }
 
 @keyframes badgePop {
   0% { 
     opacity: 0; 
-    transform: scale(0); 
-  }
-  70% { 
-    transform: scale(1.1); 
   }
   100% { 
     opacity: 1; 
-    transform: scale(1); 
   }
 }
 
-/* Smooth skeleton loading */
+/* Smooth skeleton loading - minimal */
 .skeleton-loading {
-  background: linear-gradient(
-    90deg,
-    var(--muted) 25%,
-    oklch(from var(--muted) calc(l + 0.05) c h) 50%,
-    var(--muted) 75%
-  );
-  background-size: 200% 100%;
-  animation: skeletonShimmer 1.5s ease-in-out infinite;
+  background: var(--muted);
+  opacity: 0.6;
 }
 
-@keyframes skeletonShimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
-/* Fade slide animations */
+/* Fade slide animations - simplified */
 .fade-slide-up {
-  animation: fadeSlideUp 0.4s var(--ease-lift);
-}
-
-@keyframes fadeSlideUp {
-  0% { 
-    opacity: 0; 
-    transform: translateY(20px); 
-  }
-  100% { 
-    opacity: 1; 
-    transform: translateY(0); 
-  }
+  animation: fadeInSimple 0.1s ease-out forwards;
+  opacity: 0;
 }
 
 .fade-slide-down {
-  animation: fadeSlideDown 0.4s var(--ease-lift);
-}
-
-@keyframes fadeSlideDown {
-  0% { 
-    opacity: 0; 
-    transform: translateY(-20px); 
-  }
-  100% { 
-    opacity: 1; 
-    transform: translateY(0); 
-  }
+  animation: fadeInSimple 0.1s ease-out forwards;
+  opacity: 0;
 }
 
 /* Menu item hover effect */
@@ -749,34 +656,22 @@ button.success-pulse {
     width 0.25s var(--ease-lift);
 }
 
-/* Icon rotation on hover */
+/* Icon rotation on hover - removed */
 .icon-rotate:hover svg {
-  transform: rotate(15deg);
-  transition: transform 0.2s var(--ease-lift);
+  transition: transform 0.1s ease;
 }
 
-/* Subtle bounce for CTAs */
+/* Subtle bounce for CTAs - removed */
 .bounce-subtle {
-  animation: bounceSubtle 2s ease-in-out infinite;
+  animation: none;
 }
 
-@keyframes bounceSubtle {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-1px); }
-}
-
-/* Focus visible ring animation */
+/* Focus visible ring animation - minimal */
 .focus-ring-animated:focus-visible {
   outline: none;
   box-shadow: 
     0 0 0 2px var(--background),
     0 0 0 4px var(--ring);
-  animation: focusRingPulse 0.3s ease-out;
-}
-
-@keyframes focusRingPulse {
-  0% { box-shadow: 0 0 0 2px var(--background), 0 0 0 2px var(--ring); }
-  100% { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring); }
 }
 
 /* Smooth scrollbar styling */
@@ -817,19 +712,21 @@ button.success-pulse {
   min-height: 12px !important;
 }
 
-/* Tooltip arrow animation */
+/* Tooltip arrow animation - minimal */
 .tooltip-animated {
-  animation: tooltipFadeIn 0.15s ease-out;
+  animation: fadeInSimple 0.05s ease-out forwards;
+  opacity: 0;
 }
 
-@keyframes tooltipFadeIn {
-  0% { 
-    opacity: 0; 
-    transform: translateY(4px) scale(0.98); 
-  }
-  100% { 
-    opacity: 1; 
-    transform: translateY(0) scale(1); 
+/* Simple fade-in for AnimatedWrappers */
+.fade-in {
+  animation: fadeInSimple 0.1s ease-out forwards;
+  opacity: 0;
+}
+
+@keyframes fadeInSimple {
+  to {
+    opacity: 1;
   }
 }
 
@@ -846,8 +743,10 @@ button.success-pulse {
   .shake-error,
   .pulse-notification,
   .bounce-subtle,
-  .skeleton-loading {
+  .skeleton-loading,
+  .fade-in {
     animation: none !important;
+    opacity: 1 !important;
   }
   
   .glass-hover:hover,
@@ -892,29 +791,22 @@ button.success-pulse {
   --font-mono: 'Space Mono', 'Courier New', monospace;
 }
 
-/* Scroll animation classes */
+/* Scroll animation classes - minimal */
 .animate-on-scroll {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+  opacity: 1;
+  transform: none;
 }
 
 .animate-on-scroll.visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
-/* Staggered animation delays for How It Works steps */
-.animate-on-scroll.stagger-1 {
-  transition-delay: 0s;
-}
-
-.animate-on-scroll.stagger-2 {
-  transition-delay: 0.15s;
-}
-
+/* Staggered animation delays - removed */
+.animate-on-scroll.stagger-1,
+.animate-on-scroll.stagger-2,
 .animate-on-scroll.stagger-3 {
-  transition-delay: 0.3s;
+  transition-delay: 0s;
 }
 
 /* Responsive Styles for Testimonials and Featured Pros Sections */

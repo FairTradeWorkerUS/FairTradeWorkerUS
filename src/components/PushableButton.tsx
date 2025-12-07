@@ -2,7 +2,6 @@
 // Animated button with depth effect
 
 import { useState, useEffect, forwardRef } from 'react';
-import { motion } from 'framer-motion';
 
 interface PushableButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
@@ -139,15 +138,13 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
       {...props}
     >
       {/* Shadow */}
-      <motion.div
+      <div
         className="absolute inset-0 rounded-lg opacity-30"
         style={{ 
-          backgroundColor: shadowColor.startsWith('var(') ? 'rgba(0, 0, 0, 0.2)' : shadowColor 
+          backgroundColor: shadowColor.startsWith('var(') ? 'rgba(0, 0, 0, 0.2)' : shadowColor,
+          transform: disabled ? 'translateY(2px)' : (isPressed ? 'translateY(1px)' : 'translateY(2px)'),
+          transition: 'transform 0.1s ease'
         }}
-        animate={{
-          y: disabled ? 2 : (isPressed ? 1 : 2),
-        }}
-        transition={{ duration: isPressed ? 0.1 : 0.3, ease: [0.4, 0, 0.2, 1] }}
       />
 
       {/* Edge */}
@@ -159,16 +156,14 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
       />
 
       {/* Front */}
-      <motion.div
+      <div
         className="relative rounded-lg flex items-center justify-center"
         style={{ 
           backgroundColor: computedColor,
           padding: className?.includes('!p-0') ? '0' : currentSizeStyle.padding,
+          transform: disabled ? 'translateY(-4px)' : (isPressed ? 'translateY(-2px)' : 'translateY(-4px)'),
+          transition: 'transform 0.1s ease'
         }}
-        animate={{
-          y: disabled ? -4 : (isPressed ? -2 : -4),
-        }}
-        transition={{ duration: isPressed ? 0.1 : 0.3, ease: [0.4, 0, 0.2, 1] }}
       >
         {typeof children === 'string' ? (
           <span 
@@ -185,7 +180,7 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
             {children}
           </div>
         )}
-      </motion.div>
+      </div>
     </button>
   );
 });

@@ -1,5 +1,4 @@
-import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { useRef, ReactNode, useState, useCallback, MouseEvent, useEffect } from 'react';
+import { ReactNode } from 'react';
 
 interface AnimatedCardProps {
   children: ReactNode;
@@ -7,21 +6,12 @@ interface AnimatedCardProps {
   className?: string;
 }
 
+// Simplified wrapper - minimal opacity transition via CSS only
 export function AnimatedCard({ children, delay = 0, className = '' }: AnimatedCardProps) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-
   return (
-    <motion.div
-      ref={ref}
-      className={className}
-      initial={{ opacity: 0 }}
-      animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-      transition={{ duration: 0.2, delay }}
-      style={{ willChange: 'opacity' }}
-    >
+    <div className={`fade-in ${className}`} style={{ animationDelay: `${delay * 50}ms` }}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -31,19 +21,10 @@ interface FadeInWhenVisibleProps {
 }
 
 export function FadeInWhenVisible({ children, delay = 0 }: FadeInWhenVisibleProps) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0 }}
-      animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-      transition={{ duration: 0.2, delay }}
-      style={{ willChange: 'opacity' }}
-    >
+    <div className="fade-in" style={{ animationDelay: `${delay * 50}ms` }}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -53,19 +34,10 @@ interface ScaleInProps {
 }
 
 export function ScaleIn({ children, delay = 0 }: ScaleInProps) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.98 }}
-      transition={{ duration: 0.2, delay }}
-      style={{ willChange: 'opacity, transform' }}
-    >
+    <div className="fade-in" style={{ animationDelay: `${delay * 50}ms` }}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -84,33 +56,10 @@ export function SlideIn({
   delay = 0,
   distance = 2 
 }: SlideInProps) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-
-  const directionMap = {
-    left: { x: -distance, y: 0 },
-    right: { x: distance, y: 0 },
-    up: { x: 0, y: distance },
-    down: { x: 0, y: -distance }
-  };
-
-  const { x, y } = directionMap[direction];
-
   return (
-    <motion.div
-      ref={ref}
-      className={className}
-      initial={{ opacity: 0, x, y }}
-      animate={isInView ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, x, y }}
-      transition={{ 
-        duration: 0.2, 
-        delay,
-        ease: [0.4, 0, 0.2, 1]
-      }}
-      style={{ willChange: 'opacity, transform' }}
-    >
+    <div className={`fade-in ${className}`} style={{ animationDelay: `${delay * 50}ms` }}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -121,22 +70,9 @@ interface StaggerItemProps {
 
 export function StaggerItem({ children, className = '' }: StaggerItemProps) {
   return (
-    <motion.div
-      className={className}
-      variants={{
-        hidden: { opacity: 0 },
-        visible: { 
-          opacity: 1,
-          transition: {
-            duration: 0.2,
-            ease: [0.4, 0, 0.2, 1]
-          }
-        }
-      }}
-      style={{ willChange: 'opacity' }}
-    >
+    <div className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -148,15 +84,9 @@ interface SuccessPulseProps {
 
 export function SuccessPulse({ children, className = '' }: SuccessPulseProps) {
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.2 }}
-      style={{ willChange: 'opacity' }}
-    >
+    <div className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -168,16 +98,9 @@ interface PageTransitionProps {
 
 export function PageTransition({ children, className = '' }: PageTransitionProps) {
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
-      style={{ willChange: 'opacity' }}
-    >
+    <div className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -189,15 +112,8 @@ interface ModalAnimationProps {
 
 export function ModalAnimation({ children, className = '' }: ModalAnimationProps) {
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.98 }}
-      transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
-      style={{ willChange: 'opacity, transform' }}
-    >
+    <div className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
