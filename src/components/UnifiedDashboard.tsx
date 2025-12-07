@@ -57,9 +57,21 @@ import { DispatchMap } from './DispatchMap';
 import { First300Page } from '@/pages/First300Page';
 import { LearningBrain } from './LearningBrain';
 import { OperatorDashboard } from './OperatorDashboard';
+import { MyJobsTab } from './MyJobsTab';
+import { MyBidsTab } from './MyBidsTab';
+import { EarningsDashboard } from './EarningsDashboard';
+import { RouteOptimizer } from './RouteOptimizer';
+import { AILearningDashboard } from './AILearningDashboard';
+import { OwnedCountiesDashboard } from './OwnedCountiesDashboard';
+import { ContractorSkillsPage } from './ContractorSkillsPage';
+import { ActiveJobsView } from './ActiveJobsView';
+import { CompletedJobsView } from './CompletedJobsView';
+import { RoutePlanView } from './RoutePlanView';
+import { EarningsView } from './EarningsView';
+import { FindHelpView } from './FindHelpView';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
 import { Button } from './ui/button';
-import type { User, Territory, OperatorProfile } from '@/lib/types';
+import type { User, Territory, OperatorProfile, Earnings } from '@/lib/types';
 import type { Job } from '@/lib/types';
 import { dataStore } from '@/lib/store';
 
@@ -286,6 +298,52 @@ export function UnifiedDashboard({
     );
   }
   if (activeTab === 'first300') return <First300Page />;
+
+  // Contractor-specific navigation items
+  if (activeTab === 'my-jobs' && currentUser && (currentUser.role === 'contractor' || currentUser.role === 'subcontractor')) {
+    return <MyJobsTab user={currentUser} />;
+  }
+
+  if (activeTab === 'my-bids' && currentUser && (currentUser.role === 'contractor' || currentUser.role === 'subcontractor')) {
+    return <MyBidsTab user={currentUser} />;
+  }
+
+  if (activeTab === 'active' && currentUser && (currentUser.role === 'contractor' || currentUser.role === 'subcontractor')) {
+    return <ActiveJobsView user={currentUser} />;
+  }
+
+  if (activeTab === 'route-plan' && currentUser && (currentUser.role === 'contractor' || currentUser.role === 'subcontractor')) {
+    return <RoutePlanView user={currentUser} />;
+  }
+
+  if (activeTab === 'completed' && currentUser && (currentUser.role === 'contractor' || currentUser.role === 'subcontractor')) {
+    return <CompletedJobsView user={currentUser} />;
+  }
+
+  if (activeTab === 'earnings' && currentUser && (currentUser.role === 'contractor' || currentUser.role === 'subcontractor')) {
+    return <EarningsView user={currentUser} />;
+  }
+
+  if (activeTab === 'ai-learning' && currentUser && (currentUser.role === 'contractor' || currentUser.role === 'subcontractor')) {
+    return <AILearningDashboard contractorId={currentUser.id} />;
+  }
+
+  if (activeTab === 'find-help' && currentUser && (currentUser.role === 'contractor' || currentUser.role === 'subcontractor')) {
+    return <FindHelpView user={currentUser} />;
+  }
+
+  if (activeTab === 'my-territories' && currentUser && currentUser.role === 'contractor') {
+    return <OwnedCountiesDashboard user={currentUser} />;
+  }
+
+  if (activeTab === 'skills' && currentUser && (currentUser.role === 'contractor' || currentUser.role === 'subcontractor')) {
+    return <ContractorSkillsPage user={currentUser} />;
+  }
+
+  // Subcontractor-specific routes (these also work for contractors)
+  // Most subcontractor tools use the same components as contractors
+  // Quotes, Invoices, Schedule, Analytics, Projects, Expenses, Tax Helper, Equipment, Time Tracker, Documents, Communication
+  // These are already routed above (quote, invoice, schedule, analytics, projects, expenses, tax, equipment, time, documents, communication)
 
   // Operator Dashboard for territory operators
   if (activeTab === 'operator-dashboard') {

@@ -8,11 +8,11 @@
 [![Production Ready](https://img.shields.io/badge/Status-Production%20Ready-success)](https://fairtradeworker.com)
 
 **Last Updated**: January 6, 2025  
-**Total Lines of Code**: **253,842+ lines** (all code, config, docs)  
-**Production Code**: **192,437+ lines** (TypeScript, React, API, infrastructure)  
+**Total Lines of Code**: **254,000+ lines** (all code, config, docs)  
+**Production Code**: **193,000+ lines** (TypeScript, React, API, infrastructure)  
 **Total Files**: **1,400+ files**  
 **Status**: ✅ Production Ready  
-**Latest Release**: v1.7.0-depth "Useful Depth" (22 new features)
+**Latest Release**: v1.7.1 "Navigation & Payment Enhancements"
 
 ---
 
@@ -84,6 +84,13 @@ FairTradeWorker revolutionizes the home services industry by creating a fair, tr
 ### Recent Major Expansion (January 2025)
 
 **35+ Major Features Added** - **70,000+ New Lines of Code**
+
+**Latest Updates (v1.7.1)**:
+- Navigation system improvements with expanded sidebar (w-60) and optimized margins
+- Contractor tools reorganization with simplified, focused dropdown menu
+- Payment draw schedule examples added to payment screen
+- Enhanced dropdown styling with improved hover effects and spacing
+- Demo user system improvements (subcontractor login fixed)
 
 1. **Community Forum** (2,500+ lines) - Topics, discussions, Q&A, moderation
 2. **Reviews & Testimonials** (2,200+ lines) - Filtering, verified badges, ratings
@@ -257,6 +264,13 @@ npm run dev
 - ✅ **Escrow Payment Protection** - Hold payments until completion
 - ✅ **Review Authenticity System** - Verified purchase badges
 
+#### Navigation & UX Enhancements (v1.7.1)
+- ✅ **Simplified Navigation** - Streamlined sidebar with improved layout
+- ✅ **Contractor Tools Reorganization** - New simplified contractor dropdown (My Jobs, My Bids, Active, Route Plan, Completed, Earnings, AI Learning, Compliance, Find Help, My Territories, Warranty, Skills)
+- ✅ **Payment Draw Schedule Examples** - Comprehensive examples showing 3, 4, and 5-draw payment schedules
+- ✅ **Enhanced Dropdown Styling** - Improved visual design with hover effects and better spacing
+- ✅ **Demo User Improvements** - Fixed demo subcontractor login functionality
+
 #### Community & Growth
 - ✅ **Community Forum** - Topics, discussions, Q&A, moderation
 - ✅ **Reviews & Testimonials** - Filtering, verified badges, ratings
@@ -288,6 +302,14 @@ npm run dev
 - ✅ **Weather Protection Add-on** - Rain protection insurance (+$25)
 - ✅ **Escrow Payment Protection** - Payments held until job completion
 - ✅ **Review Authenticity System** - Verified purchase badges
+
+#### Payment & Financial Features
+- ✅ **Payment Draw Schedules** - Flexible payment options with milestone-based draws
+  - 3-Draw Schedule: Start (30%), Mid-Project (40%), Completion (30%)
+  - 4-Draw Schedule: Deposit (20%), Foundation (30%), Rough-In (30%), Final (20%)
+  - 5-Draw Schedule: Contract (15%), Site Prep (20%), Framing (25%), Rough-In (25%), Final (15%)
+- ✅ **Payment Examples** - Comprehensive examples for $10K, $25K, and $50K projects
+- ✅ **Platform Fee Structure** - $5 for first two draws, $20 for final draw (total $30) for payment schedules
 
 #### Discovery & Information
 - ✅ **Advanced Search** - Multi-type filtering, price/rating/location filters
@@ -884,13 +906,13 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**Last Updated**: January 2025  
-**Version**: 2.0.0  
+**Last Updated**: January 6, 2025  
+**Version**: 2.0.1  
 **Status**: Production Ready ✅  
-**Total LOC**: 228,842 lines across 1,350+ files  
-**Production LOC**: 167,437 lines across 900+ files  
+**Total LOC**: 254,000+ lines across 1,400+ files  
+**Production LOC**: 193,000+ lines across 900+ files  
 **Components**: 531+ React components, 93+ mobile screens  
-**Recent Expansion**: 35+ major features added (70,000+ new lines)  
+**Recent Expansion**: 35+ major features added (70,000+ new lines) + Navigation & Payment enhancements  
 **TypeScript Coverage**: 100%  
 **Production Status**: Fully functional and deployed
 
