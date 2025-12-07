@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight, DotsThree } from '@phosphor-icons/react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import type { User as UserType } from '@/lib/types';
 import logoImage from '@/assets/logo.png';
@@ -160,13 +161,12 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     navItems.push({ id: 'partners', label: 'Partners', icon: Handshake });
   }
 
-  // Add Warranty, Payments, Contact, Help
+  // Add Warranty, Payments, Contact, Help (Profile will be at bottom)
   navItems.push(
     { id: 'warranty', label: 'Warranty', icon: Shield },
     { id: 'payment', label: 'Payments', icon: CreditCard },
     { id: 'contact', label: 'Contact', icon: ChatCircle },
-    { id: 'help', label: 'Help', icon: Book },
-    { id: 'profile', label: 'Profile', icon: User }
+    { id: 'help', label: 'Help', icon: Book }
   );
 
   if (isMobile) {
@@ -197,6 +197,22 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               </button>
             );
           })}
+          {/* Profile at end for mobile */}
+          <button
+            onClick={() => onTabChange('profile')}
+            className={cn(
+              "flex flex-col items-center justify-center flex-1 h-full transition-colors",
+              activeTab === 'profile' ? "text-primary" : "text-muted-foreground"
+            )}
+          >
+            <Avatar className="h-6 w-6">
+              <AvatarImage src={currentUser?.avatar || undefined} alt={currentUser?.name || 'Profile'} />
+              <AvatarFallback>
+                {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
+              </AvatarFallback>
+            </Avatar>
+            <span className="text-xs mt-1">Profile</span>
+          </button>
         </div>
       </nav>
     );
@@ -487,7 +503,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* More Dropdown - for remaining categories */}
+        {/* Communication Dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -496,52 +512,159 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                 "hover:bg-muted text-muted-foreground hover:text-foreground"
               )}
             >
-              <DotsThree size={20} weight="regular" />
-              <span className="font-medium text-sm">More</span>
+              <ChatCircleDots size={20} weight="regular" />
+              <span className="font-medium text-sm">Communication</span>
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-96 max-h-[600px] overflow-y-auto">
-            {morePages
-              .filter(category => 
-                !['Business Tools', 'Resources', 'Community', 'Platform', 'Tools'].includes(category.category)
-              )
-              .map((category, idx) => {
-                const filteredItems = category.items.filter(item => {
-                  if (item.id === 'analytics' && role !== 'admin') {
-                    return false;
-                  }
-                  return true;
-                });
-                
-                if (filteredItems.length === 0) return null;
-                
+          <DropdownMenuContent align="start" className="w-80">
+            <DropdownMenuLabel className="text-xs font-semibold">Communication</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-3 gap-1 p-2">
+              {morePages.find(c => c.category === 'Communication')?.items.map((page) => {
+                const PageIcon = page.icon;
                 return (
-                  <div key={category.category}>
-                    {idx > 0 && <DropdownMenuSeparator className="my-2" />}
-                    <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground px-2 py-1.5">
-                      {category.category}
-                    </DropdownMenuLabel>
-                    <div className="grid grid-cols-3 gap-1 px-2 py-1">
-                      {filteredItems.map((page) => {
-                        const PageIcon = page.icon;
-                        return (
-                          <DropdownMenuItem
-                            key={page.id}
-                            onClick={() => onTabChange(page.id)}
-                            className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
-                          >
-                            <PageIcon size={16} />
-                            <span className="text-xs text-center">{page.label}</span>
-                          </DropdownMenuItem>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                  >
+                    <PageIcon size={18} />
+                    <span className="text-xs text-center">{page.label}</span>
+                  </DropdownMenuItem>
                 );
               })}
+            </div>
           </DropdownMenuContent>
         </DropdownMenu>
+
+        {/* Sales & Marketing Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Funnel size={20} weight="regular" />
+              <span className="font-medium text-sm">Sales & Marketing</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-80">
+            <DropdownMenuLabel className="text-xs font-semibold">Sales & Marketing</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-3 gap-1 p-2">
+              {morePages.find(c => c.category === 'Sales & Marketing')?.items.map((page) => {
+                const PageIcon = page.icon;
+                return (
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                  >
+                    <PageIcon size={18} />
+                    <span className="text-xs text-center">{page.label}</span>
+                  </DropdownMenuItem>
+                );
+              })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Quality & Operations Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <CheckCircle size={20} weight="regular" />
+              <span className="font-medium text-sm">Quality & Operations</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-80">
+            <DropdownMenuLabel className="text-xs font-semibold">Quality & Operations</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-3 gap-1 p-2">
+              {morePages.find(c => c.category === 'Quality & Operations')?.items.map((page) => {
+                const PageIcon = page.icon;
+                return (
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                  >
+                    <PageIcon size={18} />
+                    <span className="text-xs text-center">{page.label}</span>
+                  </DropdownMenuItem>
+                );
+              })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Programs Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Gift size={20} weight="regular" />
+              <span className="font-medium text-sm">Programs</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-80">
+            <DropdownMenuLabel className="text-xs font-semibold">Programs</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-3 gap-1 p-2">
+              {morePages.find(c => c.category === 'Programs')?.items.map((page) => {
+                const PageIcon = page.icon;
+                return (
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                  >
+                    <PageIcon size={18} />
+                    <span className="text-xs text-center">{page.label}</span>
+                  </DropdownMenuItem>
+                );
+              })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      
+      {/* Profile at bottom */}
+      <div className="border-t border-border p-2">
+        <button
+          onClick={() => onTabChange('profile')}
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+            activeTab === 'profile'
+              ? "bg-primary text-primary-foreground"
+              : "hover:bg-muted text-muted-foreground hover:text-foreground"
+          )}
+        >
+          <Avatar className="h-8 w-8">
+            <AvatarImage src={currentUser?.avatar || undefined} alt={currentUser?.name || 'Profile'} />
+            <AvatarFallback>
+              {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
+            </AvatarFallback>
+          </Avatar>
+          <span className="font-medium text-sm flex-1 text-left">
+            {currentUser?.name || 'Profile'}
+          </span>
+        </button>
       </div>
     </nav>
   );
