@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight } from '@phosphor-icons/react';
+import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight, DotsThree } from '@phosphor-icons/react';
 import { Badge } from '@/components/ui/badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import type { User as UserType } from '@/lib/types';
 import logoImage from '@/assets/logo.png';
@@ -168,21 +169,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     { id: 'profile', label: 'Profile', icon: User }
   );
 
-  // Flatten all morePages items into direct navigation items (remove More tab)
-  morePages.forEach((category) => {
-    category.items.forEach((page) => {
-      // Filter out Analytics for non-admin users
-      if (page.id === 'analytics' && role !== 'admin') {
-        return;
-      }
-      // Check if item already exists in navItems
-      const exists = navItems.some(item => item.id === page.id);
-      if (!exists) {
-        navItems.push({ id: page.id, label: page.label, icon: page.icon });
-      }
-    });
-  });
-
   if (isMobile) {
     return (
       <nav className="fixed bottom-0 left-0 right-0 z-50 bg-background border-t border-border">
@@ -322,6 +308,240 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
             </button>
           );
         })}
+        
+        {/* Organized Dropdown Menus */}
+        {/* Business Tools Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1 mt-2",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Folder size={20} weight="regular" />
+              <span className="font-medium text-sm">Business Tools</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-80">
+            <DropdownMenuLabel className="text-xs font-semibold">Business Tools</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-3 gap-1 p-2">
+              {morePages.find(c => c.category === 'Business Tools')?.items
+                .filter(item => !(item.id === 'analytics' && role !== 'admin'))
+                .map((page) => {
+                  const PageIcon = page.icon;
+                  return (
+                    <DropdownMenuItem
+                      key={page.id}
+                      onClick={() => onTabChange(page.id)}
+                      className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                    >
+                      <PageIcon size={18} />
+                      <span className="text-xs text-center">{page.label}</span>
+                    </DropdownMenuItem>
+                  );
+                })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Resources Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <BookOpen size={20} weight="regular" />
+              <span className="font-medium text-sm">Resources</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-80">
+            <DropdownMenuLabel className="text-xs font-semibold">Resources</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-3 gap-1 p-2">
+              {morePages.find(c => c.category === 'Resources')?.items.map((page) => {
+                const PageIcon = page.icon;
+                return (
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                  >
+                    <PageIcon size={18} />
+                    <span className="text-xs text-center">{page.label}</span>
+                  </DropdownMenuItem>
+                );
+              })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Community Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Users size={20} weight="regular" />
+              <span className="font-medium text-sm">Community</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-80">
+            <DropdownMenuLabel className="text-xs font-semibold">Community</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-3 gap-1 p-2">
+              {morePages.find(c => c.category === 'Community')?.items.map((page) => {
+                const PageIcon = page.icon;
+                return (
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                  >
+                    <PageIcon size={18} />
+                    <span className="text-xs text-center">{page.label}</span>
+                  </DropdownMenuItem>
+                );
+              })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Platform Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Gear size={20} weight="regular" />
+              <span className="font-medium text-sm">Platform</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-80">
+            <DropdownMenuLabel className="text-xs font-semibold">Platform</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-3 gap-1 p-2">
+              {morePages.find(c => c.category === 'Platform')?.items.map((page) => {
+                const PageIcon = page.icon;
+                return (
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                  >
+                    <PageIcon size={18} />
+                    <span className="text-xs text-center">{page.label}</span>
+                  </DropdownMenuItem>
+                );
+              })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Tools Dropdown */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Wrench size={20} weight="regular" />
+              <span className="font-medium text-sm">Tools</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-80">
+            <DropdownMenuLabel className="text-xs font-semibold">Tools</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-3 gap-1 p-2">
+              {morePages.find(c => c.category === 'Tools')?.items.map((page) => {
+                const PageIcon = page.icon;
+                return (
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                  >
+                    <PageIcon size={18} />
+                    <span className="text-xs text-center">{page.label}</span>
+                  </DropdownMenuItem>
+                );
+              })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* More Dropdown - for remaining categories */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <DotsThree size={20} weight="regular" />
+              <span className="font-medium text-sm">More</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-96 max-h-[600px] overflow-y-auto">
+            {morePages
+              .filter(category => 
+                !['Business Tools', 'Resources', 'Community', 'Platform', 'Tools'].includes(category.category)
+              )
+              .map((category, idx) => {
+                const filteredItems = category.items.filter(item => {
+                  if (item.id === 'analytics' && role !== 'admin') {
+                    return false;
+                  }
+                  return true;
+                });
+                
+                if (filteredItems.length === 0) return null;
+                
+                return (
+                  <div key={category.category}>
+                    {idx > 0 && <DropdownMenuSeparator className="my-2" />}
+                    <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground px-2 py-1.5">
+                      {category.category}
+                    </DropdownMenuLabel>
+                    <div className="grid grid-cols-3 gap-1 px-2 py-1">
+                      {filteredItems.map((page) => {
+                        const PageIcon = page.icon;
+                        return (
+                          <DropdownMenuItem
+                            key={page.id}
+                            onClick={() => onTabChange(page.id)}
+                            className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
+                          >
+                            <PageIcon size={16} />
+                            <span className="text-xs text-center">{page.label}</span>
+                          </DropdownMenuItem>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </nav>
   );
