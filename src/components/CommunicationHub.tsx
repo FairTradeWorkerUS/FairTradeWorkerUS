@@ -165,6 +165,36 @@ export function CommunicationHub() {
     
     setMessages([...messages, newMessage]);
     setMessageInput('');
+    
+    // Update conversation last message
+    setConversations(prev => prev.map(conv => 
+      conv.id === selectedConversation 
+        ? { ...conv, lastMessage: messageInput, lastMessageTime: 'Just now', unreadCount: 0 }
+        : conv
+    ));
+    
+    // Simulate auto-reply if enabled
+    if (autoReplyEnabled && selectedConv) {
+      setTimeout(() => {
+        const autoReply: Message = {
+          id: (Date.now() + 1).toString(),
+          sender: selectedConv.participant,
+          senderRole: selectedConv.participantRole,
+          content: 'Thanks for your message! I\'ll get back to you soon.',
+          timestamp: new Date().toISOString(),
+          read: false,
+          type: 'text',
+        };
+        setMessages(prev => [...prev, autoReply]);
+        setConversations(prev => prev.map(conv => 
+          conv.id === selectedConversation 
+            ? { ...conv, lastMessage: autoReply.content, lastMessageTime: 'Just now', unreadCount: conv.unreadCount + 1 }
+            : conv
+        ));
+        toast.info('Auto-reply sent');
+      }, 2000);
+    }
+    
     toast.success('Message sent');
   };
 
@@ -366,6 +396,7 @@ export function CommunicationHub() {
                         setIsCalling(true);
                         toast.success(`Calling ${selectedConv.participant}...`);
                       }}
+                      title="Make phone call"
                     >
                       <Phone className="w-4 h-4" />
                     </Button>
@@ -377,14 +408,78 @@ export function CommunicationHub() {
                         setIsVideoCalling(true);
                         toast.success(`Starting video call with ${selectedConv.participant}...`);
                       }}
+                      title="Start video call"
                     >
                       <VideoCamera className="w-4 h-4" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      onClick={() => setShowTemplates(!showTemplates)}
+                      title="Message templates"
+                    >
+                      <FileText className="w-4 h-4" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon"
+                      onClick={() => {
+                        setAutoReplyEnabled(!autoReplyEnabled);
+                        toast.success(autoReplyEnabled ? 'Auto-reply disabled' : 'Auto-reply enabled');
+                      }}
+                      title={autoReplyEnabled ? "Disable auto-reply" : "Enable auto-reply"}
+                    >
+                      {autoReplyEnabled ? (
+                        <Bell className="w-4 h-4 text-green-600" />
+                      ) : (
+                        <BellSlash className="w-4 h-4" />
+                      )}
                     </Button>
                     <Button variant="ghost" size="icon">
                       <DotsThree className="w-4 h-4" />
                     </Button>
                   </div>
                 </div>
+
+                {/* Message Templates Panel */}
+                {showTemplates && (
+                  <div className="p-4 border-b bg-muted/30">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="font-semibold text-sm">Quick Templates</h4>
+                      <Button variant="ghost" size="sm" onClick={() => setShowTemplates(false)}>
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {messageTemplates.map((template) => (
+                        <Button
+                          key={template.id}
+                          variant="outline"
+                          size="sm"
+                          className="text-left h-auto p-2"
+                          onClick={() => {
+                            setMessageInput(template.text);
+                            setShowTemplates(false);
+                            toast.success('Template applied');
+                          }}
+                        >
+                          <div className="text-xs">
+                            <div className="font-semibold mb-1">{template.name}</div>
+                            <div className="text-muted-foreground line-clamp-2">{template.text}</div>
+                          </div>
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Auto-Reply Status */}
+                {autoReplyEnabled && (
+                  <div className="p-2 border-b bg-green-50 dark:bg-green-950/20 flex items-center gap-2">
+                    <CheckCircleIcon className="w-4 h-4 text-green-600" />
+                    <span className="text-xs text-green-700 dark:text-green-300">Auto-reply enabled</span>
+                  </div>
+                )}
 
                 {/* Messages */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -393,12 +488,17 @@ export function CommunicationHub() {
                     return (
                       <div
                         key={message.id}
-                        className={`flex gap-3 ${isOwn ? 'flex-row-reverse' : ''}`}
+                        className={`flex gap-3 ${isOwn ? 'flex-row-reverse' : ''} group`}
                       >
                         <Avatar className="w-8 h-8">
                           <AvatarFallback>{message.sender[0]}</AvatarFallback>
                         </Avatar>
                         <div className={`flex flex-col max-w-[70%] ${isOwn ? 'items-end' : 'items-start'}`}>
+                          {message.sender !== 'You' && (
+                            <div className="text-xs font-semibold mb-1 text-muted-foreground">
+                              {message.sender}
+                            </div>
+                          )}
                           <div className={`rounded-lg p-3 ${
                             isOwn
                               ? 'bg-primary text-white'
@@ -410,9 +510,9 @@ export function CommunicationHub() {
                             <span>{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                             {isOwn && (
                               message.read ? (
-                                <CheckCircle className="w-3 h-3 text-blue-500" />
+                                <CheckCircleIcon className="w-3 h-3 text-blue-500" weight="fill" />
                               ) : (
-                                <Clock className="w-3 h-3" />
+                                <ClockIcon className="w-3 h-3" />
                               )
                             )}
                           </div>
@@ -426,13 +526,54 @@ export function CommunicationHub() {
                 <div className="p-4 border-t">
                   <div className="flex items-end gap-2">
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="icon">
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        onClick={() => {
+                          const input = document.createElement('input');
+                          input.type = 'file';
+                          input.accept = '*/*';
+                          input.onchange = (e) => {
+                            const file = (e.target as HTMLInputElement).files?.[0];
+                            if (file) {
+                              toast.success(`File "${file.name}" selected (upload functionality coming soon)`);
+                            }
+                          };
+                          input.click();
+                        }}
+                        title="Attach file"
+                      >
                         <Paperclip className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon">
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        onClick={() => {
+                          const input = document.createElement('input');
+                          input.type = 'file';
+                          input.accept = 'image/*';
+                          input.onchange = (e) => {
+                            const file = (e.target as HTMLInputElement).files?.[0];
+                            if (file) {
+                              toast.success(`Image "${file.name}" selected (upload functionality coming soon)`);
+                            }
+                          };
+                          input.click();
+                        }}
+                        title="Attach image"
+                      >
                         <Image className="w-4 h-4" />
                       </Button>
-                      <Button variant="ghost" size="icon">
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        onClick={() => {
+                          const emojis = ['😊', '👍', '👌', '🎉', '✅', '💪', '🔥', '⭐'];
+                          const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+                          setMessageInput(prev => prev + ' ' + randomEmoji);
+                        }}
+                        title="Add emoji"
+                      >
                         <Smiley className="w-4 h-4" />
                       </Button>
                     </div>
