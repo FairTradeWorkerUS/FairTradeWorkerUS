@@ -508,10 +508,12 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                   <DropdownMenuItem
                     key={page.id}
                     onClick={() => onTabChange(page.id)}
-                    className="flex flex-col items-center gap-1.5 p-2.5 cursor-pointer rounded hover:bg-muted transition-all hover:scale-105"
+                    className="flex flex-col items-center gap-2 p-3 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
                   >
-                    <PageIcon size={20} weight="regular" />
-                    <span className="text-xs text-center font-medium">{page.label}</span>
+                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    </div>
+                    <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
                   </DropdownMenuItem>
                 );
               })}
