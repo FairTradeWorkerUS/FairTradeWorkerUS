@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HomeownerDashboard } from './HomeownerDashboard';
 import { ContractorDashboard } from './ContractorDashboard';
@@ -56,10 +56,12 @@ import { IntelligenceAPIManager } from './IntelligenceAPI/IntelligenceAPIManager
 import { DispatchMap } from './DispatchMap';
 import { First300Page } from '@/pages/First300Page';
 import { LearningBrain } from './LearningBrain';
+import { OperatorDashboard } from './OperatorDashboard';
 import { Card, CardHeader, CardTitle, CardContent } from './ui/card';
 import { Button } from './ui/button';
-import type { User } from '@/lib/types';
+import type { User, Territory, OperatorProfile } from '@/lib/types';
 import type { Job } from '@/lib/types';
+import { dataStore } from '@/lib/store';
 
 interface UnifiedDashboardProps {
   currentUser: User | null;
@@ -285,6 +287,94 @@ export function UnifiedDashboard({
   }
   if (activeTab === 'first300') return <First300Page />;
 
+  // Operator Dashboard for territory operators
+  if (activeTab === 'operator-dashboard') {
+    if (currentUser?.role !== 'operator') {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+          <Card className="p-8 max-w-md">
+            <h2 className="text-2xl font-bold mb-4">Operator Dashboard</h2>
+            <p className="text-muted-foreground mb-6">
+              This dashboard is only available for territory operators. Claim a territory to access operator features.
+            </p>
+            <Button 
+              onClick={() => {
+                // Navigate to territories
+                window.location.hash = 'territories';
+              }}
+              className="w-full"
+            >
+              View Territories
+            </Button>
+          </Card>
+        </div>
+      );
+    }
+    
+    // Load operator data
+    return <OperatorDashboardLoader currentUser={currentUser} />;
+  }
+
   return null;
+}
+
+// Helper component to load operator data
+function OperatorDashboardLoader({ currentUser }: { currentUser: User }) {
+  const [operatorProfile, setOperatorProfile] = useState<OperatorProfile | null>(null);
+  const [territories, setTerritories] = useState<Territory[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadOperatorData();
+  }, [currentUser]);
+
+  const loadOperatorData = async () => {
+    try {
+      // Load territories owned by this operator
+      const allTerritories = await dataStore.getTerritories();
+      const operatorTerritories = allTerritories.filter(t => t.operatorId === currentUser.id);
+      setTerritories(operatorTerritories);
+
+      // Create or load operator profile
+      const profile: OperatorProfile = {
+        userId: currentUser.id,
+        territories: operatorTerritories.map(t => t.id),
+        totalEarnings: 0,
+        totalInvestment: 0,
+        approvedContractors: 0,
+      };
+      setOperatorProfile(profile);
+    } catch (error) {
+      console.error('Failed to load operator data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading operator dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!operatorProfile) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] p-8 text-center">
+        <Card className="p-8 max-w-md">
+          <h2 className="text-2xl font-bold mb-4">No Operator Profile</h2>
+          <p className="text-muted-foreground mb-6">
+            Unable to load operator profile. Please contact support.
+          </p>
+        </Card>
+      </div>
+    );
+  }
+
+  return <OperatorDashboard operatorProfile={operatorProfile} territories={territories} />;
 }
 
