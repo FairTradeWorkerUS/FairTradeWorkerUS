@@ -161,12 +161,11 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     navItems.push({ id: 'partners', label: 'Partners', icon: Handshake });
   }
 
-  // Add Warranty, Payments, Contact, Help (Profile will be at bottom)
+  // Add Warranty, Payments, Contact (Help will be at bottom with Profile)
   navItems.push(
     { id: 'warranty', label: 'Warranty', icon: Shield },
     { id: 'payment', label: 'Payments', icon: CreditCard },
-    { id: 'contact', label: 'Contact', icon: ChatCircle },
-    { id: 'help', label: 'Help', icon: Book }
+    { id: 'contact', label: 'Contact', icon: ChatCircle }
   );
 
   if (isMobile) {
@@ -220,7 +219,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
 
   // Desktop sidebar
   return (
-    <nav className="fixed left-0 top-0 w-48 border-r border-border bg-background h-screen flex flex-col z-40">
+    <nav className="fixed left-0 top-0 w-44 border-r border-border bg-background h-screen flex flex-col z-40">
       {/* Logo at top */}
       <div className="p-4 border-b border-border">
         <div 
@@ -235,7 +234,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         </div>
       </div>
       <div 
-        className="flex-1 overflow-y-auto p-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+        className="flex-1 overflow-hidden p-2"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -264,7 +263,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                   <div className="relative">
                     <Icon size={20} weight="regular" />
                   </div>
-                  <span className="font-medium flex-1 text-left">{item.label}</span>
+                  <span className="font-medium flex-1 text-left whitespace-nowrap truncate">{item.label}</span>
                   {isExpanded ? (
                     <CaretDown size={16} weight="bold" />
                   ) : (
@@ -320,13 +319,13 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                   </Badge>
                 )}
               </div>
-              <span className="font-medium text-sm">{item.label}</span>
+              <span className="font-medium text-sm whitespace-nowrap truncate">{item.label}</span>
             </button>
           );
         })}
         
         {/* Organized Dropdown Menus */}
-        {/* Business Tools Dropdown */}
+        {/* Business Tools & Tools (Consolidated) */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -336,7 +335,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               )}
             >
               <Folder size={20} weight="regular" />
-              <span className="font-medium text-sm">Business Tools</span>
+              <span className="font-medium text-sm whitespace-nowrap truncate">Business Tools</span>
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
@@ -344,7 +343,10 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
             <DropdownMenuLabel className="text-xs font-semibold">Business Tools</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <div className="grid grid-cols-3 gap-1 p-2">
-              {morePages.find(c => c.category === 'Business Tools')?.items
+              {[
+                ...(morePages.find(c => c.category === 'Business Tools')?.items || []),
+                ...(morePages.find(c => c.category === 'Tools')?.items || [])
+              ]
                 .filter(item => !(item.id === 'analytics' && role !== 'admin'))
                 .map((page) => {
                   const PageIcon = page.icon;
@@ -373,7 +375,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               )}
             >
               <BookOpen size={20} weight="regular" />
-              <span className="font-medium text-sm">Resources</span>
+              <span className="font-medium text-sm whitespace-nowrap truncate">Resources</span>
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
@@ -408,7 +410,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               )}
             >
               <Users size={20} weight="regular" />
-              <span className="font-medium text-sm">Community</span>
+              <span className="font-medium text-sm whitespace-nowrap truncate">Community</span>
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
@@ -443,7 +445,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               )}
             >
               <Gear size={20} weight="regular" />
-              <span className="font-medium text-sm">Platform</span>
+              <span className="font-medium text-sm whitespace-nowrap truncate">Platform</span>
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
@@ -468,40 +470,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Tools Dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className={cn(
-                "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors mb-1",
-                "hover:bg-muted text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Wrench size={20} weight="regular" />
-              <span className="font-medium text-sm">Tools</span>
-              <CaretDown size={14} weight="bold" className="ml-auto" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-80">
-            <DropdownMenuLabel className="text-xs font-semibold">Tools</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <div className="grid grid-cols-3 gap-1 p-2">
-              {morePages.find(c => c.category === 'Tools')?.items.map((page) => {
-                const PageIcon = page.icon;
-                return (
-                  <DropdownMenuItem
-                    key={page.id}
-                    onClick={() => onTabChange(page.id)}
-                    className="flex flex-col items-center gap-1 p-2 cursor-pointer rounded hover:bg-muted"
-                  >
-                    <PageIcon size={18} />
-                    <span className="text-xs text-center">{page.label}</span>
-                  </DropdownMenuItem>
-                );
-              })}
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
 
         {/* Communication Dropdown */}
         <DropdownMenu>
@@ -513,7 +481,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               )}
             >
               <ChatCircleDots size={20} weight="regular" />
-              <span className="font-medium text-sm">Communication</span>
+              <span className="font-medium text-sm whitespace-nowrap truncate">Communication</span>
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
@@ -548,7 +516,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               )}
             >
               <Funnel size={20} weight="regular" />
-              <span className="font-medium text-sm">Sales & Marketing</span>
+              <span className="font-medium text-sm whitespace-nowrap truncate">Sales & Marketing</span>
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
@@ -583,7 +551,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               )}
             >
               <CheckCircle size={20} weight="regular" />
-              <span className="font-medium text-sm">Quality & Operations</span>
+              <span className="font-medium text-sm whitespace-nowrap truncate">Quality & Operations</span>
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
@@ -618,7 +586,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               )}
             >
               <Gift size={20} weight="regular" />
-              <span className="font-medium text-sm">Programs</span>
+              <span className="font-medium text-sm whitespace-nowrap truncate">Programs</span>
               <CaretDown size={14} weight="bold" className="ml-auto" />
             </button>
           </DropdownMenuTrigger>
@@ -644,8 +612,20 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         </DropdownMenu>
       </div>
       
-      {/* Profile at bottom */}
-      <div className="border-t border-border p-2">
+      {/* Help and Profile at bottom */}
+      <div className="border-t border-border p-2 space-y-1">
+        <button
+          onClick={() => onTabChange('help')}
+          className={cn(
+            "w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-colors",
+            activeTab === 'help'
+              ? "bg-primary text-primary-foreground"
+              : "hover:bg-muted text-muted-foreground hover:text-foreground"
+          )}
+        >
+          <Book size={20} weight={activeTab === 'help' ? "fill" : "regular"} />
+          <span className="font-medium text-sm whitespace-nowrap truncate">Help</span>
+        </button>
         <button
           onClick={() => onTabChange('profile')}
           className={cn(
@@ -661,7 +641,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>
-          <span className="font-medium text-sm flex-1 text-left">
+          <span className="font-medium text-sm flex-1 text-left whitespace-nowrap truncate">
             {currentUser?.name || 'Profile'}
           </span>
         </button>
