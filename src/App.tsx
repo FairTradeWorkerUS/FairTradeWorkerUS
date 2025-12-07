@@ -468,6 +468,15 @@ function App() {
         const users = await dataStore.getUsers();
         demoUser = users.find(u => u.role === 'contractor' && u.id === 'contractor-1');
       }
+    } else if (role === 'subcontractor') {
+      demoUser = demoUsers.find(u => u.role === 'subcontractor' && u.id === 'subcontractor-1');
+      if (!demoUser) {
+        // Create demo subcontractor if doesn't exist
+        const { initializeDemoData } = await import('@/lib/demo-data');
+        await initializeDemoData();
+        const users = await dataStore.getUsers();
+        demoUser = users.find(u => u.role === 'subcontractor' && u.id === 'subcontractor-1');
+      }
     } else if (role === 'homeowner') {
       demoUser = demoUsers.find(u => u.role === 'homeowner' && u.id === 'homeowner-1');
       if (!demoUser) {
@@ -1111,7 +1120,7 @@ function App() {
         </div>
       </motion.header>
       )}
-      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '140px' : undefined, paddingRight: !isMobile ? '112px' : undefined }}>
+      <main className="flex-1 py-8 overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%', paddingLeft: !isMobile ? '136px' : undefined, paddingRight: !isMobile ? '112px' : undefined }}>
         <div className={`max-w-7xl mx-auto ${!isMobile ? 'pl-0 pr-0' : 'px-4'}`} style={{ maxWidth: '100%' }}>
           <AnimatePresence mode="wait">
             <motion.div

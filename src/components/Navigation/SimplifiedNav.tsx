@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight, DotsThree } from '@phosphor-icons/react';
+import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight, DotsThree, Brain, CurrencyDollar } from '@phosphor-icons/react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -20,23 +20,20 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   const role = currentUser?.role || 'homeowner';
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   
-  // Contractor tools - all tools for contractors (Analytics removed - admin only)
+  // Contractor tools - new simplified list
   const contractorTools: Array<{ id: string; label: string; icon: any; badge?: number }> = [
-    { id: 'quote', label: 'Quotes', icon: Quotes },
-    { id: 'invoice', label: 'Invoices', icon: FileText },
-    { id: 'schedule', label: 'Schedule', icon: Calendar },
-    { id: 'projects', label: 'Projects', icon: Folder },
-    { id: 'expenses', label: 'Expenses', icon: Receipt },
-    { id: 'tax', label: 'Tax Helper', icon: Calculator },
-    { id: 'equipment', label: 'Equipment', icon: Wrench },
-    { id: 'time', label: 'Time Tracker', icon: Clock },
-    { id: 'documents', label: 'Documents', icon: File },
-    { id: 'communication', label: 'Communication', icon: ChatCircleDots },
-    { id: 'leads', label: 'Leads', icon: Funnel },
-    { id: 'crm', label: 'CRM', icon: Users },
-    { id: 'reports', label: 'Reports', icon: ChartBar },
-    { id: 'inventory', label: 'Inventory', icon: Package },
-    { id: 'quality', label: 'Quality', icon: CheckCircle },
+    { id: 'my-jobs', label: 'My Jobs', icon: Briefcase },
+    { id: 'my-bids', label: 'My Bids', icon: Quotes },
+    { id: 'active', label: 'Active', icon: CheckCircle, badge: 2 },
+    { id: 'route-plan', label: 'Route Plan', icon: MapTrifold },
+    { id: 'completed', label: 'Completed', icon: CheckCircle },
+    { id: 'earnings', label: 'Earnings', icon: CurrencyDollar },
+    { id: 'ai-learning', label: 'AI Learning', icon: Brain },
+    { id: 'compliance', label: 'Compliance', icon: Shield },
+    { id: 'find-help', label: 'Find Help', icon: MagnifyingGlass },
+    { id: 'my-territories', label: 'My Territories', icon: MapTrifold },
+    { id: 'warranty', label: 'Warranty', icon: Shield },
+    { id: 'skills', label: 'Skills', icon: GraduationCap },
   ];
 
   // Subcontractor tools - all tools for subcontractors
@@ -119,7 +116,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   // Build navigation items in the requested order:
   // Home, Jobs, Territories, Contractors (with tools), Sub Contractors (with tools), 
   // Find Pros, Warranty, Payments, Contact, Help, Profile, More
-  const navItems: Array<{ id: string; label: string; icon: any; badge?: number; isGroup?: boolean; children?: Array<{ id: string; label: string; icon: any }> }> = [
+  const navItems: Array<{ id: string; label: string; icon: any; badge?: number; isGroup?: boolean; children?: Array<{ id: string; label: string; icon: any; badge?: number }> }> = [
     { id: 'home', label: 'Home', icon: House },
     { id: 'jobs', label: 'Jobs', icon: Briefcase },
   ];
@@ -141,7 +138,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
       label: 'Contractors', 
       icon: User, 
       isGroup: true,
-      children: contractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon }))
+      children: contractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon, badge: tool.badge }))
     });
   }
 
@@ -229,7 +226,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
 
   // Desktop sidebar
   return (
-    <nav className="fixed left-0 top-0 w-56 border-r border-border bg-background h-screen flex flex-col z-40">
+    <nav className="fixed left-0 top-0 w-60 border-r border-border bg-background h-screen flex flex-col z-40">
       {/* Logo at top */}
       <div className="p-4 border-b border-border">
         <div 
@@ -281,8 +278,8 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                   )}
                 </button>
                 {isExpanded && (
-                  <div className="ml-4">
-                    <div className="grid grid-cols-3 gap-1">
+                  <div className="ml-4 mt-2">
+                    <div className="grid grid-cols-3 gap-2">
                       {item.children.map((child) => {
                         const ChildIcon = child.icon;
                         const isChildActive = activeTab === child.id;
@@ -291,14 +288,25 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                             key={child.id}
                             onClick={() => onTabChange(child.id)}
                             className={cn(
-                              "flex flex-col items-center gap-1 px-2 py-2 rounded-lg transition-colors",
+                              "relative flex flex-col items-center gap-1.5 px-2 py-2.5 rounded-lg transition-all",
+                              "hover:scale-105 border border-transparent hover:border-border",
                               isChildActive 
-                                ? "bg-primary text-primary-foreground" 
+                                ? "bg-primary text-primary-foreground shadow-md" 
                                 : "hover:bg-muted text-muted-foreground hover:text-foreground"
                             )}
                           >
-                            <ChildIcon size={16} weight={isChildActive ? "fill" : "regular"} />
-                            <span className="text-xs font-medium text-center leading-tight">{child.label}</span>
+                            <div className={cn(
+                              "relative p-1.5 rounded-md",
+                              isChildActive ? "bg-primary-foreground/20" : "bg-muted/50"
+                            )}>
+                              <ChildIcon size={18} weight={isChildActive ? "fill" : "regular"} />
+                              {child.badge && (
+                                <Badge className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
+                                  {child.badge > 9 ? '9+' : child.badge}
+                                </Badge>
+                              )}
+                            </div>
+                            <span className="text-xs font-medium text-center leading-tight whitespace-nowrap">{child.label}</span>
                           </button>
                         );
                       })}

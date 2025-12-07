@@ -205,11 +205,55 @@ export async function initializeDemoData(): Promise<void> {
     }
   };
 
+  const demoSubcontractor: User = {
+    id: 'subcontractor-1',
+    role: 'subcontractor',
+    email: 'alex@subcontractor.com',
+    name: 'Alex Thompson',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Alex&backgroundColor=b6e3f4',
+    phone: '(555) 567-8901',
+    createdAt: new Date('2023-04-15'),
+    contractorProfile: {
+      userId: 'subcontractor-1',
+      contractorType: 'subcontractor',
+      rating: 85,
+      completedJobs: 28,
+      skills: ['Roofing', 'Gutter Installation', 'Minor Repairs', 'Painting'],
+      specialties: ['Gutter Systems', 'Roof Repairs'],
+      serviceRadius: 15,
+      location: {
+        lat: 40.7489,
+        lng: -73.9680,
+        address: 'Queens, NY'
+      },
+      hourlyRate: 65,
+      availability: 'available',
+      verified: true,
+      licenses: [
+        {
+          type: 'Home Improvement',
+          number: 'HI-111222',
+          state: 'NY',
+          expiryDate: new Date('2025-12-31'),
+          verified: true
+        }
+      ],
+      insurance: {
+        provider: 'State Farm',
+        policyNumber: 'SF-333444',
+        expiryDate: new Date('2025-06-30'),
+        coverageAmount: 1000000,
+        verified: true
+      }
+    }
+  };
+
   await dataStore.saveUser(demoContractor);
   await dataStore.saveUser(demoContractor2);
   await dataStore.saveUser(demoHomeowner);
   await dataStore.saveUser(demoContractor3);
   await dataStore.saveUser(demoContractor4);
+  await dataStore.saveUser(demoSubcontractor);
 
   // Demo jobs with real video thumbnails
   const demoJobs: Job[] = [

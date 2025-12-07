@@ -648,6 +648,162 @@ export function PaymentScreen({
         </div>
       </div>
 
+      {/* Payment Draw Schedule Examples */}
+      <Card style={{ backgroundColor: 'var(--card)' }} className="p-6">
+        <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+          <Calendar className="w-6 h-6 text-primary" weight="fill" />
+          Payment Draw Schedule Examples
+        </h3>
+        <Separator className="mb-4" />
+        <p className="text-sm text-muted-foreground mb-6">
+          For larger projects, payments can be structured in draws based on project milestones. Here are common examples:
+        </p>
+        
+        <div className="space-y-6">
+          {/* Example 1: 3-Draw Schedule */}
+          <div className="border rounded-lg p-4 bg-muted/30">
+            <h4 className="font-bold text-base mb-3 flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-primary" weight="fill" />
+              Example 1: 3-Draw Schedule ($10,000 Project)
+            </h4>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border">
+                <div>
+                  <p className="font-semibold text-sm">Draw 1: Project Start</p>
+                  <p className="text-xs text-muted-foreground">Upon contract signing and materials ordered</p>
+                </div>
+                <span className="font-bold text-primary">$3,000 (30%)</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border">
+                <div>
+                  <p className="font-semibold text-sm">Draw 2: Mid-Project</p>
+                  <p className="text-xs text-muted-foreground">50% completion milestone reached</p>
+                </div>
+                <span className="font-bold text-primary">$4,000 (40%)</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-primary/30">
+                <div>
+                  <p className="font-semibold text-sm">Draw 3: Final Completion</p>
+                  <p className="text-xs text-muted-foreground">Job completed and approved by homeowner</p>
+                </div>
+                <span className="font-bold text-primary">$3,000 (30%)</span>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-border mt-2">
+                <span className="font-semibold">Total Project Amount:</span>
+                <span className="font-bold text-lg">$10,000</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Example 2: 4-Draw Schedule */}
+          <div className="border rounded-lg p-4 bg-muted/30">
+            <h4 className="font-bold text-base mb-3 flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-primary" weight="fill" />
+              Example 2: 4-Draw Schedule ($25,000 Project)
+            </h4>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border">
+                <div>
+                  <p className="font-semibold text-sm">Draw 1: Initial Deposit</p>
+                  <p className="text-xs text-muted-foreground">Materials and permits secured</p>
+                </div>
+                <span className="font-bold text-primary">$5,000 (20%)</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border">
+                <div>
+                  <p className="font-semibold text-sm">Draw 2: Foundation/Structure</p>
+                  <p className="text-xs text-muted-foreground">Foundation work completed</p>
+                </div>
+                <span className="font-bold text-primary">$7,500 (30%)</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border">
+                <div>
+                  <p className="font-semibold text-sm">Draw 3: Rough-In Complete</p>
+                  <p className="text-xs text-muted-foreground">All rough work inspected and approved</p>
+                </div>
+                <span className="font-bold text-primary">$7,500 (30%)</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-primary/30">
+                <div>
+                  <p className="font-semibold text-sm">Draw 4: Final Completion</p>
+                  <p className="text-xs text-muted-foreground">Final inspection passed, cleanup done</p>
+                </div>
+                <span className="font-bold text-primary">$5,000 (20%)</span>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-border mt-2">
+                <span className="font-semibold">Total Project Amount:</span>
+                <span className="font-bold text-lg">$25,000</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Example 3: 5-Draw Schedule */}
+          <div className="border rounded-lg p-4 bg-muted/30">
+            <h4 className="font-bold text-base mb-3 flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-primary" weight="fill" />
+              Example 3: 5-Draw Schedule ($50,000 Project)
+            </h4>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border">
+                <div>
+                  <p className="font-semibold text-sm">Draw 1: Contract Signing</p>
+                  <p className="text-xs text-muted-foreground">Initial deposit and materials ordered</p>
+                </div>
+                <span className="font-bold text-primary">$7,500 (15%)</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border">
+                <div>
+                  <p className="font-semibold text-sm">Draw 2: Site Prep Complete</p>
+                  <p className="text-xs text-muted-foreground">Site preparation and foundation</p>
+                </div>
+                <span className="font-bold text-primary">$10,000 (20%)</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border">
+                <div>
+                  <p className="font-semibold text-sm">Draw 3: Framing Complete</p>
+                  <p className="text-xs text-muted-foreground">Structure framed and inspected</p>
+                </div>
+                <span className="font-bold text-primary">$12,500 (25%)</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border">
+                <div>
+                  <p className="font-semibold text-sm">Draw 4: Rough-In Complete</p>
+                  <p className="text-xs text-muted-foreground">Electrical, plumbing, HVAC rough-in done</p>
+                </div>
+                <span className="font-bold text-primary">$12,500 (25%)</span>
+              </div>
+              <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-primary/30">
+                <div>
+                  <p className="font-semibold text-sm">Draw 5: Final Completion</p>
+                  <p className="text-xs text-muted-foreground">All work complete, final inspection passed</p>
+                </div>
+                <span className="font-bold text-primary">$7,500 (15%)</span>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-border mt-2">
+                <span className="font-semibold">Total Project Amount:</span>
+                <span className="font-bold text-lg">$50,000</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-primary/5 border border-primary/20 rounded-lg p-4">
+            <div className="flex items-start gap-2">
+              <Info className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" weight="fill" />
+              <div className="space-y-2 text-sm">
+                <p className="font-semibold">How Draw Schedules Work:</p>
+                <ul className="list-disc list-inside space-y-1 text-muted-foreground ml-2">
+                  <li>Each draw is released only after the milestone is verified and approved</li>
+                  <li>Platform fee: $5 for first two draws, $20 for final draw (total $30)</li>
+                  <li>Contractor receives 100% of each draw amount (no platform fees deducted)</li>
+                  <li>All funds held securely in escrow until milestone completion</li>
+                  <li>Homeowner can request adjustments to draw schedule before project starts</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Card>
+
       <Card style={{ backgroundColor: 'var(--card)' }} className="p-6">
         <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
           <Question className="w-5 h-5 text-primary" weight="fill" />
