@@ -29,7 +29,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
-import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 
 interface Project {
