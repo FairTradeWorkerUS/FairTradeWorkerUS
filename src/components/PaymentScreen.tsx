@@ -422,6 +422,97 @@ export function PaymentScreen({
             </div>
           </Card>
 
+          {/* Enhanced Payment Draw Schedule Examples */}
+          <Card style={{ backgroundColor: 'var(--card)' }} className="p-6">
+            <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+              <ChartLine className="w-6 h-6 text-primary" weight="fill" />
+              Payment Draw Schedule Examples
+            </h3>
+            <Separator className="mb-4" />
+            
+            <div className="space-y-4">
+              <div className="p-4 bg-blue-50 dark:bg-blue-950/20 rounded-lg border border-blue-200">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="font-semibold">Standard 3-Draw Schedule</h4>
+                  <Badge variant="secondary">Most Common</Badge>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Initial Payment (30%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.3).toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Mid-Project (40%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.4).toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Final Completion (30%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.3).toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 bg-green-50 dark:bg-green-950/20 rounded-lg border border-green-200">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="font-semibold">Milestone-Based Schedule</h4>
+                  <Badge variant="secondary" className="bg-green-500/20 text-green-600">Recommended</Badge>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Start (20%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.2).toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">50% Complete (30%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.3).toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">75% Complete (30%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.3).toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Final Inspection (20%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.2).toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 bg-purple-50 dark:bg-purple-950/20 rounded-lg border border-purple-200">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="font-semibold">Weekly Progress Schedule</h4>
+                  <Badge variant="secondary" className="bg-purple-500/20 text-purple-600">Long Projects</Badge>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Week 1 (25%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.25).toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Week 2 (25%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.25).toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Week 3 (25%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.25).toLocaleString()}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Final (25%)</span>
+                    <span className="font-semibold">${Math.floor(amount * 0.25).toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-950/20 rounded-lg border border-amber-200">
+                <div className="flex items-start gap-2">
+                  <Info className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-xs text-amber-900 dark:text-amber-100">
+                    <strong>Note:</strong> Payment schedules are customizable. Discuss with your contractor to agree on a schedule that works for both parties. All payments are held in escrow until milestones are verified.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Card>
+
           <Card style={{ backgroundColor: 'var(--card)' }} className="p-6">
             <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
               <Shield className="w-6 h-6 text-primary" weight="fill" />

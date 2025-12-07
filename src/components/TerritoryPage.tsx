@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createClient } from '@supabase/supabase-js';
 import { 
@@ -11,10 +11,35 @@ import {
   CurrencyDollar,
   X,
   Warning,
-  MapPin
+  MapPin,
+  ChartBar,
+  Buildings,
+  House,
+  Target,
+  Funnel,
+  MagnifyingGlass,
+  ArrowsClockwise,
+  Star,
+  Lightning,
+  Graph,
+  Eye,
+  EyeSlash,
+  Download,
+  Share,
+  Calendar,
+  Clock,
+  Calculator,
+  Trophy,
+  Flame as Fire,
+  ArrowUp,
+  ArrowDown,
+  Equals,
+  Info,
+  Question
 } from '@phosphor-icons/react';
 import { Card, CardContent } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -55,6 +80,16 @@ interface County {
   priority_status: 'first_priority' | 'second_priority' | 'available';
   owner_id: string | null;
   claimed_at: string | null;
+  // Enhanced analytics fields
+  median_income?: number;
+  housing_units?: number;
+  growth_rate?: number;
+  job_demand_score?: number;
+  competition_level?: 'low' | 'medium' | 'high';
+  market_potential?: number;
+  avg_home_value?: number;
+  contractor_density?: number;
+  seasonal_demand?: Record<string, number>;
 }
 
 interface TerritoryPageProps {
@@ -97,6 +132,12 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
   const [countyBoundaries, setCountyBoundaries] = useState<any>(null);
   const [isDark, setIsDark] = useState(false);
   const mapRef = useRef<L.Map | null>(null);
+  const [sortBy, setSortBy] = useState<'name' | 'population' | 'potential' | 'pricing'>('name');
+  const [viewMode, setViewMode] = useState<'grid' | 'detailed'>('grid');
+  const [comparisonMode, setComparisonMode] = useState(false);
+  const [selectedForComparison, setSelectedForComparison] = useState<Set<string>>(new Set());
+  const [analyticsView, setAnalyticsView] = useState<'overview' | 'demographics' | 'market' | 'competition'>('overview');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Dark mode detection
   useEffect(() => {
@@ -210,20 +251,90 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
     }
   }, []);
 
-  // Apply filters
-  useEffect(() => {
-    let filtered = [...counties];
+  // Calculate enhanced analytics for counties
+  const calculateMarketPotential = (county: County): number => {
+    const basePotential = county.population * 500; // Base $500 per person
+    const ruralityMultiplier = {
+      rural: 0.3,
+      small: 0.6,
+      medium: 1.0,
+      metro: 2.5
+    };
+    return Math.round(basePotential * ruralityMultiplier[county.rurality]);
+  };
 
+  const calculateJobDemandScore = (county: County): number => {
+    const populationScore = Math.min(county.population / 10000, 10) * 3;
+    const ruralityScore = {
+      rural: 2,
+      small: 4,
+      medium: 7,
+      metro: 10
+    }[county.rurality];
+    return Math.round((populationScore + ruralityScore) / 2);
+  };
+
+  const calculateCompetitionLevel = (county: County): 'low' | 'medium' | 'high' => {
+    if (county.population < 50000) return 'low';
+    if (county.population < 500000) return 'medium';
+    return 'high';
+  };
+
+  // Enhance counties with calculated analytics
+  const enhancedCounties = useMemo(() => {
+    return counties.map(county => ({
+      ...county,
+      market_potential: county.market_potential || calculateMarketPotential(county),
+      job_demand_score: county.job_demand_score || calculateJobDemandScore(county),
+      competition_level: county.competition_level || calculateCompetitionLevel(county),
+      median_income: county.median_income || Math.round(county.population * 0.4 + 30000),
+      housing_units: county.housing_units || Math.round(county.population * 0.4),
+      growth_rate: county.growth_rate || (county.rurality === 'metro' ? 2.5 : county.rurality === 'medium' ? 1.8 : 0.5),
+      avg_home_value: county.avg_home_value || Math.round(county.population * 8 + 150000),
+      contractor_density: county.contractor_density || (county.rurality === 'metro' ? 0.8 : county.rurality === 'medium' ? 0.5 : 0.2),
+    }));
+  }, [counties]);
+
+  // Apply filters and sorting
+  useEffect(() => {
+    let filtered = [...enhancedCounties];
+
+    // State filter
     if (selectedState !== 'all') {
       filtered = filtered.filter(c => c.state === selectedState);
     }
 
+    // Rurality filter
     if (selectedRurality !== 'all') {
       filtered = filtered.filter(c => c.rurality === selectedRurality);
     }
 
+    // Search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(c => 
+        c.county_name.toLowerCase().includes(query) ||
+        c.state.toLowerCase().includes(query) ||
+        c.fips.includes(query)
+      );
+    }
+
+    // Sorting
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case 'population':
+          return b.population - a.population;
+        case 'potential':
+          return (b.market_potential || 0) - (a.market_potential || 0);
+        case 'pricing':
+          return getPricing(b).initial - getPricing(a).initial;
+        default:
+          return a.county_name.localeCompare(b.county_name);
+      }
+    });
+
     setFilteredCounties(filtered);
-  }, [counties, selectedState, selectedRurality]);
+  }, [enhancedCounties, selectedState, selectedRurality, searchQuery, sortBy]);
 
   const getCountyColor = (county: County): string => {
     if (county.owner_id === currentUser?.id) return '#1a56db';
@@ -381,24 +492,139 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
           )}
         </div>
 
-        {/* Simple Filter Buttons */}
-        <div className="mb-6 flex flex-wrap items-center justify-center gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>State:</span>
-            <Select value={selectedState} onValueChange={setSelectedState}>
-              <SelectTrigger className="w-[140px]" style={{
-                backgroundColor: 'var(--card)',
-                border: '1px solid rgba(226, 232, 240, 0.3)'
-              }}>
-                <SelectValue placeholder="All States" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All States</SelectItem>
-                {US_STATES.map(state => (
-                  <SelectItem key={state} value={state}>{state}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        {/* Enhanced Stats Dashboard */}
+        {counties.length > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-6">
+            <Card className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-muted-foreground">Total Counties</span>
+                <MapTrifold className="w-4 h-4 text-primary" />
+              </div>
+              <p className="text-2xl font-bold">{counties.length}</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {counties.filter(c => c.state === 'TX').length} in Texas
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-muted-foreground">Available</span>
+                <CheckCircle className="w-4 h-4 text-green-500" />
+              </div>
+              <p className="text-2xl font-bold text-green-500">
+                {counties.filter(c => c.priority_status === 'available').length}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {Math.round((counties.filter(c => c.priority_status === 'available').length / counties.length) * 100)}% available
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-muted-foreground">Total Population</span>
+                <Users className="w-4 h-4 text-blue-500" />
+              </div>
+              <p className="text-2xl font-bold">
+                {(counties.reduce((sum, c) => sum + c.population, 0) / 1000000).toFixed(1)}M
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Across all territories
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-muted-foreground">Market Potential</span>
+                <TrendUp className="w-4 h-4 text-purple-500" />
+              </div>
+              <p className="text-2xl font-bold">
+                ${(enhancedCounties.reduce((sum, c) => sum + (c.market_potential || 0), 0) / 1000000000).toFixed(1)}B
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Combined value
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-muted-foreground">Avg Demand Score</span>
+                <Target className="w-4 h-4 text-orange-500" />
+              </div>
+              <p className="text-2xl font-bold">
+                {Math.round(enhancedCounties.reduce((sum, c) => sum + (c.job_demand_score || 0), 0) / enhancedCounties.length)}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Out of 10
+              </p>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs text-muted-foreground">Claimed</span>
+                <Lock className="w-4 h-4 text-red-500" />
+              </div>
+              <p className="text-2xl font-bold text-red-500">
+                {counties.filter(c => c.priority_status !== 'available').length}
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Territories taken
+              </p>
+            </Card>
+          </div>
+        )}
+
+        {/* Enhanced Filter and Search Bar */}
+        <Card className="p-4 mb-6">
+          <div className="flex flex-col md:flex-row gap-4 items-center">
+            <div className="relative flex-1 w-full">
+              <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+              <Input
+                placeholder="Search counties by name, state, or FIPS code..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>State:</span>
+              <Select value={selectedState} onValueChange={setSelectedState}>
+                <SelectTrigger className="w-[140px]" style={{
+                  backgroundColor: 'var(--card)',
+                  border: '1px solid rgba(226, 232, 240, 0.3)'
+                }}>
+                  <SelectValue placeholder="All States" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All States</SelectItem>
+                  {US_STATES.map(state => (
+                    <SelectItem key={state} value={state}>{state}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium" style={{ color: 'var(--muted-foreground)' }}>Sort:</span>
+              <Select value={sortBy} onValueChange={(v) => setSortBy(v as any)}>
+                <SelectTrigger className="w-[140px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="name">Name</SelectItem>
+                  <SelectItem value="population">Population</SelectItem>
+                  <SelectItem value="potential">Market Potential</SelectItem>
+                  <SelectItem value="pricing">Pricing</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant={comparisonMode ? "default" : "outline"}
+                size="sm"
+                onClick={() => setComparisonMode(!comparisonMode)}
+              >
+                <Eye className="w-4 h-4 mr-2" />
+                Compare
+              </Button>
+              <Button variant="outline" size="sm">
+                <Download className="w-4 h-4 mr-2" />
+                Export
+              </Button>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -451,7 +677,7 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
               </PushableButton>
             </div>
           </div>
-        </div>
+        </Card>
 
         <div className="mb-4 text-center">
           <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
@@ -594,49 +820,114 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
                 </MapContainer>
               </Card>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {filteredCounties.map(county => {
                   const pricing = getPricing(county);
                   const isAvailable = county.priority_status === 'available';
                   const isOwned = county.owner_id === currentUser?.id;
+                  const enhanced = enhancedCounties.find(c => c.id === county.id) || county;
+                  const marketPotential = enhanced.market_potential || 0;
+                  const demandScore = enhanced.job_demand_score || 0;
+                  const competition = enhanced.competition_level || 'medium';
 
                   return (
                     <Card
                       key={county.id}
                       onClick={() => handleCountyClick(county)}
-                      className="cursor-pointer hover:shadow-lg transition-all"
+                      className="cursor-pointer hover:shadow-xl transition-all border-2 hover:border-primary/50"
                       style={{
                         backdropFilter: 'blur(12px)',
                         backgroundColor: 'var(--card)',
-                        border: '1px solid rgba(226, 232, 240, 0.3)',
+                        border: isOwned ? '2px solid #1a56db' : '1px solid rgba(226, 232, 240, 0.3)',
                         boxShadow: '0 4px 30px rgba(0,0,0,0.05)',
                         borderRadius: '12px'
                       }}
                     >
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h3 className="font-semibold text-lg" style={{ color: '#1a1a1a' }}>
-                              {county.county_name}, {county.state}
-                            </h3>
-                            <div className="flex items-center gap-4 mt-2 text-sm" style={{ color: '#6b7280' }}>
-                              <span>FIPS: {county.fips}</span>
-                              <span>Pop: {county.population.toLocaleString()}</span>
-                              <Badge style={{
-                                backgroundColor: isAvailable ? '#10b981' : '#ef4444',
-                                color: 'white'
-                              }}>
+                      <CardContent className="p-6">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-2">
+                              <h3 className="font-bold text-xl" style={{ color: '#1a1a1a' }}>
+                                {county.county_name}, {county.state}
+                              </h3>
+                              {isOwned && (
+                                <Badge className="bg-blue-500 text-white">
+                                  <CheckCircle className="w-3 h-3 mr-1" />
+                                  Your Territory
+                                </Badge>
+                              )}
+                              {!isAvailable && !isOwned && (
+                                <Badge className="bg-red-500 text-white">
+                                  <Lock className="w-3 h-3 mr-1" />
+                                  Claimed
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-3 text-sm mb-3" style={{ color: '#6b7280' }}>
+                              <span className="flex items-center gap-1">
+                                <MapPin className="w-4 h-4" />
+                                FIPS: {county.fips}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Users className="w-4 h-4" />
+                                {county.population.toLocaleString()} people
+                              </span>
+                              <Badge variant="outline" className="capitalize">
                                 {county.rurality}
                               </Badge>
+                              <Badge variant={competition === 'low' ? 'default' : competition === 'medium' ? 'secondary' : 'destructive'}>
+                                Competition: {competition}
+                              </Badge>
+                            </div>
+                            
+                            {/* Enhanced Analytics Row */}
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+                              <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-950/20">
+                                <div className="text-xs text-muted-foreground mb-1">Market Potential</div>
+                                <div className="font-bold text-sm">
+                                  ${(marketPotential / 1000000).toFixed(1)}M
+                                </div>
+                              </div>
+                              <div className="p-2 rounded-lg bg-green-50 dark:bg-green-950/20">
+                                <div className="text-xs text-muted-foreground mb-1">Demand Score</div>
+                                <div className="font-bold text-sm flex items-center gap-1">
+                                  <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                                  {demandScore}/10
+                                </div>
+                              </div>
+                              <div className="p-2 rounded-lg bg-purple-50 dark:bg-purple-950/20">
+                                <div className="text-xs text-muted-foreground mb-1">Projected Jobs</div>
+                                <div className="font-bold text-sm">
+                                  ${(county.projected_job_output / 1000000).toFixed(1)}M/yr
+                                </div>
+                              </div>
+                              <div className="p-2 rounded-lg bg-orange-50 dark:bg-orange-950/20">
+                                <div className="text-xs text-muted-foreground mb-1">Growth Rate</div>
+                                <div className="font-bold text-sm flex items-center gap-1">
+                                  <TrendUp className="w-3 h-3" />
+                                  {enhanced.growth_rate?.toFixed(1) || '0.0'}%
+                                </div>
+                              </div>
                             </div>
                           </div>
-                          <div className="text-right">
-                            <div className="text-lg font-bold" style={{ color: '#1a1a1a' }}>
-                              ${pricing.initial.toLocaleString()}
+                          <div className="text-right ml-4">
+                            <div className="mb-2">
+                              <div className="text-xs text-muted-foreground mb-1">One-time</div>
+                              <div className="text-2xl font-bold" style={{ color: '#1a1a1a' }}>
+                                ${pricing.initial.toLocaleString()}
+                              </div>
                             </div>
-                            <div className="text-sm" style={{ color: '#6b7280' }}>
-                              + ${pricing.monthly}/mo
+                            <div>
+                              <div className="text-xs text-muted-foreground mb-1">Monthly</div>
+                              <div className="text-lg font-semibold" style={{ color: '#6b7280' }}>
+                                ${pricing.monthly}/mo
+                              </div>
                             </div>
+                            {isAvailable && (
+                              <Button className="mt-3 w-full" size="sm">
+                                Claim Now
+                              </Button>
+                            )}
                           </div>
                         </div>
                       </CardContent>

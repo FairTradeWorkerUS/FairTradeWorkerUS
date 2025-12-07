@@ -21,7 +21,11 @@ import {
   BellSlash,
   DotsThree,
   Trash,
-  User as UserIcon
+  User as UserIcon,
+  Sparkle,
+  Clock as ClockIcon,
+  CheckCircle as CheckCircleIcon,
+  X
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -165,6 +169,15 @@ export function CommunicationHub() {
   };
 
   const unreadTotal = conversations.reduce((sum, conv) => sum + conv.unreadCount, 0);
+  const [messageTemplates, setMessageTemplates] = useState([
+    { id: '1', name: 'Project Update', text: 'Hi! Just wanted to update you on the project progress...' },
+    { id: '2', name: 'Schedule Change', text: 'I need to reschedule our appointment. Are you available...' },
+    { id: '3', name: 'Question', text: 'I have a quick question about the project...' },
+    { id: '4', name: 'Completion', text: 'Great news! The project is complete. When would be a good time...' },
+  ]);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const [autoReplyEnabled, setAutoReplyEnabled] = useState(false);
+  const [typingIndicator, setTypingIndicator] = useState(false);
 
   return (
     <div className="min-h-screen bg-background p-6">

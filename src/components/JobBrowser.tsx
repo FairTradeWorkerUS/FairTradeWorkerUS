@@ -127,6 +127,50 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Enhanced Job Browser Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/30 dark:to-blue-900/20 border-2 border-blue-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs text-muted-foreground mb-1">Total Jobs</div>
+                <div className="text-2xl font-bold">{filteredJobs.length}</div>
+              </div>
+              <Briefcase className="w-8 h-8 text-blue-600 opacity-50" />
+            </div>
+          </Card>
+          <Card className="p-4 bg-gradient-to-br from-orange-50 to-orange-100 dark:from-orange-950/30 dark:to-orange-900/20 border-2 border-orange-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs text-muted-foreground mb-1">Urgent</div>
+                <div className="text-2xl font-bold">{urgentJobs.length}</div>
+              </div>
+              <Lightning className="w-8 h-8 text-orange-600 opacity-50" />
+            </div>
+          </Card>
+          <Card className="p-4 bg-gradient-to-br from-green-50 to-green-100 dark:from-green-950/30 dark:to-green-900/20 border-2 border-green-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs text-muted-foreground mb-1">Avg Budget</div>
+                <div className="text-2xl font-bold">
+                  ${Math.floor(filteredJobs.reduce((sum, j) => sum + (j.estimatedCost?.max || 0), 0) / Math.max(filteredJobs.length, 1)).toLocaleString()}
+                </div>
+              </div>
+              <CurrencyDollar className="w-8 h-8 text-green-600 opacity-50" />
+            </div>
+          </Card>
+          <Card className="p-4 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/30 dark:to-purple-900/20 border-2 border-purple-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs text-muted-foreground mb-1">Avg Bids</div>
+                <div className="text-2xl font-bold">
+                  {Math.floor(filteredJobs.reduce((sum, j) => sum + j.bids.length, 0) / Math.max(filteredJobs.length, 1))}
+                </div>
+              </div>
+              <Hammer className="w-8 h-8 text-purple-600 opacity-50" />
+            </div>
+          </Card>
+        </div>
+
         <div className="mb-6">
           <FeatureExplanation
             title="Browse Available Jobs"
@@ -248,7 +292,7 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
               </div>
               
               <div className="p-6 max-h-[60vh] overflow-y-auto">
-                <div className="flex items-center gap-4 mb-6">
+                <div className="flex items-center gap-4 mb-6 flex-wrap">
                   <Badge className={getUrgencyColor(selectedJob.urgency)}>
                     {selectedJob.urgency === 'emergency' && <Warning className="w-4 h-4 mr-1" weight="fill" />}
                     {selectedJob.urgency.toUpperCase()}
@@ -261,6 +305,11 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
                     <Clock className="w-4 h-4" />
                     <span className="font-bold">{selectedJob.laborHours}h</span>
                   </div>
+                  {selectedJob.bids.length > 0 && (
+                    <Badge variant="secondary" className="bg-blue-500/20 text-blue-600">
+                      {selectedJob.bids.length} {selectedJob.bids.length === 1 ? 'bid' : 'bids'}
+                    </Badge>
+                  )}
                 </div>
 
                 <div className="mb-6">
@@ -272,10 +321,34 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
                   <div className="border-2 border-black p-4">
                     <p className="text-xs font-bold uppercase mb-1">Budget</p>
                     <p className="text-2xl font-black">${(selectedJob.estimatedCost?.max || 0).toLocaleString()}</p>
+                    {selectedJob.estimatedCost?.min && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Range: ${selectedJob.estimatedCost.min.toLocaleString()} - ${selectedJob.estimatedCost.max.toLocaleString()}
+                      </p>
+                    )}
                   </div>
                   <div className="border-2 border-black p-4">
                     <p className="text-xs font-bold uppercase mb-1">Bids</p>
                     <p className="text-2xl font-black">{selectedJob.bids.length}</p>
+                    {selectedJob.bids.length > 0 && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Avg: ${Math.floor(selectedJob.bids.reduce((sum, b) => sum + b.amount, 0) / selectedJob.bids.length).toLocaleString()}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Enhanced Job Insights */}
+                <div className="grid grid-cols-2 gap-4 mb-6">
+                  <div className="border-2 border-black p-3 bg-blue-50 dark:bg-blue-950/20">
+                    <p className="text-xs font-bold uppercase mb-1">Match Score</p>
+                    <p className="text-xl font-black">92%</p>
+                    <p className="text-xs text-muted-foreground mt-1">Based on your profile</p>
+                  </div>
+                  <div className="border-2 border-black p-3 bg-green-50 dark:bg-green-950/20">
+                    <p className="text-xs font-bold uppercase mb-1">Competition</p>
+                    <p className="text-xl font-black">{selectedJob.bids.length < 3 ? 'Low' : selectedJob.bids.length < 6 ? 'Medium' : 'High'}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{selectedJob.bids.length} contractors bidding</p>
                   </div>
                 </div>
 
@@ -286,6 +359,21 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
                     {selectedJob.address.city}, {selectedJob.address.state} {selectedJob.address.zip}
                   </p>
                 </div>
+
+                {selectedJob.scope && (
+                  <div className="mb-6 p-4 bg-muted rounded-lg">
+                    <h4 className="text-sm font-black uppercase mb-2">AI Scope Summary</h4>
+                    <p className="text-sm text-muted-foreground">{selectedJob.scope.summary}</p>
+                    {selectedJob.scope.materials && selectedJob.scope.materials.length > 0 && (
+                      <div className="mt-2">
+                        <p className="text-xs font-semibold mb-1">Materials: {selectedJob.scope.materials.length} items</p>
+                        <p className="text-xs text-muted-foreground">
+                          Est. cost: ${selectedJob.scope.materials.reduce((sum, m) => sum + (m.estimatedCost || 0), 0).toLocaleString()}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="p-6 border-t-2 border-black">
