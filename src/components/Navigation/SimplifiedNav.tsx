@@ -227,19 +227,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   // Desktop sidebar
   return (
     <nav className="fixed left-0 top-0 w-60 border-r border-border bg-background h-screen flex flex-col z-40">
-      {/* Logo at top - bigger */}
-      <div className="p-4 border-b border-border">
-        <div 
-          onClick={() => onTabChange('home')}
-          className="cursor-pointer flex items-center justify-center mb-4"
-        >
-          <img 
-            src={logoImage} 
-            alt="FairTradeWorker Logo" 
-            className="h-48 w-auto object-contain brightness-110 dark:brightness-150"
-          />
-        </div>
-      </div>
       <div 
         className="flex-1 overflow-hidden p-2"
       >
