@@ -27,7 +27,6 @@ import {
   MapTrifold,
   Lightning,
   Brain,
-  Zap,
   CurrencyDollar,
   MapPin,
   Users,
@@ -124,6 +123,7 @@ import { OfflineBanner } from '@/components/OfflineBanner';
 import { startPrewarming } from '@/lib/lightspeed/prewarm';
 import { setupPrefetchMatrix } from '@/lib/lightspeed/prefetch-matrix';
 import { getLatencyMonitor } from '@/lib/lightspeed/latency-monitor';
+import { PerformanceDashboard } from '@/components/PerformanceDashboard';
 import { getAvailableTerritoryCount, getStateStats } from '@/lib/territory-data';
 import { ActionCard } from '@/components/ActionCard';
 import { PushableButton } from '@/components/PushableButton';
@@ -2264,7 +2264,7 @@ function App() {
                   Operations
                 </TabsTrigger>
                 <TabsTrigger value="performance">
-                  <Zap className="w-4 h-4 mr-2" />
+                  <Lightning className="w-4 h-4 mr-2" />
                   LIGHTSPEED
                 </TabsTrigger>
               </TabsList>

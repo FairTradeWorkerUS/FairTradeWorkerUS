@@ -415,6 +415,54 @@ export function LeadManagement() {
                   </div>
                 )}
               </div>
+
+              {/* CRM-Forged C01: Mark as Won with Saga */}
+              <div className="mt-6 flex gap-4">
+                {selectedLead.status !== 'won' && (
+                  <Button
+                    onClick={async () => {
+                      try {
+                        // Call saga endpoint instead of direct status update
+                        const response = await fetch('/api/sagas/lead-won', {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            leadId: selectedLead.id,
+                            userId: 'current-user-id', // TODO: Get from auth context
+                            amount: selectedLead.budget,
+                            taxVersion: '2025-01-01',
+                          }),
+                        });
+
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                          // Update local state optimistically
+                          setLeads(leads.map(l => 
+                            l.id === selectedLead.id ? { ...l, status: 'won' } : l
+                          ));
+                          toast.success('Lead marked as won! Invoice and loyalty points credited.');
+                        } else {
+                          toast.error(`Failed: ${result.error}`);
+                        }
+                      } catch (error) {
+                        toast.error('Failed to mark lead as won');
+                      }
+                    }}
+                    className="bg-green-600 hover:bg-green-700"
+                  >
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                    Mark as Won
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  onClick={() => setSelectedLead({ ...selectedLead, status: 'lost' })}
+                  disabled={selectedLead.status === 'won'}
+                >
+                  Mark as Lost
+                </Button>
+              </div>
             </Card>
           </div>
         )}
