@@ -177,18 +177,64 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't trigger shortcuts when typing in inputs or textareas
+      const isTyping = document.activeElement?.tagName === 'INPUT' || 
+                       document.activeElement?.tagName === 'TEXTAREA' ||
+                       (document.activeElement as HTMLElement)?.isContentEditable;
+      
       // Cmd/Ctrl + K for search/quick actions
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         toast.info('Quick search coming soon');
       }
-      // Cmd/Ctrl + ? for shortcuts help
-      if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+      // Cmd/Ctrl + ? or / for shortcuts help
+      if ((e.metaKey || e.ctrlKey) && (e.key === '/' || e.key === '?')) {
         e.preventDefault();
         setShowKeyboardShortcuts(true);
       }
+      // Cmd/Ctrl + N for Post a Job
+      if ((e.metaKey || e.ctrlKey) && e.key === 'n' && !isTyping) {
+        e.preventDefault();
+        if (onPostJob) {
+          onPostJob();
+          toast.success('Opening Post a Job...');
+        }
+      }
+      // Cmd/Ctrl + H for Home
+      if ((e.metaKey || e.ctrlKey) && e.key === 'h' && !isTyping) {
+        e.preventDefault();
+        onTabChange('home');
+      }
+      // Cmd/Ctrl + J for Jobs
+      if ((e.metaKey || e.ctrlKey) && e.key === 'j' && !isTyping) {
+        e.preventDefault();
+        onTabChange('jobs');
+      }
+      // Cmd/Ctrl + P for Profile
+      if ((e.metaKey || e.ctrlKey) && e.key === 'p' && !isTyping) {
+        e.preventDefault();
+        onTabChange('profile');
+      }
+      // Cmd/Ctrl + M for Messages/Communication
+      if ((e.metaKey || e.ctrlKey) && e.key === 'm' && !isTyping) {
+        e.preventDefault();
+        onTabChange('communication');
+      }
+      // Cmd/Ctrl + D for Dashboard (if contractor)
+      if ((e.metaKey || e.ctrlKey) && e.key === 'd' && !isTyping) {
+        e.preventDefault();
+        const dashboardItem = navItems.find(item => item.id === 'contractors' || item.id === 'dashboard');
+        if (dashboardItem) {
+          onTabChange(dashboardItem.id);
+        }
+      }
+      // Escape to close shortcuts modal
+      if (e.key === 'Escape' && showKeyboardShortcuts) {
+        e.preventDefault();
+        setShowKeyboardShortcuts(false);
+      }
       // Number keys for quick navigation (1-9)
-      if (e.key >= '1' && e.key <= '9' && !e.metaKey && !e.ctrlKey && !e.shiftKey && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+      if (e.key >= '1' && e.key <= '9' && !e.metaKey && !e.ctrlKey && !e.shiftKey && !isTyping) {
         const index = parseInt(e.key) - 1;
         if (navItems[index]) {
           onTabChange(navItems[index].id);
@@ -198,7 +244,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeTab, onTabChange]);
+  }, [activeTab, onTabChange, showKeyboardShortcuts, navItems, onPostJob]);
 
 
 
@@ -276,34 +322,58 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <h3 className="font-semibold mb-2">Navigation</h3>
-                <div className="text-sm space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span>Number keys (1-9)</span>
-                    <Badge variant="outline">Quick nav</Badge>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-3">
+                <h3 className="font-semibold mb-3 text-base">Navigation</h3>
+                <div className="text-sm space-y-2">
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Number keys (1-9)</span>
+                    <Badge variant="outline" className="font-mono">Quick nav</Badge>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span>Cmd/Ctrl + K</span>
-                    <Badge variant="outline">Quick search</Badge>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Cmd/Ctrl + H</span>
+                    <Badge variant="outline" className="font-mono">Home</Badge>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span>Cmd/Ctrl + /</span>
-                    <Badge variant="outline">Show shortcuts</Badge>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Cmd/Ctrl + J</span>
+                    <Badge variant="outline" className="font-mono">Jobs</Badge>
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Cmd/Ctrl + P</span>
+                    <Badge variant="outline" className="font-mono">Profile</Badge>
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Cmd/Ctrl + M</span>
+                    <Badge variant="outline" className="font-mono">Messages</Badge>
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Cmd/Ctrl + D</span>
+                    <Badge variant="outline" className="font-mono">Dashboard</Badge>
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Cmd/Ctrl + K</span>
+                    <Badge variant="outline" className="font-mono">Quick search</Badge>
                   </div>
                 </div>
               </div>
-              <div className="space-y-2">
-                <h3 className="font-semibold mb-2">Actions</h3>
-                <div className="text-sm space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span>Escape</span>
-                    <Badge variant="outline">Close modals</Badge>
+              <div className="space-y-3">
+                <h3 className="font-semibold mb-3 text-base">Actions</h3>
+                <div className="text-sm space-y-2">
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Cmd/Ctrl + N</span>
+                    <Badge variant="outline" className="font-mono">Post a Job</Badge>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span>Cmd/Ctrl + Enter</span>
-                    <Badge variant="outline">Submit forms</Badge>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Cmd/Ctrl + / or ?</span>
+                    <Badge variant="outline" className="font-mono">Show shortcuts</Badge>
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Escape</span>
+                    <Badge variant="outline" className="font-mono">Close modals</Badge>
+                  </div>
+                  <div className="flex items-center justify-between py-1">
+                    <span className="text-muted-foreground">Cmd/Ctrl + Enter</span>
+                    <Badge variant="outline" className="font-mono">Submit forms</Badge>
                   </div>
                 </div>
               </div>
