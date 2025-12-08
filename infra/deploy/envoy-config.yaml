@@ -1,0 +1,79 @@
+# DevOps & SRE - Envoy Proxy Configuration
+# v2.2.0-400K-CRUISE-CONTROL
+# Blue-green traffic switching for Supabase Edge Functions
+
+static_resources:
+  listeners:
+    - name: listener_0
+      address:
+        socket_address:
+          address: 0.0.0.0
+          port_value: 8080
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: ingress_http
+                route_config:
+                  name: local_route
+                  virtual_hosts:
+                    - name: local_service
+                      domains: ["*"]
+                      routes:
+                        # Blue deployment (current)
+                        - match:
+                            prefix: "/blue/"
+                          route:
+                            cluster: supabase_edge_blue
+                            prefix_rewrite: "/"
+                        # Green deployment (new)
+                        - match:
+                            prefix: "/green/"
+                          route:
+                            cluster: supabase_edge_green
+                            prefix_rewrite: "/"
+                        # Default to blue
+                        - match:
+                            prefix: "/"
+                          route:
+                            cluster: supabase_edge_blue
+
+  clusters:
+    - name: supabase_edge_blue
+      connect_timeout: 5s
+      type: LOGICAL_DNS
+      lb_policy: ROUND_ROBIN
+      load_assignment:
+        cluster_name: supabase_edge_blue
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: blue-edge.supabase.co
+                      port_value: 443
+      transport_socket:
+        name: envoy.transport_sockets.tls
+
+    - name: supabase_edge_green
+      connect_timeout: 5s
+      type: LOGICAL_DNS
+      lb_policy: ROUND_ROBIN
+      load_assignment:
+        cluster_name: supabase_edge_green
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address:
+                      address: green-edge.supabase.co
+                      port_value: 443
+      transport_socket:
+        name: envoy.transport_sockets.tls
+
+admin:
+  address:
+    socket_address:
+      address: 0.0.0.0
+      port_value: 9901

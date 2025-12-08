@@ -1,0 +1,48 @@
+# DevOps & SRE - Nx Cloud Configuration
+# v2.2.0-400K-CRUISE-CONTROL
+# Distributed build graph for 0.6s deploy preservation
+
+version: 2
+
+build:
+  cache:
+    enabled: true
+    maxSize: 10GB
+    remoteCache:
+      enabled: true
+      url: https://cloud.nx.app
+      token: ${NX_CLOUD_TOKEN}
+
+targetDefaults:
+  build:
+    cache: true
+    dependsOn:
+      - ^build
+    inputs:
+      - production
+      - '^production'
+      - 'default'
+      - '^default'
+  test:
+    cache: true
+    inputs:
+      - default
+      - '^default'
+      - production
+      - '^production'
+  lint:
+    cache: true
+    inputs:
+      - default
+      - '^default'
+
+tasksRunnerOptions:
+  default:
+    runner: 'nx-cloud'
+    options:
+      cacheableOperations:
+        - build
+        - test
+        - lint
+      parallel: 8
+      accessToken: ${NX_CLOUD_TOKEN}

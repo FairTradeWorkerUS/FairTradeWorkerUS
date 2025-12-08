@@ -1,0 +1,103 @@
+# MLOps Pipeline - Model Training (Kubeflow)
+# v2.2.0-400K-CRUISE-CONTROL
+# Automated model training and deployment pipeline
+
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  name: model-training-pipeline
+spec:
+  entrypoint: train-model
+  templates:
+    - name: train-model
+      steps:
+        - - name: extract-features
+            template: extract-features
+        - - name: train-model
+            template: train-model
+            arguments:
+              artifacts:
+                - name: features
+                  from: "{{steps.extract-features.outputs.artifacts.features}}"
+        - - name: evaluate-model
+            template: evaluate-model
+            arguments:
+              artifacts:
+                - name: model
+                  from: "{{steps.train-model.outputs.artifacts.model}}"
+        - - name: check-threshold
+            template: check-threshold
+            arguments:
+              artifacts:
+                - name: metrics
+                  from: "{{steps.evaluate-model.outputs.artifacts.metrics}}"
+        - - name: deploy-model
+            template: deploy-model
+            when: "{{steps.check-threshold.outputs.parameters.passed}} == true"
+            arguments:
+              artifacts:
+                - name: model
+                  from: "{{steps.train-model.outputs.artifacts.model}}"
+
+    - name: extract-features
+      container:
+        image: feature-store:latest
+        command: [python, -m, feature_store.extract]
+        outputs:
+          artifacts:
+            - name: features
+              path: /output/features.parquet
+
+    - name: train-model
+      container:
+        image: training:latest
+        command: [python, -m, train]
+        inputs:
+          artifacts:
+            - name: features
+              path: /input/features.parquet
+        outputs:
+          artifacts:
+            - name: model
+              path: /output/model.pkl
+
+    - name: evaluate-model
+      container:
+        image: evaluation:latest
+        command: [python, -m, evaluate]
+        inputs:
+          artifacts:
+            - name: model
+              path: /input/model.pkl
+        outputs:
+          artifacts:
+            - name: metrics
+              path: /output/metrics.json
+
+    - name: check-threshold
+      script:
+        image: python:3.9
+        source: |
+          import json
+          with open('/input/metrics.json') as f:
+            metrics = json.load(f)
+          passed = metrics['accuracy'] > 0.85
+          print(passed)
+        inputs:
+          artifacts:
+            - name: metrics
+              path: /input/metrics.json
+        outputs:
+          parameters:
+            - name: passed
+              valueFrom:
+                path: /tmp/output
+
+    - name: deploy-model
+      container:
+        image: deployment:latest
+        command: [python, -m, deploy]
+        inputs:
+          artifacts:
+            - name: model
+              path: /input/model.pkl

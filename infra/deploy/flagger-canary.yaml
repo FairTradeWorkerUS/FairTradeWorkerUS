@@ -1,0 +1,43 @@
+# DevOps & SRE - Flagger Canary Deployment
+# v2.2.0-400K-CRUISE-CONTROL
+# Automated canary releases with Linkerd service mesh
+
+apiVersion: flagger.app/v1beta1
+kind: Canary
+metadata:
+  name: fairtradeworker-api
+  namespace: production
+spec:
+  provider: linkerd
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: fairtradeworker-api
+  service:
+    port: 8080
+    targetPort: 8080
+  analysis:
+    interval: 1m
+    threshold: 5
+    maxWeight: 50
+    stepWeight: 10
+    metrics:
+      - name: request-success-rate
+        thresholdRange:
+          min: 99
+        interval: 1m
+      - name: request-duration
+        thresholdRange:
+          max: 500
+        interval: 1m
+      - name: error-rate
+        thresholdRange:
+          max: 0.01
+        interval: 1m
+    webhooks:
+      - name: load-test
+        url: http://loadtest-service:8080/start
+        timeout: 5m
+        metadata:
+          cmd: "k6 run --vus 100 --duration 5m /scripts/load-test.js"
+  progressDeadlineSeconds: 600
