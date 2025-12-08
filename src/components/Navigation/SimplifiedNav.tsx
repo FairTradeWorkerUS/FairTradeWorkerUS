@@ -636,21 +636,21 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-96">
-            <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Communication</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-sm font-bold mb-3 px-3 pt-3">Communication</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <div className="grid grid-cols-5 gap-2 p-3">
+            <div className="grid grid-cols-2 gap-3 p-4">
               {morePages.find(c => c.category === 'Communication')?.items.map((page) => {
                 const PageIcon = page.icon;
                 return (
                   <DropdownMenuItem
                     key={page.id}
                     onClick={() => onTabChange(page.id)}
-                    className="flex flex-col items-center gap-2 p-3 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
+                    className="flex flex-col items-center gap-2.5 p-3 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
                   >
-                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    <div className="p-2.5 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={24} weight="regular" className="text-primary" />
                     </div>
-                    <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
+                    <span className="text-xs text-center font-medium leading-tight px-1">{page.label}</span>
                   </DropdownMenuItem>
                 );
               })}
