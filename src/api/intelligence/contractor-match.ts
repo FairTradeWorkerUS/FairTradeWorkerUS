@@ -5,8 +5,28 @@ import type {
   APIResponse,
   LearningFeedback
 } from '@/types/intelligence-api';
+import { contractorMatchBreaker } from '@/lib/circuitBreaker';
+import { emitCircuitOpen, emitSilentFail } from '@/lib/metrics';
 
 export async function contractorMatchAPI(
+  request: ContractorMatchRequest,
+  apiKeyId: string
+): Promise<APIResponse<ContractorMatchResponse>> {
+  // Wrap in circuit breaker
+  try {
+    return await contractorMatchBreaker.execute(async () => {
+      return await contractorMatchAPIInternal(request, apiKeyId);
+    });
+  } catch (error: any) {
+    if (error.message?.includes('Circuit breaker')) {
+      emitCircuitOpen('contractor-match');
+    }
+    emitSilentFail('contractor-match');
+    throw error;
+  }
+}
+
+async function contractorMatchAPIInternal(
   request: ContractorMatchRequest,
   apiKeyId: string
 ): Promise<APIResponse<ContractorMatchResponse>> {

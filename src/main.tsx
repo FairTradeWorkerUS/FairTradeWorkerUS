@@ -17,6 +17,15 @@ import "./styles/theme.css"
 import "./index.css"
 import "leaflet/dist/leaflet.css"
 
+// Patch v2.0.1: Register service worker for offline queue
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((error) => {
+      console.warn('Service worker registration failed:', error);
+    });
+  });
+}
+
 // Handle SPA redirect from 404.html (GitHub Pages)
 // Validate path to prevent open redirect vulnerabilities
 const redirectPath = sessionStorage.getItem('redirect_path');

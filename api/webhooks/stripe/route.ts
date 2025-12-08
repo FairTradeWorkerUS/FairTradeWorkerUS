@@ -1,8 +1,10 @@
 // Stripe Webhook Handler
 // POST /api/webhooks/stripe - Handle Stripe webhook events
+// Patch v2.0.1: Added bufferRawBody and timestamp verification
 
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/api/lib/db';
+import { withRequestId, getRequestId } from '@/middleware/requestId';
 import Stripe from 'stripe';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
@@ -10,10 +12,54 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
 });
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
+const MAX_EVENT_AGE_SECONDS = 300; // 5 minutes
 
-export async function POST(request: NextRequest) {
+/**
+ * Buffer raw body to avoid consumption bug
+ */
+async function bufferRawBody(request: Request): Promise<string> {
+  const reader = request.body?.getReader();
+  if (!reader) {
+    throw new Error('No request body');
+  }
+
+  const chunks: Uint8Array[] = [];
+  let done = false;
+
+  while (!done) {
+    const { value, done: streamDone } = await reader.read();
+    done = streamDone;
+    if (value) {
+      chunks.push(value);
+    }
+  }
+
+  const buffer = new Uint8Array(
+    chunks.reduce((acc, chunk) => acc + chunk.length, 0)
+  );
+  
+  let offset = 0;
+  for (const chunk of chunks) {
+    buffer.set(chunk, offset);
+    offset += chunk.length;
+  }
+
+  return new TextDecoder().decode(buffer);
+}
+
+/**
+ * Verify event timestamp - reject events older than threshold
+ */
+function verifyEventTimestamp(eventCreated: number, thresholdSeconds: number): boolean {
+  const now = Math.floor(Date.now() / 1000);
+  const age = now - eventCreated;
+  return age <= thresholdSeconds;
+}
+
+async function handleWebhook(request: NextRequest, requestId: string): Promise<Response> {
   try {
-    const body = await request.text();
+    // Buffer raw body to avoid consumption bug
+    const body = await bufferRawBody(request);
     const signature = request.headers.get('stripe-signature');
 
     if (!signature) {
@@ -28,9 +74,24 @@ export async function POST(request: NextRequest) {
     try {
       event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
     } catch (err: any) {
-      console.error('Webhook signature verification failed:', err.message);
+      console.error(`[${requestId}] Webhook signature verification failed:`, err.message);
       return NextResponse.json(
         { error: `Webhook Error: ${err.message}` },
+        { status: 400 }
+      );
+    }
+
+    // Verify event timestamp - reject events older than 5 minutes
+    const eventTimestamp = typeof event.created === 'number' 
+      ? event.created 
+      : Math.floor(new Date(event.created).getTime() / 1000);
+
+    if (!verifyEventTimestamp(eventTimestamp, MAX_EVENT_AGE_SECONDS)) {
+      const age = Math.floor(Date.now() / 1000) - eventTimestamp;
+      console.warn(`[${requestId}] Rejecting old Stripe event: ${event.id}, age: ${age}s`);
+      // Return 400 (not 500) so Stripe will retry with fresh payload
+      return NextResponse.json(
+        { error: `Event too old: ${age} seconds (max: ${MAX_EVENT_AGE_SECONDS}s)` },
         { status: 400 }
       );
     }
@@ -280,11 +341,13 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ received: true }, { status: 200 });
   } catch (error: any) {
-    console.error('Webhook error:', error);
+    console.error(`[${requestId}] Webhook error:`, error);
     return NextResponse.json(
       { error: error.message || 'Webhook handler failed' },
       { status: 500 }
     );
   }
 }
+
+export const POST = withRequestId(handleWebhook);
 

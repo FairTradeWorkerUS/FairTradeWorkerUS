@@ -5,8 +5,28 @@ import type {
   APIResponse,
   LearningFeedback
 } from '@/types/intelligence-api';
+import { demandHeatmapBreaker } from '@/lib/circuitBreaker';
+import { emitCircuitOpen, emitSilentFail } from '@/lib/metrics';
 
 export async function demandHeatmapAPI(
+  request: DemandHeatmapRequest,
+  apiKeyId: string
+): Promise<APIResponse<DemandHeatmapResponse>> {
+  // Wrap in circuit breaker
+  try {
+    return await demandHeatmapBreaker.execute(async () => {
+      return await demandHeatmapAPIInternal(request, apiKeyId);
+    });
+  } catch (error: any) {
+    if (error.message?.includes('Circuit breaker')) {
+      emitCircuitOpen('demand-heatmap');
+    }
+    emitSilentFail('demand-heatmap');
+    throw error;
+  }
+}
+
+async function demandHeatmapAPIInternal(
   request: DemandHeatmapRequest,
   apiKeyId: string
 ): Promise<APIResponse<DemandHeatmapResponse>> {

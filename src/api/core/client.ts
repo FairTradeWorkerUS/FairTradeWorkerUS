@@ -12,6 +12,8 @@ import {
   API_ERROR_CODES,
   HTTP_STATUS,
 } from './types';
+import { getRetryConfig, calculateBackoffDelay } from '@/lib/api-retry-config';
+import { generateRequestId, setRequestIdHeaders } from '@/middleware/requestId';
 
 // ============================================================================
 // Configuration
@@ -149,17 +151,69 @@ async function request<T>(
     headers: customHeaders,
     body,
     params,
-    timeout = clientConfig.timeout,
-    retries = clientConfig.retries,
+    timeout: customTimeout,
+    retries: customRetries,
   } = options;
+
+  // Get endpoint-specific retry config from matrix
+  const retryConfig = getRetryConfig(endpoint, method);
+  const timeout = customTimeout || retryConfig.timeout;
+  const maxRetries = customRetries ?? retryConfig.retries;
+  const baseDelay = clientConfig.retryDelay || 1000;
 
   const url = buildUrl(endpoint, params);
   const headers = createHeaders(customHeaders);
   
+  // Add request ID for tracing
+  const requestId = generateRequestId();
+  setRequestIdHeaders(headers, requestId);
+  
+  // Generate idempotency key for mutating requests
+  let idempotencyKey: string | undefined;
+  if ((method === 'POST' || method === 'PUT' || method === 'PATCH') && !headers.has('Idempotency-Key')) {
+    idempotencyKey = crypto.randomUUID();
+    headers.set('Idempotency-Key', idempotencyKey);
+  }
+  
+  // Check if offline and queue request (for mutating requests only)
+  if (
+    typeof window !== 'undefined' &&
+    !navigator.onLine &&
+    (method === 'POST' || method === 'PUT' || method === 'PATCH')
+  ) {
+    try {
+      const { offlineQueue } = await import('@/lib/offline-queue');
+      await offlineQueue.enqueue(
+        url,
+        method,
+        Object.fromEntries(headers.entries()),
+        body ? JSON.stringify(body) : undefined,
+        idempotencyKey
+      );
+
+      // Emit metric
+      const { emitOfflineQueued } = await import('@/lib/metrics');
+      const queueSize = await offlineQueue.size();
+      emitOfflineQueued(queueSize);
+
+      return {
+        success: false,
+        error: {
+          code: 'OFFLINE',
+          message:
+            'You are offline. Request has been queued and will be sent when connection is restored.',
+        },
+      } as ApiResponse<T>;
+    } catch (queueError) {
+      // If queueing fails, continue with normal request (will fail but show proper error)
+      console.warn('Failed to queue offline request:', queueError);
+    }
+  }
+  
   let lastError: ApiError | null = null;
   let attempt = 0;
 
-  while (attempt <= (retries || 0)) {
+  while (attempt <= maxRetries) {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), timeout);
@@ -184,9 +238,15 @@ async function request<T>(
       if (!response.ok) {
         lastError = await parseError(response);
         
-        if (isRetryable(response.status) && attempt < (retries || 0)) {
+        if (isRetryable(response.status) && attempt < maxRetries) {
           attempt++;
-          await sleep(clientConfig.retryDelay! * attempt);
+          // Use exponential backoff with configured multiplier
+          const backoffDelay = calculateBackoffDelay(
+            attempt,
+            baseDelay,
+            retryConfig.backoffMultiplier
+          );
+          await sleep(backoffDelay);
           continue;
         }
         
@@ -213,9 +273,15 @@ async function request<T>(
         message: err instanceof Error ? err.message : 'Network error',
       };
 
-      if (attempt < (retries || 0)) {
+      if (attempt < maxRetries) {
         attempt++;
-        await sleep(clientConfig.retryDelay! * attempt);
+        // Use exponential backoff with configured multiplier
+        const backoffDelay = calculateBackoffDelay(
+          attempt,
+          baseDelay,
+          retryConfig.backoffMultiplier
+        );
+        await sleep(backoffDelay);
         continue;
       }
 

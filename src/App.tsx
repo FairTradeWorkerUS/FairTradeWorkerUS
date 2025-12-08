@@ -118,6 +118,7 @@ import { initializeDemoData } from '@/lib/demo-data';
 import { toast } from 'sonner';
 import type { User as UserType, Referral, Analytics } from '@/lib/types';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { getAvailableTerritoryCount, getStateStats } from '@/lib/territory-data';
 import { ActionCard } from '@/components/ActionCard';
 import { PushableButton } from '@/components/PushableButton';
@@ -582,6 +583,7 @@ function App() {
 
   return (
     <div className="min-h-screen flex overflow-x-hidden" style={{ maxWidth: '100vw', width: '100%' }}>
+      <OfflineBanner />
       {/* Simplified Navigation - Desktop sidebar */}
       {!isMobile && !showServiceMenu && (
         <SimplifiedNav

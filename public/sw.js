@@ -1,114 +1,102 @@
-// Service Worker for aggressive caching and <1ms response times
-const CACHE_NAME = 'ftw-v1';
-const STATIC_CACHE = 'ftw-static-v1';
-const API_CACHE = 'ftw-api-v1';
+// Service Worker for Offline Queue
+// Intercepts POST /api/* requests when offline and queues them
 
-// Assets to cache immediately
-const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-];
+const CACHE_NAME = 'ftw-offline-v1';
+const QUEUE_URL = '/api/offline-queue'; // Placeholder - actual queue handled client-side
 
-// Install - cache static assets
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
-    })
-  );
   self.skipWaiting();
 });
 
-// Activate - clean old caches
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames
-          .filter((name) => name !== CACHE_NAME && name !== STATIC_CACHE && name !== API_CACHE)
-          .map((name) => caches.delete(name))
-      );
-    })
-  );
-  return self.clients.claim();
+  event.waitUntil(clients.claim());
 });
 
-// Fetch - Cache-first strategy for performance
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip cross-origin requests
-  if (url.origin !== location.origin) {
-    return;
+  // Only intercept POST/PUT/PATCH requests to /api/* when offline
+  if (
+    (request.method === 'POST' || request.method === 'PUT' || request.method === 'PATCH') &&
+    url.pathname.startsWith('/api/')
+  ) {
+    // Check if offline using navigator.onLine or network status
+    if (!self.navigator.onLine) {
+      event.respondWith(handleOfflineRequest(request));
+      return;
+    }
   }
+  
+  // Use network-first strategy for other requests
+  event.respondWith(networkFirst(request));
+});
 
-  // Cache API responses
-  if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      caches.open(API_CACHE).then((cache) => {
-        return cache.match(request).then((cachedResponse) => {
-          if (cachedResponse) {
-            // Return cached response immediately (<1ms)
-            return cachedResponse;
-          }
+async function handleOfflineRequest(request) {
+  try {
+    // Clone request to read body
+    const clonedRequest = request.clone();
+    const body = await clonedRequest.text();
 
-          // Fetch and cache
-          return fetch(request)
-            .then((response) => {
-              if (response.ok) {
-                cache.put(request, response.clone());
-              }
-              return response;
-            })
-            .catch(() => {
-              // Return stale cache if fetch fails
-              return cache.match(request);
-            });
-        });
-      })
-    );
-    return;
-  }
-
-  // Cache-first for static assets
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-
-      return fetch(request).then((response) => {
-        // Don't cache non-GET requests
-        if (request.method !== 'GET') {
-          return response;
-        }
-
-        // Cache static assets
-        if (response.ok && (
-          url.pathname.match(/\.(js|css|png|jpg|jpeg|gif|svg|webp|woff|woff2|ttf|eot)$/) ||
-          url.pathname.startsWith('/assets/')
-        )) {
-          const cache = url.pathname.startsWith('/api/') ? API_CACHE : STATIC_CACHE;
-          caches.open(cache).then((c) => c.put(request, response.clone()));
-        }
-
-        return response;
+    // Queue the request in IndexedDB (client-side)
+    // Send message to client to queue the request
+    const clients = await self.clients.matchAll();
+    clients.forEach((client) => {
+      client.postMessage({
+        type: 'OFFLINE_REQUEST',
+        data: {
+          url: request.url,
+          method: request.method,
+          headers: Object.fromEntries(request.headers.entries()),
+          body,
+        },
       });
-    })
-  );
-});
+    });
 
-// Background sync for offline actions
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'sync-jobs') {
-    event.waitUntil(syncJobs());
+    // Return response indicating request was queued
+    return new Response(
+      JSON.stringify({
+        queued: true,
+        message: 'Request queued for later processing',
+      }),
+      {
+        status: 202, // Accepted
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+  } catch (error) {
+    return new Response(
+      JSON.stringify({
+        error: 'Failed to queue offline request',
+      }),
+      {
+        status: 503, // Service Unavailable
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
+    );
   }
-});
-
-async function syncJobs() {
-  // Sync jobs when back online
-  // Implementation depends on your sync strategy
 }
 
+async function networkFirst(request) {
+  try {
+    const response = await fetch(request);
+    return response;
+  } catch (error) {
+    // Return offline response
+    return new Response(
+      JSON.stringify({
+        error: 'You are offline. Please check your connection.',
+      }),
+      {
+        status: 503,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+  }
+}
