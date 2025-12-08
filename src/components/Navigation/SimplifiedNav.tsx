@@ -22,7 +22,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [favorites, setFavorites] = useKV<string[]>('nav-favorites', []);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
-  const [breadcrumbs, setBreadcrumbs] = useState<Array<{ label: string; id: string }>>([]);
 
   // Tool definitions for contractors and subcontractors
   const contractorTools: Array<{ id: string; label: string; icon: any; badge?: number }> = [
@@ -202,18 +201,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   }, [activeTab, onTabChange]);
 
 
-  // Breadcrumbs generation
-  useEffect(() => {
-    const generateBreadcrumbs = () => {
-      const crumbs: Array<{ label: string; id: string }> = [];
-      const currentItem = navItems.find(item => item.id === activeTab);
-      if (currentItem) {
-        crumbs.push({ label: currentItem.label, id: currentItem.id });
-      }
-      setBreadcrumbs(crumbs);
-    };
-    generateBreadcrumbs();
-  }, [activeTab]);
 
   if (isMobile) {
     // Limit mobile nav to 5 most important items + Profile
@@ -273,28 +260,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   // Desktop sidebar
   return (
     <>
-      {/* Breadcrumbs Bar - Desktop Only */}
-      {breadcrumbs.length > 0 && !isMobile && (
-        <div className="fixed top-0 left-60 right-0 h-12 border-b border-border bg-background/95 backdrop-blur-sm z-30 flex items-center px-6">
-          <div className="flex items-center gap-2 text-sm">
-            {breadcrumbs.map((crumb, idx) => (
-              <div key={crumb.id} className="flex items-center gap-2">
-                {idx > 0 && <span className="text-muted-foreground">/</span>}
-                <button
-                  onClick={() => onTabChange(crumb.id)}
-                  className={cn(
-                    "text-muted-foreground hover:text-foreground transition-colors",
-                    idx === breadcrumbs.length - 1 && "text-foreground font-semibold"
-                  )}
-                >
-                  {crumb.label}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Keyboard Shortcuts Modal */}
       {showKeyboardShortcuts && (
         <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4">
