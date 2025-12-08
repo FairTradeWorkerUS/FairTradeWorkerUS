@@ -55,6 +55,15 @@ async function handleUpload(request: NextRequest, requestId: string): Promise<Re
       );
     }
 
+    // CRM-Forged C04: Reject HEIC files (server-side check)
+    if (file.type === 'image/heic' || file.type === 'image/heif' ||
+        file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif')) {
+      return NextResponse.json(
+        { error: 'HEIC format not supported. Please convert to JPEG/PNG.' },
+        { status: 415 } // Unsupported Media Type
+      );
+    }
+
     // Validate file type
     const allowedTypes = {
       video: ['video/mp4', 'video/quicktime', 'video/x-msvideo'],

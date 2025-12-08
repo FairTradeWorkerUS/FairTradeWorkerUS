@@ -4,10 +4,75 @@
 import { recordLearningFeedback, recordJobOutcome } from '@/lib/ai-service';
 import { dataStore } from '@/lib/store';
 
+// CRM-Forged C04: HEIC conversion before OCR
+async function convertHEICToJPEG(file: File): Promise<File> {
+  // Check if file is HEIC/HEIF
+  const isHEIC = file.type === 'image/heic' || 
+                 file.type === 'image/heif' ||
+                 file.name.toLowerCase().endsWith('.heic') ||
+                 file.name.toLowerCase().endsWith('.heif');
+  
+  if (!isHEIC) {
+    return file; // Return as-is if not HEIC
+  }
+
+  try {
+    // Use browser Image API to convert HEIC to JPEG
+    // Note: This requires browser support or a library like heic2any
+    // For now, reject HEIC with clear error message
+    throw new Error('HEIC format not supported. Please convert to JPEG/PNG first.');
+  } catch (error) {
+    // Fallback: Try to read as data URL and convert via canvas
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('Failed to create canvas context'));
+            return;
+          }
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              reject(new Error('Failed to convert HEIC to JPEG'));
+              return;
+            }
+            const jpegFile = new File([blob], file.name.replace(/\.(heic|heif)$/i, '.jpg'), {
+              type: 'image/jpeg',
+            });
+            resolve(jpegFile);
+          }, 'image/jpeg', 0.9);
+        };
+        img.onerror = () => reject(new Error('Failed to load HEIC image'));
+        img.src = e.target?.result as string;
+      };
+      reader.onerror = () => reject(new Error('Failed to read HEIC file'));
+      reader.readAsDataURL(file);
+    });
+  }
+}
+
 export async function uploadInvoiceImages(jobId: string, files: File[]): Promise<void> {
+  // CRM-Forged C04: Convert HEIC to JPEG before OCR (prevents hang)
+  const convertedFiles = await Promise.all(
+    files.map(async (file) => {
+      try {
+        return await convertHEICToJPEG(file);
+      } catch (error: any) {
+        // If conversion fails, reject with 415 (Unsupported Media Type)
+        throw new Error(`HEIC conversion failed: ${error.message}. Please convert to JPEG/PNG.`);
+      }
+    })
+  );
+
   // Convert images to base64
   const base64Images = await Promise.all(
-    files.map(async (file) => {
+    convertedFiles.map(async (file) => {
       return new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
