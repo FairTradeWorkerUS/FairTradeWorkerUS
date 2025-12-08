@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useKV } from '@/hooks/useKV';
-import { Plus, MapPin, Clock, CheckCircle, Users, ChatCircle, UserCircle, Package, Briefcase, Camera, X, Play, VideoCamera, ArrowRight, Heart, HeartFill, ChartLine, CurrencyDollar, Calendar, TrendingUp, Star, Scales, FileText, Download } from '@phosphor-icons/react';
+import { Plus, MapPin, Clock, CheckCircle, Users, ChatCircle, UserCircle, Package, Briefcase, Camera, X, Play, VideoCamera, ArrowRight, Heart, ChartLine, CurrencyDollar, Calendar, TrendUp, Star, Scales, FileText, Download } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';

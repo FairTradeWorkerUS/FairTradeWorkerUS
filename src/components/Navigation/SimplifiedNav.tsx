@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight, DotsThree, Brain, CurrencyDollar, Command, Star, ClockClockwise, Breadcrumb } from '@phosphor-icons/react';
+import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight, DotsThree, Brain, CurrencyDollar, Command, Star, ClockClockwise, X } from '@phosphor-icons/react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -26,31 +26,38 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [breadcrumbs, setBreadcrumbs] = useState<Array<{ label: string; id: string }>>([]);
 
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Cmd/Ctrl + K for search/quick actions
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        toast.info('Quick search coming soon');
-      }
-      // Cmd/Ctrl + ? for shortcuts help
-      if ((e.metaKey || e.ctrlKey) && e.key === '/') {
-        e.preventDefault();
-        setShowKeyboardShortcuts(true);
-      }
-      // Number keys for quick navigation (1-9)
-      if (e.key >= '1' && e.key <= '9' && !e.metaKey && !e.ctrlKey && !e.shiftKey && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
-        const index = parseInt(e.key) - 1;
-        if (navItems[index]) {
-          onTabChange(navItems[index].id);
-        }
-      }
-    };
+  // Tool definitions for contractors and subcontractors
+  const contractorTools: Array<{ id: string; label: string; icon: any; badge?: number }> = [
+    { id: 'dashboard', label: 'Dashboard', icon: ChartBar },
+    { id: 'jobs', label: 'My Jobs', icon: Briefcase },
+    { id: 'bids', label: 'My Bids', icon: FileText },
+    { id: 'earnings', label: 'Earnings', icon: CurrencyDollar },
+    { id: 'projects', label: 'Projects', icon: Folder },
+    { id: 'compliance', label: 'Compliance', icon: Shield },
+    { id: 'analytics', label: 'Analytics', icon: ChartBar },
+  ];
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeTab, onTabChange]);
+  const subcontractorTools: Array<{ id: string; label: string; icon: any; badge?: number }> = [
+    { id: 'dashboard', label: 'Dashboard', icon: ChartBar },
+    { id: 'jobs', label: 'Available Jobs', icon: Briefcase },
+    { id: 'bids', label: 'My Bids', icon: FileText },
+    { id: 'earnings', label: 'Earnings', icon: CurrencyDollar },
+    { id: 'projects', label: 'Projects', icon: Folder },
+  ];
+
+  // Toggle favorite navigation item
+  const toggleFavorite = (itemId: string) => {
+    setFavorites(prev => {
+      if (prev.includes(itemId)) {
+        return prev.filter(id => id !== itemId);
+      } else {
+        return [...prev, itemId];
+      }
+    });
+    toast.success(favorites.includes(itemId) ? 'Removed from favorites' : 'Added to favorites');
+  };
+
+  // Keyboard shortcuts - defined after navItems
 
   // Build navigation items in the requested order:
   // Home, Jobs, Territories, Contractors (with tools), Sub Contractors (with tools), 
@@ -77,7 +84,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
       label: 'Contractors', 
       icon: User, 
       isGroup: true,
-      children: contractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon, badge: tool.badge }))
+      children: contractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon, badge: tool.badge ?? undefined }))
     });
   }
 
@@ -88,7 +95,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
       label: 'Sub Contractors', 
       icon: User, 
       isGroup: true,
-      children: subcontractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon }))
+      children: subcontractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon, badge: tool.badge ?? undefined }))
     });
   }
 
@@ -169,6 +176,62 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
       { id: 'portal', label: 'Client Portal', icon: User },
     ]},
   ];
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Cmd/Ctrl + K for search/quick actions
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        toast.info('Quick search coming soon');
+      }
+      // Cmd/Ctrl + ? for shortcuts help
+      if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+        e.preventDefault();
+        setShowKeyboardShortcuts(true);
+      }
+      // Number keys for quick navigation (1-9)
+      if (e.key >= '1' && e.key <= '9' && !e.metaKey && !e.ctrlKey && !e.shiftKey && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        const index = parseInt(e.key) - 1;
+        if (navItems[index]) {
+          onTabChange(navItems[index].id);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeTab, onTabChange]);
+
+  // Recent items tracking
+  useEffect(() => {
+    if (activeTab && activeTab !== 'profile') {
+      const currentItem = navItems.find(item => item.id === activeTab);
+      if (currentItem) {
+        setRecentItems(prev => {
+          const filtered = prev.filter(item => item.id !== activeTab);
+          const updated = [
+            { id: activeTab, label: currentItem.label, timestamp: Date.now() },
+            ...filtered
+          ].slice(0, 10);
+          return updated;
+        });
+      }
+    }
+  }, [activeTab]);
+
+  // Breadcrumbs generation
+  useEffect(() => {
+    const generateBreadcrumbs = () => {
+      const crumbs: Array<{ label: string; id: string }> = [];
+      const currentItem = navItems.find(item => item.id === activeTab);
+      if (currentItem) {
+        crumbs.push({ label: currentItem.label, id: currentItem.id });
+      }
+      setBreadcrumbs(crumbs);
+    };
+    generateBreadcrumbs();
+  }, [activeTab]);
 
   if (isMobile) {
     // Limit mobile nav to 5 most important items + Profile
