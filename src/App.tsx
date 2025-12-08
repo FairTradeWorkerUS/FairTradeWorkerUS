@@ -1193,9 +1193,9 @@ function App() {
                     }}
                   />
                   {/* Legacy routes for special pages */}
-                  {activeTab === 'home' && !currentUser && (
+                  {activeTab === 'home' && (
                     <div className="space-y-8 text-base">
-                      {/* Service Categories at top */}
+                      {/* Service Categories at top - Same for all users */}
                       <ServiceCategoriesShowcase
                         onCategoryClick={(categoryId) => {
                           // Open service selector focused on this category,

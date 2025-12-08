@@ -1,17 +1,26 @@
 import { motion } from 'framer-motion';
-import { Shield, CheckCircle, Clock, Hammer, House, Lightning, Phone, Wrench } from '@phosphor-icons/react';
+import { Shield, CheckCircle, Clock, Hammer, House, Lightning, Phone, Wrench, Briefcase, X, Sparkle } from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { toast } from 'sonner';
+import { useState, useEffect } from 'react';
+import { dataStore } from '@/lib/store';
+import type { Job } from '@/lib/types';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 interface WarrantySectionProps {
   onFileClaimClick?: () => void;
+  currentUserId?: string;
 }
 
-export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
+export function WarrantySection({ onFileClaimClick, currentUserId }: WarrantySectionProps) {
+  const [matchingJobs, setMatchingJobs] = useState<Job[]>([]);
+  const [selectedWarranty, setSelectedWarranty] = useState<{ name: string; price: number } | null>(null);
+  const [showJobMatchModal, setShowJobMatchModal] = useState(false);
+  const [isSearchingJobs, setIsSearchingJobs] = useState(false);
   const warrantyTiers = [
     {
       name: 'Basic Warranty',
@@ -120,10 +129,63 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
     },
   ];
 
-  const handlePurchaseWarranty = (name: string, price: number) => {
-    toast.success(`${name} added to cart`, {
-      description: `$${price} - Coverage will begin upon job completion`,
-    });
+  // Smart job matching function
+  const findMatchingJobs = async (warrantyName: string) => {
+    if (!currentUserId) {
+      // If no user, just add to cart
+      handlePurchaseWarranty(warrantyName, warrantyTiers.find(t => t.name === warrantyName)?.price || 0);
+      return;
+    }
+
+    setIsSearchingJobs(true);
+    try {
+      // Get all jobs for the current user
+      const allJobs = await dataStore.getJobs();
+      const userJobs = allJobs.filter(job => 
+        job.homeownerId === currentUserId || job.contractorId === currentUserId
+      );
+
+      // Filter for completed or in-progress jobs that could use a warranty
+      const eligibleJobs = userJobs.filter(job => 
+        (job.status === 'completed' || job.status === 'in_progress') &&
+        !job.warrantyPurchased // Don't show jobs that already have warranty
+      );
+
+      // Sort by most recent first
+      const sortedJobs = eligibleJobs.sort((a, b) => 
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+
+      // Limit to top 5 most relevant jobs
+      setMatchingJobs(sortedJobs.slice(0, 5));
+      setSelectedWarranty({ 
+        name: warrantyName, 
+        price: warrantyTiers.find(t => t.name === warrantyName)?.price || 0 
+      });
+      setShowJobMatchModal(true);
+    } catch (error) {
+      console.error('Failed to find matching jobs:', error);
+      toast.error('Unable to find matching jobs. Adding warranty to cart.');
+      handlePurchaseWarranty(warrantyName, warrantyTiers.find(t => t.name === warrantyName)?.price || 0);
+    } finally {
+      setIsSearchingJobs(false);
+    }
+  };
+
+  const handlePurchaseWarranty = (name: string, price: number, jobId?: string) => {
+    if (jobId) {
+      toast.success(`${name} linked to job`, {
+        description: `$${price} - Coverage will begin upon job completion`,
+      });
+      // Here you would typically update the job with warranty info
+      // await dataStore.updateJob(jobId, { warrantyPurchased: true, warrantyTier: name });
+    } else {
+      toast.success(`${name} added to cart`, {
+        description: `$${price} - Coverage will begin upon job completion`,
+      });
+    }
+    setShowJobMatchModal(false);
+    setSelectedWarranty(null);
   };
 
   return (
@@ -207,9 +269,17 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
                 <Button
                   className="w-full mt-4"
                   variant={tier.popular ? 'default' : 'secondary'}
-                  onClick={() => handlePurchaseWarranty(tier.name, tier.price)}
+                  onClick={() => findMatchingJobs(tier.name)}
+                  disabled={isSearchingJobs}
                 >
-                  Add to Cart
+                  {isSearchingJobs ? (
+                    <>
+                      <Sparkle className="w-4 h-4 mr-2 animate-pulse" />
+                      Finding Jobs...
+                    </>
+                  ) : (
+                    'Select Warranty'
+                  )}
                 </Button>
               </CardContent>
             </Card>
@@ -351,6 +421,84 @@ export function WarrantySection({ onFileClaimClick }: WarrantySectionProps) {
           </div>
         </CardContent>
       </Card>
+
+      {/* Job Matching Modal */}
+      <Dialog open={showJobMatchModal} onOpenChange={setShowJobMatchModal}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Sparkle className="w-5 h-5 text-primary" weight="fill" />
+              Link {selectedWarranty?.name} to a Job
+            </DialogTitle>
+            <DialogDescription>
+              We found {matchingJobs.length} job{matchingJobs.length !== 1 ? 's' : ''} that could use this warranty. Select one or add to cart without linking.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 mt-4">
+            {matchingJobs.length > 0 ? (
+              <>
+                <div className="space-y-2">
+                  {matchingJobs.map((job) => (
+                    <Card 
+                      key={job.id} 
+                      className="cursor-pointer hover:border-primary transition-colors"
+                      onClick={() => handlePurchaseWarranty(selectedWarranty?.name || '', selectedWarranty?.price || 0, job.id)}
+                    >
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-semibold mb-1">{job.title}</h4>
+                            <p className="text-sm text-muted-foreground line-clamp-2">{job.description}</p>
+                            <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                              <span className="flex items-center gap-1">
+                                <Briefcase className="w-3 h-3" />
+                                {job.status === 'completed' ? 'Completed' : 'In Progress'}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                {new Date(job.createdAt).toLocaleDateString()}
+                              </span>
+                              {job.estimatedCost && (
+                                <span className="font-semibold text-primary">
+                                  ${job.estimatedCost.min?.toLocaleString()} - ${job.estimatedCost.max?.toLocaleString()}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <Badge variant="secondary" className="ml-2">
+                            Match
+                          </Badge>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+                <Separator />
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => handlePurchaseWarranty(selectedWarranty?.name || '', selectedWarranty?.price || 0)}
+                >
+                  Add to Cart Without Linking
+                </Button>
+              </>
+            ) : (
+              <div className="text-center py-8">
+                <Briefcase className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground mb-4">
+                  No matching jobs found. You can still purchase the warranty and link it to a job later.
+                </p>
+                <Button
+                  onClick={() => handlePurchaseWarranty(selectedWarranty?.name || '', selectedWarranty?.price || 0)}
+                >
+                  Add to Cart
+                </Button>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -221,7 +221,7 @@ export function UnifiedDashboard({
   if (activeTab === 'partners') return <PartnerDashboard activeSubTab={activeSubTab} />;
   if (activeTab === 'warranty') {
     if (activeSubTab === 'file-claim') return <FileAClaim />;
-    return <WarrantySection onFileClaimClick={() => {}} />;
+    return <WarrantySection onFileClaimClick={() => {}} currentUserId={currentUser?.id} />;
   }
   if (activeTab === 'contact') return <ContactUsPage />;
   if (activeTab === 'help') return <HelpCenter />;

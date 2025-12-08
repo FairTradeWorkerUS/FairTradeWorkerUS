@@ -11,7 +11,20 @@ import {
   Clock,
   ArrowRight,
   Gear,
-  FlowArrow
+  FlowArrow,
+  Bell,
+  Envelope,
+  Calendar,
+  Money,
+  Star,
+  Shield,
+  FileText,
+  Users,
+  ChartLine,
+  Sparkle,
+  Timer,
+  CheckCircle as CheckCircleIcon,
+  Warning
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -21,7 +34,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-// import { Switch } from '@/components/ui/switch';
+import { StandardPageHeader } from './StandardPageHeader';
+import { toast } from 'sonner';
 
 interface Workflow {
   id: string;
@@ -70,6 +84,105 @@ export function WorkflowAutomation() {
       lastRun: '2025-01-17T09:15:00',
       nextRun: 'On trigger',
     },
+    {
+      id: '4',
+      name: 'Auto-Invoice Generation',
+      description: 'Automatically generate and send invoice when job is marked complete',
+      trigger: 'Job marked as completed',
+      actions: ['Generate PDF invoice', 'Send to customer', 'Create payment reminder task'],
+      status: 'active',
+      executions: 89,
+      lastRun: '2025-01-19T08:15:00',
+      nextRun: 'On trigger',
+    },
+    {
+      id: '5',
+      name: 'Bid Reminder Automation',
+      description: 'Send reminder to contractors who haven\'t bid on jobs after 24 hours',
+      trigger: 'Job posted > 24 hours with no bids',
+      actions: ['Send reminder notification', 'Update job priority', 'Notify territory operator'],
+      status: 'active',
+      executions: 45,
+      lastRun: '2025-01-19T09:00:00',
+      nextRun: 'On trigger',
+    },
+    {
+      id: '6',
+      name: 'Payment Overdue Alert',
+      description: 'Automatically alert customers when payment is overdue',
+      trigger: 'Payment due date passed',
+      actions: ['Send payment reminder', 'Create collection task', 'Notify contractor'],
+      status: 'active',
+      executions: 23,
+      lastRun: '2025-01-19T07:30:00',
+      nextRun: 'On trigger',
+    },
+    {
+      id: '7',
+      name: 'Contractor Availability Sync',
+      description: 'Automatically update contractor availability based on scheduled jobs',
+      trigger: 'New job scheduled or cancelled',
+      actions: ['Update calendar', 'Block availability', 'Send confirmation'],
+      status: 'active',
+      executions: 312,
+      lastRun: '2025-01-19T11:20:00',
+      nextRun: 'On trigger',
+    },
+    {
+      id: '8',
+      name: 'Review Request Automation',
+      description: 'Request review from homeowner 3 days after job completion',
+      trigger: 'Job completed 3 days ago, no review',
+      actions: ['Send review request', 'Offer incentive', 'Schedule follow-up'],
+      status: 'active',
+      executions: 67,
+      lastRun: '2025-01-19T10:00:00',
+      nextRun: 'On trigger',
+    },
+    {
+      id: '9',
+      name: 'Compliance Expiration Warning',
+      description: 'Alert contractors when licenses or insurance are expiring soon',
+      trigger: 'License/insurance expiring in 30 days',
+      actions: ['Send expiration warning', 'Create renewal task', 'Notify admin if critical'],
+      status: 'active',
+      executions: 8,
+      lastRun: '2025-01-19T06:00:00',
+      nextRun: 'On trigger',
+    },
+    {
+      id: '10',
+      name: 'Smart Job Matching',
+      description: 'Automatically match new jobs to best-fit contractors based on skills and location',
+      trigger: 'New job posted',
+      actions: ['Analyze job requirements', 'Find matching contractors', 'Send job notifications'],
+      status: 'active',
+      executions: 445,
+      lastRun: '2025-01-19T12:15:00',
+      nextRun: 'On trigger',
+    },
+    {
+      id: '11',
+      name: 'Material Cost Tracking',
+      description: 'Automatically track and categorize material costs from receipts',
+      trigger: 'Receipt uploaded to job',
+      actions: ['Extract expense data', 'Categorize expense', 'Update job budget'],
+      status: 'active',
+      executions: 128,
+      lastRun: '2025-01-19T11:45:00',
+      nextRun: 'On trigger',
+    },
+    {
+      id: '12',
+      name: 'Weather-Based Job Scheduling',
+      description: 'Reschedule outdoor jobs when severe weather is forecasted',
+      trigger: 'Severe weather alert for job location',
+      actions: ['Notify contractor and homeowner', 'Suggest reschedule date', 'Update calendar'],
+      status: 'active',
+      executions: 5,
+      lastRun: '2025-01-18T14:30:00',
+      nextRun: 'On trigger',
+    },
   ]);
 
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -93,30 +206,24 @@ export function WorkflowAutomation() {
   return (
     <div className="min-h-screen bg-background p-6">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <Lightning className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Workflow Automation</h1>
-              </div>
-              <p className="text-muted-foreground">
-                Automate repetitive tasks and streamline your business processes
-              </p>
-            </div>
-            <PushableButton
-              onClick={() => setShowCreateForm(true)}
-              size="lg"
-              color="#008bf8"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Create Workflow
-            </PushableButton>
-          </div>
+        {/* Standardized Header */}
+        <StandardPageHeader
+          title="Workflow Automation"
+          description="Automate repetitive tasks and streamline your business processes with intelligent workflows"
+          icon={<Lightning className="w-8 h-8 text-primary" weight="duotone" />}
+        >
+          <PushableButton
+            onClick={() => setShowCreateForm(true)}
+            size="lg"
+            color="#008bf8"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Create Workflow
+          </PushableButton>
+        </StandardPageHeader>
 
-          {/* Stats */}
-          <div className="grid md:grid-cols-3 gap-4 mb-6">
+        {/* Stats */}
+        <div className="grid md:grid-cols-3 gap-4 mb-6">
             <Card className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Active Workflows</span>

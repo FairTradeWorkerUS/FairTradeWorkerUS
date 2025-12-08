@@ -26,6 +26,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { StandardPageHeader } from './StandardPageHeader';
 
 interface ForumTopic {
   id: string;
@@ -202,16 +203,11 @@ export function CommunityForum() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <ChatCircle className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Community Forum</h1>
-              </div>
-              <p className="text-muted-foreground">
-                Connect with other contractors, homeowners, and operators. Share tips, ask questions, and learn from the community.
-              </p>
-            </div>
+          <StandardPageHeader
+            title="Community Forum"
+            description="Connect with other contractors, homeowners, and operators. Share tips, ask questions, and learn from the community."
+            icon={<ChatCircle className="w-8 h-8 text-primary" weight="duotone" />}
+          >
             <PushableButton
               onClick={() => setShowNewTopic(true)}
               size="lg"
@@ -220,7 +216,7 @@ export function CommunityForum() {
               <Plus className="w-4 h-4 mr-2" />
               New Topic
             </PushableButton>
-          </div>
+          </StandardPageHeader>
 
           {/* Search */}
           <div className="relative mb-6">

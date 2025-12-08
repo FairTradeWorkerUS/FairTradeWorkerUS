@@ -44,6 +44,7 @@ import { toast } from 'sonner';
 import { EnhancedExport } from './EnhancedExport';
 import { EmptyState } from './EmptyState';
 import { LoadingState } from './EnhancedLoadingState';
+import { StandardPageHeader } from './StandardPageHeader';
 
 interface Conversation {
   id: string;
@@ -515,30 +516,16 @@ export function CommunicationHub() {
               defaultOpen={false}
             />
           </div>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <ChatCircle className="w-10 h-10 text-primary" weight="duotone" />
-                <div className="flex items-center gap-2">
-                  <h1 className="text-4xl font-bold">Communication Hub</h1>
-                  <HelpIcon
-                    content="Centralized communication for messages, calls, and video meetings. Connect with contractors, homeowners, and team members."
-                    title="Communication Hub"
-                    linkTo="#help"
-                    variant="tooltip"
-                    size="md"
-                  />
-                </div>
-                {unreadTotal > 0 && (
-                  <Badge className="bg-red-500">
-                    {unreadTotal} unread
-                  </Badge>
-                )}
-              </div>
-              <p className="text-muted-foreground">
-                Messages, calls, and video meetings in one place
-              </p>
-            </div>
+          <StandardPageHeader
+            title="Communication Hub"
+            description="Messages, calls, and video meetings in one place"
+            icon={<ChatCircle className="w-8 h-8 text-primary" weight="duotone" />}
+          >
+            {unreadTotal > 0 && (
+              <Badge className="bg-red-500 mr-2">
+                {unreadTotal} unread
+              </Badge>
+            )}
             <div className="flex gap-2">
               <Button 
                 variant="outline"
@@ -567,7 +554,7 @@ export function CommunicationHub() {
                 Video
               </Button>
             </div>
-          </div>
+          </StandardPageHeader>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6">

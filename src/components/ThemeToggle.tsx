@@ -64,15 +64,15 @@ export function ThemeToggle() {
   return (
     <PushableButton
       onClick={toggleTheme}
-      size="sm"
+      size="md"
       color="#f3f4f6"
       className="relative"
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
     >
       {theme === 'dark' ? (
-        <Sun className="w-5 h-5 text-amber-400" weight="fill" />
+        <Sun className="w-7 h-7 text-amber-400" weight="fill" />
       ) : (
-        <Moon className="w-5 h-5 text-primary" weight="fill" />
+        <Moon className="w-7 h-7 text-primary" weight="fill" />
       )}
     </PushableButton>
   )

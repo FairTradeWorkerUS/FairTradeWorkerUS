@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
 import { EnhancedExport } from './EnhancedExport';
+import { StandardPageHeader } from './StandardPageHeader';
 
 interface Metric {
   label: string;
@@ -145,25 +146,11 @@ export function AnalyticsDashboard() {
               defaultOpen={false}
             />
           </div>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <ChartBar className="w-10 h-10 text-primary" weight="duotone" />
-                <div className="flex items-center gap-2">
-                  <h1 className="text-4xl font-bold">Analytics Dashboard</h1>
-                  <HelpIcon
-                    content="View comprehensive business analytics including revenue, jobs, ratings, and performance metrics. Use filters to analyze different time periods."
-                    title="Analytics Dashboard"
-                    linkTo="#help"
-                    variant="tooltip"
-                    size="md"
-                  />
-                </div>
-              </div>
-              <p className="text-muted-foreground">
-                Comprehensive insights into your business performance
-              </p>
-            </div>
+          <StandardPageHeader
+            title="Analytics Dashboard"
+            description="Comprehensive insights into your business performance"
+            icon={<ChartBar className="w-8 h-8 text-primary" weight="duotone" />}
+          >
             <div className="flex gap-2">
               <Select value={timeRange} onValueChange={setTimeRange}>
                 <SelectTrigger className="w-32">
@@ -191,7 +178,7 @@ export function AnalyticsDashboard() {
                 variant="button"
               />
             </div>
-          </div>
+          </StandardPageHeader>
         </div>
 
         {/* Key Metrics */}

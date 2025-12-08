@@ -69,6 +69,11 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     navItems.push({ id: 'territories', label: 'Territories', icon: MapPin });
   }
 
+  // Add Admin Dashboard for admins
+  if (role === 'admin') {
+    navItems.push({ id: 'admin', label: 'Admin Dashboard', icon: ChartBar });
+  }
+
   // Add Operator Dashboard for territory operators
   if (role === 'operator') {
     navItems.push({ id: 'operator-dashboard', label: 'Operator Dashboard', icon: ChartBar });
@@ -537,7 +542,44 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         })}
         
         {/* Organized Dropdown Menus */}
-        {/* Business Tools & Tools (Consolidated) */}
+        {/* Community Dropdown - First */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Users size={20} weight="regular" />
+              <span className="font-medium text-sm whitespace-nowrap truncate">Community</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-96">
+            <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Community</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-5 gap-2 p-3">
+              {morePages.find(c => c.category === 'Community')?.items.map((page) => {
+                const PageIcon = page.icon;
+                return (
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-2 p-3 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
+                  >
+                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    </div>
+                    <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
+                  </DropdownMenuItem>
+                );
+              })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Business Tools & Tools (Consolidated) - Second */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -579,119 +621,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Resources Dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className={cn(
-                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
-                "hover:bg-muted text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <BookOpen size={20} weight="regular" />
-              <span className="font-medium text-sm whitespace-nowrap truncate">Resources</span>
-              <CaretDown size={14} weight="bold" className="ml-auto" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-96">
-            <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Resources</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <div className="grid grid-cols-5 gap-2 p-3">
-              {morePages.find(c => c.category === 'Resources')?.items.map((page) => {
-                const PageIcon = page.icon;
-                return (
-                  <DropdownMenuItem
-                    key={page.id}
-                    onClick={() => onTabChange(page.id)}
-                    className="flex flex-col items-center gap-2 p-3 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
-                  >
-                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={22} weight="regular" className="text-primary" />
-                    </div>
-                    <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
-                  </DropdownMenuItem>
-                );
-              })}
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        {/* Community Dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className={cn(
-                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
-                "hover:bg-muted text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Users size={20} weight="regular" />
-              <span className="font-medium text-sm whitespace-nowrap truncate">Community</span>
-              <CaretDown size={14} weight="bold" className="ml-auto" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-96">
-            <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Community</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <div className="grid grid-cols-5 gap-2 p-3">
-              {morePages.find(c => c.category === 'Community')?.items.map((page) => {
-                const PageIcon = page.icon;
-                return (
-                  <DropdownMenuItem
-                    key={page.id}
-                    onClick={() => onTabChange(page.id)}
-                    className="flex flex-col items-center gap-2 p-3 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
-                  >
-                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={22} weight="regular" className="text-primary" />
-                    </div>
-                    <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
-                  </DropdownMenuItem>
-                );
-              })}
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        {/* Platform Dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              className={cn(
-                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
-                "hover:bg-muted text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Gear size={20} weight="regular" />
-              <span className="font-medium text-sm whitespace-nowrap truncate">Platform</span>
-              <CaretDown size={14} weight="bold" className="ml-auto" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-96">
-            <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Platform</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <div className="grid grid-cols-5 gap-2 p-3">
-              {morePages.find(c => c.category === 'Platform')?.items.map((page) => {
-                const PageIcon = page.icon;
-                return (
-                  <DropdownMenuItem
-                    key={page.id}
-                    onClick={() => onTabChange(page.id)}
-                    className="flex flex-col items-center gap-2 p-3 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
-                  >
-                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={22} weight="regular" className="text-primary" />
-                    </div>
-                    <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
-                  </DropdownMenuItem>
-                );
-              })}
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-
-        {/* Communication Dropdown */}
+        {/* Communication Dropdown - Third */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -721,6 +651,43 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                       <PageIcon size={24} weight="regular" className="text-primary" />
                     </div>
                     <span className="text-xs text-center font-medium leading-tight px-1">{page.label}</span>
+                  </DropdownMenuItem>
+                );
+              })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Platform Dropdown - Fourth */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Gear size={20} weight="regular" />
+              <span className="font-medium text-sm whitespace-nowrap truncate">Platform</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-96">
+            <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Platform</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-5 gap-2 p-3">
+              {morePages.find(c => c.category === 'Platform')?.items.map((page) => {
+                const PageIcon = page.icon;
+                return (
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-2 p-3 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
+                  >
+                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    </div>
+                    <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
                   </DropdownMenuItem>
                 );
               })}
@@ -765,7 +732,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Quality & Operations Dropdown */}
+        {/* Quality & Operations Dropdown - Sixth */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -802,7 +769,44 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Programs Dropdown */}
+        {/* Resources Dropdown - Seventh */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className={cn(
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
+                "hover:bg-muted text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <BookOpen size={20} weight="regular" />
+              <span className="font-medium text-sm whitespace-nowrap truncate">Resources</span>
+              <CaretDown size={14} weight="bold" className="ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-96">
+            <DropdownMenuLabel className="text-sm font-bold mb-2 px-3 pt-3">Resources</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <div className="grid grid-cols-5 gap-2 p-3">
+              {morePages.find(c => c.category === 'Resources')?.items.map((page) => {
+                const PageIcon = page.icon;
+                return (
+                  <DropdownMenuItem
+                    key={page.id}
+                    onClick={() => onTabChange(page.id)}
+                    className="flex flex-col items-center gap-2 p-3 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
+                  >
+                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    </div>
+                    <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
+                  </DropdownMenuItem>
+                );
+              })}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {/* Programs Dropdown - Eighth */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button

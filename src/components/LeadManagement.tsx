@@ -28,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
+import { StandardPageHeader } from './StandardPageHeader';
 
 interface Lead {
   id: string;
@@ -152,19 +153,16 @@ export function LeadManagement() {
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <div className="flex items-center gap-3 mb-2">
-                <UserCircle className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Lead Management</h1>
-              </div>
-              <p className="text-muted-foreground">
-                Track, qualify, and convert leads into customers
-              </p>
-            </div>
-            <PushableButton size="lg" color="#008bf8">
-              <Plus className="w-4 h-4 mr-2" />
-              Add Lead
-            </PushableButton>
-          </div>
+              <StandardPageHeader
+              title="Lead Management"
+              description="Track, qualify, and convert leads into customers"
+              icon={<UserCircle className="w-8 h-8 text-primary" weight="duotone" />}
+            >
+              <PushableButton size="lg" color="#008bf8">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Lead
+              </PushableButton>
+            </StandardPageHeader>
 
           {/* Stats */}
           <div className="grid md:grid-cols-4 gap-4 mb-6">
