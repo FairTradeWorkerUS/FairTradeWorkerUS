@@ -1159,7 +1159,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                       <div className="pt-4 border-t space-y-4">
                         <h4 className="font-semibold">Location Details</h4>
                         <div className="grid sm:grid-cols-2 gap-4">
-                      <div className="sm:col-span-2">
+                          <div className="sm:col-span-2">
                         <div className="flex items-center gap-2 mb-1">
                           <Label htmlFor="address">Street Address *</Label>
                           <TooltipProvider>
@@ -1184,10 +1184,10 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                           className={validation.validation.errors.address ? 'border-destructive' : ''}
                         />
                         <ValidationMessage field="address" validation={validation.validation} inline />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <Label htmlFor="city">City *</Label>
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <Label htmlFor="city">City *</Label>
                           <TooltipProvider>
                             <Tooltip>
                               <TooltipTrigger asChild>
@@ -1210,33 +1210,33 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                           className={validation.validation.errors.city ? 'border-destructive' : ''}
                         />
                         <ValidationMessage field="city" validation={validation.validation} inline />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <Label htmlFor="state">State *</Label>
-                        </div>
-                        <Input
-                          id="state"
-                          placeholder="State"
-                          value={state}
-                          onChange={(e) => {
-                            setState(e.target.value);
-                            if (validationErrors.state) {
-                              setValidationErrors(prev => {
-                                const next = { ...prev };
-                                delete next.state;
-                                return next;
-                              });
-                            }
-                          }}
-                          className={validationErrors.state ? 'border-destructive' : ''}
-                        />
-                        {validationErrors.state && (
-                          <p className="text-xs text-destructive mt-1">{validationErrors.state}</p>
-                        )}
-                      </div>
-                      <div>
-                        <Label htmlFor="zipCode">ZIP Code *</Label>
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <Label htmlFor="state">State *</Label>
+                            </div>
+                            <Input
+                              id="state"
+                              placeholder="State"
+                              value={state}
+                              onChange={(e) => {
+                                setState(e.target.value);
+                                if (validationErrors.state) {
+                                  setValidationErrors(prev => {
+                                    const next = { ...prev };
+                                    delete next.state;
+                                    return next;
+                                  });
+                                }
+                              }}
+                              className={validationErrors.state ? 'border-destructive' : ''}
+                            />
+                            {validationErrors.state && (
+                              <p className="text-xs text-destructive mt-1">{validationErrors.state}</p>
+                            )}
+                          </div>
+                          <div>
+                            <Label htmlFor="zipCode">ZIP Code *</Label>
                         <Input
                           id="zipCode"
                           placeholder="12345"
@@ -1255,14 +1255,14 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                           className={validationErrors.zipCode ? 'border-destructive' : ''}
                           maxLength={5}
                         />
-                        {validationErrors.zipCode && (
-                          <p className="text-xs text-destructive mt-1">{validationErrors.zipCode}</p>
-                        )}
-                      </div>
-                    </div>
+                            {validationErrors.zipCode && (
+                              <p className="text-xs text-destructive mt-1">{validationErrors.zipCode}</p>
+                            )}
+                          </div>
+                        </div>
 
-                    <div>
-                      <Label>Job Tags</Label>
+                        <div>
+                          <Label>Job Tags</Label>
                       <div className="flex flex-wrap gap-2 mt-2">
                         {availableTags.map((tag) => (
                           <Badge
@@ -1279,12 +1279,12 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                           >
                             {tag}
                           </Badge>
-                        ))}
-                      </div>
-                    </div>
+                          ))}
+                          </div>
+                        </div>
 
-                    <div>
-                      <Label>Priority Level</Label>
+                        <div>
+                          <Label>Priority Level</Label>
                       <Select value={jobPriority} onValueChange={(v) => setJobPriority(v as typeof jobPriority)}>
                         <SelectTrigger>
                           <SelectValue />
@@ -1294,12 +1294,12 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                           <SelectItem value="normal">Normal - Standard priority</SelectItem>
                           <SelectItem value="high">High - Need it done soon</SelectItem>
                           <SelectItem value="urgent">Urgent - ASAP</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                          </SelectContent>
+                        </Select>
+                        </div>
 
-                    <div>
-                      <Label>Preferred Contact Method</Label>
+                        <div>
+                          <Label>Preferred Contact Method</Label>
                       <Select value={preferredContact} onValueChange={(v) => setPreferredContact(v as typeof preferredContact)}>
                         <SelectTrigger>
                           <SelectValue />
@@ -1309,40 +1309,39 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                           <SelectItem value="call">Phone call</SelectItem>
                           <SelectItem value="text">Text message</SelectItem>
                           <SelectItem value="email">Email</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                          </SelectContent>
+                        </Select>
+                        </div>
 
-                    <div>
-                      <Label htmlFor="accessNotes">Access Instructions (Optional)</Label>
+                        <div>
+                          <Label htmlFor="accessNotes">Access Instructions (Optional)</Label>
                       <Textarea
                         id="accessNotes"
                         placeholder="Gate code, entry instructions, etc."
                         value={accessNotes}
                         onChange={(e) => setAccessNotes(e.target.value)}
-                        rows={2}
-                      />
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        id="petsOrChildren"
-                        checked={petsOrChildren}
-                        onChange={(e) => setPetsOrChildren(e.target.checked)}
-                      />
-                      <Label htmlFor="petsOrChildren">Pets or children present - contractors should be aware</Label>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="parkingInfo">Parking Information (Optional)</Label>
-                      <Input
-                        id="parkingInfo"
-                        placeholder="Street parking, driveway available, etc."
-                        value={parkingInfo}
-                        onChange={(e) => setParkingInfo(e.target.value)}
+                          rows={2}
                         />
-                      </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="checkbox"
+                            id="petsOrChildren"
+                            checked={petsOrChildren}
+                            onChange={(e) => setPetsOrChildren(e.target.checked)}
+                          />
+                          <Label htmlFor="petsOrChildren">Pets or children present - contractors should be aware</Label>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="parkingInfo">Parking Information (Optional)</Label>
+                          <Input
+                            id="parkingInfo"
+                            placeholder="Street parking, driveway available, etc."
+                            value={parkingInfo}
+                            onChange={(e) => setParkingInfo(e.target.value)}
+                          />
                         </div>
                       </div>
                     )}
@@ -1428,9 +1427,9 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
         </>
       )}
 
-        {/* Step 2 & 3 Content */}
-        {currentStep >= 2 && (
-          <div className="mt-6">
+      {/* Step 2 & 3 Content */}
+      {currentStep >= 2 && (
+        <div className="mt-6">
             {currentStep === 2 && (
               <Card>
                 <CardHeader>
@@ -1750,7 +1749,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
         initialCategoryId={serviceSelections.length > 0 ? serviceSelections[serviceSelections.length - 1].categoryId : null}
         allowMultiple={true}
       />
-    </div>
+      </div>
     </LoadingOverlay>
   );
 }
