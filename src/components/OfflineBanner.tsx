@@ -2,7 +2,7 @@
 // Shows when user is offline and requests are being queued
 
 import { useState, useEffect } from 'react';
-import { WifiX, CheckCircle } from 'lucide-react';
+import { WifiOff, CheckCircle } from 'lucide-react';
 import { offlineQueue } from '@/lib/offline-queue';
 
 export function OfflineBanner() {
@@ -58,7 +58,7 @@ export function OfflineBanner() {
         <div className="flex items-center gap-2">
           {isOffline ? (
             <>
-              <WifiX className="w-5 h-5" />
+              <WifiOff className="w-5 h-5" />
               <span className="text-sm font-medium">
                 You're offline. Changes will sync automatically when connection is restored.
                 {queueSize > 0 && ` (${queueSize} request${queueSize !== 1 ? 's' : ''} queued)`}

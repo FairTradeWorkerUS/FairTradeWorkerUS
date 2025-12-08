@@ -22,7 +22,7 @@ export async function getWithDriftGuard<T>(
   thresholdMs: number = KV_DRIFT_THRESHOLD_MS
 ): Promise<T | null> {
   const current = await kvWrapper.get<T>(key);
-  return current;
+  return current ?? null;
 }
 
 /**
@@ -66,7 +66,7 @@ export async function setWithDriftGuard<T>(
 /**
  * Safe get-or-set pattern with drift guard
  */
-export async function getOrSetWithDriftGuard<T>(
+export async function getOrSetWithDriftGuard<T extends object>(
   key: string,
   setterFn: () => Promise<T> | T,
   ttlSeconds: number = 86400,
@@ -79,9 +79,8 @@ export async function getOrSetWithDriftGuard<T>(
   }
 
   // Generate new value
-  const newValue = await (typeof setterFn === 'function' && 'then' in setterFn()
-    ? setterFn()
-    : Promise.resolve(setterFn()));
+  const setterResult = setterFn();
+  const newValue = setterResult instanceof Promise ? await setterResult : setterResult;
 
   // Set with drift guard
   const result = await setWithDriftGuard(key, newValue, ttlSeconds, thresholdMs);

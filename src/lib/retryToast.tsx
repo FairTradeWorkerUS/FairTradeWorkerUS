@@ -26,38 +26,39 @@ export async function withRetryToast<T>(
     onRetry,
   } = options;
 
-  return toast.promise(
-    promiseFn(),
-    {
-      loading,
-      success,
-      error: (err) => {
-        const errorMessage = err instanceof Error ? err.message : error;
-        return (
-          <div className="flex flex-col gap-2">
-            <span>{errorMessage}</span>
-            {onRetry && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={async () => {
-                  try {
-                    await withRetryToast(onRetry, options);
-                  } catch (retryError) {
-                    // Retry failed, will show another toast
-                  }
-                }}
-                className="mt-2"
-              >
-                <RotateCw className="w-4 h-4 mr-2" />
-                Retry
-              </Button>
-            )}
-          </div>
-        );
-      },
-    }
-  );
+  const promise = promiseFn();
+  
+  toast.promise(promise, {
+    loading,
+    success,
+    error: (err) => {
+      const errorMessage = err instanceof Error ? err.message : error;
+      return (
+        <div className="flex flex-col gap-2">
+          <span>{errorMessage}</span>
+          {onRetry && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={async () => {
+                try {
+                  await withRetryToast(onRetry, options);
+                } catch (retryError) {
+                  // Retry failed, will show another toast
+                }
+              }}
+              className="mt-2"
+            >
+              <RotateCw className="w-4 h-4 mr-2" />
+              Retry
+            </Button>
+          )}
+        </div>
+      );
+    },
+  });
+
+  return promise;
 }
 
 /**
