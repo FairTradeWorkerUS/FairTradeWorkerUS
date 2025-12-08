@@ -151,20 +151,19 @@ export function LeadManagement() {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <StandardPageHeader
-              title="Lead Management"
-              description="Track, qualify, and convert leads into customers"
-              icon={<UserCircle className="w-8 h-8 text-primary" weight="duotone" />}
-            >
-              <PushableButton size="lg" color="#008bf8">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Lead
-              </PushableButton>
-            </StandardPageHeader>
+          <StandardPageHeader
+            title="Lead Management"
+            description="Track, qualify, and convert leads into customers"
+            icon={<UserCircle className="w-8 h-8 text-primary" weight="duotone" />}
+          >
+            <PushableButton size="lg" color="#008bf8">
+              <Plus className="w-4 h-4 mr-2" />
+              Add Lead
+            </PushableButton>
+          </StandardPageHeader>
+        </div>
 
-          {/* Stats */}
+        {/* Stats */}
           <div className="grid md:grid-cols-4 gap-4 mb-6">
             <Card className="p-4">
               <div className="flex items-center justify-between">

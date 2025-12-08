@@ -246,7 +246,6 @@ export function WorkflowAutomation() {
               <p className="text-2xl font-bold mt-2">{(totalExecutions * 15 / 60).toFixed(1)}h</p>
             </Card>
           </div>
-        </div>
 
         {/* Workflows List */}
         <div className="space-y-4">
