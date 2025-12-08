@@ -1024,49 +1024,49 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                   <CardContent className="space-y-4">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                    <Label htmlFor="title">Job Title *</Label>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Info className="w-4 h-4 text-muted-foreground cursor-help" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Enter a clear, descriptive title (5-100 characters)</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  </div>
-                  <Input
-                    id="title"
-                    placeholder="e.g., Roof Repair Needed"
-                    value={title}
-                    onChange={(e) => {
-                      setTitle(e.target.value);
-                      validation.setField('title', e.target.value);
-                    }}
-                    className={validation.validation.errors.title ? 'border-destructive' : ''}
-                  />
-                  <ValidationMessage field="title" validation={validation.validation} inline />
-                  <p className="text-xs text-muted-foreground mt-1">
-                      {title.length}/100 characters
+                        <Label htmlFor="title">Job Title *</Label>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Enter a clear, descriptive title (5-100 characters)</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
+                      <Input
+                        id="title"
+                        placeholder="e.g., Roof Repair Needed"
+                        value={title}
+                        onChange={(e) => {
+                          setTitle(e.target.value);
+                          validation.setField('title', e.target.value);
+                        }}
+                        className={validation.validation.errors.title ? 'border-destructive' : ''}
+                      />
+                      <ValidationMessage field="title" validation={validation.validation} inline />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {title.length}/100 characters
                       </p>
                     </div>
 
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                    <Label htmlFor="description">Description *</Label>
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Info className="w-4 h-4 text-muted-foreground cursor-help" />
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>Provide detailed information about the work needed (50-5000 characters)</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  </div>
-                  <Textarea
+                        <Label htmlFor="description">Description *</Label>
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Provide detailed information about the work needed (50-5000 characters)</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </div>
+                      <Textarea
                     id="description"
                     placeholder="Describe what work you need done. Include current condition, desired outcome, timeline, and any specific requirements..."
                     value={description}
@@ -1157,8 +1157,8 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                     {/* Location Fields - Step 2 */}
                     {currentStep >= 2 && (
                       <div className="pt-4 border-t space-y-4">
-                    <h4 className="font-semibold">Location Details</h4>
-                    <div className="grid sm:grid-cols-2 gap-4">
+                        <h4 className="font-semibold">Location Details</h4>
+                        <div className="grid sm:grid-cols-2 gap-4">
                       <div className="sm:col-span-2">
                         <div className="flex items-center gap-2 mb-1">
                           <Label htmlFor="address">Street Address *</Label>
@@ -1214,6 +1214,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                       <div>
                         <div className="flex items-center gap-2 mb-1">
                           <Label htmlFor="state">State *</Label>
+                        </div>
                         <Input
                           id="state"
                           placeholder="State"
@@ -1342,36 +1343,37 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                         onChange={(e) => setParkingInfo(e.target.value)}
                         />
                       </div>
-                    </div>
+                        </div>
+                      </div>
                     )}
 
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="timeline">Timeline *</Label>
-                    <Select 
-                      value={timeline} 
-                      onValueChange={(v) => {
-                        setTimeline(v);
-                        if (validationErrors.timeline) {
-                          setValidationErrors(prev => {
-                            const next = { ...prev };
-                            delete next.timeline;
-                            return next;
-                          });
-                        }
-                      }}
-                    >
-                      <SelectTrigger id="timeline" className={validationErrors.timeline ? 'border-destructive' : ''}>
-                        <SelectValue placeholder="Select timeline" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {timelines.map((time) => (
-                          <SelectItem key={time} value={time}>
-                            {time}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                        <Select 
+                          value={timeline} 
+                          onValueChange={(v) => {
+                            setTimeline(v);
+                            if (validationErrors.timeline) {
+                              setValidationErrors(prev => {
+                                const next = { ...prev };
+                                delete next.timeline;
+                                return next;
+                              });
+                            }
+                          }}
+                        >
+                          <SelectTrigger id="timeline" className={validationErrors.timeline ? 'border-destructive' : ''}>
+                            <SelectValue placeholder="Select timeline" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {timelines.map((time) => (
+                              <SelectItem key={time} value={time}>
+                                {time}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                         {validationErrors.timeline && (
                           <p className="text-xs text-destructive mt-1">{validationErrors.timeline}</p>
                         )}
