@@ -1368,12 +1368,13 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                       />
                     )}
                   </div>
-                </div>
                   </CardContent>
                 </Card>
               </div>
             </div>
           </Tabs>
+        </>
+      )}
 
         {/* Step 2 & 3 Content */}
         {currentStep >= 2 && (
