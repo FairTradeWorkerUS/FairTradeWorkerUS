@@ -22,7 +22,7 @@ export async function executeQuoteRejectedSaga(
         return { quoteId: ctx.quoteId, status: 'rejected', rejectedAt: new Date().toISOString() };
       },
       compensate: async (ctx, result) => {
-        return { quoteId: ctx.quoteId, status: 'sent' };
+        // Rollback: revert quote status
       },
     },
     {
@@ -34,7 +34,7 @@ export async function executeQuoteRejectedSaga(
         return { skipped: true };
       },
       compensate: async (ctx, result) => {
-        return { opportunityId: ctx.opportunityId, stage: 'proposal' };
+        // Rollback: revert opportunity stage
       },
     },
     {

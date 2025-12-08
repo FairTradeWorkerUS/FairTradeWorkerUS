@@ -21,7 +21,7 @@ export async function executeLeadQualifiedSaga(
         return { leadId: ctx.leadId, status: 'qualified' };
       },
       compensate: async (ctx, result) => {
-        return { leadId: ctx.leadId, status: 'new' };
+        // Rollback: revert lead status
       },
     },
     {
@@ -31,7 +31,7 @@ export async function executeLeadQualifiedSaga(
         return { opportunityId, created: true };
       },
       compensate: async (ctx, result) => {
-        return { opportunityId: result.opportunityId, deleted: true };
+        // Rollback: delete opportunity
       },
     },
     {

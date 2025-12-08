@@ -22,7 +22,7 @@ export async function executeBidAcceptedSaga(
         return { bidId, status: 'accepted' };
       },
       compensate: async (ctx, result) => {
-        return { bidId, status: 'submitted' };
+        // Rollback: revert bid status
       },
     },
     {
@@ -31,7 +31,7 @@ export async function executeBidAcceptedSaga(
         return { jobId: ctx.jobId, contractorId: ctx.contractorId, status: 'awarded' };
       },
       compensate: async (ctx, result) => {
-        return { jobId: ctx.jobId, status: 'bidding' };
+        // Rollback: revert job status
       },
     },
     {
@@ -41,7 +41,7 @@ export async function executeBidAcceptedSaga(
         return { contractId, created: true };
       },
       compensate: async (ctx, result) => {
-        return { contractId: result.contractId, deleted: true };
+        // Rollback: delete contract
       },
     },
     {

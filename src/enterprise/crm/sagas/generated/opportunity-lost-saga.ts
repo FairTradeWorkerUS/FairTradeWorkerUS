@@ -21,7 +21,7 @@ export async function executeOpportunityLostSaga(
         return { opportunityId: ctx.opportunityId, status: 'lost', lostAt: new Date().toISOString() };
       },
       compensate: async (ctx, result) => {
-        return { opportunityId: ctx.opportunityId, status: result.previousStatus || 'proposal' };
+        // Rollback: revert opportunity status
       },
     },
     {
@@ -30,7 +30,7 @@ export async function executeOpportunityLostSaga(
         return { leadStatus: 'closed_lost' };
       },
       compensate: async (ctx, result) => {
-        return { leadStatus: result.previousStatus || 'qualified' };
+        // Rollback: revert lead status
       },
     },
     {

@@ -21,7 +21,7 @@ export async function executeProjectCancelledSaga(
         return { projectId: ctx.projectId, status: 'cancelled', cancelledAt: new Date().toISOString() };
       },
       compensate: async (ctx, result) => {
-        return { projectId: ctx.projectId, status: result.previousStatus || 'in_progress' };
+        // Rollback: revert project status
       },
     },
     {
@@ -30,7 +30,7 @@ export async function executeProjectCancelledSaga(
         return { workflowsStopped: true };
       },
       compensate: async (ctx, result) => {
-        return { workflowsResumed: true };
+        // Rollback: resume workflows
       },
     },
     {

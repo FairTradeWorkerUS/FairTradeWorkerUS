@@ -25,7 +25,7 @@ export async function executeLeadWonSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: revert to previous status
-        return { leadId, status: result.previousStatus || 'proposal' };
+        // Compensation doesn't return value
       },
     },
     {
@@ -36,7 +36,7 @@ export async function executeLeadWonSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: delete invoice
-        return { deleted: result.invoiceId };
+        // Compensation doesn't return value
       },
     },
     {
@@ -47,7 +47,7 @@ export async function executeLeadWonSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: reverse loyalty credit
-        return { reversed: result.transactionId };
+        // Compensation doesn't return value
       },
     },
     {

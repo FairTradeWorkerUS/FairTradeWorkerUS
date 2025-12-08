@@ -23,7 +23,7 @@ export async function executeTaxRecordFiledSaga(
         return { calculationsValid: true, taxVersion: '2025-01' };
       },
       compensate: async (ctx, result) => {
-        return { verificationReversed: true };
+        // Rollback: reverse verification
       },
     },
     {
@@ -36,7 +36,7 @@ export async function executeTaxRecordFiledSaga(
         };
       },
       compensate: async (ctx, result) => {
-        return { taxRecordId: ctx.taxRecordId, deleted: true };
+        // Rollback: delete tax record
       },
     },
     {

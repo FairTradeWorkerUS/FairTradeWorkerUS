@@ -21,7 +21,7 @@ export async function executeInvoiceSentSaga(
         return { invoiceId: ctx.invoiceId, status: 'sent', sentAt: new Date().toISOString() };
       },
       compensate: async (ctx, result) => {
-        return { invoiceId: ctx.invoiceId, status: 'draft' };
+        // Rollback: revert invoice status
       },
     },
     {
@@ -33,7 +33,7 @@ export async function executeInvoiceSentSaga(
         return { skipped: true };
       },
       compensate: async (ctx, result) => {
-        return { opportunityId: ctx.opportunityId, reverted: true };
+        // Rollback: revert opportunity
       },
     },
     {

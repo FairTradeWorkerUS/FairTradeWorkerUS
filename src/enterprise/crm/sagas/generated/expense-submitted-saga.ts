@@ -23,7 +23,7 @@ export async function executeExpenseSubmittedSaga(
         return { receiptValid: true, hash: ctx.receiptHash };
       },
       compensate: async (ctx, result) => {
-        return { validationReversed: true };
+        // Rollback: reverse validation
       },
     },
     {
@@ -32,7 +32,7 @@ export async function executeExpenseSubmittedSaga(
         return { expenseId: ctx.expenseId, status: 'pending', created: true };
       },
       compensate: async (ctx, result) => {
-        return { expenseId: ctx.expenseId, deleted: true };
+        // Rollback: delete expense
       },
     },
     {

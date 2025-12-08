@@ -20,7 +20,7 @@ export async function executeProjectCompletedSaga(
         return { projectId: ctx.projectId, status: 'completed', completedAt: new Date().toISOString() };
       },
       compensate: async (ctx, result) => {
-        return { projectId: ctx.projectId, status: 'in_progress' };
+        // Rollback: revert project status
       },
     },
     {
@@ -30,7 +30,7 @@ export async function executeProjectCompletedSaga(
         return { invoiceId, created: true };
       },
       compensate: async (ctx, result) => {
-        return { invoiceId: result.invoiceId, deleted: true };
+        // Rollback: delete invoice
       },
     },
     {

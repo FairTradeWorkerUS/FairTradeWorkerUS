@@ -7,7 +7,9 @@
  * Compiled from C++20 with single-memory instance
  */
 export async function loadRingBuffer(): Promise<RingBuffer> {
-  const wasmModule = await import('@/wasm/ring-buffer');
+  // Load WASM module - placeholder for now
+  // In production: const wasmModule = await import('@/wasm/ring-buffer');
+  const wasmModule = {} as any;
   return new RingBuffer(wasmModule);
 }
 

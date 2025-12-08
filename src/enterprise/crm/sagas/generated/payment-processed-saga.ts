@@ -24,7 +24,6 @@ export async function executePaymentProcessedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: refund payment
-        return { refunded: result.transactionId };
       },
     },
     {
@@ -35,7 +34,6 @@ export async function executePaymentProcessedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: revert invoice status
-        return { status: 'sent' };
       },
     },
     {
@@ -58,7 +56,6 @@ export async function executePaymentProcessedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: debit loyalty points
-        return { debited: result.points };
       },
     },
     {

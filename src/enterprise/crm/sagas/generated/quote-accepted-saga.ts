@@ -21,7 +21,7 @@ export async function executeQuoteAcceptedSaga(
         return { quoteId, status: 'accepted' };
       },
       compensate: async (ctx, result) => {
-        return { quoteId, status: 'sent' };
+        // Rollback: revert quote status
       },
     },
     {
@@ -31,7 +31,7 @@ export async function executeQuoteAcceptedSaga(
         return { invoiceId, created: true };
       },
       compensate: async (ctx, result) => {
-        return { invoiceId: result.invoiceId, deleted: true };
+        // Rollback: delete invoice
       },
     },
     {

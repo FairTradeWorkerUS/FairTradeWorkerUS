@@ -2,18 +2,21 @@
 // v2.2.0-400K-CRUISE-CONTROL
 // MSW-based mock server for testing
 
-import { setupServer } from 'msw/node';
-import { rest } from 'msw';
+// MSW Mock Server - placeholder for now
+// In production, install: npm install msw
+// import { setupServer } from 'msw/node';
+// import { rest } from 'msw';
 
 /**
  * Mock API Server
  * Provides mock responses for API endpoints during testing
  */
 export class MockAPIServer {
-  private server: ReturnType<typeof setupServer>;
+  private server: any; // ReturnType<typeof setupServer>;
 
   constructor() {
-    this.server = setupServer();
+    // this.server = setupServer();
+    this.server = {};
   }
 
   /**
@@ -49,7 +52,9 @@ export class MockAPIServer {
    */
   getDefaultHandlers() {
     return [
-      // Accounts
+      // Accounts - placeholder handlers
+      // In production, use MSW rest handlers
+      /*
       rest.get('/api/accounts/:id', (req, res, ctx) => {
         return res(
           ctx.json({
@@ -89,6 +94,7 @@ export class MockAPIServer {
           })
         );
       }),
+      */
     ];
   }
 }

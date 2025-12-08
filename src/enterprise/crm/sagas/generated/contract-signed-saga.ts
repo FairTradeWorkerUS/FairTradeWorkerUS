@@ -29,7 +29,7 @@ export async function executeContractSignedSaga(
         return { contractId, status: 'active' };
       },
       compensate: async (ctx, result) => {
-        return { contractId, status: 'draft' };
+        // Rollback: revert contract status
       },
     },
     {
@@ -40,7 +40,7 @@ export async function executeContractSignedSaga(
         return { projectId: newProjectId, created: true };
       },
       compensate: async (ctx, result) => {
-        return { projectId: result.projectId, deleted: true };
+        // Rollback: delete project
       },
     },
     {
@@ -50,7 +50,7 @@ export async function executeContractSignedSaga(
         return { workflowsInitialized: true };
       },
       compensate: async (ctx, result) => {
-        return { workflowsStopped: true };
+        // Rollback: stop workflows
       },
     },
     {

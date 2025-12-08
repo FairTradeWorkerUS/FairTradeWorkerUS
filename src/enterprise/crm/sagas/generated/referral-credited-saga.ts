@@ -24,7 +24,7 @@ export async function executeReferralCreditedSaga(
         return { referralValid: true, isNew: true };
       },
       compensate: async (ctx, result) => {
-        return { validationReversed: true };
+        // Rollback: reverse validation
       },
     },
     {

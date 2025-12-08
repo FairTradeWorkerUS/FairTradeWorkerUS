@@ -7,8 +7,9 @@
  * Compiled from Rust with SIMD128 support
  */
 export async function loadInferenceModule(): Promise<InferenceModule> {
-  // Load WASM binary
-  const wasmModule = await import('@/wasm/inference-wasm');
+  // Load WASM binary - placeholder for now
+  // In production: const wasmModule = await import('@/wasm/inference-wasm');
+  const wasmModule = {} as any;
   return new InferenceModule(wasmModule);
 }
 

@@ -23,7 +23,6 @@ export async function executeInvoiceCreatedSaga(
       },
       compensate: async (ctx, result) => {
         // No compensation needed for validation
-        return {};
       },
     },
     {
@@ -34,7 +33,6 @@ export async function executeInvoiceCreatedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback tax calculation
-        return { reverted: true };
       },
     },
     {
@@ -45,7 +43,6 @@ export async function executeInvoiceCreatedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: delete invoice
-        return { deleted: result.invoiceId };
       },
     },
     {
@@ -59,7 +56,6 @@ export async function executeInvoiceCreatedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback opportunity update
-        return { reverted: true };
       },
     },
     {

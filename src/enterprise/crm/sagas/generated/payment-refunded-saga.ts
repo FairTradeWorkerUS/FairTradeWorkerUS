@@ -23,7 +23,7 @@ export async function executePaymentRefundedSaga(
         return { refundId: crypto.randomUUID(), status: 'processed' };
       },
       compensate: async (ctx, result) => {
-        return { refundId: result.refundId, cancelled: true };
+        // Rollback: cancel refund
       },
     },
     {
@@ -32,7 +32,7 @@ export async function executePaymentRefundedSaga(
         return { invoiceId: ctx.invoiceId, status: 'refunded' };
       },
       compensate: async (ctx, result) => {
-        return { invoiceId: ctx.invoiceId, status: 'paid' };
+        // Rollback: revert invoice status
       },
     },
     {

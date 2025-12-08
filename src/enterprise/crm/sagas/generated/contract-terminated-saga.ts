@@ -21,7 +21,7 @@ export async function executeContractTerminatedSaga(
         return { contractId: ctx.contractId, status: 'terminated', terminatedAt: new Date().toISOString() };
       },
       compensate: async (ctx, result) => {
-        return { contractId: ctx.contractId, status: 'active' };
+        // Rollback: revert contract status
       },
     },
     {
@@ -30,7 +30,7 @@ export async function executeContractTerminatedSaga(
         return { projectsClosed: [] };
       },
       compensate: async (ctx, result) => {
-        return { projectsReopened: result.projectsClosed };
+        // Rollback: reopen projects
       },
     },
     {

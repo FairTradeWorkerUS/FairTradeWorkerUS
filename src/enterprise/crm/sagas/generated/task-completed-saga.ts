@@ -21,7 +21,7 @@ export async function executeTaskCompletedSaga(
         return { taskId, status: 'done', completedAt: new Date().toISOString() };
       },
       compensate: async (ctx, result) => {
-        return { taskId, status: result.previousStatus || 'in_progress' };
+        // Rollback: revert task status
       },
     },
     {
@@ -30,7 +30,7 @@ export async function executeTaskCompletedSaga(
         return { projectId: ctx.projectId, progressUpdated: true };
       },
       compensate: async (ctx, result) => {
-        return { projectId: ctx.projectId, progressReverted: true };
+        // Rollback: revert progress
       },
     },
     {

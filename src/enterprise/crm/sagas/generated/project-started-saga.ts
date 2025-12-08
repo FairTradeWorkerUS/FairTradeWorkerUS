@@ -23,7 +23,6 @@ export async function executeProjectStartedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: delete project
-        return { deleted: result.projectId };
       },
     },
     {
@@ -34,7 +33,6 @@ export async function executeProjectStartedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: delete tasks
-        return { tasksDeleted: result.tasksCreated };
       },
     },
     {
@@ -45,7 +43,6 @@ export async function executeProjectStartedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: unassign resources
-        return { resourcesUnassigned: true };
       },
     },
     {

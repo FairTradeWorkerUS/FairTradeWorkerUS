@@ -22,7 +22,7 @@ export async function executeInvoicePaidSaga(
         return { invoiceId: ctx.invoiceId, status: 'paid', paidAt: new Date().toISOString() };
       },
       compensate: async (ctx, result) => {
-        return { invoiceId: ctx.invoiceId, status: 'sent' };
+        // Rollback: revert invoice status
       },
     },
     {
@@ -31,7 +31,7 @@ export async function executeInvoicePaidSaga(
         return { accountId: ctx.accountId, balanceUpdated: true };
       },
       compensate: async (ctx, result) => {
-        return { accountId: ctx.accountId, balanceReverted: true };
+        // Rollback: revert balance
       },
     },
     {

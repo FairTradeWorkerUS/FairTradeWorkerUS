@@ -23,7 +23,7 @@ export async function executeExpenseApprovedSaga(
         return { expenseId, status: 'approved' };
       },
       compensate: async (ctx, result) => {
-        return { expenseId, status: 'pending' };
+        // Rollback: revert expense status
       },
     },
     {
@@ -36,7 +36,7 @@ export async function executeExpenseApprovedSaga(
         return { skipped: true };
       },
       compensate: async (ctx, result) => {
-        return { projectId: ctx.projectId, budgetReverted: true };
+        // Rollback: revert budget
       },
     },
     {
@@ -46,7 +46,7 @@ export async function executeExpenseApprovedSaga(
         return { paymentId: crypto.randomUUID(), processed: true };
       },
       compensate: async (ctx, result) => {
-        return { paymentId: result.paymentId, cancelled: true };
+        // Rollback: cancel payment
       },
     },
     {
