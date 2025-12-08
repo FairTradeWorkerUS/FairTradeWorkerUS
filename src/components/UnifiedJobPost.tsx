@@ -1022,8 +1022,8 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                     <h3 className="text-lg font-semibold">Job Details</h3>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
                     <Label htmlFor="title">Job Title *</Label>
                     <TooltipProvider>
                       <Tooltip>
@@ -1048,12 +1048,12 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                   />
                   <ValidationMessage field="title" validation={validation.validation} inline />
                   <p className="text-xs text-muted-foreground mt-1">
-                    {title.length}/100 characters
-                  </p>
-                </div>
+                      {title.length}/100 characters
+                      </p>
+                    </div>
 
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
                     <Label htmlFor="description">Description *</Label>
                     <TooltipProvider>
                       <Tooltip>
@@ -1094,13 +1094,13 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                         className="text-xs h-6"
                       >
                         {analyzing ? 'Enhancing...' : '✨ Enhance with AI'}
-                      </Button>
-                    )}
-                  </div>
-                </div>
+                        </Button>
+                      )}
+                    </div>
+                    </div>
 
-                <div>
-                  <Label htmlFor="service">Services *</Label>
+                    <div>
+                      <Label htmlFor="service">Services *</Label>
                   <div className="space-y-3">
                     <div className="space-y-2">
                       {serviceSelections.map((selection, index) => (
@@ -1137,26 +1137,26 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                       {serviceSelections.length === 0 ? 'Add Service' : 'Add Another Service'}
                     </Button>
                     
-                    {serviceSelections.length === 0 && (
-                      <p className="text-xs text-muted-foreground text-center">
-                        Select at least one service for your job
-                      </p>
+                      {serviceSelections.length === 0 && (
+                        <p className="text-xs text-muted-foreground text-center">
+                          Select at least one service for your job
+                        </p>
+                      )}
+                    </div>
+                    </div>
+
+                    {serviceSelections.length > 0 && getServiceSpecificFields() && (
+                      <div className="pt-2 border-t">
+                        <Label className="text-sm font-semibold mb-3 block">
+                          Service-Specific Details ({serviceSelections[0].service})
+                        </Label>
+                        {getServiceSpecificFields()}
+                      </div>
                     )}
-                  </div>
-                </div>
 
-                {serviceSelections.length > 0 && getServiceSpecificFields() && (
-                  <div className="pt-2 border-t">
-                    <Label className="text-sm font-semibold mb-3 block">
-                      Service-Specific Details ({serviceSelections[0].service})
-                    </Label>
-                    {getServiceSpecificFields()}
-                  </div>
-                )}
-
-                {/* Location Fields - Step 2 */}
-                {currentStep >= 2 && (
-                  <div className="pt-4 border-t space-y-4">
+                    {/* Location Fields - Step 2 */}
+                    {currentStep >= 2 && (
+                      <div className="pt-4 border-t space-y-4">
                     <h4 className="font-semibold">Location Details</h4>
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div className="sm:col-span-2">
@@ -1340,14 +1340,14 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                         placeholder="Street parking, driveway available, etc."
                         value={parkingInfo}
                         onChange={(e) => setParkingInfo(e.target.value)}
-                      />
+                        />
+                      </div>
                     </div>
-                  </div>
-                )}
+                    )}
 
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="timeline">Timeline *</Label>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="timeline">Timeline *</Label>
                     <Select 
                       value={timeline} 
                       onValueChange={(v) => {
@@ -1372,24 +1372,24 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                         ))}
                       </SelectContent>
                     </Select>
-                    {validationErrors.timeline && (
-                      <p className="text-xs text-destructive mt-1">{validationErrors.timeline}</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label htmlFor="estimatedStartDate">Preferred Start Date (Optional)</Label>
-                    <Input
-                      id="estimatedStartDate"
-                      type="date"
-                      value={estimatedStartDate}
-                      onChange={(e) => setEstimatedStartDate(e.target.value)}
-                      min={new Date().toISOString().split('T')[0]}
-                    />
-                  </div>
-                </div>
+                        {validationErrors.timeline && (
+                          <p className="text-xs text-destructive mt-1">{validationErrors.timeline}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor="estimatedStartDate">Preferred Start Date (Optional)</Label>
+                        <Input
+                          id="estimatedStartDate"
+                          type="date"
+                          value={estimatedStartDate}
+                          onChange={(e) => setEstimatedStartDate(e.target.value)}
+                          min={new Date().toISOString().split('T')[0]}
+                        />
+                      </div>
+                    </div>
 
-                  <div>
-                    <Label htmlFor="budget">Budget Range (Optional)</Label>
+                    <div>
+                      <Label htmlFor="budget">Budget Range (Optional)</Label>
                     <Select value={budget} onValueChange={setBudget}>
                       <SelectTrigger id="budget">
                         <SelectValue placeholder="Select budget range" />
@@ -1416,8 +1416,8 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                         onChange={(e) => setCustomBudget(e.target.value)}
                         className="mt-2"
                       />
-                    )}
-                  </div>
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               </div>
