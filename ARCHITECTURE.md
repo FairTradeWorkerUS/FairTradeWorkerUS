@@ -92,15 +92,20 @@ fairtradeworker/
 │   │       ├── contractor-match.ts # Contractor Match API
 │   │       └── demand-heatmap.ts # Demand Heatmap API
 │   │
-│   ├── components/             # React components
-│   │   ├── ui/                 # Base UI components (shadcn/ui)
+│   ├── components/             # React components (530+ files)
+│   │   ├── ui/                 # Base UI components (shadcn/ui - 46+ components)
 │   │   │   ├── button.tsx
 │   │   │   ├── card.tsx
 │   │   │   ├── dialog.tsx
-│   │   │   └── ... (40+ components)
+│   │   │   └── ... (46+ components)
 │   │   ├── AdminDashboard/     # Admin-specific components
 │   │   ├── IntelligenceAPI/    # API management UI
-│   │   └── [Feature].tsx       # Feature components
+│   │   ├── EnhancedValidation.tsx      # Real-time form validation
+│   │   ├── EnhancedLoadingState.tsx    # Loading states & skeletons
+│   │   ├── EnhancedExport.tsx          # Multi-format data export
+│   │   ├── AdvancedSearchAndFilter.tsx # Advanced search & filtering
+│   │   ├── PaymentReceipt.tsx          # Receipt generation
+│   │   └── [530+ feature components]   # All feature components
 │   │
 │   ├── hooks/                  # Custom React hooks
 │   │   ├── use-mobile.ts       # Mobile detection hook
@@ -169,8 +174,19 @@ fairtradeworker/
 |------------|---------|
 | React Hooks | Local component state |
 | Spark KV | Persistent key-value storage |
-| React Query | Server state management |
+| React Query | Server state management (if used) |
 | React Hook Form | Form state management |
+| useEnhancedValidation | Real-time form validation with rules |
+
+### Enhancement Utilities
+
+| Utility | Purpose |
+|---------|---------|
+| EnhancedValidation | Real-time validation with multiple severity levels |
+| EnhancedLoadingState | Loading states, skeletons, overlays |
+| EnhancedExport | Multi-format data export (CSV, JSON, PDF, Excel, Print) |
+| AdvancedSearchAndFilter | Debounced search with advanced filtering and sorting |
+| PaymentReceipt | Professional receipt generation and management |
 
 ### Backend Services
 
@@ -189,20 +205,29 @@ fairtradeworker/
 
 ```
 App.tsx
-├── Header Navigation
+├── Header Navigation (SimplifiedNav)
+│   ├── Logo
 │   ├── MainNav (Home, Territories, Jobs, etc.)
-│   ├── UserDropdown
-│   └── NotificationBell
+│   ├── Communication Dropdown
+│   ├── Messages (with unread badge)
+│   ├── Notifications
+│   ├── Payment
+│   └── UserDropdown
 │
 ├── Main Content Area
-│   ├── HomeownerDashboard
-│   ├── ContractorDashboard
-│   ├── TerritoryMapPage
-│   ├── JobBrowser
-│   ├── MessagesView
-│   ├── IntelligenceAPIManager
-│   ├── PaymentScreen
-│   └── NotificationsPage
+│   ├── UnifiedDashboard
+│   │   ├── HomeownerDashboard (with enhancements)
+│   │   ├── ContractorDashboard (with enhancements)
+│   │   ├── OperatorDashboard
+│   │   ├── JobBrowser (with AdvancedSearchAndFilter)
+│   │   ├── MessagesView (with export, empty states)
+│   │   ├── AnalyticsDashboard (with EnhancedExport)
+│   │   └── [Role-specific views]
+│   ├── UnifiedJobPost (with EnhancedValidation)
+│   ├── JobDetails
+│   ├── PaymentModal (with PaymentReceipt)
+│   ├── PaymentScreen (with PaymentReceipt)
+│   └── IntelligenceAPIManager
 │
 └── Footer
     └── LegalFooter
@@ -216,7 +241,7 @@ App.tsx
 4. **Controlled Components**: Forms use controlled input patterns
 5. **Error Boundaries**: Graceful error handling at component level
 
-### UI Component Library (shadcn/ui)
+### UI Component Library (shadcn/ui - 46+ components)
 
 ```
 src/components/ui/
@@ -225,23 +250,48 @@ src/components/ui/
 │   ├── input.tsx
 │   ├── select.tsx
 │   ├── checkbox.tsx
-│   └── switch.tsx
+│   ├── switch.tsx
+│   ├── textarea.tsx
+│   └── radio-group.tsx
 ├── Layout
 │   ├── card.tsx
 │   ├── tabs.tsx
 │   ├── accordion.tsx
-│   └── separator.tsx
+│   ├── separator.tsx
+│   ├── scroll-area.tsx
+│   └── resizable.tsx
 ├── Feedback
 │   ├── alert.tsx
 │   ├── badge.tsx
 │   ├── progress.tsx
-│   └── toast.tsx
+│   └── toast.tsx (via Sonner)
 ├── Overlay
 │   ├── dialog.tsx
 │   ├── dropdown-menu.tsx
 │   ├── popover.tsx
-│   └── tooltip.tsx
-└── Navigation
+│   ├── tooltip.tsx
+│   └── sheet.tsx
+├── Navigation
+│   ├── navigation-menu.tsx
+│   ├── breadcrumb.tsx
+│   └── sidebar.tsx
+├── Data Display
+│   ├── avatar.tsx
+│   ├── skeleton.tsx
+│   └── table.tsx
+└── ... (46+ total components)
+```
+
+### Enhancement Utilities
+
+```
+src/components/
+├── EnhancedValidation.tsx       # Real-time form validation
+├── EnhancedLoadingState.tsx     # Loading states & skeletons
+├── EnhancedExport.tsx           # Multi-format data export
+├── AdvancedSearchAndFilter.tsx  # Advanced search & filtering
+└── PaymentReceipt.tsx           # Receipt generation
+```
     ├── navigation-menu.tsx
     └── breadcrumb.tsx
 ```

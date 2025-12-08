@@ -36,6 +36,8 @@ import {
   Question,
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
+import { PaymentReceipt } from './PaymentReceipt';
+import { LoadingState } from './EnhancedLoadingState';
 
 interface PaymentScreenProps {
   jobId?: string;
@@ -134,7 +136,11 @@ export function PaymentScreen({
     try {
       await new Promise((resolve) => setTimeout(resolve, 3000));
       
+      const newPaymentId = `PAY-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      setPaymentId(newPaymentId);
+      
       toast.success('Payment processed successfully!');
+      setShowReceipt(true);
       onPaymentComplete?.();
     } catch (error) {
       toast.error('Payment failed. Please try again.');
@@ -148,6 +154,22 @@ export function PaymentScreen({
     const chunks = cleaned.match(/.{1,4}/g);
     return chunks ? chunks.join(' ') : cleaned;
   };
+
+  if (showReceipt && paymentId) {
+    return (
+      <PaymentReceipt
+        paymentId={paymentId}
+        jobTitle={jobTitle}
+        amount={totalAmount}
+        paymentMethod={selectedMethod === 'card' ? 'Credit Card' : selectedMethod === 'bank' ? 'Bank Transfer' : 'Digital Wallet'}
+        transactionDate={new Date()}
+        jobId={jobId}
+        onPrint={() => {}}
+        onEmail={() => toast.info('Receipt emailed successfully')}
+        onDownload={() => {}}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">

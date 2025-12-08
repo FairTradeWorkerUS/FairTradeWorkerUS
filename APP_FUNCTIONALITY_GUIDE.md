@@ -22,29 +22,37 @@ This document describes how every part of the FairTradeWorker application functi
 - **Frontend**: React 19 + TypeScript 5.7
 - **Build Tool**: Vite 6.4
 - **Styling**: Tailwind CSS 4.1
-- **UI Components**: shadcn/ui v4 (40+ components)
+- **UI Components**: shadcn/ui v4 (46+ components)
 - **State**: React Hooks + Spark KV (persistent storage)
-- **Maps**: react-simple-maps (React 19 compatible)
+- **Maps**: react-simple-maps + React Leaflet (React 19 compatible)
 - **Animations**: Framer Motion 12
-- **Icons**: Phosphor Icons
+- **Icons**: Phosphor Icons + Lucide React (for shadcn/ui)
+- **Enhancement Utilities**: EnhancedValidation, EnhancedLoadingState, EnhancedExport, AdvancedSearchAndFilter, PaymentReceipt
 
 ### Application Structure
 ```
 src/
 ├── App.tsx                 # Main app router & navigation
-├── components/             # All React components (160+ files)
-│   ├── ui/                # shadcn/ui base components
+├── components/             # All React components (530+ files)
+│   ├── ui/                # shadcn/ui base components (46+ components)
 │   ├── HomeownerDashboard.tsx
 │   ├── ContractorDashboard.tsx
 │   ├── OperatorDashboard.tsx
 │   ├── JobBrowser.tsx
 │   ├── TerritoryMapPage.tsx
-│   └── ...
-├── lib/                    # Utilities & services
+│   ├── UnifiedJobPost.tsx # Multi-step job posting with validation
+│   ├── EnhancedValidation.tsx # Real-time form validation
+│   ├── EnhancedLoadingState.tsx # Loading states & skeletons
+│   ├── EnhancedExport.tsx # Multi-format data export
+│   ├── AdvancedSearchAndFilter.tsx # Advanced search & filtering
+│   ├── PaymentReceipt.tsx # Receipt generation
+│   └── ... [530+ components]
+├── lib/                    # Utilities & services (45+ modules)
 │   ├── store.ts           # Data persistence (Spark KV)
 │   ├── types.ts           # TypeScript definitions
 │   ├── ai-service.ts      # AI/ML integration
 │   ├── territory-pricing.ts
+│   ├── feature-flags.ts   # Feature flag management
 │   └── ...
 └── pages/                  # Page components
     └── First300Page.tsx
@@ -102,50 +110,75 @@ The app uses a tab-based navigation system in `App.tsx`:
 
 ### Job Creation Methods
 
+**Primary Component**: `UnifiedJobPost.tsx` - Unified multi-step job posting wizard
+
+**Legacy Components** (still exist but UnifiedJobPost is the main interface):
+- `VideoJobCreator.tsx` - Standalone video job creation
+- `PhotoJobPost.tsx` - Standalone photo job posting
+- `TextJobPost.tsx` - Standalone text job posting
+
+The job posting system supports three creation methods in a single unified interface via UnifiedJobPost:
+
 #### 1. Video Job Creation (60 seconds)
-**Component**: `VideoJobCreator.tsx`
+**Tab**: Video tab in UnifiedJobPost
 
 **Flow:**
-1. User records 60-second video
-2. Video uploaded to storage
-3. AI extracts middle frame (keyframe)
+1. User records or uploads 60-second video (max 200MB)
+2. Video uploaded to Supabase storage via `VideoUploaderSupabase`
+3. AI extracts middle frame (keyframe) automatically
 4. GPT-4 Vision analyzes frame:
    - Damage type identification
    - Location detection
    - Urgency assessment
-5. AI generates scope:
+   - Materials detection
+5. AI generates detailed scope:
    - Materials list with quantities
    - Labor hours estimate
    - Cost range (min/max)
    - Confidence score (85%+)
-6. User reviews and edits scope
-7. Selects service category (60 options)
-8. Sets urgency level
-9. Job published to platform
+6. User reviews AI analysis in enhanced card
+7. Proceeds to Step 2: Location & Timeline
+8. Completes Step 3: Review & Post
 
-**Storage:**
-- Video URL stored in job
-- Thumbnail generated from frame
-- Scope stored as JSON
-- `predictionId` tracks AI prediction
+**Enhanced Features:**
+- ✅ Real-time validation with `EnhancedValidation`
+- ✅ Tooltips on all form fields
+- ✅ Loading states during AI analysis
+- ✅ Draft auto-save every 30 seconds
+- ✅ Smart suggestions based on description
+- ✅ AI description enhancement
+- ✅ Cost estimation with confidence scores
 
 #### 2. Photo Job Creation
-**Component**: `PhotoJobPost.tsx`
+**Tab**: Photos tab in UnifiedJobPost
 
 **Flow:**
-1. User uploads photos
-2. AI analyzes all photos
-3. Generates scope (same as video)
-4. User reviews and publishes
+1. User uploads multiple photos via drag-and-drop or file picker
+2. Photos organized with categorization options
+3. AI analyzes all photos
+4. Generates scope (same as video)
+5. User reviews and proceeds through multi-step wizard
+
+**Enhanced Features:**
+- ✅ Photo drag-and-drop with visual feedback
+- ✅ Photo organization and categorization
+- ✅ Validation for minimum photo requirements
+- ✅ Smart suggestions for descriptions
 
 #### 3. Text Job Creation
-**Component**: `TextJobPost.tsx`
+**Tab**: Text Only tab in UnifiedJobPost
 
 **Flow:**
-1. User enters job description
+1. User enters detailed job description
 2. AI analyzes text description
-3. Generates scope
-4. User reviews and publishes
+3. Generates scope suggestions
+4. User reviews and proceeds through multi-step wizard
+
+**Enhanced Features:**
+- ✅ Real-time description validation
+- ✅ Character count indicators
+- ✅ AI enhancement button for descriptions
+- ✅ Smart suggestions as user types
 
 ### Job Data Structure
 ```typescript
@@ -183,11 +216,19 @@ interface Job {
 **Component**: `JobBrowser.tsx`
 
 **Features:**
-- Filter by service type, location, budget, urgency
-- Map view & list view
-- Sort by distance, budget, urgency
-- Real-time updates (polls every 5 seconds)
-- Click job card to view details
+- ✅ Advanced search with debounced input (`AdvancedSearchAndFilter`)
+- ✅ Filter by service type, location, budget, urgency
+- ✅ Multiple filter types: text, select, range, boolean
+- ✅ Advanced sorting with direction control
+- ✅ Active filter badges with quick clear
+- ✅ Results count display
+- ✅ Empty state when no results found
+- ✅ Skeleton loaders during data fetch
+- ✅ Export functionality for job data
+- ✅ Map view & list view toggle
+- ✅ Real-time updates (polls every 5 seconds)
+- ✅ Click job card to view details
+- ✅ Urgent jobs highlighted first
 
 ### Job Details
 **Component**: `JobDetails.tsx`
@@ -309,9 +350,21 @@ if (pricing.isFirst300) {
 - If subscription lapses: Downgrade to Second Priority
 
 ### Payment Components
-- `PaymentScreen.tsx` - Payment interface
-- `PaymentModal.tsx` - Payment dialog
-- `PaymentManagement.tsx` - Payment history
+- `PaymentScreen.tsx` - Full-screen payment interface with receipt generation
+- `PaymentModal.tsx` - Modal payment dialog with receipt display
+- `PaymentReceipt.tsx` - Professional receipt component (print, download, email)
+- `PaymentManagement.tsx` - Payment history and tracking
+
+**Enhanced Features:**
+- ✅ Receipt generation after successful payment
+- ✅ Receipt printing functionality
+- ✅ Receipt download as JSON
+- ✅ Receipt email (callback support)
+- ✅ Copy receipt to clipboard
+- ✅ Loading states during payment processing
+- ✅ Multiple payment methods (Card, Bank, Wallet)
+- ✅ Installment plans with clear fee breakdown
+- ✅ Warranty options integration
 
 ### Stripe Integration
 **File**: `src/lib/stripe-subscription.ts` (placeholder)
@@ -327,21 +380,41 @@ if (pricing.isFirst300) {
 ## Messaging System
 
 ### In-App Messaging
-**Component**: `MessagesView.tsx`
+**Component**: `MessagesView.tsx` and `CommunicationHub.tsx`
 
 **Features:**
-- Real-time chat between homeowners and contractors
-- Conversation history per job
-- Read receipts
-- Online status indicators
-- Photo attachments
-- Timestamps
-- Unread message badges
+- ✅ Real-time chat between homeowners and contractors
+- ✅ Conversation history per job
+- ✅ Read receipts with timestamps
+- ✅ Online status indicators
+- ✅ Photo and file attachments
+- ✅ Message timestamps
+- ✅ Unread message badges
+- ✅ Message reactions (emoji)
+- ✅ Reply to messages
+- ✅ Edit messages
+- ✅ Forward messages
+- ✅ Message search
+- ✅ Typing indicators
+- ✅ Conversation export
+- ✅ Pin/unpin conversations
+- ✅ Archive conversations
+- ✅ Empty states for no messages
+- ✅ Loading states
+
+**Enhanced Features:**
+- Message templates (`SmartTemplates`)
+- Auto status updates (`AutoStatus`)
+- Video consultation (`VideoConsult`)
+- Language translation (`Translation`)
+- Broadcast messaging (`Broadcast`)
+- Safe messaging monitoring (`SafeMessaging`)
 
 **Storage:**
 - Messages stored in `messages` array
 - Keyed by job ID: `messages-${jobId}`
 - Real-time updates (polling every 2 seconds)
+- Conversation metadata in `conversations` array
 
 ### Notifications
 **Component**: `NotificationsPage.tsx`
@@ -372,11 +445,23 @@ if (pricing.isFirst300) {
 ### For Contractors
 **Component**: `ContractorDashboard.tsx`
 
-- Earnings dashboard (total, available, pending)
-- Job statistics (completed, win rate, average bid)
-- Performance metrics (response time, completion rate)
-- Rating trends
-- Territory revenue analysis
+**Features:**
+- ✅ Earnings dashboard (total, available, pending) with export
+- ✅ Job statistics (completed, win rate, average bid)
+- ✅ Performance metrics (response time, completion rate)
+- ✅ Rating trends
+- ✅ Territory revenue analysis
+- ✅ Route optimization integration
+- ✅ AI learning dashboard
+- ✅ Estimate accuracy tracking
+- ✅ Compliance tracking
+- ✅ Subcontractor finder
+- ✅ Crew management
+- ✅ Bid analysis panel
+- ✅ Advanced filtering and sorting
+- ✅ Export functionality for all data views
+- ✅ Skeleton loaders for async operations
+- ✅ Empty states for no data
 
 ### For Territory Operators
 **Component**: `OperatorDashboard.tsx`
@@ -389,14 +474,27 @@ if (pricing.isFirst300) {
 - Portfolio value
 
 ### For Admins
-**Component**: `AdminDashboard.tsx`
+**Component**: `AdminDashboard.tsx` and `AdminDashboard/DashboardPro.tsx`
 
-- Platform-wide analytics
-- User growth
-- Job completion rates
-- Top states/services
-- Revenue by month
-- AI learning metrics
+**Features:**
+- ✅ Platform-wide analytics with export
+- ✅ User growth metrics
+- ✅ Job completion rates
+- ✅ Top states/services analysis
+- ✅ Revenue by month with charts
+- ✅ AI learning metrics dashboard
+- ✅ Revenue dashboard (`AdminRevenueDashboard`)
+- ✅ Learning dashboard (`AdminLearningDashboard`)
+- ✅ Analytics dashboard (`AdminAnalyticsExpanded`)
+- ✅ Fraud detection (`Admin/FraudDetection`)
+- ✅ Support tickets (`Admin/SupportTickets`)
+- ✅ Content moderation (`Admin/ContentModeration`)
+- ✅ System health monitoring (`Admin/SystemHealth`)
+- ✅ Feature flag management (`AdminDashboard/FeatureFlagsAdmin`)
+- ✅ API documentation screen
+- ✅ Approval dashboard
+- ✅ Advanced filtering and date range selection
+- ✅ Multi-format export capabilities
 
 ---
 

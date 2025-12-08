@@ -48,6 +48,9 @@ import { ContractorSkillDevelopment } from './ContractorSkillDevelopment';
 import { ContractorCertificationTracker } from './ContractorCertificationTracker';
 import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
+import { LoadingState, SkeletonLoader, LoadingOverlay } from './EnhancedLoadingState';
+import { EmptyState } from './EmptyState';
+import { EnhancedExport } from './EnhancedExport';
 // Depth Pack v2.0 - Contractor Features
 import { PayoutOptions } from './Contractor/PayoutOptions';
 import { TaxDocs } from './Contractor/TaxDocs';
@@ -412,26 +415,20 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
 
   const profile = user?.contractorProfile;
 
+  if (loading) {
+    return <SkeletonLoader variant="card" count={5} className="p-6" />;
+  }
+
   if (!user || !profile) {
     return (
-      <div className="space-y-6">
-        <div className="text-center py-12">
-          <h2 className="text-2xl font-bold mb-4">Contractor Dashboard</h2>
-          <p className="text-muted-foreground mb-6">
-            Sign in or create a contractor account to access your dashboard
-          </p>
-          <div className="flex gap-4 justify-center">
-            <Button
-              onClick={() => {
-                // This will be handled by parent App component
-                window.location.reload();
-              }}
-            >
-              Sign In as Contractor
-            </Button>
-          </div>
-        </div>
-      </div>
+      <EmptyState
+        type="users"
+        title="Contractor Profile Required"
+        description="Sign in or create a contractor account to access your dashboard"
+        actionLabel="Sign In as Contractor"
+        onAction={() => window.location.reload()}
+        size="lg"
+      />
     );
   }
 

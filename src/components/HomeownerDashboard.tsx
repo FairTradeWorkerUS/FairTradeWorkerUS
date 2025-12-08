@@ -19,6 +19,9 @@ import type { User } from '@/lib/types';
 // Depth Pack v2.0 - Homeowner Features
 import { PredictiveMaintenance } from './Intelligence/PredictiveMaintenance';
 import { Reminders } from './Scheduling/Reminders';
+import { EmptyState } from './EmptyState';
+import { LoadingState, SkeletonLoader } from './EnhancedLoadingState';
+import { EnhancedExport } from './EnhancedExport';
 
 interface HomeownerDashboardProps {
   user: User;

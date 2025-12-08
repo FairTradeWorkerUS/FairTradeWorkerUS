@@ -18,6 +18,9 @@ import { PushableButton } from '@/components/PushableButton';
 import type { Job, User, Bid } from '@/lib/types';
 import { dataStore } from '@/lib/store';
 import { toast } from 'sonner';
+import { EmptyState } from './EmptyState';
+import { LoadingState, SkeletonLoader } from './EnhancedLoadingState';
+import { EnhancedExport } from './EnhancedExport';
 
 interface MyBidsTabProps {
   user?: User;
@@ -96,32 +99,19 @@ export function MyBidsTab({ user }: MyBidsTabProps) {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading your bids...</p>
-        </div>
-      </div>
-    );
+    return <SkeletonLoader variant="list" count={5} className="p-6" />;
   }
 
   if (bids.length === 0) {
     return (
-      <Card style={{ backgroundColor: 'var(--card)' }}>
-        <CardContent className="p-12 text-center">
-          <Briefcase className="w-16 h-16 mx-auto mb-4 text-muted-foreground" weight="duotone" />
-          <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>
-            No Bids Yet
-          </h3>
-          <p className="text-muted-foreground mb-4">
-            Start bidding on jobs to see them here
-          </p>
-          <Button onClick={() => window.location.hash = '#jobs'}>
-            Browse Jobs
-          </Button>
-        </CardContent>
-      </Card>
+      <EmptyState
+        type="tasks"
+        title="No Bids Yet"
+        description="Start bidding on jobs to see them here"
+        actionLabel="Browse Jobs"
+        onAction={() => window.location.hash = '#jobs'}
+        size="lg"
+      />
     );
   }
 
@@ -132,6 +122,25 @@ export function MyBidsTab({ user }: MyBidsTabProps) {
 
   return (
     <div className="space-y-6">
+      {/* Header with Export */}
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">My Bids</h2>
+        <EnhancedExport
+          data={bids.map(({ bid, job }) => ({
+            jobTitle: job.title,
+            bidAmount: bid.amount,
+            status: bid.status,
+            submittedDate: new Date(bid.createdAt).toISOString(),
+            jobLocation: `${job.address.city}, ${job.address.state}`,
+            jobBudget: `${job.estimatedCost?.min || 0} - ${job.estimatedCost?.max || 0}`,
+          }))}
+          filename={`my-bids-${new Date().toISOString().split('T')[0]}`}
+          title="My Bids Export"
+          formats={['csv', 'json', 'excel']}
+          variant="button"
+        />
+      </div>
+
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card style={{ backgroundColor: 'var(--card)' }}>

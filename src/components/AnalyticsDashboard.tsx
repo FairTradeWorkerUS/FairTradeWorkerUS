@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import {
   ChartBar,
@@ -26,6 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
+import { EnhancedExport } from './EnhancedExport';
 
 interface Metric {
   label: string;
@@ -175,10 +176,20 @@ export function AnalyticsDashboard() {
                   <SelectItem value="1y">Last year</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline">
-                <Download className="w-4 h-4 mr-2" />
-                Export
-              </Button>
+              <EnhancedExport
+                data={useMemo(() => ({
+                  metrics,
+                  revenueData,
+                  topServices,
+                  topLocations,
+                  performanceMetrics,
+                  timeRange,
+                }), [metrics, revenueData, topServices, topLocations, performanceMetrics, timeRange])}
+                filename={`analytics-${timeRange}-${new Date().toISOString().split('T')[0]}`}
+                title="Analytics Report"
+                formats={['csv', 'json', 'pdf', 'print']}
+                variant="button"
+              />
             </div>
           </div>
         </div>

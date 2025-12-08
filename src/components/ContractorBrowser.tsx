@@ -14,6 +14,10 @@ import { dataStore } from '@/lib/store';
 import type { User } from '@/lib/types';
 import type { ServiceSelection } from '@/types/service-categories';
 import { matchContractorsToJob, isBestMatch } from '@/lib/contractor-matching';
+import { AdvancedSearchAndFilter } from './AdvancedSearchAndFilter';
+import { EmptyState } from './EmptyState';
+import { LoadingState, SkeletonLoader } from './EnhancedLoadingState';
+import { EnhancedExport } from './EnhancedExport';
 
 const US_STATES = [
   'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
@@ -33,6 +37,7 @@ export function ContractorBrowser() {
   const [sortBy, setSortBy] = useState<'rating' | 'match' | 'distance' | 'availability'>('rating');
   const [selectedState, setSelectedState] = useState<string>('all');
   const [isDark, setIsDark] = useState(false);
+  const [filteredContractors, setFilteredContractors] = useState<User[]>([]);
 
   useEffect(() => {
     const checkDarkMode = () => {
@@ -149,14 +154,7 @@ export function ContractorBrowser() {
   }, [filteredAndMatchedContractors, sortBy]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-12 h-12 border-3 border-primary/20 border-t-primary rounded-full mx-auto mb-4 animate-spin" />
-          <p className="text-sm font-bold">Loading contractors...</p>
-        </div>
-      </div>
-    );
+    return <SkeletonLoader variant="grid" count={6} className="p-6" />;
   }
 
   return (
@@ -321,17 +319,34 @@ export function ContractorBrowser() {
         </div>
 
         {sortedContractors.length === 0 ? (
-          <Card className="p-12 text-center">
-            <MagnifyingGlass className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-            <h4 className="text-xl font-bold mb-2">No Contractors Found</h4>
-            <p className="text-muted-foreground mb-4">
-              {searchTerm ? 'Try a different search term' : 'No contractors available'}
-            </p>
-            <Button variant="outline" onClick={() => { setSearchTerm(''); setSelectedService(null); }}>
-              Clear Filters
-            </Button>
-          </Card>
+          <EmptyState
+            type="users"
+            title="No Contractors Found"
+            description={searchTerm ? 'Try a different search term or clear filters' : 'No contractors available'}
+            actionLabel="Clear Filters"
+            onAction={() => { setSearchTerm(''); setSelectedService(null); }}
+            size="lg"
+          />
         ) : (
+          <>
+          <div className="flex justify-end mb-4">
+            <EnhancedExport
+              data={sortedContractors.map(({ contractor, match }) => ({
+                name: contractor.name,
+                rating: contractor.contractorProfile?.rating || 0,
+                completedJobs: contractor.contractorProfile?.completedJobs || 0,
+                hourlyRate: contractor.contractorProfile?.hourlyRate || 0,
+                location: contractor.contractorProfile?.location.address || '',
+                specialties: contractor.contractorProfile?.specialties?.join(', ') || '',
+                matchScore: match?.matchScore || 0,
+                verified: contractor.contractorProfile?.verified || false,
+              }))}
+              filename={`contractors-${new Date().toISOString().split('T')[0]}`}
+              title="Contractors Export"
+              formats={['csv', 'json', 'excel']}
+              variant="button"
+            />
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {sortedContractors.map(({ contractor, match }) => (
               <motion.div
@@ -369,6 +384,7 @@ export function ContractorBrowser() {
               </motion.div>
             ))}
           </div>
+          </>
         )}
       </div>
 

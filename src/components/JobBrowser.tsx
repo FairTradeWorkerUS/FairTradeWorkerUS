@@ -29,6 +29,9 @@ import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
 import { dataStore } from '@/lib/store';
 import type { Job, User } from '@/lib/types';
+import { AdvancedSearchAndFilter } from './AdvancedSearchAndFilter';
+import { EmptyState } from './EmptyState';
+import { LoadingState, SkeletonLoader } from './EnhancedLoadingState';
 
 interface JobBrowserProps {
   user?: User;
@@ -41,6 +44,7 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
+  const [filteredJobs, setFilteredJobs] = useState<Job[]>([]);
 
   useEffect(() => {
     loadJobs();
@@ -61,11 +65,7 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
     }
   };
 
-  const filteredJobs = jobs.filter(job =>
-    job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    job.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    job.address.city.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Filtered jobs will be managed by AdvancedSearchAndFilter
 
   const urgentJobs = filteredJobs.filter(j => j.urgency === 'emergency' || j.urgency === 'urgent');
   const regularJobs = filteredJobs.filter(j => j.urgency === 'normal');
@@ -83,20 +83,8 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.2 }}
-          className="text-center"
-        >
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
-            className="w-12 h-12 border-3 border-primary/20 border-t-primary rounded-full mx-auto mb-4"
-          />
-          <p className="text-sm font-medium text-muted-foreground">Loading jobs...</p>
-        </motion.div>
+      <div className="min-h-screen bg-white p-6">
+        <LoadingState type="skeleton" variant="list" count={6} />
       </div>
     );
   }
@@ -105,29 +93,44 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
     <div className="min-h-screen bg-white">
       <div className="sticky top-16 z-40 bg-white border-b-2 border-black">
         <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="relative flex-1">
-              <MagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" />
-              <Input
-                placeholder="Where do you want to work?"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-12 h-12 text-base font-medium"
-              />
-            </div>
-            <HelpIcon
-              content="Search for jobs by location, city, or keywords. Urgent jobs appear first, followed by regular jobs. Click any job to view details and submit a bid."
-              title="Job Browser"
-              linkTo="#help"
-              variant="popover"
-              size="md"
-            />
-          </div>
+          <AdvancedSearchAndFilter
+            data={jobs}
+            onFiltered={setFilteredJobs}
+            searchKeys={['title', 'description', 'address.city', 'address.state']}
+            searchPlaceholder="Search jobs by title, description, or location..."
+            filters={[
+              {
+                type: 'select',
+                key: 'urgency',
+                label: 'Urgency',
+                options: [
+                  { value: 'emergency', label: 'Emergency' },
+                  { value: 'urgent', label: 'Urgent' },
+                  { value: 'normal', label: 'Normal' },
+                ],
+              },
+            ]}
+            sortOptions={[
+              { key: 'createdAt', label: 'Date Posted' },
+              { key: 'estimatedCost.max', label: 'Budget' },
+              { key: 'bids.length', label: 'Number of Bids' },
+            ]}
+            defaultSort="createdAt"
+          />
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Enhanced Job Browser Stats */}
+        {filteredJobs.length === 0 && !loading ? (
+          <EmptyState
+            type="jobs"
+            title="No jobs found"
+            description="Try adjusting your search or filters to find available jobs."
+            size="lg"
+          />
+        ) : (
+          <>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <Card className="p-4 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/30 dark:to-blue-900/20 border-2 border-blue-200">
             <div className="flex items-center justify-between">
@@ -170,7 +173,8 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
             </div>
           </Card>
         </div>
-
+          </>
+        )}
         <div className="mb-6">
           <FeatureExplanation
             title="Browse Available Jobs"

@@ -15,6 +15,9 @@ import { ServiceCategoryMegaMenu } from '@/components/ServiceCategoryMegaMenu';
 import { JobPostingSuggestions } from '@/components/JobPostingSuggestions';
 import type { ServiceSelection } from '@/types/service-categories';
 import { getServiceInfo } from '@/types/service-categories';
+import { useEnhancedValidation, ValidationRules, ValidationMessage } from '@/components/EnhancedValidation';
+import { LoadingState, LoadingOverlay } from '@/components/EnhancedLoadingState';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface UnifiedJobPostProps {
   onJobCreated: (jobData: any) => void;
@@ -63,6 +66,34 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
   const [currentStep, setCurrentStep] = useState(1);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [showPreview, setShowPreview] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  
+  // Enhanced validation
+  const validation = useEnhancedValidation({
+    title: [
+      ValidationRules.required('Job title is required'),
+      ValidationRules.minLength(5, 'Title must be at least 5 characters'),
+      ValidationRules.maxLength(100, 'Title must be less than 100 characters'),
+    ],
+    description: [
+      ValidationRules.required('Description is required'),
+      ValidationRules.minLength(50, 'Description must be at least 50 characters'),
+      ValidationRules.maxLength(5000, 'Description must be less than 5000 characters'),
+    ],
+    address: [ValidationRules.required('Address is required')],
+    city: [ValidationRules.required('City is required')],
+    state: [ValidationRules.required('State is required')],
+    zipCode: [ValidationRules.required('ZIP code is required'), ValidationRules.pattern(/^\d{5}(-\d{4})?$/, 'Valid ZIP code is required')],
+    timeline: [ValidationRules.required('Timeline is required')],
+  }, {
+    title,
+    description,
+    address,
+    city,
+    state,
+    zipCode,
+    timeline,
+  });
   const [draftSaved, setDraftSaved] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
   const [jobTags, setJobTags] = useState<string[]>([]);
@@ -500,36 +531,29 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
     return null;
   };
 
-  // Enhanced validation
+  // Enhanced validation - validate step with additional checks
   const validateStep = (step: number): boolean => {
-    const errors: Record<string, string> = {};
+    // Update validation data
+    validation.setData({ title, description, address, city, state, zipCode, timeline });
+    const result = validation.validate();
+    
+    // Additional step-specific validations
+    const stepErrors: Record<string, string> = {};
     
     if (step === 1) {
-      if (!title.trim()) errors.title = 'Job title is required';
-      if (title.length < 5) errors.title = 'Title must be at least 5 characters';
-      if (title.length > 100) errors.title = 'Title must be less than 100 characters';
-      
-      if (!description.trim()) errors.description = 'Description is required';
-      if (description.length < 50) errors.description = 'Description must be at least 50 characters';
-      if (description.length > 5000) errors.description = 'Description must be less than 5000 characters';
-      
-      if (serviceSelections.length === 0) errors.service = 'At least one service is required';
-      
-      if (activeTab === 'photo' && photos.length === 0) errors.media = 'At least one photo is required';
-      if (activeTab === 'video' && !videoUrl) errors.media = 'Video upload is required';
+      if (serviceSelections.length === 0) stepErrors.service = 'At least one service is required';
+      if (activeTab === 'photo' && photos.length === 0) stepErrors.media = 'At least one photo is required';
+      if (activeTab === 'video' && !videoUrl) stepErrors.media = 'Video upload is required';
     }
     
-    if (step === 2) {
-      if (!timeline) errors.timeline = 'Timeline is required';
-      if (!address.trim()) errors.address = 'Address is required';
-      if (!city.trim()) errors.city = 'City is required';
-      if (!state.trim()) errors.state = 'State is required';
-      if (!zipCode.trim() || zipCode.length !== 5) errors.zipCode = 'Valid ZIP code is required';
-    }
-    
-    setValidationErrors(errors);
-    return Object.keys(errors).length === 0;
+    setValidationErrors(stepErrors);
+    return result.isValid && Object.keys(stepErrors).length === 0;
   };
+  
+  // Update validation when fields change
+  useEffect(() => {
+    validation.setData({ title, description, address, city, state, zipCode, timeline });
+  }, [title, description, address, city, state, zipCode, timeline]);
 
   // Save draft
   const saveDraft = async () => {
@@ -604,37 +628,45 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
     toast.success('Draft loaded');
   };
 
-  const handleSubmit = () => {
-    if (!validateStep(1)) {
-      toast.error('Please fix validation errors');
-      return;
-    }
-    if (!validateStep(2)) {
-      toast.error('Please complete all required fields');
+  const handleSubmit = async () => {
+    // Validate all steps
+    if (!validateStep(1) || !validateStep(2)) {
+      toast.error('Please fix validation errors before submitting');
       return;
     }
 
-    onJobCreated({
-      title,
-      description,
-      serviceSelections,
-      serviceFields,
-      timeline,
-      budget: budget === 'custom' ? customBudget : budget,
-      photos: activeTab === 'photo' ? photos : [],
-      videoUrl: activeTab === 'video' ? videoUrl : undefined,
-      thumbnailUrl: activeTab === 'video' ? thumbnailUrl : undefined,
-      address: { street: address, city, state, zip: zipCode },
-      jobTags,
-      jobPriority,
-      preferredContact,
-      accessNotes,
-      petsOrChildren,
-      parkingInfo,
-      preferredTimes,
-      estimatedStartDate,
-      createdAt: new Date(),
-    });
+    setSubmitting(true);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API call
+      
+      onJobCreated({
+        title,
+        description,
+        serviceSelections,
+        serviceFields,
+        timeline,
+        budget: budget === 'custom' ? customBudget : budget,
+        photos: activeTab === 'photo' ? photos : [],
+        videoUrl: activeTab === 'video' ? videoUrl : undefined,
+        thumbnailUrl: activeTab === 'video' ? thumbnailUrl : undefined,
+        address: { street: address, city, state, zip: zipCode },
+        jobTags,
+        jobPriority,
+        preferredContact,
+        accessNotes,
+        petsOrChildren,
+        parkingInfo,
+        preferredTimes,
+        estimatedStartDate,
+        createdAt: new Date(),
+      });
+      
+      toast.success('Job posted successfully!');
+    } catch (error) {
+      toast.error('Failed to post job. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const totalSteps = 3;
@@ -655,6 +687,7 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
   }, [title, description, serviceSelections]);
 
   return (
+    <LoadingOverlay loading={submitting} message="Posting your job...">
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -990,56 +1023,64 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                   </CardHeader>
                   <CardContent className="space-y-4">
                 <div>
-                  <Label htmlFor="title">Job Title *</Label>
+                  <div className="flex items-center gap-2 mb-1">
+                    <Label htmlFor="title">Job Title *</Label>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Enter a clear, descriptive title (5-100 characters)</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
                   <Input
                     id="title"
                     placeholder="e.g., Roof Repair Needed"
                     value={title}
                     onChange={(e) => {
                       setTitle(e.target.value);
-                      if (validationErrors.title) {
-                        setValidationErrors(prev => {
-                          const next = { ...prev };
-                          delete next.title;
-                          return next;
-                        });
-                      }
+                      validation.setField('title', e.target.value);
                     }}
-                    className={validationErrors.title ? 'border-destructive' : ''}
+                    className={validation.validation.errors.title ? 'border-destructive' : ''}
                   />
-                  {validationErrors.title && (
-                    <p className="text-xs text-destructive mt-1">{validationErrors.title}</p>
-                  )}
+                  <ValidationMessage field="title" validation={validation.validation} inline />
                   <p className="text-xs text-muted-foreground mt-1">
                     {title.length}/100 characters
                   </p>
                 </div>
 
                 <div>
-                  <Label htmlFor="description">Description *</Label>
+                  <div className="flex items-center gap-2 mb-1">
+                    <Label htmlFor="description">Description *</Label>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Provide detailed information about the work needed (50-5000 characters)</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
                   <Textarea
                     id="description"
                     placeholder="Describe what work you need done. Include current condition, desired outcome, timeline, and any specific requirements..."
                     value={description}
                     onChange={(e) => {
                       setDescription(e.target.value);
-                      if (validationErrors.description) {
-                        setValidationErrors(prev => {
-                          const next = { ...prev };
-                          delete next.description;
-                          return next;
-                        });
-                      }
+                      validation.setField('description', e.target.value);
                       if (e.target.value.length > 50) {
                         generateSmartSuggestions(e.target.value);
                       }
                     }}
                     rows={6}
-                    className={validationErrors.description ? 'border-destructive' : ''}
+                    className={validation.validation.errors.description ? 'border-destructive' : ''}
                   />
-                  {validationErrors.description && (
-                    <p className="text-xs text-destructive mt-1">{validationErrors.description}</p>
-                  )}
+                  <ValidationMessage field="description" validation={validation.validation} inline />
                   <div className="flex items-center justify-between mt-1">
                     <p className="text-xs text-muted-foreground">
                       {description.length}/5000 characters • {description.length < 50 ? `${50 - description.length} more needed` : 'Minimum met'}
@@ -1119,51 +1160,60 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                     <h4 className="font-semibold">Location Details</h4>
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div className="sm:col-span-2">
-                        <Label htmlFor="address">Street Address *</Label>
+                        <div className="flex items-center gap-2 mb-1">
+                          <Label htmlFor="address">Street Address *</Label>
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Enter the street address where work will be performed</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        </div>
                         <Input
                           id="address"
                           placeholder="123 Main Street"
                           value={address}
                           onChange={(e) => {
                             setAddress(e.target.value);
-                            if (validationErrors.address) {
-                              setValidationErrors(prev => {
-                                const next = { ...prev };
-                                delete next.address;
-                                return next;
-                              });
-                            }
+                            validation.setField('address', e.target.value);
                           }}
-                          className={validationErrors.address ? 'border-destructive' : ''}
+                          className={validation.validation.errors.address ? 'border-destructive' : ''}
                         />
-                        {validationErrors.address && (
-                          <p className="text-xs text-destructive mt-1">{validationErrors.address}</p>
-                        )}
+                        <ValidationMessage field="address" validation={validation.validation} inline />
                       </div>
                       <div>
-                        <Label htmlFor="city">City *</Label>
+                        <div className="flex items-center gap-2 mb-1">
+                          <Label htmlFor="city">City *</Label>
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Info className="w-4 h-4 text-muted-foreground cursor-help" />
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>Enter the city</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        </div>
                         <Input
                           id="city"
                           placeholder="City"
                           value={city}
                           onChange={(e) => {
                             setCity(e.target.value);
-                            if (validationErrors.city) {
-                              setValidationErrors(prev => {
-                                const next = { ...prev };
-                                delete next.city;
-                                return next;
-                              });
-                            }
+                            validation.setField('city', e.target.value);
                           }}
-                          className={validationErrors.city ? 'border-destructive' : ''}
+                          className={validation.validation.errors.city ? 'border-destructive' : ''}
                         />
-                        {validationErrors.city && (
-                          <p className="text-xs text-destructive mt-1">{validationErrors.city}</p>
-                        )}
+                        <ValidationMessage field="city" validation={validation.validation} inline />
                       </div>
                       <div>
-                        <Label htmlFor="state">State *</Label>
+                        <div className="flex items-center gap-2 mb-1">
+                          <Label htmlFor="state">State *</Label>
                         <Input
                           id="state"
                           placeholder="State"
@@ -1675,7 +1725,13 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                     </Card>
                   )}
                   <PushableButton onClick={handleSubmit} size="lg" color="#008bf8">
-                    Post Job
+                    {submitting ? (
+                      <>
+                        <LoadingState type="inline" message="Posting..." />
+                      </>
+                    ) : (
+                      'Post Job'
+                    )}
                   </PushableButton>
                 </>
               )}
@@ -1693,5 +1749,6 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
         allowMultiple={true}
       />
     </div>
+    </LoadingOverlay>
   );
 }

@@ -62,12 +62,30 @@ The platform supports 60 comprehensive service categories organized into 7 major
 **Specialty Services (13 services)**
 - Mold Remediation, Pest Control, Insulation Installation, Chimney Repair & Cleaning, Septic System Repair, Well Installation & Repair, Pool Installation & Repair, Hot Tub Installation, Home Automation & Security, Solar Panel Installation, Radon Mitigation, Asbestos Removal, Lead Paint Removal
 
-### Video-Based Job Creation
-- **Functionality**: Unified job post interface supporting three creation methods: Video (60-second upload with AI frame extraction and damage analysis), Photo (image upload with AI analysis), Text (manual job description). AI analyzes uploaded media to generate detailed scope with materials list, labor hours, cost estimates, and confidence score.
+### Video-Based Job Creation (Enhanced)
+- **Component**: `UnifiedJobPost.tsx` - Unified multi-step job posting wizard
+- **Functionality**: Comprehensive job posting interface supporting three creation methods: Video (60-second upload with AI frame extraction and damage analysis), Photo (image upload with AI analysis), Text (manual job description). AI analyzes uploaded media to generate detailed scope with materials list, labor hours, cost estimates, and confidence score.
+
+**Enhanced Features:**
+- ✅ Real-time form validation with `EnhancedValidation`
+- ✅ Field-level validation feedback with visual indicators
+- ✅ Tooltips on all form fields for guidance
+- ✅ Loading states during AI analysis and submission
+- ✅ Draft auto-save every 30 seconds
+- ✅ Smart suggestions based on description content
+- ✅ AI description enhancement button
+- ✅ Cost estimation with confidence scores
+- ✅ Photo organization and categorization
+- ✅ Service-specific form fields
+- ✅ Location data and contractor availability display
+- ✅ Permit requirements detection
+- ✅ Job tags and priority levels
+- ✅ Access notes and scheduling preferences
+
 - **Purpose**: Remove friction from job posting, provide instant professional estimates through AI, offer flexible posting options for different user preferences
 - **Trigger**: Homeowner clicks "Post a Job" button in header or clicks prominent "Post a New Job" card on home page
-- **Progression**: Post a Job clicked → UnifiedJobPost modal opens → select job type (Video/Photo/Text) → upload media or enter description → AI analyzes and extracts key frame → generates scope with confidence score → homeowner reviews and edits → selects service category (60 options across 7 groups) → sets urgency → publishes job → job appears in contractor browse queue
-- **Success criteria**: Modal opens smoothly, all three creation methods available, video frame extraction works in <5s, AI analysis completes in <30s, scope includes materials + labor + cost range + confidence score (75%+), job successfully persists and appears in job browser with correct status
+- **Progression**: Post a Job clicked → UnifiedJobPost modal opens → select job type (Video/Photo/Text) → upload media or enter description → AI analyzes and extracts key frame → generates scope with confidence score → homeowner reviews and edits → Step 2: Location & Timeline with validation → Step 3: Review & Post → validates all fields → publishes job → job appears in contractor browse queue
+- **Success criteria**: Modal opens smoothly, all three creation methods available, real-time validation provides immediate feedback, video frame extraction works in <5s, AI analysis completes in <30s, scope includes materials + labor + cost range + confidence score (75%+), all form fields validated before submission, draft saved automatically, job successfully persists and appears in job browser with correct status
 
 ### Territory Claiming System
 - **Functionality**: Territory operators claim territories with exclusive lead rights in specific zip codes, counties, or regions. Operators recruit and manage local contractors, approve job bids, and receive priority placement in their territory. No fees for operators - they build the network, not pay into it. First 10 territories are FREE. ONE license per Individual/LLC/Corporation.

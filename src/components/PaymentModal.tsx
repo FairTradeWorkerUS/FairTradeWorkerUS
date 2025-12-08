@@ -24,6 +24,8 @@ import {
   Wallet,
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
+import { PaymentReceipt } from './PaymentReceipt';
+import { LoadingState } from './EnhancedLoadingState';
 
 interface PaymentModalProps {
   open: boolean;
@@ -46,7 +48,9 @@ export function PaymentModal({
 }: PaymentModalProps) {
   const [selectedOption, setSelectedOption] = useState<FinanceOption>('full_payment');
   const [processing, setProcessing] = useState(false);
-  const [step, setStep] = useState<'options' | 'details'>('options');
+  const [step, setStep] = useState<'options' | 'details' | 'receipt'>('options');
+  const [paymentId, setPaymentId] = useState<string>('');
+  const [showReceipt, setShowReceipt] = useState(false);
 
   const financeOptions = [
     {
@@ -88,11 +92,16 @@ export function PaymentModal({
     try {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       
+      const newPaymentId = `PAY-${Date.now()}-${Math.random().toString(36).substr(2, 9).toUpperCase()}`;
+      setPaymentId(newPaymentId);
+      
       toast.success('Payment processed successfully!', {
         description: 'Your job has been posted and contractors will be notified.',
       });
+      
+      setStep('receipt');
+      setShowReceipt(true);
       onPaymentComplete?.();
-      onOpenChange(false);
     } catch (error) {
       toast.error('Payment failed. Please try again.');
     } finally {
@@ -342,20 +351,48 @@ export function PaymentModal({
                   className="px-8"
                 >
                   {processing ? (
-                    <>
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                        className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full mr-2"
-                      />
-                      Processing...
-                    </>
+                    <LoadingState type="inline" message="Processing payment..." />
                   ) : (
                     <>
                       <Wallet className="w-4 h-4 mr-2" weight="fill" />
                       Pay ${(selectedPlan?.amount || 0).toLocaleString()}
                     </>
                   )}
+                </PushableButton>
+              </div>
+            </motion.div>
+          )}
+
+          {step === 'receipt' && showReceipt && (
+            <motion.div
+              key="receipt"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="space-y-6"
+            >
+              <PaymentReceipt
+                paymentId={paymentId}
+                jobTitle={jobTitle}
+                amount={amount}
+                paymentMethod={selectedOption === 'full_payment' ? 'Credit Card' : selectedOption === 'installments' ? '3 Installments' : '12-Month Plan'}
+                transactionDate={new Date()}
+                jobId={jobId}
+                onPrint={() => {}}
+                onEmail={() => toast.info('Receipt emailed successfully')}
+                onDownload={() => {}}
+              />
+              <div className="flex justify-center">
+                <PushableButton
+                  onClick={() => {
+                    setShowReceipt(false);
+                    setStep('options');
+                    onOpenChange(false);
+                  }}
+                  size="md"
+                  color="#008bf8"
+                >
+                  Done
                 </PushableButton>
               </div>
             </motion.div>

@@ -58,6 +58,8 @@ import type { Job, User } from '@/lib/types';
 import { SERVICE_CATEGORIES } from '@/types/service-categories';
 import { toast } from 'sonner';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { EnhancedExport } from './EnhancedExport';
+import { LoadingState, SkeletonLoader } from './EnhancedLoadingState';
 
 interface JobsTabProps {
   user?: User;
@@ -525,6 +527,10 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   const formatBudgetForThumbnail = formatBudget;
 
   if (loading) {
+    return <SkeletonLoader variant="list" count={5} className="p-6" />;
+  }
+  
+  if (!loading && jobs.length === 0) {
     return (
       <div className="space-y-6">
         <div className="flex items-center justify-between mb-6">
