@@ -194,7 +194,6 @@ export function LeadManagement() {
               <p className="text-2xl font-bold mt-2">${totalValue.toLocaleString()}</p>
             </Card>
           </div>
-        </div>
 
         {/* Filters */}
         <Card className="p-4 mb-6">

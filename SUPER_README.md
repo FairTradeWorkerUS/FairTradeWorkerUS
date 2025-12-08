@@ -856,6 +856,54 @@ We welcome contributions! Please see `CONTRIBUTING.md` for guidelines.
 
 ## Business Information
 
+## How Much?
+
+### Pricing Overview
+
+FairTradeWorker is designed to be **fair for everyone** - contractors keep 100% of their earnings, and we only make money when everyone wins.
+
+#### For Contractors
+
+- ✅ **Zero Platform Fees** - Keep 100% of your earnings, always
+- ✅ **Free to Join** - No membership fees, no subscription costs
+- ✅ **Free Tools** - All business tools, analytics, and features included
+- ✅ **Optional Premium Features**:
+  - **Instant Payout** - Get paid in 30 minutes (for $4 fee per payout)
+  - **Enhanced Visibility** - Premium listing placement (coming soon)
+  - **Advanced Analytics** - Extended reporting features (coming soon)
+
+#### For Homeowners
+
+- ✅ **Free Job Posting** - Post unlimited jobs at no cost
+- ✅ **No Hidden Fees** - Transparent pricing only
+- ✅ **Platform Fee**: **$20 per completed job** - Only charged when job is successfully completed
+- ✅ **Payment Draw Schedule Fees**:
+  - $5 for first two draws
+  - $20 for final draw
+  - **Total: $30 per job** (only for jobs using payment schedules)
+- ✅ **Optional Services**:
+  - **Finish Today Option** - Priority same-day completion (+$29)
+  - **Weather Protection** - Rain protection insurance (+$25)
+  - **Extended Warranty** - Additional warranty coverage (varies by tier)
+
+#### For Territory Operators
+
+- ✅ **First 300 Territories FREE Forever** - Zero cost to claim and operate
+- ✅ **After First 300**: FIPS-based pricing (pricing structure varies by county population and demand)
+- ✅ **Revenue Sharing** - Earn a percentage from territory operations
+- ✅ **No Monthly Fees** - One-time territory purchase
+
+#### For Developers & Enterprises
+
+**Intelligence API Pricing** (Available June 1, 2026):
+
+- **Job Scope API**: $2.49 per call or $2,499/month (Enterprise unlimited)
+- **Instant Quote API**: $0.49 per call or $499/month (Enterprise unlimited)
+- **Contractor Match API**: $0.29 per call or $299/month (Enterprise unlimited)
+- **Demand Heatmap API**: $0.19 per call or $199/month (Enterprise unlimited)
+- **52 Premium APIs**: Tiered pricing (details available June 2026)
+- **Enterprise Contracts**: Custom pricing for white-label and bulk integrations
+
 ### Revenue Model
 
 #### Core Revenue Streams
