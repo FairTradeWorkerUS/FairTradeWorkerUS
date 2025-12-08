@@ -40,7 +40,7 @@ export async function executeLeadQualifiedSaga(
         return { assignedTo: ctx.assignedTo, assigned: true };
       },
       compensate: async (ctx, result) => {
-        return { assignedTo: null, unassigned: true };
+        // Rollback: unassign owner
       },
     },
     {

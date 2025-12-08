@@ -41,7 +41,7 @@ export async function executePaymentRefundedSaga(
         return { pointsReversed: Math.floor(ctx.refundAmountCents / 100) };
       },
       compensate: async (ctx, result) => {
-        return { pointsRestored: result.pointsReversed };
+        // Rollback: restore points
       },
     },
     {
@@ -50,7 +50,7 @@ export async function executePaymentRefundedSaga(
         return { accountingUpdated: true };
       },
       compensate: async (ctx, result) => {
-        return { accountingReverted: true };
+        // Rollback: revert accounting
       },
     },
     {

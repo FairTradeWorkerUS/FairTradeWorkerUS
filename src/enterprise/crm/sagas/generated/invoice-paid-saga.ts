@@ -40,7 +40,7 @@ export async function executeInvoicePaidSaga(
         return { workflowsTriggered: true };
       },
       compensate: async (ctx, result) => {
-        return { workflowsCancelled: true };
+        // Rollback: cancel workflows
       },
     },
     {

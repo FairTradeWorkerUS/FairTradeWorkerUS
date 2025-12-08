@@ -47,7 +47,6 @@ export async function executeLeadWonSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: reverse loyalty credit
-        // Compensation doesn't return value
       },
     },
     {

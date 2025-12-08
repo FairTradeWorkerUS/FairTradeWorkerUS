@@ -38,7 +38,7 @@ export async function executeReferralCreditedSaga(
         };
       },
       compensate: async (ctx, result) => {
-        return { bonusReversed: true, amountCents: ctx.bonusAmountCents };
+        // Rollback: reverse bonus
       },
     },
     {
@@ -48,7 +48,7 @@ export async function executeReferralCreditedSaga(
         return { ledgerUpdated: true, sagaId: ctx.sagaId };
       },
       compensate: async (ctx, result) => {
-        return { ledgerReversed: true };
+        // Rollback: revert ledger
       },
     },
     {

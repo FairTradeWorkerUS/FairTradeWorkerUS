@@ -54,7 +54,7 @@ export async function executeCalendarEventBookedSaga(
         return { calendarUpdated: true };
       },
       compensate: async (ctx, result) => {
-        return { calendarReverted: true };
+        // Rollback: revert calendar
       },
     },
   ];

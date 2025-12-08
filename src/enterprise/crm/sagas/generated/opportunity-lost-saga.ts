@@ -39,7 +39,7 @@ export async function executeOpportunityLostSaga(
         return { lossReason: ctx.lossReason, recorded: true };
       },
       compensate: async (ctx, result) => {
-        return { lossReasonCleared: true };
+        // Rollback: clear loss reason
       },
     },
     {

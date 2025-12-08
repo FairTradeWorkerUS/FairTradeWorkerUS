@@ -39,7 +39,7 @@ export async function executeProjectCompletedSaga(
         return { escrowReleased: true };
       },
       compensate: async (ctx, result) => {
-        return { escrowReverted: true };
+        // Rollback: revert escrow
       },
     },
     {
@@ -48,7 +48,7 @@ export async function executeProjectCompletedSaga(
         return { projectArchived: true };
       },
       compensate: async (ctx, result) => {
-        return { projectUnarchived: true };
+        // Rollback: unarchive project
       },
     },
     {

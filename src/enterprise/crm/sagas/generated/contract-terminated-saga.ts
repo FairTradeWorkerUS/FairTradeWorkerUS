@@ -39,7 +39,7 @@ export async function executeContractTerminatedSaga(
         return { invoicesIssued: [] };
       },
       compensate: async (ctx, result) => {
-        return { invoicesCancelled: result.invoicesIssued };
+        // Rollback: cancel invoices
       },
     },
     {
@@ -48,7 +48,7 @@ export async function executeContractTerminatedSaga(
         return { recordsArchived: true };
       },
       compensate: async (ctx, result) => {
-        return { recordsUnarchived: true };
+        // Rollback: unarchive records
       },
     },
     {

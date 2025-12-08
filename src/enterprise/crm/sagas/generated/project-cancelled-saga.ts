@@ -39,7 +39,7 @@ export async function executeProjectCancelledSaga(
         return { refundsProcessed: [] };
       },
       compensate: async (ctx, result) => {
-        return { refundsReversed: result.refundsProcessed };
+        // Rollback: reverse refunds
       },
     },
     {

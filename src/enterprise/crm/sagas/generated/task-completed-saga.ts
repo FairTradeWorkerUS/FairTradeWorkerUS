@@ -39,7 +39,7 @@ export async function executeTaskCompletedSaga(
         return { milestoneChecked: true, milestonesCompleted: [] };
       },
       compensate: async (ctx, result) => {
-        return { milestonesReverted: result.milestonesCompleted };
+        // Rollback: revert milestones
       },
     },
     {

@@ -45,7 +45,7 @@ export async function executeTaxRecordFiledSaga(
         return { documentsStored: true };
       },
       compensate: async (ctx, result) => {
-        return { documentsDeleted: true };
+        // Rollback: delete documents
       },
     },
     {
@@ -54,7 +54,7 @@ export async function executeTaxRecordFiledSaga(
         return { complianceUpdated: true };
       },
       compensate: async (ctx, result) => {
-        return { complianceReverted: true };
+        // Rollback: revert compliance
       },
     },
   ];

@@ -44,7 +44,6 @@ export async function executePaymentProcessedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback: re-escrow funds
-        return { reEscrowed: true };
       },
     },
     {

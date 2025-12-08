@@ -43,7 +43,7 @@ export async function executeQuoteAcceptedSaga(
         return { skipped: true };
       },
       compensate: async (ctx, result) => {
-        return { opportunityId: ctx.opportunityId, stage: 'proposal' };
+        // Rollback: revert opportunity stage
       },
     },
     {

@@ -43,7 +43,7 @@ export async function executeDocumentUploadedSaga(
         return { metadataExtracted: true, metadata: {} };
       },
       compensate: async (ctx, result) => {
-        return { metadataCleared: true };
+        // Rollback: clear metadata
       },
     },
     {
@@ -53,7 +53,7 @@ export async function executeDocumentUploadedSaga(
         return { indexed: true };
       },
       compensate: async (ctx, result) => {
-        return { unindexed: true };
+        // Rollback: remove from index
       },
     },
   ];

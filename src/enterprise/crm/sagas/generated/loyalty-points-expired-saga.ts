@@ -44,7 +44,7 @@ export async function executeLoyaltyPointsExpiredSaga(
         };
       },
       compensate: async (ctx, result) => {
-        return { pointsReactivated: ctx.loyaltyPointIds };
+        // Rollback: reactivate points
       },
     },
     {
@@ -53,7 +53,7 @@ export async function executeLoyaltyPointsExpiredSaga(
         return { ledgerUpdated: true };
       },
       compensate: async (ctx, result) => {
-        return { ledgerReverted: true };
+        // Rollback: revert ledger
       },
     },
   ];

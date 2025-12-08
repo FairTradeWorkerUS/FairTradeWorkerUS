@@ -56,7 +56,6 @@ export async function executeProjectStartedSaga(
       },
       compensate: async (ctx, result) => {
         // Rollback opportunity update
-        return { reverted: true };
       },
     },
     {
