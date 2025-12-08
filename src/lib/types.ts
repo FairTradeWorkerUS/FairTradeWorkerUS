@@ -159,6 +159,9 @@ export interface Job {
   updates?: JobUpdate[];
   drawPaymentRequests?: DrawPaymentRequest[];
   progressReports?: DailyProgressReport[];
+  // Warranty fields
+  warrantyPurchased?: boolean;
+  warrantyTier?: string; // Name of the warranty tier (e.g., 'Basic', 'Premium', 'Ultimate')
 }
 
 export interface JobScope {
