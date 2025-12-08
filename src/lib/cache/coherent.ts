@@ -43,12 +43,12 @@ export class CoherentCache {
     // Cache miss or stale - fetch fresh
     const fresh = await fetcher();
     
-    // Store with version
+    // Store with version (kvWrapper.set only takes key and value)
     await kvWrapper.set(`cache:${key}`, {
       value: fresh,
       cachedAt: Date.now(),
       version: this.version,
-    }, Math.floor(HARD_TTL_MS / 1000));
+    });
 
     return fresh;
   }

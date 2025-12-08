@@ -207,5 +207,3 @@ async function handleUpload(request: NextRequest, requestId: string): Promise<Re
 
 export const POST = withRequestId(handleUpload);
 
-export const POST = withRequestId(handleUpload);
-

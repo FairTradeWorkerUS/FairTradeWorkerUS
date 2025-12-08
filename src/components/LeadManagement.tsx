@@ -29,6 +29,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { StandardPageHeader } from './StandardPageHeader';
+import { toast } from 'sonner';
 
 interface Lead {
   id: string;
