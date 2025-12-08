@@ -5,7 +5,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import type { User as UserType } from '@/lib/types';
-import logoImage from '@/assets/logo.png';
 import { useKV } from '@/hooks/useKV';
 import { toast } from 'sonner';
 
@@ -352,13 +351,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         <div 
           className="flex-1 overflow-y-auto p-2"
         >
-          {/* Header with Logo */}
-          <div className="mb-4 p-2 border-b border-border">
-            <div className="flex items-center gap-2">
-              <img src={logoImage} alt="FairTradeWorker" className="h-8 w-8" />
-              <span className="font-bold text-lg">FTW</span>
-            </div>
-          </div>
 
           {/* Favorites Section */}
           {favorites && favorites.length > 0 && (

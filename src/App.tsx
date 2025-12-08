@@ -974,18 +974,7 @@ function App() {
               </>
             ) : (
               <>
-                {/* Desktop Layout - Logo on left */}
-                <div 
-                  onClick={() => handleNavClick('home')}
-                  className="cursor-pointer flex-shrink-0 flex items-center mr-4"
-                >
-                  <img 
-                    src={logoImage} 
-                    alt="FairTradeWorker Logo" 
-                    className="h-32 w-auto object-contain brightness-110 dark:brightness-150"
-                  />
-                </div>
-                
+                {/* Desktop Layout */}
                 {/* Post a Job button - aligned to the right */}
                 <div className="flex items-center justify-end w-full max-w-7xl mx-auto ml-auto">
                   <TooltipProvider>
