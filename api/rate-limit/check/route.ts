@@ -1,62 +1,48 @@
-// SCALE: Rate limit check endpoint (client-side proxy)
-import { publicApiLimiter, territoryClaimLimiter, jobCreationLimiter, checkRateLimit } from '../../lib/rate-limiter';
+// API - Rate Limit Check
+// v2.2.0-400K-CRUISE-CONTROL
+// Check rate limit status
 
-const limiterMap: Record<string, typeof publicApiLimiter> = {
-  'public-api': publicApiLimiter,
-  'territory-claim': territoryClaimLimiter,
-  'job-creation': jobCreationLimiter,
-};
+import { NextRequest, NextResponse } from 'next/server';
+import { TokenBucket } from '@/lib/rate-limiting/token-bucket';
 
-export async function POST(request: Request): Promise<Response> {
+// In-memory buckets (in production, use Redis)
+const buckets = new Map<string, TokenBucket>();
+
+function getBucket(identifier: string): TokenBucket {
+  if (!buckets.has(identifier)) {
+    buckets.set(identifier, new TokenBucket({
+      capacity: 100,
+      refillRate: 10, // 10 tokens per second
+    }));
+  }
+  return buckets.get(identifier)!;
+}
+
+export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { endpoint, identifier } = body;
+    const { identifier, tokens = 1 } = body;
 
-    if (!endpoint || !identifier) {
-      return new Response(JSON.stringify({ error: 'Missing endpoint or identifier' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
-
-    const limiter = limiterMap[endpoint] || publicApiLimiter;
-    const rateLimit = await checkRateLimit(limiter, identifier);
-
-    if (!rateLimit.allowed) {
-      return new Response(
-        JSON.stringify({
-          allowed: false,
-          retryAfter: rateLimit.retryAfter,
-        }),
-        {
-          status: 429,
-          headers: {
-            'Content-Type': 'application/json',
-            'Retry-After': (rateLimit.retryAfter || 900).toString(),
-          },
-        }
+    if (!identifier) {
+      return NextResponse.json(
+        { error: 'Identifier is required' },
+        { status: 400 }
       );
     }
 
-    return new Response(
-      JSON.stringify({
-        allowed: true,
-        limit: rateLimit.limit,
-        remaining: rateLimit.remaining,
-      }),
-      {
-        status: 200,
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'public, max-age=30, stale-while-revalidate=60',
-        },
-      }
-    );
-  } catch (error: any) {
-    return new Response(JSON.stringify({ error: 'Rate limit check failed', allowed: true }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
+    const bucket = getBucket(identifier);
+    const allowed = bucket.consume(tokens);
+    const available = bucket.getAvailableTokens();
+
+    return NextResponse.json({
+      allowed,
+      available,
+      resetIn: allowed ? undefined : Math.ceil((tokens - available) / 10), // seconds
     });
+  } catch (error: any) {
+    return NextResponse.json(
+      { error: error.message },
+      { status: 500 }
+    );
   }
 }
-
