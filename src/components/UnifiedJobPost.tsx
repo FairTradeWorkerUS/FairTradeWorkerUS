@@ -982,6 +982,13 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                   </CardContent>
                 </Card>
             </TabsContent>
+              </div>
+              <div className="lg:col-span-1">
+                <Card>
+                  <CardHeader>
+                    <h3 className="text-lg font-semibold">Job Details</h3>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
                 <div>
                   <Label htmlFor="title">Job Title *</Label>
                   <Input
@@ -1362,11 +1369,11 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                     )}
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-            </Tabs>
-          </div>
-        </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </Tabs>
 
         {/* Step 2 & 3 Content */}
         {currentStep >= 2 && (
@@ -1675,7 +1682,6 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
           </div>
         </CardContent>
       </Card>
-      </Tabs>
 
       <ServiceCategoryMegaMenu
         open={showServiceMenu}
