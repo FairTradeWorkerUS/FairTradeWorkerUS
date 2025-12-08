@@ -106,10 +106,11 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     navItems.push({ id: 'partners', label: 'Partners', icon: Handshake });
   }
 
-  // Add Warranty, Payments (Contact and Help will be at bottom with Profile)
+  // Add Warranty, Payments, CRM (Contact and Help will be at bottom with Profile)
   navItems.push(
     { id: 'warranty', label: 'Warranty', icon: Shield },
-    { id: 'payment', label: 'Payments', icon: CreditCard }
+    { id: 'payment', label: 'Payments', icon: CreditCard },
+    { id: 'crm', label: 'CRM', icon: Users }
   );
 
   // Additional pages organized by category for "More" menu
@@ -132,7 +133,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     ]},
     { category: 'Sales & Marketing', items: [
       { id: 'leads', label: 'Leads', icon: Funnel },
-      { id: 'crm', label: 'CRM', icon: Users },
       { id: 'reports', label: 'Reports', icon: ChartBar },
       { id: 'search', label: 'Advanced Search', icon: MagnifyingGlass },
     ]},
