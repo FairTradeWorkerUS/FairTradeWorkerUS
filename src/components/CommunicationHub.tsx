@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   ChatCircle,
   Phone,
@@ -24,7 +24,10 @@ import {
   Sparkle,
   Clock as ClockIcon,
   CheckCircle as CheckCircleIcon,
-  X
+  X,
+  ArrowRight,
+  Copy,
+  CalendarBlank
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -34,6 +37,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
 import { toast } from 'sonner';
@@ -60,8 +64,15 @@ interface Message {
   content: string;
   timestamp: string;
   read: boolean;
+  readAt?: string;
   attachments?: string[];
   type: 'text' | 'image' | 'file' | 'system';
+  replyTo?: string;
+  isEdited?: boolean;
+  editedAt?: string;
+  reactions?: Record<string, number>;
+  isForwarded?: boolean;
+  forwardedFrom?: string;
 }
 
 export function CommunicationHub() {
@@ -184,11 +195,126 @@ export function CommunicationHub() {
 
   // Add reaction to message
   const addReaction = (messageId: string, reaction: string) => {
-    setMessageReactions(prev => ({
-      ...prev,
-      [messageId]: [...(prev[messageId] || []), reaction]
+    setMessages(prev => prev.map(msg => {
+      if (msg.id === messageId) {
+        const currentReactions = msg.reactions || {};
+        return {
+          ...msg,
+          reactions: {
+            ...currentReactions,
+            [reaction]: (currentReactions[reaction] || 0) + 1
+          }
+        };
+      }
+      return msg;
     }));
   };
+
+  // Reply to message
+  const replyToMessage = (message: Message) => {
+    setReplyingTo(message);
+    setMessageInput(`@${message.sender} `);
+  };
+
+  // Edit message
+  const editMessage = (message: Message) => {
+    setEditingMessage(message);
+    setMessageInput(message.content);
+  };
+
+  // Save edited message
+  const saveEditedMessage = (messageId: string, newContent: string) => {
+    setMessages(prev => prev.map(msg => 
+      msg.id === messageId 
+        ? { ...msg, content: newContent, isEdited: true, editedAt: new Date().toISOString() }
+        : msg
+    ));
+    setEditingMessage(null);
+    setMessageInput('');
+    toast.success('Message updated');
+  };
+
+  // Forward message
+  const forwardMessage = (message: Message, targetConversationId: string) => {
+    const targetConv = conversations.find(c => c.id === targetConversationId);
+    if (targetConv) {
+      const forwardedMsg: Message = {
+        ...message,
+        id: Date.now().toString(),
+        isForwarded: true,
+        forwardedFrom: selectedConv?.participant || '',
+        timestamp: new Date().toISOString(),
+      };
+      toast.success(`Message forwarded to ${targetConv.participant}`);
+    }
+  };
+
+  // Export conversation
+  const exportConversation = () => {
+    if (!selectedConv) return;
+    
+    const conversationData = {
+      participant: selectedConv.participant,
+      project: selectedConv.project,
+      messages: messages.map(msg => ({
+        sender: msg.sender,
+        content: msg.content,
+        timestamp: msg.timestamp,
+        type: msg.type,
+        attachments: msg.attachments || []
+      }))
+    };
+    
+    const dataStr = JSON.stringify(conversationData, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(dataBlob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `conversation-${selectedConv.participant}-${new Date().toISOString().split('T')[0]}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success('Conversation exported');
+  };
+
+  // Simulate typing indicator
+  useEffect(() => {
+    if (messageInput && selectedConversation) {
+      // Simulate other user typing
+      const timer = setTimeout(() => {
+        if (selectedConv) {
+          setTypingUsers(prev => new Set([...prev, selectedConv.participant]));
+        }
+      }, 1000);
+      
+      return () => {
+        clearTimeout(timer);
+        setTypingUsers(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(selectedConv?.participant || '');
+          return newSet;
+        });
+      };
+    }
+  }, [messageInput, selectedConversation]);
+
+  // Simulate read receipts
+  useEffect(() => {
+    if (selectedConversation && messages.length > 0) {
+      // Mark messages as read after a delay
+      const unreadMessages = messages.filter(m => !m.read && m.sender !== 'You');
+      if (unreadMessages.length > 0) {
+        const timer = setTimeout(() => {
+          setMessages(prev => prev.map(msg => 
+            !msg.read && msg.sender !== 'You'
+              ? { ...msg, read: true, readAt: new Date().toISOString() }
+              : msg
+          ));
+        }, 2000);
+        
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [selectedConversation, messages]);
 
   // Pin/unpin conversation
   const togglePin = (conversationId: string) => {
@@ -230,14 +356,34 @@ export function CommunicationHub() {
     }
   };
 
-  const handleSendMessage = async () => {
-    if (!messageInput.trim() || sendingMessage) return;
+  const handleSendMessage = async (content?: string, scheduleDateTime?: Date) => {
+    const messageContent = (content || messageInput).trim();
+    if (!messageContent || sendingMessage) return;
     
-    const messageContent = messageInput.trim();
     setSendingMessage(true);
     setError(null);
     
     try {
+      // Handle scheduled messages
+      if (scheduleDateTime && scheduleDateTime > new Date()) {
+        const scheduledMsg = {
+          id: Date.now().toString(),
+          conversationId: selectedConversation,
+          content: messageContent,
+          scheduledFor: scheduleDateTime.toISOString(),
+          replyTo: replyingTo?.id,
+        };
+        setScheduledMessages(prev => [...prev, scheduledMsg]);
+        setShowScheduleModal(false);
+        setScheduleDate('');
+        setScheduleTime('');
+        setMessageInput('');
+        setReplyingTo(null);
+        toast.success(`Message scheduled for ${scheduleDateTime.toLocaleString()}`);
+        setSendingMessage(false);
+        return;
+      }
+      
       const newMessage: Message = {
         id: Date.now().toString(),
         sender: 'You',
@@ -246,6 +392,7 @@ export function CommunicationHub() {
         timestamp: new Date().toISOString(),
         read: false,
         type: 'text',
+        replyTo: replyingTo?.id,
       };
       
       // Simulate API delay
@@ -253,6 +400,8 @@ export function CommunicationHub() {
       
       setMessages([...messages, newMessage]);
       setMessageInput('');
+      setReplyingTo(null);
+      setEditingMessage(null);
       
       // Update conversation last message
       setConversations(prev => prev.map(conv => 
@@ -264,13 +413,13 @@ export function CommunicationHub() {
       toast.success('Message sent');
       
       // Simulate auto-reply if enabled
-      if (autoReplyEnabled && selectedConv) {
+      if (autoReplyEnabled && selectedConv && !scheduleDateTime) {
         setTimeout(() => {
           const autoReply: Message = {
             id: (Date.now() + 1).toString(),
             sender: selectedConv.participant,
             senderRole: selectedConv.participantRole,
-            content: 'Thanks for your message! I\'ll get back to you soon.',
+            content: autoReplyMessage,
             timestamp: new Date().toISOString(),
             read: false,
             type: 'text',
@@ -294,19 +443,52 @@ export function CommunicationHub() {
     }
   };
 
+  // Handle template insertion
+  const insertTemplate = (templateText: string) => {
+    setMessageInput(templateText);
+    setShowTemplates(false);
+  };
+
+  // Format message content based on formatting mode
+  const formatMessageContent = (content: string): string => {
+    switch (messageFormatting) {
+      case 'bold':
+        return `**${content}**`;
+      case 'italic':
+        return `*${content}*`;
+      case 'code':
+        return `\`${content}\``;
+      default:
+        return content;
+    }
+  };
+
   const unreadTotal = conversations.reduce((sum, conv) => sum + conv.unreadCount, 0);
   const [messageTemplates, setMessageTemplates] = useState([
     { id: '1', name: 'Project Update', text: 'Hi! Just wanted to update you on the project progress...' },
     { id: '2', name: 'Schedule Change', text: 'I need to reschedule our appointment. Are you available...' },
     { id: '3', name: 'Question', text: 'I have a quick question about the project...' },
     { id: '4', name: 'Completion', text: 'Great news! The project is complete. When would be a good time...' },
+    { id: '5', name: 'Payment Request', text: 'Hi! The payment for this milestone is now due...' },
+    { id: '6', name: 'Material Approval', text: 'I need your approval on the materials before ordering...' },
   ]);
   const [showTemplates, setShowTemplates] = useState(false);
   const [autoReplyEnabled, setAutoReplyEnabled] = useState(false);
+  const [autoReplyMessage, setAutoReplyMessage] = useState('Thanks for your message! I\'ll get back to you soon.');
   const [typingIndicator, setTypingIndicator] = useState(false);
+  const [typingUsers, setTypingUsers] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sendingMessage, setSendingMessage] = useState(false);
+  const [replyingTo, setReplyingTo] = useState<Message | null>(null);
+  const [scheduledMessages, setScheduledMessages] = useState<any[]>([]);
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [scheduleDate, setScheduleDate] = useState('');
+  const [scheduleTime, setScheduleTime] = useState('');
+  const [editingMessage, setEditingMessage] = useState<Message | null>(null);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [richTextMode, setRichTextMode] = useState(false);
+  const [messageFormatting, setMessageFormatting] = useState<'plain' | 'bold' | 'italic' | 'code'>('plain');
 
   return (
     <div className="min-h-screen bg-background p-6">
@@ -616,6 +798,22 @@ export function CommunicationHub() {
                     >
                       <VideoCamera className="w-4 h-4" />
                     </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setShowTemplates(!showTemplates)}
+                      title="Message templates"
+                    >
+                      <FileText className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={exportConversation}
+                      title="Export conversation"
+                    >
+                      <FileText className="w-4 h-4" />
+                    </Button>
                     <Button 
                       variant="ghost" 
                       size="icon"
@@ -767,6 +965,43 @@ export function CommunicationHub() {
                   </div>
                 )}
 
+                {/* Reply Preview */}
+                {replyingTo && (
+                  <div className="p-3 bg-muted border-l-4 border-primary flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="text-xs font-semibold text-muted-foreground">Replying to {replyingTo.sender}</div>
+                      <div className="text-sm truncate">{replyingTo.content}</div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setReplyingTo(null)}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                )}
+
+                {/* Message Templates Dropdown */}
+                {showTemplates && (
+                  <div className="p-3 border-b bg-muted/30">
+                    <div className="text-xs font-semibold mb-2">Quick Templates</div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {messageTemplates.map((template) => (
+                        <Button
+                          key={template.id}
+                          variant="outline"
+                          size="sm"
+                          className="text-xs justify-start h-auto py-2"
+                          onClick={() => insertTemplate(template.text)}
+                        >
+                          <span className="truncate">{template.name}</span>
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Messages */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-4">
                   {filteredMessages.length === 0 ? (
@@ -786,30 +1021,46 @@ export function CommunicationHub() {
                       </Button>
                     </div>
                   ) : (
-                    filteredMessages.map((message) => {
-                      const isOwn = message.sender === 'You';
-                      const reactions = messageReactions[message.id] || [];
-                      return (
-                        <div
-                          key={message.id}
-                          className={`flex gap-3 ${isOwn ? 'flex-row-reverse' : ''} group`}
-                          onDoubleClick={() => !isOwn && markAsRead(message.id)}
-                        >
-                          <Avatar className="w-8 h-8">
-                            <AvatarFallback>{message.sender[0]}</AvatarFallback>
-                          </Avatar>
-                          <div className={`flex flex-col max-w-[70%] ${isOwn ? 'items-end' : 'items-start'}`}>
-                            {message.sender !== 'You' && (
-                              <div className="text-xs font-semibold mb-1 text-muted-foreground">
-                                {message.sender}
-                              </div>
-                            )}
-                            <div className={`rounded-lg p-3 relative ${
-                              isOwn
-                                ? 'bg-primary text-white'
-                                : 'bg-muted'
-                            } ${!message.read && !isOwn ? 'ring-2 ring-primary/50' : ''}`}>
-                              <p>{message.content}</p>
+                    <>
+                      {filteredMessages.map((message) => {
+                        const isOwn = message.sender === 'You';
+                        const repliedToMessage = message.replyTo ? messages.find(m => m.id === message.replyTo) : null;
+                        return (
+                          <div
+                            key={message.id}
+                            className={`flex gap-3 ${isOwn ? 'flex-row-reverse' : ''} group`}
+                            onDoubleClick={() => !isOwn && markAsRead(message.id)}
+                          >
+                            <Avatar className="w-8 h-8">
+                              <AvatarFallback>{message.sender[0]}</AvatarFallback>
+                            </Avatar>
+                            <div className={`flex flex-col max-w-[70%] ${isOwn ? 'items-end' : 'items-start'}`}>
+                              {message.sender !== 'You' && (
+                                <div className="text-xs font-semibold mb-1 text-muted-foreground">
+                                  {message.sender}
+                                </div>
+                              )}
+                              {/* Reply preview */}
+                              {repliedToMessage && (
+                                <div className={`text-xs p-2 rounded mb-1 border-l-2 ${
+                                  isOwn ? 'bg-primary/10 border-primary text-white/80' : 'bg-muted/50 border-border'
+                                }`}>
+                                  <div className="font-semibold">{repliedToMessage.sender}</div>
+                                  <div className="truncate">{repliedToMessage.content}</div>
+                                </div>
+                              )}
+                              <div className={`rounded-lg p-3 relative ${
+                                isOwn
+                                  ? 'bg-primary text-white'
+                                  : 'bg-muted'
+                              } ${!message.read && !isOwn ? 'ring-2 ring-primary/50' : ''}`}>
+                                {message.isForwarded && (
+                                  <div className="text-xs opacity-70 mb-1 flex items-center gap-1">
+                                    <ArrowRight className="w-3 h-3" />
+                                    Forwarded from {message.forwardedFrom}
+                                  </div>
+                                )}
+                                <p className={message.isEdited ? 'italic' : ''}>{message.content}</p>
                               {message.attachments && message.attachments.length > 0 && (
                                 <div className="mt-2 space-y-1">
                                   {message.attachments.map((att, idx) => (
@@ -819,24 +1070,15 @@ export function CommunicationHub() {
                                   ))}
                                 </div>
                               )}
-                              {/* Reactions */}
-                              {reactions.length > 0 && (
-                                <div className="flex gap-1 mt-2 flex-wrap">
-                                  {reactions.map((reaction, idx) => (
-                                    <Badge key={idx} variant="secondary" className="text-xs">
-                                      {reaction}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              )}
                               {/* Reaction picker on hover */}
                               {!isOwn && (
                                 <div className="absolute -bottom-6 left-0 opacity-0 group-hover:opacity-100 flex gap-1 bg-background border rounded-lg p-1">
-                                      {['👍', '❤️', '😊', '🎉', '✅'].map((emoji) => (
+                                      {['👍', '❤️', '😊', '🎉', '✅', '🔥', '💯'].map((emoji) => (
                                         <button
                                           key={emoji}
                                           onClick={() => addReaction(message.id, emoji)}
                                           className="p-1 hover:bg-muted rounded"
+                                          title={`React with ${emoji}`}
                                         >
                                           {emoji}
                                         </button>
@@ -847,20 +1089,73 @@ export function CommunicationHub() {
                             <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                               <span>{new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                               {isOwn && (
-                                message.read ? (
-                                  <CheckCircleIcon className="w-3 h-3 text-blue-500" weight="fill" />
-                                ) : (
-                                  <ClockIcon className="w-3 h-3" />
-                                )
+                                <>
+                                  {message.read && message.readAt ? (
+                                    <div className="flex items-center gap-1" title={`Read at ${new Date(message.readAt).toLocaleString()}`}>
+                                      <CheckCircleIcon className="w-3 h-3 text-blue-500" weight="fill" />
+                                      <span className="text-[10px]">Read</span>
+                                    </div>
+                                  ) : (
+                                    <div title="Delivered">
+                                      <ClockIcon className="w-3 h-3" />
+                                    </div>
+                                  )}
+                                  {message.isEdited && (
+                                    <span className="text-[10px] italic">(edited)</span>
+                                  )}
+                                </>
                               )}
                               {!isOwn && !message.read && (
                                 <Badge variant="destructive" className="text-xs">New</Badge>
+                              )}
+                              {message.reactions && Object.keys(message.reactions).length > 0 && (
+                                <div className="flex gap-1">
+                                  {Object.entries(message.reactions).map(([emoji, count]) => (
+                                    <Badge key={emoji} variant="secondary" className="text-xs cursor-pointer hover:bg-primary/10">
+                                      {emoji} {count}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            {/* Message actions menu */}
+                            <div className="opacity-0 group-hover:opacity-100 flex gap-1 mt-1">
+                              {!isOwn && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-6 text-xs"
+                                  onClick={() => replyToMessage(message)}
+                                >
+                                  Reply
+                                </Button>
+                              )}
+                              {isOwn && (
+                                <>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 text-xs"
+                                    onClick={() => editMessage(message)}
+                                  >
+                                    Edit
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-6 text-xs"
+                                    onClick={() => forwardMessage(message, conversations[0]?.id || '')}
+                                  >
+                                    Forward
+                                  </Button>
+                                </>
                               )}
                             </div>
                           </div>
                         </div>
                       );
-                    })
+                      })}
+                    </>
                   )}
                 </div>
 
@@ -999,6 +1294,22 @@ export function CommunicationHub() {
                       >
                         <Smiley className="w-4 h-4" />
                       </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        onClick={() => setShowTemplates(!showTemplates)}
+                        title="Templates"
+                      >
+                        <FileText className="w-4 h-4" />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        onClick={() => setShowScheduleModal(true)}
+                        title="Schedule message"
+                      >
+                        <CalendarBlank className="w-4 h-4" />
+                      </Button>
                     </div>
                     <Textarea
                       value={messageInput}
@@ -1013,12 +1324,12 @@ export function CommunicationHub() {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !e.shiftKey && !sendingMessage) {
                           e.preventDefault();
-                          handleSendMessage();
+                          handleSendMessage(undefined, undefined);
                         }
                       }}
                     />
                     <PushableButton
-                      onClick={handleSendMessage}
+                      onClick={() => handleSendMessage()}
                       size="lg"
                       color="#008bf8"
                       disabled={!messageInput.trim() || sendingMessage}
@@ -1134,6 +1445,93 @@ export function CommunicationHub() {
               </Button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Schedule Message Modal */}
+      {showScheduleModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <Card className="w-full max-w-md p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">Schedule Message</h3>
+              <Button variant="ghost" size="icon" onClick={() => setShowScheduleModal(false)}>
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+            <div className="space-y-4">
+              <div>
+                <Label>Date</Label>
+                <Input
+                  type="date"
+                  value={scheduleDate}
+                  onChange={(e) => setScheduleDate(e.target.value)}
+                  min={new Date().toISOString().split('T')[0]}
+                />
+              </div>
+              <div>
+                <Label>Time</Label>
+                <Input
+                  type="time"
+                  value={scheduleTime}
+                  onChange={(e) => setScheduleTime(e.target.value)}
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    setShowScheduleModal(false);
+                    setScheduleDate('');
+                    setScheduleTime('');
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className="flex-1"
+                  onClick={() => {
+                    if (!scheduleDate || !scheduleTime) {
+                      toast.error('Please select both date and time');
+                      return;
+                    }
+                    const scheduleDateTime = new Date(`${scheduleDate}T${scheduleTime}`);
+                    if (scheduleDateTime <= new Date()) {
+                      toast.error('Please select a future date and time');
+                      return;
+                    }
+                    handleSendMessage(messageInput, scheduleDateTime);
+                  }}
+                >
+                  Schedule
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* Auto-Reply Settings Modal */}
+      {autoReplyEnabled && (
+        <div className="fixed bottom-4 right-4 z-40">
+          <Card className="p-4 shadow-lg">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm font-semibold">Auto-Reply Active</span>
+              <Button variant="ghost" size="sm" onClick={() => setAutoReplyEnabled(false)}>
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+            <Textarea
+              value={autoReplyMessage}
+              onChange={(e) => setAutoReplyMessage(e.target.value)}
+              placeholder="Auto-reply message..."
+              rows={2}
+              className="text-sm mb-2"
+            />
+            <div className="text-xs text-muted-foreground">
+              Messages will automatically reply with this text
+            </div>
+          </Card>
         </div>
       )}
     </div>

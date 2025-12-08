@@ -1,11 +1,13 @@
-import { useState } from 'react';
-import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight, DotsThree, Brain, CurrencyDollar } from '@phosphor-icons/react';
+import { useState, useEffect, useMemo } from 'react';
+import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight, DotsThree, Brain, CurrencyDollar, Command, Star, ClockClockwise, Breadcrumb } from '@phosphor-icons/react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import type { User as UserType } from '@/lib/types';
 import logoImage from '@/assets/logo.png';
+import { useKV } from '@/hooks/useKV';
+import { toast } from 'sonner';
 
 interface SimplifiedNavProps {
   currentUser: UserType | null;
@@ -19,37 +21,92 @@ interface SimplifiedNavProps {
 export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, isMobile = false, unreadCount = 0 }: SimplifiedNavProps) {
   const role = currentUser?.role || 'homeowner';
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
-  
-  // Contractor tools - new simplified list
-  const contractorTools: Array<{ id: string; label: string; icon: any; badge?: number }> = [
-    { id: 'my-jobs', label: 'My Jobs', icon: Briefcase },
-    { id: 'my-bids', label: 'My Bids', icon: Quotes },
-    { id: 'active', label: 'Active', icon: CheckCircle, badge: 2 },
-    { id: 'route-plan', label: 'Route Plan', icon: MapTrifold },
-    { id: 'completed', label: 'Completed', icon: CheckCircle },
-    { id: 'earnings', label: 'Earnings', icon: CurrencyDollar },
-    { id: 'ai-learning', label: 'AI Learning', icon: Brain },
-    { id: 'compliance', label: 'Compliance', icon: Shield },
-    { id: 'find-help', label: 'Find Help', icon: MagnifyingGlass },
-    { id: 'my-territories', label: 'My Territories', icon: MapTrifold },
-    { id: 'warranty', label: 'Warranty', icon: Shield },
-    { id: 'skills', label: 'Skills', icon: GraduationCap },
+  const [favorites, setFavorites] = useKV<string[]>('nav-favorites', []);
+  const [recentItems, setRecentItems] = useKV<Array<{ id: string; label: string; timestamp: number }>>('nav-recent', []);
+  const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
+  const [breadcrumbs, setBreadcrumbs] = useState<Array<{ label: string; id: string }>>([]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Cmd/Ctrl + K for search/quick actions
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        toast.info('Quick search coming soon');
+      }
+      // Cmd/Ctrl + ? for shortcuts help
+      if ((e.metaKey || e.ctrlKey) && e.key === '/') {
+        e.preventDefault();
+        setShowKeyboardShortcuts(true);
+      }
+      // Number keys for quick navigation (1-9)
+      if (e.key >= '1' && e.key <= '9' && !e.metaKey && !e.ctrlKey && !e.shiftKey && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        const index = parseInt(e.key) - 1;
+        if (navItems[index]) {
+          onTabChange(navItems[index].id);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeTab, onTabChange]);
+
+  // Build navigation items in the requested order:
+  // Home, Jobs, Territories, Contractors (with tools), Sub Contractors (with tools), 
+  // Find Pros, Warranty, Payments, Contact, Help, Profile, More
+  const navItems: Array<{ id: string; label: string; icon: any; badge?: number; isGroup?: boolean; children?: Array<{ id: string; label: string; icon: any; badge?: number }> }> = [
+    { id: 'home', label: 'Home', icon: House },
+    { id: 'jobs', label: 'Jobs', icon: Briefcase },
   ];
 
-  // Subcontractor tools - all tools for subcontractors
-  const subcontractorTools: Array<{ id: string; label: string; icon: any; badge?: number }> = [
-    { id: 'quote', label: 'Quotes', icon: Quotes },
-    { id: 'invoice', label: 'Invoices', icon: FileText },
-    { id: 'schedule', label: 'Schedule', icon: Calendar },
-    { id: 'analytics', label: 'Analytics', icon: ChartBar },
-    { id: 'projects', label: 'Projects', icon: Folder },
-    { id: 'expenses', label: 'Expenses', icon: Receipt },
-    { id: 'tax', label: 'Tax Helper', icon: Calculator },
-    { id: 'equipment', label: 'Equipment', icon: Wrench },
-    { id: 'time', label: 'Time Tracker', icon: Clock },
-    { id: 'documents', label: 'Documents', icon: File },
-    { id: 'communication', label: 'Communication', icon: ChatCircleDots },
-  ];
+  // Add Territories for contractors, subcontractors, admins, operators, and logged out users
+  if (role === 'contractor' || role === 'subcontractor' || role === 'admin' || role === 'operator' || !currentUser) {
+    navItems.push({ id: 'territories', label: 'Territories', icon: MapPin });
+  }
+
+  // Add Operator Dashboard for territory operators
+  if (role === 'operator') {
+    navItems.push({ id: 'operator-dashboard', label: 'Operator Dashboard', icon: ChartBar });
+  }
+
+  // Add Contractors section with all tools (for contractors)
+  if (role === 'contractor') {
+    navItems.push({ 
+      id: 'contractors', 
+      label: 'Contractors', 
+      icon: User, 
+      isGroup: true,
+      children: contractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon, badge: tool.badge }))
+    });
+  }
+
+  // Add Sub Contractors section with all tools (for subcontractors)
+  if (role === 'subcontractor') {
+    navItems.push({ 
+      id: 'subcontractors', 
+      label: 'Sub Contractors', 
+      icon: User, 
+      isGroup: true,
+      children: subcontractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon }))
+    });
+  }
+
+  // Add Find Pros for contractors and subcontractors (not homeowners)
+  if (role === 'contractor' || role === 'subcontractor' || role === 'admin') {
+    navItems.push({ id: 'browse-contractors', label: 'Find Pros', icon: User });
+  }
+
+  // Add Partners for unsigned users
+  if (!currentUser) {
+    navItems.push({ id: 'partners', label: 'Partners', icon: Handshake });
+  }
+
+  // Add Warranty, Payments (Contact and Help will be at bottom with Profile)
+  navItems.push(
+    { id: 'warranty', label: 'Warranty', icon: Shield },
+    { id: 'payment', label: 'Payments', icon: CreditCard }
+  );
 
   // Additional pages organized by category for "More" menu
   const morePages = [
@@ -113,62 +170,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     ]},
   ];
 
-  // Build navigation items in the requested order:
-  // Home, Jobs, Territories, Contractors (with tools), Sub Contractors (with tools), 
-  // Find Pros, Warranty, Payments, Contact, Help, Profile, More
-  const navItems: Array<{ id: string; label: string; icon: any; badge?: number; isGroup?: boolean; children?: Array<{ id: string; label: string; icon: any; badge?: number }> }> = [
-    { id: 'home', label: 'Home', icon: House },
-    { id: 'jobs', label: 'Jobs', icon: Briefcase },
-  ];
-
-  // Add Territories for contractors, subcontractors, admins, operators, and logged out users
-  if (role === 'contractor' || role === 'subcontractor' || role === 'admin' || role === 'operator' || !currentUser) {
-    navItems.push({ id: 'territories', label: 'Territories', icon: MapPin });
-  }
-
-  // Add Operator Dashboard for territory operators
-  if (role === 'operator') {
-    navItems.push({ id: 'operator-dashboard', label: 'Operator Dashboard', icon: ChartBar });
-  }
-
-  // Add Contractors section with all tools (for contractors)
-  if (role === 'contractor') {
-    navItems.push({ 
-      id: 'contractors', 
-      label: 'Contractors', 
-      icon: User, 
-      isGroup: true,
-      children: contractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon, badge: tool.badge }))
-    });
-  }
-
-  // Add Sub Contractors section with all tools (for subcontractors)
-  if (role === 'subcontractor') {
-    navItems.push({ 
-      id: 'subcontractors', 
-      label: 'Sub Contractors', 
-      icon: User, 
-      isGroup: true,
-      children: subcontractorTools.map(tool => ({ id: tool.id, label: tool.label, icon: tool.icon }))
-    });
-  }
-
-  // Add Find Pros for contractors and subcontractors (not homeowners)
-  if (role === 'contractor' || role === 'subcontractor' || role === 'admin') {
-    navItems.push({ id: 'browse-contractors', label: 'Find Pros', icon: User });
-  }
-
-  // Add Partners for unsigned users
-  if (!currentUser) {
-    navItems.push({ id: 'partners', label: 'Partners', icon: Handshake });
-  }
-
-  // Add Warranty, Payments (Contact and Help will be at bottom with Profile)
-  navItems.push(
-    { id: 'warranty', label: 'Warranty', icon: Shield },
-    { id: 'payment', label: 'Payments', icon: CreditCard }
-  );
-
   if (isMobile) {
     // Limit mobile nav to 5 most important items + Profile
     const mobileNavItems = navItems.slice(0, 4);
@@ -226,10 +227,174 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
 
   // Desktop sidebar
   return (
-    <nav className="fixed left-0 top-0 w-60 border-r border-border bg-background h-screen flex flex-col z-40">
-      <div 
-        className="flex-1 overflow-hidden p-2"
-      >
+    <>
+      {/* Breadcrumbs Bar - Desktop Only */}
+      {breadcrumbs.length > 0 && !isMobile && (
+        <div className="fixed top-0 left-60 right-0 h-12 border-b border-border bg-background/95 backdrop-blur-sm z-30 flex items-center px-6">
+          <div className="flex items-center gap-2 text-sm">
+            {breadcrumbs.map((crumb, idx) => (
+              <div key={crumb.id} className="flex items-center gap-2">
+                {idx > 0 && <span className="text-muted-foreground">/</span>}
+                <button
+                  onClick={() => onTabChange(crumb.id)}
+                  className={cn(
+                    "text-muted-foreground hover:text-foreground transition-colors",
+                    idx === breadcrumbs.length - 1 && "text-foreground font-semibold"
+                  )}
+                >
+                  {crumb.label}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Keyboard Shortcuts Modal */}
+      {showKeyboardShortcuts && (
+        <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-card border-2 rounded-lg p-6 max-w-2xl w-full">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold flex items-center gap-2">
+                <Command className="w-6 h-6" />
+                Keyboard Shortcuts
+              </h2>
+              <button
+                onClick={() => setShowKeyboardShortcuts(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <h3 className="font-semibold mb-2">Navigation</h3>
+                <div className="text-sm space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span>Number keys (1-9)</span>
+                    <Badge variant="outline">Quick nav</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Cmd/Ctrl + K</span>
+                    <Badge variant="outline">Quick search</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Cmd/Ctrl + /</span>
+                    <Badge variant="outline">Show shortcuts</Badge>
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-semibold mb-2">Actions</h3>
+                <div className="text-sm space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span>Escape</span>
+                    <Badge variant="outline">Close modals</Badge>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Cmd/Ctrl + Enter</span>
+                    <Badge variant="outline">Submit forms</Badge>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <nav className="fixed left-0 top-0 w-60 border-r border-border bg-background h-screen flex flex-col z-40">
+        <div 
+          className="flex-1 overflow-y-auto p-2"
+        >
+          {/* Header with Logo and Quick Actions */}
+          <div className="mb-4 p-2 border-b border-border">
+            <div className="flex items-center gap-2 mb-3">
+              <img src={logoImage} alt="FairTradeWorker" className="h-8 w-8" />
+              <span className="font-bold text-lg">FTW</span>
+            </div>
+            {onPostJob && (
+              <button
+                onClick={onPostJob}
+                className="w-full bg-primary text-primary-foreground rounded-lg px-3 py-2 text-sm font-semibold hover:bg-primary/90 transition-colors mb-2"
+              >
+                Post a Job
+              </button>
+            )}
+          </div>
+
+          {/* Favorites Section */}
+          {favorites && favorites.length > 0 && (
+            <div className="mb-4">
+              <div className="flex items-center gap-2 px-2 mb-2">
+                <Star className="w-4 h-4 text-accent" weight="fill" />
+                <span className="text-xs font-semibold text-muted-foreground uppercase">Favorites</span>
+              </div>
+              <div className="space-y-1">
+                {favorites.slice(0, 5).map(favId => {
+                  const favItem = navItems.find(i => i.id === favId) || navItems.flatMap(i => i.children || []).find(c => c.id === favId);
+                  if (!favItem) return null;
+                  const Icon = favItem.icon;
+                  return (
+                    <button
+                      key={favId}
+                      onClick={() => onTabChange(favId)}
+                      className={cn(
+                        "w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-muted transition-colors",
+                        activeTab === favId && "bg-primary/10 text-primary font-semibold"
+                      )}
+                    >
+                      <Icon size={14} weight={activeTab === favId ? "fill" : "regular"} />
+                      <span className="truncate">{favItem.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Recent Items */}
+          {recentItems && recentItems.length > 0 && (
+            <div className="mb-4">
+              <div className="flex items-center gap-2 px-2 mb-2">
+                <ClockClockwise className="w-4 h-4 text-muted-foreground" />
+                <span className="text-xs font-semibold text-muted-foreground uppercase">Recent</span>
+              </div>
+              <div className="space-y-1">
+                {recentItems.slice(0, 5).map(recent => {
+                  const recentItem = navItems.find(i => i.id === recent.id) || navItems.flatMap(i => i.children || []).find(c => c.id === recent.id);
+                  if (!recentItem) return null;
+                  const Icon = recentItem.icon;
+                  return (
+                    <button
+                      key={recent.id}
+                      onClick={() => onTabChange(recent.id)}
+                      className={cn(
+                        "w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-muted transition-colors group",
+                        activeTab === recent.id && "bg-primary/10 text-primary font-semibold"
+                      )}
+                    >
+                      <Icon size={14} weight={activeTab === recent.id ? "fill" : "regular"} />
+                      <span className="truncate flex-1">{recent.label}</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFavorite(recent.id);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <Star 
+                          className={cn(
+                            "w-3 h-3",
+                            (favorites || []).includes(recent.id) ? "fill text-accent" : "text-muted-foreground"
+                          )} 
+                        />
+                      </button>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -310,7 +475,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               key={item.id}
               onClick={() => onTabChange(item.id)}
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5",
+                "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors mb-1.5 group",
                 isActive 
                   ? "bg-primary text-primary-foreground" 
                   : "hover:bg-muted text-muted-foreground hover:text-foreground"
@@ -324,7 +489,27 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                   </Badge>
                 )}
               </div>
-              <span className="font-medium text-sm whitespace-nowrap truncate">{item.label}</span>
+              <span className="font-medium text-sm whitespace-nowrap truncate flex-1">{item.label}</span>
+              <div className="flex items-center gap-1">
+                {(favorites || []).includes(item.id) && (
+                  <Star className="w-3 h-3 text-accent" weight="fill" />
+                )}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleFavorite(item.id);
+                  }}
+                  className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-muted/50 rounded"
+                  title={(favorites || []).includes(item.id) ? "Remove from favorites" : "Add to favorites"}
+                >
+                  <Star 
+                    className={cn(
+                      "w-3 h-3",
+                      (favorites || []).includes(item.id) ? "fill text-accent" : "text-muted-foreground"
+                    )} 
+                  />
+                </button>
+              </div>
             </button>
           );
         })}
@@ -678,8 +863,23 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
             {currentUser?.name || 'Profile'}
           </span>
         </button>
+        
+        {/* Quick Actions Footer */}
+        <div className="border-t border-border p-2 mt-2">
+          <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+            <span>Keyboard Shortcuts</span>
+            <button
+              onClick={() => setShowKeyboardShortcuts(true)}
+              className="hover:text-foreground transition-colors flex items-center gap-1"
+            >
+              <Command className="w-3 h-3" />
+              <span>?</span>
+            </button>
+          </div>
+        </div>
       </div>
     </nav>
+    </>
   );
 }
 

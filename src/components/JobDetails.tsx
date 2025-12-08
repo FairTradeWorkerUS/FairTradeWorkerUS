@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { X, MapPin, Clock, CurrencyDollar, ChatCircle, PaperPlane, Calendar, CheckCircle, Package, Toolbox, Star } from '@phosphor-icons/react';
+import { useState, useMemo } from 'react';
+import { X, MapPin, Clock, CurrencyDollar, ChatCircle, PaperPlane, Calendar, CheckCircle, Package, Toolbox, Star, Scales, ChartBar, ClockClockwise, ArrowsClockwise, TrendingDown, TrendingUp, FileText, Download } from '@phosphor-icons/react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -67,6 +67,10 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
   const [newComment, setNewComment] = useState('');
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyText, setReplyText] = useState('');
+  const [showComparisonMatrix, setShowComparisonMatrix] = useState(false);
+  const [selectedBidsForComparison, setSelectedBidsForComparison] = useState<Set<string>>(new Set());
+  const [bidHistory, setBidHistory] = useState<Record<string, any[]>>({});
+  const [showBidAnalytics, setShowBidAnalytics] = useState(false);
 
   // Get service selection from job
   const jobService = (job as any).serviceSelection as ServiceSelection | undefined;
@@ -779,10 +783,124 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
                 <p className="text-muted-foreground">No bids yet</p>
               </Card>
             ) : (
-              <div className="space-y-4">
-                {job.bids.map(bid => (
-                  <Card key={bid.id} className="p-6 hover:border-primary/50 transition-colors">
-                    <div className="flex items-start gap-4">
+              <>
+                {/* Enhanced Bid Management Header */}
+                <Card className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 border-2 border-blue-200 dark:border-blue-800">
+                  <div className="flex items-center justify-between flex-wrap gap-4">
+                    <div className="flex items-center gap-2">
+                      <Scales className="w-5 h-5 text-blue-600" />
+                      <h3 className="font-bold text-lg">Bid Comparison</h3>
+                      <Badge variant="secondary">{job.bids.length} bids received</Badge>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {selectedBidsForComparison.size >= 2 && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setShowComparisonMatrix(true)}
+                        >
+                          <Scales className="w-4 h-4 mr-2" />
+                          Compare ({selectedBidsForComparison.size})
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setShowBidAnalytics(true)}
+                      >
+                        <ChartBar className="w-4 h-4 mr-2" />
+                        Analytics
+                      </Button>
+                      {isHomeowner && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            const csv = job.bids.map(b => [
+                              b.id,
+                              b.contractor.name,
+                              b.amount,
+                              b.contractor.rating,
+                              b.contractor.completedJobs,
+                              new Date(b.createdAt).toLocaleDateString(),
+                              b.status
+                            ]).join('\n');
+                            const blob = new Blob([csv], { type: 'text/csv' });
+                            const url = URL.createObjectURL(blob);
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = `bids-${job.id}-${new Date().toISOString().split('T')[0]}.csv`;
+                            link.click();
+                            URL.revokeObjectURL(url);
+                            toast.success('Bids exported');
+                          }}
+                        >
+                          <Download className="w-4 h-4 mr-2" />
+                          Export
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Bid Analytics Summary */}
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4 pt-4 border-t">
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Average Bid</Label>
+                      <p className="text-lg font-bold">
+                        ${Math.round(job.bids.reduce((sum, b) => sum + b.amount, 0) / job.bids.length).toLocaleString()}
+                      </p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Lowest Bid</Label>
+                      <p className="text-lg font-bold text-green-600">
+                        ${Math.min(...job.bids.map(b => b.amount)).toLocaleString()}
+                      </p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Highest Bid</Label>
+                      <p className="text-lg font-bold text-red-600">
+                        ${Math.max(...job.bids.map(b => b.amount)).toLocaleString()}
+                      </p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Bid Range</Label>
+                      <p className="text-lg font-bold">
+                        ${(Math.max(...job.bids.map(b => b.amount)) - Math.min(...job.bids.map(b => b.amount))).toLocaleString()}
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+
+                <div className="space-y-4">
+                  {job.bids.map(bid => {
+                    const bidHistoryForBid = bidHistory[bid.id] || [];
+                    const hasHistory = bidHistoryForBid.length > 0;
+                    return (
+                      <Card 
+                        key={bid.id} 
+                        className={`p-6 hover:border-primary/50 transition-colors ${
+                          selectedBidsForComparison.has(bid.id) ? 'ring-2 ring-primary' : ''
+                        }`}
+                      >
+                        <div className="absolute top-2 left-2">
+                          <input
+                            type="checkbox"
+                            checked={selectedBidsForComparison.has(bid.id)}
+                            onChange={(e) => {
+                              setSelectedBidsForComparison(prev => {
+                                const next = new Set(prev);
+                                if (e.target.checked) {
+                                  next.add(bid.id);
+                                } else {
+                                  next.delete(bid.id);
+                                }
+                                return next;
+                              });
+                            }}
+                            className="w-5 h-5 rounded border-2 border-primary text-primary"
+                          />
+                        </div>
+                        <div className="flex items-start gap-4">
                       <div className="relative flex-shrink-0">
                         <Avatar className="w-14 h-14 border-2 border-border">
                           <AvatarImage src={bid.contractor.avatar} alt={bid.contractor.name} />
@@ -836,26 +954,79 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
                         
                         <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{bid.message}</p>
                         
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <Calendar className="w-4 h-4" />
-                              <span>Start: {new Date(bid.timeline.start).toLocaleDateString()}</span>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                              <div className="flex items-center gap-1">
+                                <Calendar className="w-4 h-4" />
+                                <span>Start: {new Date(bid.timeline.start).toLocaleDateString()}</span>
+                              </div>
+                              <span>•</span>
+                              <span>End: {new Date(bid.timeline.end).toLocaleDateString()}</span>
+                              {hasHistory && (
+                                <>
+                                  <span>•</span>
+                                  <div className="flex items-center gap-1">
+                                    <ClockClockwise className="w-4 h-4" />
+                                    <span>{bidHistoryForBid.length} revision{bidHistoryForBid.length !== 1 ? 's' : ''}</span>
+                                  </div>
+                                </>
+                              )}
                             </div>
-                            <span>•</span>
-                            <span>End: {new Date(bid.timeline.end).toLocaleDateString()}</span>
+                            <div className="flex items-center gap-2">
+                              {isHomeowner && bid.status === 'pending' && job.status === 'posted' && (
+                                <>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      // Simulate negotiation/counter-offer
+                                      toast.info('Counter-offer feature coming soon');
+                                    }}
+                                  >
+                                    <ArrowsClockwise className="w-4 h-4 mr-2" />
+                                    Negotiate
+                                  </Button>
+                                  <Button onClick={() => handleAcceptBid(bid.id)} disabled={submitting} size="lg">
+                                    Accept Bid
+                                  </Button>
+                                </>
+                              )}
+                            </div>
                           </div>
-                          {isHomeowner && bid.status === 'pending' && job.status === 'posted' && (
-                            <Button onClick={() => handleAcceptBid(bid.id)} disabled={submitting} size="lg">
-                              Accept Bid
-                            </Button>
+
+                          {/* Negotiation History */}
+                          {hasHistory && (
+                            <div className="mt-4 pt-4 border-t">
+                              <div className="flex items-center gap-2 mb-2">
+                                <ClockClockwise className="w-4 h-4 text-muted-foreground" />
+                                <span className="text-sm font-semibold">Negotiation History</span>
+                              </div>
+                              <div className="space-y-2 max-h-32 overflow-y-auto">
+                                {bidHistoryForBid.map((revision, idx) => (
+                                  <div key={idx} className="text-xs bg-muted/50 p-2 rounded">
+                                    <div className="flex items-center justify-between">
+                                      <span className="font-semibold">
+                                        {revision.type === 'counter' ? 'Counter-offer' : 'Original bid'}: ${revision.amount?.toLocaleString()}
+                                      </span>
+                                      <span className="text-muted-foreground">
+                                        {revision.date ? new Date(revision.date).toLocaleDateString() : 'N/A'}
+                                      </span>
+                                    </div>
+                                    {revision.message && (
+                                      <p className="text-muted-foreground mt-1">{revision.message}</p>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
                           )}
                         </div>
                       </div>
-                    </div>
-                  </Card>
-                ))}
-              </div>
+                    </Card>
+                  );
+                  })}
+                </div>
+              </>
             )}
           </TabsContent>
 
@@ -1040,6 +1211,245 @@ export function JobDetails({ job, user, onClose, onJobUpdated, onJobSelect }: Jo
           actualMaterialsCost={parseFloat(actualMaterialsCost)}
           actualLaborHours={parseFloat(actualLaborHours)}
         />
+      )}
+
+      {/* Bid Comparison Matrix Modal */}
+      {showComparisonMatrix && selectedBidsForComparison.size >= 2 && (
+        <Dialog open={showComparisonMatrix} onOpenChange={setShowComparisonMatrix}>
+          <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-2xl flex items-center gap-2">
+                <Scales className="w-6 h-6" />
+                Bid Comparison Matrix
+              </DialogTitle>
+            </DialogHeader>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr className="border-b">
+                    <th className="text-left p-3 font-semibold sticky left-0 bg-background z-10">Criteria</th>
+                    {Array.from(selectedBidsForComparison).map(bidId => {
+                      const bid = job.bids.find(b => b.id === bidId);
+                      return bid ? (
+                        <th key={bidId} className="text-left p-3 min-w-[250px]">
+                          <div className="flex items-center gap-2">
+                            <Avatar className="w-8 h-8">
+                              <AvatarImage src={bid.contractor.avatar} />
+                              <AvatarFallback>{bid.contractor.name[0]?.toUpperCase()}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <div className="font-bold">{bid.contractor.name}</div>
+                              <div className="text-xs text-muted-foreground">Rating: {bid.contractor.rating}/100</div>
+                            </div>
+                          </div>
+                        </th>
+                      ) : null;
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b">
+                    <td className="p-3 font-semibold">Bid Amount</td>
+                    {Array.from(selectedBidsForComparison).map(bidId => {
+                      const bid = job.bids.find(b => b.id === bidId);
+                      const isLowest = bid && bid.amount === Math.min(...Array.from(selectedBidsForComparison).map(id => job.bids.find(b => b.id === id)?.amount || Infinity));
+                      return bid ? (
+                        <td key={bidId} className={`p-3 ${isLowest ? 'bg-green-50 dark:bg-green-950/20' : ''}`}>
+                          <div className="flex items-center gap-2">
+                            <span className="text-lg font-bold">${bid.amount.toLocaleString()}</span>
+                            {isLowest && <Badge className="bg-green-500">Lowest</Badge>}
+                          </div>
+                        </td>
+                      ) : null;
+                    })}
+                  </tr>
+                  <tr className="border-b">
+                    <td className="p-3 font-semibold">Timeline</td>
+                    {Array.from(selectedBidsForComparison).map(bidId => {
+                      const bid = job.bids.find(b => b.id === bidId);
+                      return bid ? (
+                        <td key={bidId} className="p-3">
+                          <div className="text-sm">
+                            <div>{new Date(bid.timeline.start).toLocaleDateString()} - {new Date(bid.timeline.end).toLocaleDateString()}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {Math.ceil((new Date(bid.timeline.end).getTime() - new Date(bid.timeline.start).getTime()) / (1000 * 60 * 60 * 24))} days
+                            </div>
+                          </div>
+                        </td>
+                      ) : null;
+                    })}
+                  </tr>
+                  <tr className="border-b">
+                    <td className="p-3 font-semibold">Contractor Rating</td>
+                    {Array.from(selectedBidsForComparison).map(bidId => {
+                      const bid = job.bids.find(b => b.id === bidId);
+                      const isHighest = bid && bid.contractor.rating === Math.max(...Array.from(selectedBidsForComparison).map(id => job.bids.find(b => b.id === id)?.contractor.rating || 0));
+                      return bid ? (
+                        <td key={bidId} className={`p-3 ${isHighest ? 'bg-blue-50 dark:bg-blue-950/20' : ''}`}>
+                          <div className="flex items-center gap-2">
+                            <Star className="w-4 h-4 text-accent" weight="fill" />
+                            <span className="font-bold">{bid.contractor.rating}/100</span>
+                            {isHighest && <Badge variant="secondary">Highest</Badge>}
+                          </div>
+                        </td>
+                      ) : null;
+                    })}
+                  </tr>
+                  <tr className="border-b">
+                    <td className="p-3 font-semibold">Experience</td>
+                    {Array.from(selectedBidsForComparison).map(bidId => {
+                      const bid = job.bids.find(b => b.id === bidId);
+                      return bid ? (
+                        <td key={bidId} className="p-3">
+                          <div className="text-sm">
+                            {bid.contractor.completedJobs} jobs completed
+                          </div>
+                        </td>
+                      ) : null;
+                    })}
+                  </tr>
+                  <tr className="border-b">
+                    <td className="p-3 font-semibold">Hourly Rate</td>
+                    {Array.from(selectedBidsForComparison).map(bidId => {
+                      const bid = job.bids.find(b => b.id === bidId);
+                      return bid ? (
+                        <td key={bidId} className="p-3">
+                          <div className="text-sm font-semibold">${bid.contractor.hourlyRate}/hr</div>
+                        </td>
+                      ) : null;
+                    })}
+                  </tr>
+                  {Array.from(selectedBidsForComparison).some(bidId => {
+                    const bid = job.bids.find(b => b.id === bidId);
+                    return bid?.breakdown;
+                  }) && (
+                    <tr className="border-b">
+                      <td className="p-3 font-semibold">Cost Breakdown</td>
+                      {Array.from(selectedBidsForComparison).map(bidId => {
+                        const bid = job.bids.find(b => b.id === bidId);
+                        return bid ? (
+                          <td key={bidId} className="p-3">
+                            {bid.breakdown ? (
+                              <div className="text-xs space-y-1">
+                                <div>Labor: ${bid.breakdown.labor.toLocaleString()}</div>
+                                <div>Materials: ${bid.breakdown.materials.toLocaleString()}</div>
+                                <div>Overhead: ${bid.breakdown.overhead.toLocaleString()}</div>
+                                <div>Profit: ${bid.breakdown.profit.toLocaleString()}</div>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground">N/A</span>
+                            )}
+                          </td>
+                        ) : null;
+                      })}
+                    </tr>
+                  )}
+                  <tr className="border-b">
+                    <td className="p-3 font-semibold">Message</td>
+                    {Array.from(selectedBidsForComparison).map(bidId => {
+                      const bid = job.bids.find(b => b.id === bidId);
+                      return bid ? (
+                        <td key={bidId} className="p-3">
+                          <p className="text-sm text-muted-foreground line-clamp-3">{bid.message}</p>
+                        </td>
+                      ) : null;
+                    })}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setSelectedBidsForComparison(new Set())}>
+                Clear Selection
+              </Button>
+              <Button onClick={() => setShowComparisonMatrix(false)}>Close</Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Bid Analytics Modal */}
+      {showBidAnalytics && (
+        <Dialog open={showBidAnalytics} onOpenChange={setShowBidAnalytics}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="text-2xl flex items-center gap-2">
+                <ChartBar className="w-6 h-6" />
+                Bid Analytics
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <Card className="p-4">
+                  <Label className="text-xs text-muted-foreground">Total Bids</Label>
+                  <p className="text-2xl font-bold">{job.bids.length}</p>
+                </Card>
+                <Card className="p-4">
+                  <Label className="text-xs text-muted-foreground">Average</Label>
+                  <p className="text-2xl font-bold">
+                    ${Math.round(job.bids.reduce((sum, b) => sum + b.amount, 0) / job.bids.length).toLocaleString()}
+                  </p>
+                </Card>
+                <Card className="p-4">
+                  <Label className="text-xs text-muted-foreground">Median</Label>
+                  <p className="text-2xl font-bold">
+                    ${job.bids.sort((a, b) => a.amount - b.amount)[Math.floor(job.bids.length / 2)]?.amount.toLocaleString() || '0'}
+                  </p>
+                </Card>
+                <Card className="p-4">
+                  <Label className="text-xs text-muted-foreground">Spread</Label>
+                  <p className="text-2xl font-bold">
+                    ${(Math.max(...job.bids.map(b => b.amount)) - Math.min(...job.bids.map(b => b.amount))).toLocaleString()}
+                  </p>
+                </Card>
+              </div>
+
+              <Card className="p-6">
+                <h4 className="font-bold mb-4">Bid Distribution</h4>
+                <div className="space-y-3">
+                  {job.bids
+                    .sort((a, b) => a.amount - b.amount)
+                    .map((bid, idx) => {
+                      const maxBid = Math.max(...job.bids.map(b => b.amount));
+                      const minBid = Math.min(...job.bids.map(b => b.amount));
+                      const percentage = maxBid > minBid 
+                        ? ((bid.amount - minBid) / (maxBid - minBid)) * 100 
+                        : 50;
+                      return (
+                        <div key={bid.id}>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-sm font-semibold">{bid.contractor.name}</span>
+                            <span className="text-sm font-bold">${bid.amount.toLocaleString()}</span>
+                          </div>
+                          <div className="w-full bg-muted rounded-full h-2">
+                            <div 
+                              className="bg-primary h-2 rounded-full" 
+                              style={{ width: `${percentage}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
+              </Card>
+
+              <Card className="p-6">
+                <h4 className="font-bold mb-4">Timeline Analysis</h4>
+                <div className="grid grid-cols-2 gap-4">
+                  {job.bids.map(bid => {
+                    const days = Math.ceil((new Date(bid.timeline.end).getTime() - new Date(bid.timeline.start).getTime()) / (1000 * 60 * 60 * 24));
+                    return (
+                      <div key={bid.id} className="text-sm">
+                        <div className="font-semibold">{bid.contractor.name}</div>
+                        <div className="text-muted-foreground">{days} days</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+            </div>
+          </DialogContent>
+        </Dialog>
       )}
     </Dialog>
   );

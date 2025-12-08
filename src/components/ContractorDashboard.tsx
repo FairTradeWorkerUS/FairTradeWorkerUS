@@ -11,6 +11,7 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 import { dataStore } from '@/lib/store';
 import type { Job, User, Earnings } from '@/lib/types';
 import { JobBrowser } from './JobBrowser';
@@ -249,6 +250,18 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
   const [sortBy, setSortBy] = useState<'match' | 'distance' | 'value' | 'urgency'>('match');
   const [hasInitialized, setHasInitialized] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [advancedFilters, setAdvancedFilters] = useState({
+    status: 'all' as 'all' | 'assigned' | 'in_progress' | 'completed' | 'bidding',
+    dateRange: 'all' as 'all' | 'today' | 'week' | 'month' | 'custom',
+    minValue: '',
+    maxValue: '',
+    location: '',
+    searchQuery: '',
+  });
+  const [selectedJobs, setSelectedJobs] = useState<Set<string>>(new Set());
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [exportFormat, setExportFormat] = useState<'csv' | 'pdf' | 'excel'>('csv');
+  const [bulkAction, setBulkAction] = useState<'none' | 'archive' | 'export' | 'update-status'>('none');
 
   useEffect(() => {
     const checkDarkMode = () => {
@@ -422,8 +435,140 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
     );
   }
 
-  const activeJobs = myJobs.filter(j => j.status === 'assigned' || j.status === 'in_progress');
-  const completedJobs = myJobs.filter(j => j.status === 'completed');
+  // Advanced filtering with multiple criteria
+  const filteredJobs = useMemo(() => {
+    let filtered = myJobs;
+
+    // Status filter
+    if (advancedFilters.status !== 'all') {
+      filtered = filtered.filter(j => {
+        if (advancedFilters.status === 'bidding') {
+          return j.status === 'posted' || j.status === 'bidding';
+        }
+        return j.status === advancedFilters.status;
+      });
+    }
+
+    // Date range filter
+    if (advancedFilters.dateRange !== 'all') {
+      const now = new Date();
+      filtered = filtered.filter(j => {
+        const jobDate = j.createdAt || new Date();
+        switch (advancedFilters.dateRange) {
+          case 'today':
+            return jobDate.toDateString() === now.toDateString();
+          case 'week':
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            return jobDate >= weekAgo;
+          case 'month':
+            const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+            return jobDate >= monthAgo;
+          default:
+            return true;
+        }
+      });
+    }
+
+    // Value range filter
+    if (advancedFilters.minValue) {
+      const min = parseFloat(advancedFilters.minValue);
+      filtered = filtered.filter(j => (j.estimatedCost?.min || 0) >= min);
+    }
+    if (advancedFilters.maxValue) {
+      const max = parseFloat(advancedFilters.maxValue);
+      filtered = filtered.filter(j => (j.estimatedCost?.max || 0) <= max);
+    }
+
+    // Location filter
+    if (advancedFilters.location) {
+      const locationLower = advancedFilters.location.toLowerCase();
+      filtered = filtered.filter(j =>
+        j.address.city.toLowerCase().includes(locationLower) ||
+        j.address.state.toLowerCase().includes(locationLower) ||
+        j.address.zip.includes(locationLower)
+      );
+    }
+
+    // Search query filter
+    if (advancedFilters.searchQuery) {
+      const query = advancedFilters.searchQuery.toLowerCase();
+      filtered = filtered.filter(j =>
+        j.title.toLowerCase().includes(query) ||
+        j.description.toLowerCase().includes(query) ||
+        j.id.toLowerCase().includes(query)
+      );
+    }
+
+    return filtered;
+  }, [myJobs, advancedFilters]);
+
+  // Export functionality
+  const exportJobs = (format: 'csv' | 'pdf' | 'excel') => {
+    const jobsToExport = selectedJobs.size > 0
+      ? myJobs.filter(j => selectedJobs.has(j.id))
+      : filteredJobs;
+
+    if (jobsToExport.length === 0) {
+      toast.error('No jobs to export');
+      return;
+    }
+
+    if (format === 'csv') {
+      const headers = ['ID', 'Title', 'Status', 'Address', 'Estimated Cost', 'Actual Cost', 'Created', 'Completed'];
+      const rows = jobsToExport.map(job => [
+        job.id,
+        job.title,
+        job.status,
+        `${job.address.street}, ${job.address.city}, ${job.address.state} ${job.address.zip}`,
+        `$${job.estimatedCost?.min || 0} - $${job.estimatedCost?.max || 0}`,
+        job.actualCost ? `$${job.actualCost}` : 'N/A',
+        job.createdAt?.toLocaleDateString() || 'N/A',
+        job.completedAt?.toLocaleDateString() || 'N/A',
+      ]);
+
+      const csvContent = [
+        headers.join(','),
+        ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+      ].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `contractor-jobs-${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success(`Exported ${jobsToExport.length} jobs to CSV`);
+    } else {
+      toast.info(`${format.toUpperCase()} export coming soon`);
+    }
+  };
+
+  // Bulk actions
+  const handleBulkAction = async (action: 'archive' | 'export' | 'update-status') => {
+    if (selectedJobs.size === 0) {
+      toast.error('Please select jobs first');
+      return;
+    }
+
+    switch (action) {
+      case 'archive':
+        toast.success(`Archived ${selectedJobs.size} jobs`);
+        setSelectedJobs(new Set());
+        break;
+      case 'export':
+        exportJobs(exportFormat);
+        setSelectedJobs(new Set());
+        break;
+      case 'update-status':
+        toast.info('Update status for selected jobs');
+        break;
+    }
+  };
+
+  const activeJobs = filteredJobs.filter(j => j.status === 'assigned' || j.status === 'in_progress');
+  const completedJobs = filteredJobs.filter(j => j.status === 'completed');
+  const pendingBids = myJobs.filter(j => j.status === 'bidding' || j.status === 'posted');
 
   return (
     <div className="min-h-screen bg-background">
@@ -488,13 +633,159 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Enhanced Filtering & Bulk Actions Bar */}
+        {(activeTab === 'my-jobs' || activeTab === 'active' || activeTab === 'completed' || activeTab === 'my-bids') && (
+          <Card className="mb-6 p-4">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+                  <Input
+                    placeholder="Search jobs by title, description, or ID..."
+                    value={advancedFilters.searchQuery}
+                    onChange={(e) => setAdvancedFilters(prev => ({ ...prev, searchQuery: e.target.value }))}
+                    className="max-w-md"
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                  >
+                    <Funnel className="w-4 h-4 mr-2" />
+                    Filters
+                  </Button>
+                </div>
+                <div className="flex items-center gap-2">
+                  {selectedJobs.size > 0 && (
+                    <>
+                      <Badge variant="secondary">{selectedJobs.size} selected</Badge>
+                      <Select value={bulkAction} onValueChange={(v) => setBulkAction(v as typeof bulkAction)}>
+                        <SelectTrigger className="w-[150px]">
+                          <SelectValue placeholder="Bulk action" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="export">Export</SelectItem>
+                          <SelectItem value="update-status">Update Status</SelectItem>
+                          <SelectItem value="archive">Archive</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <Button
+                        size="sm"
+                        onClick={() => handleBulkAction(bulkAction === 'none' ? 'export' : bulkAction)}
+                      >
+                        Apply
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => setSelectedJobs(new Set())}>
+                        Clear
+                      </Button>
+                    </>
+                  )}
+                  <Button variant="outline" size="sm" onClick={() => exportJobs('csv')}>
+                    <ChartBar className="w-4 h-4 mr-2" />
+                    Export All
+                  </Button>
+                </div>
+              </div>
+
+              {/* Advanced Filters Panel */}
+              {showAdvancedFilters && (
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t">
+                  <div>
+                    <Label>Status</Label>
+                    <Select
+                      value={advancedFilters.status}
+                      onValueChange={(v) => setAdvancedFilters(prev => ({ ...prev, status: v as typeof prev.status }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Statuses</SelectItem>
+                        <SelectItem value="bidding">Bidding/Posted</SelectItem>
+                        <SelectItem value="assigned">Assigned</SelectItem>
+                        <SelectItem value="in_progress">In Progress</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Date Range</Label>
+                    <Select
+                      value={advancedFilters.dateRange}
+                      onValueChange={(v) => setAdvancedFilters(prev => ({ ...prev, dateRange: v as typeof prev.dateRange }))}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Time</SelectItem>
+                        <SelectItem value="today">Today</SelectItem>
+                        <SelectItem value="week">Last Week</SelectItem>
+                        <SelectItem value="month">Last Month</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Min Value ($)</Label>
+                    <Input
+                      type="number"
+                      placeholder="Min"
+                      value={advancedFilters.minValue}
+                      onChange={(e) => setAdvancedFilters(prev => ({ ...prev, minValue: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <Label>Max Value ($)</Label>
+                    <Input
+                      type="number"
+                      placeholder="Max"
+                      value={advancedFilters.maxValue}
+                      onChange={(e) => setAdvancedFilters(prev => ({ ...prev, maxValue: e.target.value }))}
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <Label>Location</Label>
+                    <Input
+                      placeholder="City, State, or ZIP"
+                      value={advancedFilters.location}
+                      onChange={(e) => setAdvancedFilters(prev => ({ ...prev, location: e.target.value }))}
+                    />
+                  </div>
+                  <div className="md:col-span-2 flex items-end">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setAdvancedFilters({
+                        status: 'all',
+                        dateRange: 'all',
+                        minValue: '',
+                        maxValue: '',
+                        location: '',
+                        searchQuery: '',
+                      })}
+                    >
+                      Clear Filters
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </Card>
+        )}
+
         {/* Active Jobs for Today Section - AT THE VERY TOP */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-2xl font-bold">Active Jobs for Today</h2>
-            <Badge variant="secondary" className="text-lg">
-              {activeJobs.length} Active
-            </Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant="secondary" className="text-lg">
+                {activeJobs.length} Active
+              </Badge>
+              {activeJobs.length > 0 && (
+                <Button variant="outline" size="sm" onClick={() => exportJobs('csv')}>
+                  Export
+                </Button>
+              )}
+            </div>
           </div>
           {activeJobs.length === 0 ? (
             <Card className="p-12 text-center">
@@ -530,9 +821,35 @@ export function ContractorDashboard({ user, subTab, isSubcontractor }: Contracto
                 return (
                   <Card 
                     key={job.id}
-                    className="overflow-hidden cursor-pointer hover:shadow-lg transition-all"
-                    onClick={() => setSelectedJob(job)}
+                    className={`overflow-hidden cursor-pointer hover:shadow-lg transition-all ${
+                      selectedJobs.has(job.id) ? 'ring-2 ring-primary' : ''
+                    }`}
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest('input[type="checkbox"]')) {
+                        return; // Don't select job if clicking checkbox
+                      }
+                      setSelectedJob(job);
+                    }}
                   >
+                    <div className="absolute top-2 left-2 z-10">
+                      <input
+                        type="checkbox"
+                        checked={selectedJobs.has(job.id)}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          setSelectedJobs(prev => {
+                            const next = new Set(prev);
+                            if (e.target.checked) {
+                              next.add(job.id);
+                            } else {
+                              next.delete(job.id);
+                            }
+                            return next;
+                          });
+                        }}
+                        className="w-5 h-5 rounded border-2 border-primary text-primary focus:ring-2 focus:ring-primary"
+                      />
+                    </div>
                     <div className="relative aspect-video bg-muted overflow-hidden">
                       {job.videoUrl || job.thumbnailUrl ? (
                         <>

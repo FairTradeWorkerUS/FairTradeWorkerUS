@@ -11,7 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ServiceCategoryMegaMenu } from '@/components/ServiceCategoryMegaMenu';
 import { JobPostingSuggestions } from '@/components/JobPostingSuggestions';
 import type { ServiceSelection } from '@/types/service-categories';
@@ -61,6 +60,20 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
   const [city, setCity] = useState('');
   const [state, setState] = useState('');
   const [zipCode, setZipCode] = useState('');
+  const [currentStep, setCurrentStep] = useState(1);
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [showPreview, setShowPreview] = useState(false);
+  const [draftSaved, setDraftSaved] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [jobTags, setJobTags] = useState<string[]>([]);
+  const [availableTags] = useState(['Urgent', 'Weekend Available', 'Flexible Schedule', 'Material Provided', 'Permits Needed']);
+  const [jobPriority, setJobPriority] = useState<'low' | 'normal' | 'high' | 'urgent'>('normal');
+  const [preferredContact, setPreferredContact] = useState<'any' | 'call' | 'text' | 'email'>('any');
+  const [accessNotes, setAccessNotes] = useState('');
+  const [petsOrChildren, setPetsOrChildren] = useState(false);
+  const [parkingInfo, setParkingInfo] = useState('');
+  const [preferredTimes, setPreferredTimes] = useState<string[]>([]);
+  const [estimatedStartDate, setEstimatedStartDate] = useState('');
 
   const timelines = [
     'Urgent (within 1 week)',
@@ -487,80 +500,239 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
     return null;
   };
 
+  // Enhanced validation
+  const validateStep = (step: number): boolean => {
+    const errors: Record<string, string> = {};
+    
+    if (step === 1) {
+      if (!title.trim()) errors.title = 'Job title is required';
+      if (title.length < 5) errors.title = 'Title must be at least 5 characters';
+      if (title.length > 100) errors.title = 'Title must be less than 100 characters';
+      
+      if (!description.trim()) errors.description = 'Description is required';
+      if (description.length < 50) errors.description = 'Description must be at least 50 characters';
+      if (description.length > 5000) errors.description = 'Description must be less than 5000 characters';
+      
+      if (serviceSelections.length === 0) errors.service = 'At least one service is required';
+      
+      if (activeTab === 'photo' && photos.length === 0) errors.media = 'At least one photo is required';
+      if (activeTab === 'video' && !videoUrl) errors.media = 'Video upload is required';
+    }
+    
+    if (step === 2) {
+      if (!timeline) errors.timeline = 'Timeline is required';
+      if (!address.trim()) errors.address = 'Address is required';
+      if (!city.trim()) errors.city = 'City is required';
+      if (!state.trim()) errors.state = 'State is required';
+      if (!zipCode.trim() || zipCode.length !== 5) errors.zipCode = 'Valid ZIP code is required';
+    }
+    
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  // Save draft
+  const saveDraft = async () => {
+    setSavingDraft(true);
+    try {
+      const draft = {
+        title,
+        description,
+        serviceSelections,
+        serviceFields,
+        timeline,
+        budget,
+        customBudget,
+        photos,
+        videoUrl,
+        thumbnailUrl,
+        address,
+        city,
+        state,
+        zipCode,
+        jobTags,
+        jobPriority,
+        preferredContact,
+        accessNotes,
+        petsOrChildren,
+        parkingInfo,
+        preferredTimes,
+        estimatedStartDate,
+        savedAt: new Date().toISOString(),
+      };
+      
+      // Save to localStorage
+      const drafts = JSON.parse(localStorage.getItem('jobDrafts') || '[]');
+      drafts.push(draft);
+      localStorage.setItem('jobDrafts', JSON.stringify(drafts));
+      
+      setDraftSaved(true);
+      setTimeout(() => setDraftSaved(false), 3000);
+      toast.success('Draft saved successfully');
+    } catch (err) {
+      toast.error('Failed to save draft');
+      console.error('Draft save error:', err);
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
+  // Load draft
+  const loadDraft = (draft: any) => {
+    setTitle(draft.title || '');
+    setDescription(draft.description || '');
+    setServiceSelections(draft.serviceSelections || []);
+    setServiceFields(draft.serviceFields || {});
+    setTimeline(draft.timeline || '');
+    setBudget(draft.budget || '');
+    setCustomBudget(draft.customBudget || '');
+    setPhotos(draft.photos || []);
+    setVideoUrl(draft.videoUrl || '');
+    setThumbnailUrl(draft.thumbnailUrl || '');
+    setAddress(draft.address || '');
+    setCity(draft.city || '');
+    setState(draft.state || '');
+    setZipCode(draft.zipCode || '');
+    setJobTags(draft.jobTags || []);
+    setJobPriority(draft.jobPriority || 'normal');
+    setPreferredContact(draft.preferredContact || 'any');
+    setAccessNotes(draft.accessNotes || '');
+    setPetsOrChildren(draft.petsOrChildren || false);
+    setParkingInfo(draft.parkingInfo || '');
+    setPreferredTimes(draft.preferredTimes || []);
+    setEstimatedStartDate(draft.estimatedStartDate || '');
+    toast.success('Draft loaded');
+  };
+
   const handleSubmit = () => {
-    if (!title.trim()) {
-      toast.error('Please enter a job title');
+    if (!validateStep(1)) {
+      toast.error('Please fix validation errors');
       return;
     }
-    if (!description.trim()) {
-      toast.error('Please enter a job description');
-      return;
-    }
-    if (serviceSelections.length === 0) {
-      toast.error('Please select at least one service');
-      return;
-    }
-    if (!timeline) {
-      toast.error('Please select a timeline');
-      return;
-    }
-    if (activeTab === 'photo' && photos.length === 0) {
-      toast.error('Please upload at least one photo');
-      return;
-    }
-    if (activeTab === 'video' && !videoUrl) {
-      toast.error('Please upload a video first');
+    if (!validateStep(2)) {
+      toast.error('Please complete all required fields');
       return;
     }
 
     onJobCreated({
       title,
       description,
-      serviceSelections, // Changed to array
+      serviceSelections,
       serviceFields,
       timeline,
       budget: budget === 'custom' ? customBudget : budget,
       photos: activeTab === 'photo' ? photos : [],
       videoUrl: activeTab === 'video' ? videoUrl : undefined,
       thumbnailUrl: activeTab === 'video' ? thumbnailUrl : undefined,
+      address: { street: address, city, state, zip: zipCode },
+      jobTags,
+      jobPriority,
+      preferredContact,
+      accessNotes,
+      petsOrChildren,
+      parkingInfo,
+      preferredTimes,
+      estimatedStartDate,
       createdAt: new Date(),
     });
   };
 
+  const totalSteps = 3;
+  const steps = [
+    { id: 1, name: 'Basic Info', description: 'Title, description, services' },
+    { id: 2, name: 'Location & Timeline', description: 'Address, schedule, preferences' },
+    { id: 3, name: 'Review & Post', description: 'Preview and submit' },
+  ];
+
+  // Auto-save draft every 30 seconds
+  useEffect(() => {
+    if (title || description || serviceSelections.length > 0) {
+      const autoSaveTimer = setInterval(() => {
+        saveDraft();
+      }, 30000);
+      return () => clearInterval(autoSaveTimer);
+    }
+  }, [title, description, serviceSelections]);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -20 }}
-      className="space-y-6"
-    >
-      <div className="flex items-center gap-4">
-        <PushableButton size="sm" onClick={onCancel} color="#f3f4f6">
-          <ArrowLeft className="w-5 h-5" />
-        </PushableButton>
-        <div>
-          <h1 className="text-3xl font-bold">Post a New Job</h1>
-          <p className="text-muted-foreground">Get estimates from qualified contractors</p>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <PushableButton size="sm" onClick={onCancel} color="#f3f4f6">
+            <ArrowLeft className="w-5 h-5" />
+          </PushableButton>
+          <div>
+            <h1 className="text-3xl font-bold">Post a New Job</h1>
+            <p className="text-muted-foreground">Get estimates from qualified contractors</p>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={saveDraft}
+            disabled={savingDraft}
+          >
+            {draftSaved ? '✓ Saved' : savingDraft ? 'Saving...' : 'Save Draft'}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setShowPreview(!showPreview)}
+          >
+            {showPreview ? 'Hide Preview' : 'Preview'}
+          </Button>
         </div>
       </div>
 
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="photo">
-            <Camera className="w-4 h-4 mr-2" />
-            Photos
-          </TabsTrigger>
-          <TabsTrigger value="video">
-            <VideoCamera className="w-4 h-4 mr-2" />
-            Video
-          </TabsTrigger>
-          <TabsTrigger value="text">
-            Text Only
-          </TabsTrigger>
-        </TabsList>
+      {/* Progress Steps */}
+      <Card className="p-4">
+        <div className="flex items-center justify-between">
+          {steps.map((step, index) => (
+            <div key={step.id} className="flex items-center flex-1">
+              <div className="flex flex-col items-center flex-1">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-colors ${
+                  currentStep > step.id 
+                    ? 'bg-primary text-white' 
+                    : currentStep === step.id 
+                    ? 'bg-primary text-white ring-4 ring-primary/20' 
+                    : 'bg-muted text-muted-foreground'
+                }`}>
+                  {currentStep > step.id ? '✓' : step.id}
+                </div>
+                <div className="mt-2 text-center">
+                  <div className={`text-sm font-semibold ${currentStep === step.id ? 'text-primary' : ''}`}>
+                    {step.name}
+                  </div>
+                  <div className="text-xs text-muted-foreground">{step.description}</div>
+                </div>
+              </div>
+              {index < steps.length - 1 && (
+                <div className={`h-1 flex-1 mx-4 ${currentStep > step.id ? 'bg-primary' : 'bg-muted'}`} />
+              )}
+            </div>
+          ))}
+        </div>
+      </Card>
 
-        <div className="grid lg:grid-cols-3 gap-6 mt-6">
-          <div className="lg:col-span-2 space-y-6">
+      {/* Step 1 Content - Basic Info */}
+      {currentStep === 1 && (
+        <>
+          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="photo">
+                <Camera className="w-4 h-4 mr-2" />
+                Photos
+              </TabsTrigger>
+              <TabsTrigger value="video">
+                <VideoCamera className="w-4 h-4 mr-2" />
+                Video
+              </TabsTrigger>
+              <TabsTrigger value="text">
+                Text Only
+              </TabsTrigger>
+            </TabsList>
+
+            <div className="grid lg:grid-cols-3 gap-6 mt-6">
+              <div className="lg:col-span-2 space-y-6">
             <TabsContent value="photo" className="mt-0">
             <Card style={{ backgroundColor: 'var(--card)' }}>
                 <CardHeader>
@@ -753,26 +925,33 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                         value={description}
                         onChange={(e) => {
                           setDescription(e.target.value);
+                          if (validationErrors.description) {
+                            setValidationErrors(prev => {
+                              const next = { ...prev };
+                              delete next.description;
+                              return next;
+                            });
+                          }
                           // Trigger smart suggestions as user types
                           if (e.target.value.length > 50) {
                             generateSmartSuggestions(e.target.value);
                           }
                         }}
                         rows={8}
-                        className="resize-none"
+                        className={`resize-none ${validationErrors.description ? 'border-destructive' : ''}`}
                       />
+                      {validationErrors.description && (
+                        <p className="text-xs text-destructive mt-1">{validationErrors.description}</p>
+                      )}
                       <div className="flex items-center justify-between mt-2">
                         <p className="text-xs text-muted-foreground">
-                          {description.length} characters • More detail helps contractors provide accurate estimates
+                          {description.length}/5000 characters • {description.length < 50 ? `${50 - description.length} more needed` : 'Minimum met'}
                         </p>
                         {description.length > 0 && (
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => {
-                              // AI-powered description enhancement
-                              enhanceDescription();
-                            }}
+                            onClick={enhanceDescription}
                             disabled={analyzing}
                             className="text-xs"
                           >
@@ -803,44 +982,82 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                   </CardContent>
                 </Card>
             </TabsContent>
-
-            <Card style={{ backgroundColor: 'var(--card)' }}>
-                <CardHeader>
-                  <h3 className="text-xl font-bold">Job Details</h3>
-                </CardHeader>
-                <CardContent className="space-y-4">
                 <div>
                   <Label htmlFor="title">Job Title *</Label>
                   <Input
                     id="title"
                     placeholder="e.g., Roof Repair Needed"
                     value={title}
-                    onChange={(e) => setTitle(e.target.value)}
+                    onChange={(e) => {
+                      setTitle(e.target.value);
+                      if (validationErrors.title) {
+                        setValidationErrors(prev => {
+                          const next = { ...prev };
+                          delete next.title;
+                          return next;
+                        });
+                      }
+                    }}
+                    className={validationErrors.title ? 'border-destructive' : ''}
                   />
+                  {validationErrors.title && (
+                    <p className="text-xs text-destructive mt-1">{validationErrors.title}</p>
+                  )}
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {title.length}/100 characters
+                  </p>
                 </div>
 
                 <div>
                   <Label htmlFor="description">Description *</Label>
                   <Textarea
                     id="description"
-                    placeholder="Describe what work you need done..."
+                    placeholder="Describe what work you need done. Include current condition, desired outcome, timeline, and any specific requirements..."
                     value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    rows={4}
+                    onChange={(e) => {
+                      setDescription(e.target.value);
+                      if (validationErrors.description) {
+                        setValidationErrors(prev => {
+                          const next = { ...prev };
+                          delete next.description;
+                          return next;
+                        });
+                      }
+                      if (e.target.value.length > 50) {
+                        generateSmartSuggestions(e.target.value);
+                      }
+                    }}
+                    rows={6}
+                    className={validationErrors.description ? 'border-destructive' : ''}
                   />
+                  {validationErrors.description && (
+                    <p className="text-xs text-destructive mt-1">{validationErrors.description}</p>
+                  )}
+                  <div className="flex items-center justify-between mt-1">
+                    <p className="text-xs text-muted-foreground">
+                      {description.length}/5000 characters • {description.length < 50 ? `${50 - description.length} more needed` : 'Minimum met'}
+                    </p>
+                    {description.length > 50 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={enhanceDescription}
+                        disabled={analyzing}
+                        className="text-xs h-6"
+                      >
+                        {analyzing ? 'Enhancing...' : '✨ Enhance with AI'}
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
                 <div>
                   <Label htmlFor="service">Services *</Label>
                   <div className="space-y-3">
-                    <AnimatePresence mode="popLayout">
+                    <div className="space-y-2">
                       {serviceSelections.map((selection, index) => (
-                        <motion.div
+                        <div
                           key={`${selection.categoryId}-${selection.subcategoryId}-${selection.service}-${index}`}
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, x: -20 }}
-                          transition={{ duration: 0.2 }}
                         >
                           <div className="flex items-center gap-2 p-3 border-2 rounded-lg bg-card/50 hover:bg-card/80 transition-colors">
                             <Wrench className="w-5 h-5 text-primary flex-shrink-0" />
@@ -859,9 +1076,9 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                               <Trash className="w-4 h-4" />
                             </PushableButton>
                           </div>
-                        </motion.div>
+                        </div>
                       ))}
-                    </AnimatePresence>
+                    </div>
                     
                     <Button
                       variant="outline"
@@ -889,11 +1106,205 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                   </div>
                 )}
 
+                {/* Location Fields - Step 2 */}
+                {currentStep >= 2 && (
+                  <div className="pt-4 border-t space-y-4">
+                    <h4 className="font-semibold">Location Details</h4>
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="sm:col-span-2">
+                        <Label htmlFor="address">Street Address *</Label>
+                        <Input
+                          id="address"
+                          placeholder="123 Main Street"
+                          value={address}
+                          onChange={(e) => {
+                            setAddress(e.target.value);
+                            if (validationErrors.address) {
+                              setValidationErrors(prev => {
+                                const next = { ...prev };
+                                delete next.address;
+                                return next;
+                              });
+                            }
+                          }}
+                          className={validationErrors.address ? 'border-destructive' : ''}
+                        />
+                        {validationErrors.address && (
+                          <p className="text-xs text-destructive mt-1">{validationErrors.address}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor="city">City *</Label>
+                        <Input
+                          id="city"
+                          placeholder="City"
+                          value={city}
+                          onChange={(e) => {
+                            setCity(e.target.value);
+                            if (validationErrors.city) {
+                              setValidationErrors(prev => {
+                                const next = { ...prev };
+                                delete next.city;
+                                return next;
+                              });
+                            }
+                          }}
+                          className={validationErrors.city ? 'border-destructive' : ''}
+                        />
+                        {validationErrors.city && (
+                          <p className="text-xs text-destructive mt-1">{validationErrors.city}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor="state">State *</Label>
+                        <Input
+                          id="state"
+                          placeholder="State"
+                          value={state}
+                          onChange={(e) => {
+                            setState(e.target.value);
+                            if (validationErrors.state) {
+                              setValidationErrors(prev => {
+                                const next = { ...prev };
+                                delete next.state;
+                                return next;
+                              });
+                            }
+                          }}
+                          className={validationErrors.state ? 'border-destructive' : ''}
+                        />
+                        {validationErrors.state && (
+                          <p className="text-xs text-destructive mt-1">{validationErrors.state}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor="zipCode">ZIP Code *</Label>
+                        <Input
+                          id="zipCode"
+                          placeholder="12345"
+                          value={zipCode}
+                          onChange={(e) => {
+                            const zip = e.target.value.replace(/\D/g, '').slice(0, 5);
+                            setZipCode(zip);
+                            if (validationErrors.zipCode) {
+                              setValidationErrors(prev => {
+                                const next = { ...prev };
+                                delete next.zipCode;
+                                return next;
+                              });
+                            }
+                          }}
+                          className={validationErrors.zipCode ? 'border-destructive' : ''}
+                          maxLength={5}
+                        />
+                        {validationErrors.zipCode && (
+                          <p className="text-xs text-destructive mt-1">{validationErrors.zipCode}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label>Job Tags</Label>
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {availableTags.map((tag) => (
+                          <Badge
+                            key={tag}
+                            variant={jobTags.includes(tag) ? 'default' : 'outline'}
+                            className="cursor-pointer"
+                            onClick={() => {
+                              setJobTags(prev => 
+                                prev.includes(tag) 
+                                  ? prev.filter(t => t !== tag)
+                                  : [...prev, tag]
+                              );
+                            }}
+                          >
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label>Priority Level</Label>
+                      <Select value={jobPriority} onValueChange={(v) => setJobPriority(v as typeof jobPriority)}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="low">Low - Flexible timeline</SelectItem>
+                          <SelectItem value="normal">Normal - Standard priority</SelectItem>
+                          <SelectItem value="high">High - Need it done soon</SelectItem>
+                          <SelectItem value="urgent">Urgent - ASAP</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label>Preferred Contact Method</Label>
+                      <Select value={preferredContact} onValueChange={(v) => setPreferredContact(v as typeof preferredContact)}>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="any">Any method</SelectItem>
+                          <SelectItem value="call">Phone call</SelectItem>
+                          <SelectItem value="text">Text message</SelectItem>
+                          <SelectItem value="email">Email</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="accessNotes">Access Instructions (Optional)</Label>
+                      <Textarea
+                        id="accessNotes"
+                        placeholder="Gate code, entry instructions, etc."
+                        value={accessNotes}
+                        onChange={(e) => setAccessNotes(e.target.value)}
+                        rows={2}
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        id="petsOrChildren"
+                        checked={petsOrChildren}
+                        onChange={(e) => setPetsOrChildren(e.target.checked)}
+                      />
+                      <Label htmlFor="petsOrChildren">Pets or children present - contractors should be aware</Label>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="parkingInfo">Parking Information (Optional)</Label>
+                      <Input
+                        id="parkingInfo"
+                        placeholder="Street parking, driveway available, etc."
+                        value={parkingInfo}
+                        onChange={(e) => setParkingInfo(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="timeline">Timeline *</Label>
-                    <Select value={timeline} onValueChange={setTimeline}>
-                      <SelectTrigger id="timeline">
+                    <Select 
+                      value={timeline} 
+                      onValueChange={(v) => {
+                        setTimeline(v);
+                        if (validationErrors.timeline) {
+                          setValidationErrors(prev => {
+                            const next = { ...prev };
+                            delete next.timeline;
+                            return next;
+                          });
+                        }
+                      }}
+                    >
+                      <SelectTrigger id="timeline" className={validationErrors.timeline ? 'border-destructive' : ''}>
                         <SelectValue placeholder="Select timeline" />
                       </SelectTrigger>
                       <SelectContent>
@@ -904,7 +1315,21 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                         ))}
                       </SelectContent>
                     </Select>
+                    {validationErrors.timeline && (
+                      <p className="text-xs text-destructive mt-1">{validationErrors.timeline}</p>
+                    )}
                   </div>
+                  <div>
+                    <Label htmlFor="estimatedStartDate">Preferred Start Date (Optional)</Label>
+                    <Input
+                      id="estimatedStartDate"
+                      type="date"
+                      value={estimatedStartDate}
+                      onChange={(e) => setEstimatedStartDate(e.target.value)}
+                      min={new Date().toISOString().split('T')[0]}
+                    />
+                  </div>
+                </div>
 
                   <div>
                     <Label htmlFor="budget">Budget Range (Optional)</Label>
@@ -939,9 +1364,84 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
                 </div>
               </CardContent>
             </Card>
+            </Tabs>
           </div>
+        </div>
 
-          <div className="space-y-6">
+        {/* Step 2 & 3 Content */}
+        {currentStep >= 2 && (
+          <div className="mt-6">
+            {currentStep === 2 && (
+              <Card>
+                <CardHeader>
+                  <h3 className="text-xl font-bold">Location & Preferences</h3>
+                  <p className="text-sm text-muted-foreground">Complete location and scheduling details</p>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Location fields already added above in step 1 */}
+                </CardContent>
+              </Card>
+            )}
+
+            {currentStep === 3 && (
+              <Card>
+                <CardHeader>
+                  <h3 className="text-xl font-bold">Review & Submit</h3>
+                  <p className="text-sm text-muted-foreground">Review your job posting before submitting</p>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div>
+                      <h4 className="font-semibold mb-3">Job Summary</h4>
+                      <div className="space-y-2 text-sm">
+                        <div><strong>Title:</strong> {title || 'Not set'}</div>
+                        <div><strong>Description:</strong> {description ? `${description.slice(0, 100)}...` : 'Not set'}</div>
+                        <div><strong>Services:</strong> {serviceSelections.length > 0 ? serviceSelections.map(s => s.service).join(', ') : 'Not set'}</div>
+                        <div><strong>Timeline:</strong> {timeline || 'Not set'}</div>
+                        <div><strong>Priority:</strong> {jobPriority}</div>
+                        {budget && <div><strong>Budget:</strong> {budget === 'custom' ? customBudget : budget}</div>}
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold mb-3">Location</h4>
+                      <div className="space-y-2 text-sm">
+                        <div><strong>Address:</strong> {address || 'Not set'}</div>
+                        <div><strong>City:</strong> {city || 'Not set'}</div>
+                        <div><strong>State:</strong> {state || 'Not set'}</div>
+                        <div><strong>ZIP:</strong> {zipCode || 'Not set'}</div>
+                        {accessNotes && <div><strong>Access Notes:</strong> {accessNotes}</div>}
+                        {parkingInfo && <div><strong>Parking:</strong> {parkingInfo}</div>}
+                        {petsOrChildren && <div className="text-amber-600"><strong>⚠ Pets/Children Present</strong></div>}
+                      </div>
+                    </div>
+                  </div>
+                  {photos.length > 0 && (
+                    <div>
+                      <h4 className="font-semibold mb-3">Photos ({photos.length})</h4>
+                      <div className="grid grid-cols-4 gap-2">
+                        {photos.slice(0, 8).map((photo, idx) => (
+                          <img key={idx} src={photo} alt={`Photo ${idx + 1}`} className="w-full h-24 object-cover rounded" />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {videoUrl && (
+                    <div>
+                      <h4 className="font-semibold mb-3">Video</h4>
+                      <div className="aspect-video bg-muted rounded flex items-center justify-center">
+                        <VideoCamera className="w-12 h-12 text-muted-foreground" />
+                        <span className="ml-2">Video uploaded</span>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        )}
+
+        <div className="grid lg:grid-cols-3 gap-6 mt-6">
+          <div className="lg:col-span-2 space-y-6">
             {/* Enhanced Cost Estimate Card */}
             {costEstimate && (
               <Card className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/20 dark:to-emerald-950/20 border-2 border-green-200 dark:border-green-800">
@@ -1117,26 +1617,64 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
           </div>
         </div>
 
-        <Card style={{ backgroundColor: 'var(--card)', border: '2px solid rgba(0, 139, 248, 0.2)' }} className="mt-6">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-bold mb-1">Ready to Post?</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Your job will be visible to contractors in your area
-                  </p>
-                </div>
-                <div className="flex gap-3">
-                  <Button variant="outline" onClick={onCancel}>
-                    Cancel
-                  </Button>
+      {/* Step Navigation Footer */}
+      <Card className="mt-6 border-2 border-primary/20">
+        <CardContent className="p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              {currentStep > 1 && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setCurrentStep(currentStep - 1);
+                    setValidationErrors({});
+                  }}
+                >
+                  ← Previous
+                </Button>
+              )}
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" onClick={onCancel}>
+                Cancel
+              </Button>
+              {currentStep < totalSteps ? (
+                <PushableButton
+                  onClick={() => {
+                    if (validateStep(currentStep)) {
+                      setCurrentStep(currentStep + 1);
+                    }
+                  }}
+                  size="lg"
+                  color="#008bf8"
+                >
+                  Next Step →
+                </PushableButton>
+              ) : (
+                <>
+                  {showPreview && (
+                    <Card className="p-4 mb-4 bg-muted/50 absolute bottom-full right-0 mb-2 w-80">
+                      <h4 className="font-bold mb-2">Preview</h4>
+                      <div className="space-y-2 text-sm">
+                        <p><strong>Title:</strong> {title}</p>
+                        <p><strong>Description:</strong> {description.slice(0, 100)}...</p>
+                        <p><strong>Services:</strong> {serviceSelections.map(s => s.service).join(', ')}</p>
+                        <p><strong>Timeline:</strong> {timeline}</p>
+                        <p><strong>Location:</strong> {address}, {city}, {state} {zipCode}</p>
+                        <p><strong>Priority:</strong> {jobPriority}</p>
+                        {jobTags.length > 0 && <p><strong>Tags:</strong> {jobTags.join(', ')}</p>}
+                      </div>
+                    </Card>
+                  )}
                   <PushableButton onClick={handleSubmit} size="lg" color="#008bf8">
                     Post Job
                   </PushableButton>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+                </>
+              )}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
       </Tabs>
 
       <ServiceCategoryMegaMenu
@@ -1147,6 +1685,6 @@ export function UnifiedJobPost({ onJobCreated, onCancel, serviceSelection: initi
         initialCategoryId={serviceSelections.length > 0 ? serviceSelections[serviceSelections.length - 1].categoryId : null}
         allowMultiple={true}
       />
-    </motion.div>
+    </div>
   );
 }

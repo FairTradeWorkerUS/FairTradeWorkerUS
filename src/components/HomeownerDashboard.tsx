@@ -1,11 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useKV } from '@/hooks/useKV';
-import { Plus, MapPin, Clock, CheckCircle, Users, ChatCircle, UserCircle, Package, Briefcase, Camera, X, Play, VideoCamera, ArrowRight } from '@phosphor-icons/react';
+import { Plus, MapPin, Clock, CheckCircle, Users, ChatCircle, UserCircle, Package, Briefcase, Camera, X, Play, VideoCamera, ArrowRight, Heart, HeartFill, ChartLine, CurrencyDollar, Calendar, TrendingUp, Star, Scales, FileText, Download } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Progress } from '@/components/ui/progress';
+import { Label } from '@/components/ui/label';
 import { HomeownerProfileForm } from './HomeownerProfileForm';
 import { DashboardInsightsPanel } from './DashboardInsightsPanel';
 import { HelpIcon } from './HelpIcon';
@@ -142,6 +146,13 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [showNewJobModal, setShowNewJobModal] = useState(false);
   const [hasInitialized, setHasInitialized] = useState(false);
+  const [favoriteContractors, setFavoriteContractors] = useKV<string[]>('favorite-contractors', []);
+  const [selectedJobsForComparison, setSelectedJobsForComparison] = useState<Set<string>>(new Set());
+  const [showComparisonModal, setShowComparisonModal] = useState(false);
+  const [showTimelineModal, setShowTimelineModal] = useState(false);
+  const [timelineJobId, setTimelineJobId] = useState<string | null>(null);
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [sortBy, setSortBy] = useState<'date' | 'cost' | 'status'>('date');
 
   // Initialize with demo jobs if no jobs exist
   useEffect(() => {
@@ -158,9 +169,90 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
     }
   }, [activeSubTab]);
 
+  // Enhanced filtering and sorting
   const myJobs = jobs || [];
-  const activeJobs = myJobs.filter(j => j.status === 'posted' || j.status === 'bidding' || j.status === 'assigned' || j.status === 'in_progress');
-  const completedJobs = myJobs.filter(j => j.status === 'completed');
+  const filteredJobs = useMemo(() => {
+    let filtered = myJobs;
+    
+    if (filterStatus !== 'all') {
+      filtered = filtered.filter(j => j.status === filterStatus);
+    }
+    
+    // Sort jobs
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case 'cost':
+          return (b.estimatedCost.max - a.estimatedCost.max);
+        case 'status':
+          const statusOrder = { 'posted': 1, 'bidding': 2, 'assigned': 3, 'in_progress': 4, 'completed': 5 };
+          return (statusOrder[a.status as keyof typeof statusOrder] || 0) - (statusOrder[b.status as keyof typeof statusOrder] || 0);
+        case 'date':
+        default:
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      }
+    });
+    
+    return filtered;
+  }, [myJobs, filterStatus, sortBy]);
+
+  const activeJobs = filteredJobs.filter(j => j.status === 'posted' || j.status === 'bidding' || j.status === 'assigned' || j.status === 'in_progress');
+  const completedJobs = filteredJobs.filter(j => j.status === 'completed');
+  
+  // Cost tracking calculations
+  const costMetrics = useMemo(() => {
+    const totalBudget = myJobs.reduce((sum, j) => sum + (j.estimatedCost.max || 0), 0);
+    const totalSpent = completedJobs.reduce((sum, j) => sum + (j.estimatedCost.max || 0), 0);
+    const averageJobCost = myJobs.length > 0 ? totalBudget / myJobs.length : 0;
+    const costTrend = completedJobs.length >= 2 
+      ? completedJobs.slice(-2).reduce((sum, j, idx, arr) => {
+          if (idx === arr.length - 1) return sum + j.estimatedCost.max;
+          return sum - j.estimatedCost.max;
+        }, 0)
+      : 0;
+    
+    return { totalBudget, totalSpent, averageJobCost, costTrend };
+  }, [myJobs, completedJobs]);
+
+  // Toggle favorite contractor
+  const toggleFavoriteContractor = (contractorId: string) => {
+    setFavoriteContractors(prev => {
+      const current = prev || [];
+      if (current.includes(contractorId)) {
+        return current.filter(id => id !== contractorId);
+      } else {
+        return [...current, contractorId];
+      }
+    });
+    toast.success(`Contractor ${(favoriteContractors || []).includes(contractorId) ? 'removed from' : 'added to'} favorites`);
+  };
+
+  // Export cost report
+  const exportCostReport = () => {
+    const headers = ['Job Title', 'Status', 'Budget Min', 'Budget Max', 'Created Date', 'Bids', 'Location'];
+    const rows = myJobs.map(job => [
+      job.title,
+      job.status,
+      job.estimatedCost.min.toString(),
+      job.estimatedCost.max.toString(),
+      job.createdAt.toLocaleDateString(),
+      job.bids.toString(),
+      `${job.address.city}, ${job.address.state}`
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `homeowner-cost-report-${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success('Cost report exported');
+  };
 
   const handleCreateJob = (type: 'video' | 'photo' | 'text') => {
     if (type === 'video') {
@@ -253,7 +345,7 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                 </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {myJobs.map((job, index) => {
+                {filteredJobs.map((job, index) => {
                   const activeBids = job.bids || 0;
                   const unreadMessages = job.messages || 0;
                   const urgency = job.urgency || 'normal';
@@ -272,9 +364,50 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                   return (
                     <div key={job.id}>
                       <Card 
-                        className="overflow-hidden cursor-pointer hover:shadow-md transition-all"
-                        onClick={() => setSelectedJobId(job.id)}
+                        className={`overflow-hidden cursor-pointer hover:shadow-md transition-all ${
+                          selectedJobsForComparison.has(job.id) ? 'ring-2 ring-primary' : ''
+                        }`}
+                        onClick={(e) => {
+                          if ((e.target as HTMLElement).closest('input[type="checkbox"]')) {
+                            return;
+                          }
+                          setSelectedJobId(job.id);
+                        }}
                       >
+                        <div className="absolute top-2 left-2 z-10">
+                          <input
+                            type="checkbox"
+                            checked={selectedJobsForComparison.has(job.id)}
+                            onChange={(e) => {
+                              e.stopPropagation();
+                              setSelectedJobsForComparison(prev => {
+                                const next = new Set(prev);
+                                if (e.target.checked) {
+                                  next.add(job.id);
+                                } else {
+                                  next.delete(job.id);
+                                }
+                                return next;
+                              });
+                            }}
+                            className="w-5 h-5 rounded border-2 border-primary text-primary focus:ring-2 focus:ring-primary"
+                            onClick={(e) => e.stopPropagation()}
+                          />
+                        </div>
+                        <div className="absolute top-2 right-2 z-10 flex gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7 bg-background/80 backdrop-blur-sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setTimelineJobId(job.id);
+                              setShowTimelineModal(true);
+                            }}
+                          >
+                            <Calendar className="w-4 h-4" />
+                          </Button>
+                        </div>
                         {/* Video Thumbnail */}
                         <div className="relative aspect-video bg-muted overflow-hidden">
                           {job.videoUrl || job.thumbnailUrl ? (
@@ -407,10 +540,10 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
 
         <div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <Card className="p-6">
+            <Card className="p-6 bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/30 dark:to-blue-900/20 border-2 border-blue-200 dark:border-blue-800">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Clock className="w-4 h-4" />
+                  <Clock className="w-4 h-4 text-blue-600" />
                   <span>Active Projects</span>
                 </div>
                 <HelpIcon
@@ -441,10 +574,10 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
               <p className="text-3xl font-bold text-secondary font-mono">{completedJobs.length}</p>
             </Card>
 
-            <Card className="p-6">
+            <Card className="p-6 bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-950/30 dark:to-purple-900/20 border-2 border-purple-200 dark:border-purple-800">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Users className="w-4 h-4" />
+                  <Users className="w-4 h-4 text-purple-600" />
                   <span>Total Jobs</span>
                 </div>
                 <HelpIcon
@@ -582,6 +715,168 @@ export function HomeownerDashboard({ user, activeSubTab }: HomeownerDashboardPro
                     </div>
                   </div>
                 </div>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {/* Job Comparison Modal */}
+      {showComparisonModal && selectedJobsForComparison.size >= 2 && (
+        <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 overflow-y-auto flex items-center justify-center p-4">
+          <div className="w-full max-w-6xl">
+            <Card className="border-2">
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-2xl font-bold flex items-center gap-2">
+                    <Scales className="w-6 h-6" />
+                    Compare Jobs
+                  </h2>
+                  <Button variant="ghost" size="icon" onClick={() => setShowComparisonModal(false)}>
+                    <X className="w-5 h-5" />
+                  </Button>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr className="border-b">
+                        <th className="text-left p-3">Job</th>
+                        {Array.from(selectedJobsForComparison).map(jobId => {
+                          const job = myJobs.find(j => j.id === jobId);
+                          return job ? (
+                            <th key={jobId} className="text-left p-3 min-w-[200px]">
+                              <div className="font-bold">{job.title}</div>
+                              <Badge variant="outline" className="mt-1">{job.status}</Badge>
+                            </th>
+                          ) : null;
+                        })}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="border-b">
+                        <td className="p-3 font-semibold">Budget</td>
+                        {Array.from(selectedJobsForComparison).map(jobId => {
+                          const job = myJobs.find(j => j.id === jobId);
+                          return job ? (
+                            <td key={jobId} className="p-3">
+                              ${job.estimatedCost.min.toLocaleString()} - ${job.estimatedCost.max.toLocaleString()}
+                            </td>
+                          ) : null;
+                        })}
+                      </tr>
+                      <tr className="border-b">
+                        <td className="p-3 font-semibold">Bids Received</td>
+                        {Array.from(selectedJobsForComparison).map(jobId => {
+                          const job = myJobs.find(j => j.id === jobId);
+                          return job ? (
+                            <td key={jobId} className="p-3">{job.bids}</td>
+                          ) : null;
+                        })}
+                      </tr>
+                      <tr className="border-b">
+                        <td className="p-3 font-semibold">Messages</td>
+                        {Array.from(selectedJobsForComparison).map(jobId => {
+                          const job = myJobs.find(j => j.id === jobId);
+                          return job ? (
+                            <td key={jobId} className="p-3">{job.messages}</td>
+                          ) : null;
+                        })}
+                      </tr>
+                      <tr className="border-b">
+                        <td className="p-3 font-semibold">Location</td>
+                        {Array.from(selectedJobsForComparison).map(jobId => {
+                          const job = myJobs.find(j => j.id === jobId);
+                          return job ? (
+                            <td key={jobId} className="p-3">
+                              {job.address.city}, {job.address.state}
+                            </td>
+                          ) : null;
+                        })}
+                      </tr>
+                      <tr className="border-b">
+                        <td className="p-3 font-semibold">Created</td>
+                        {Array.from(selectedJobsForComparison).map(jobId => {
+                          const job = myJobs.find(j => j.id === jobId);
+                          return job ? (
+                            <td key={jobId} className="p-3">
+                              {new Date(job.createdAt).toLocaleDateString()}
+                            </td>
+                          ) : null;
+                        })}
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div className="mt-6 flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => setSelectedJobsForComparison(new Set())}>
+                    Clear Selection
+                  </Button>
+                  <Button onClick={() => setShowComparisonModal(false)}>Close</Button>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+      )}
+
+      {/* Timeline Visualization Modal */}
+      {showTimelineModal && (
+        <div className="fixed inset-0 bg-background/95 backdrop-blur-sm z-50 overflow-y-auto flex items-center justify-center p-4">
+          <div className="w-full max-w-4xl">
+            <Card className="border-2">
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="text-2xl font-bold flex items-center gap-2">
+                    <Calendar className="w-6 h-6" />
+                    Project Timeline
+                  </h2>
+                  <Button variant="ghost" size="icon" onClick={() => {
+                    setShowTimelineModal(false);
+                    setTimelineJobId(null);
+                  }}>
+                    <X className="w-5 h-5" />
+                  </Button>
+                </div>
+                <div className="space-y-6">
+                  {myJobs.map((job, idx) => (
+                    <div key={job.id} className="relative">
+                      <div className="flex items-start gap-4">
+                        <div className="flex flex-col items-center">
+                          <div className={`w-4 h-4 rounded-full border-2 ${
+                            job.status === 'completed' ? 'bg-green-500 border-green-500' :
+                            job.status === 'in_progress' ? 'bg-blue-500 border-blue-500' :
+                            'bg-gray-300 border-gray-300'
+                          }`} />
+                          {idx < myJobs.length - 1 && (
+                            <div className="w-0.5 h-full min-h-[60px] bg-border mt-2" />
+                          )}
+                        </div>
+                        <div className="flex-1 pb-6">
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <h3 className="font-bold text-lg">{job.title}</h3>
+                              <p className="text-sm text-muted-foreground mt-1">
+                                {new Date(job.createdAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <Badge variant="outline">{job.status.replace('_', ' ')}</Badge>
+                              <p className="text-sm font-semibold mt-1">
+                                ${job.estimatedCost.min.toLocaleString()} - ${job.estimatedCost.max.toLocaleString()}
+                              </p>
+                            </div>
+                          </div>
+                          {job.status === 'in_progress' && (
+                            <div className="mt-3">
+                              <Progress value={65} className="h-2" />
+                              <p className="text-xs text-muted-foreground mt-1">Estimated completion: 3 days</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </Card>
           </div>
         </div>

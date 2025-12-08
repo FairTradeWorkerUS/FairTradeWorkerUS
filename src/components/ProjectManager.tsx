@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Folder,
   Calendar,
@@ -15,7 +15,10 @@ import {
   CurrencyDollar,
   Target,
   TrendUp,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Link,
+  Clock as ClockIcon,
+  Bell
 } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -55,6 +58,11 @@ interface Task {
   status: 'todo' | 'in-progress' | 'review' | 'done';
   dueDate: string;
   priority: 'low' | 'medium' | 'high';
+  dependencies?: string[]; // Task IDs this task depends on
+  estimatedHours?: number;
+  actualHours?: number;
+  startDate?: string;
+  milestone?: boolean;
 }
 
 export function ProjectManager() {
@@ -72,9 +80,9 @@ export function ProjectManager() {
       progress: 62,
       team: ['John Martinez', 'Mike Chen'],
       tasks: [
-        { id: '1', title: 'Demolition', assignee: 'John Martinez', status: 'done', dueDate: '2025-01-12', priority: 'high' },
-        { id: '2', title: 'Electrical Work', assignee: 'Mike Chen', status: 'in-progress', dueDate: '2025-01-20', priority: 'high' },
-        { id: '3', title: 'Plumbing', assignee: 'John Martinez', status: 'todo', dueDate: '2025-01-22', priority: 'medium' },
+        { id: '1', title: 'Demolition', assignee: 'John Martinez', status: 'done', dueDate: '2025-01-12', priority: 'high', estimatedHours: 16, actualHours: 14, milestone: true },
+        { id: '2', title: 'Electrical Work', assignee: 'Mike Chen', status: 'in-progress', dueDate: '2025-01-20', priority: 'high', dependencies: ['1'], estimatedHours: 24, actualHours: 18, startDate: '2025-01-13', milestone: true },
+        { id: '3', title: 'Plumbing', assignee: 'John Martinez', status: 'todo', dueDate: '2025-01-22', priority: 'medium', dependencies: ['1'], estimatedHours: 20, startDate: '2025-01-21' },
       ],
       notes: 'Client requested premium finishes. Ensure all materials are approved before installation.',
       category: 'Kitchen Remodel',
@@ -92,8 +100,8 @@ export function ProjectManager() {
       progress: 15,
       team: ['Sarah Johnson'],
       tasks: [
-        { id: '1', title: 'Material Order', assignee: 'Sarah Johnson', status: 'in-progress', dueDate: '2025-01-20', priority: 'high' },
-        { id: '2', title: 'Permit Application', assignee: 'Sarah Johnson', status: 'todo', dueDate: '2025-01-22', priority: 'high' },
+        { id: '1', title: 'Material Order', assignee: 'Sarah Johnson', status: 'in-progress', dueDate: '2025-01-20', priority: 'high', estimatedHours: 4, milestone: true },
+        { id: '2', title: 'Permit Application', assignee: 'Sarah Johnson', status: 'todo', dueDate: '2025-01-22', priority: 'high', dependencies: ['1'], estimatedHours: 6 },
       ],
       notes: 'Waiting for HOA approval. Expected by Jan 22.',
       category: 'Roofing',
@@ -109,6 +117,11 @@ export function ProjectManager() {
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showDependencies, setShowDependencies] = useState(false);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+  const [timeTracking, setTimeTracking] = useState<Record<string, number>>({});
+  const [resourceAllocation, setResourceAllocation] = useState<Record<string, number>>({});
+  const [milestoneNotifications, setMilestoneNotifications] = useState<any[]>([]);
 
   const filteredProjects = useMemo(() => {
     let filtered = projects.filter(project => {
@@ -143,6 +156,57 @@ export function ProjectManager() {
 
     return filtered;
   }, [projects, filterStatus, filterPriority, searchQuery, sortBy, sortOrder]);
+
+  // Calculate critical path
+  const calculateCriticalPath = (tasks: Task[]): Task[] => {
+    const taskMap = new Map(tasks.map(t => [t.id, t]));
+    const inDegree = new Map<string, number>();
+    
+    tasks.forEach(task => {
+      inDegree.set(task.id, task.dependencies?.length || 0);
+    });
+
+    const queue: Task[] = tasks.filter(t => !t.dependencies || t.dependencies.length === 0);
+    const criticalPath: Task[] = [];
+
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      criticalPath.push(current);
+
+      tasks.forEach(task => {
+        if (task.dependencies?.includes(current.id)) {
+          const count = (inDegree.get(task.id) || 0) - 1;
+          inDegree.set(task.id, count);
+          if (count === 0) {
+            queue.push(task);
+          }
+        }
+      });
+    }
+
+    return criticalPath;
+  };
+
+  // Track time for a task
+  const trackTime = (taskId: string, hours: number) => {
+    setTimeTracking(prev => ({ ...prev, [taskId]: (prev[taskId] || 0) + hours }));
+    toast.success(`Tracked ${hours} hours`);
+  };
+
+  // Get milestone notifications
+  useEffect(() => {
+    if (selectedProject) {
+      const upcomingMilestones = selectedProject.tasks
+        .filter(t => t.milestone && t.status !== 'done')
+        .map(t => ({
+          taskId: t.id,
+          title: t.title,
+          dueDate: t.dueDate,
+          project: selectedProject.name,
+        }));
+      setMilestoneNotifications(upcomingMilestones);
+    }
+  }, [selectedProject]);
 
   // Export projects to CSV
   const exportToCSV = () => {
