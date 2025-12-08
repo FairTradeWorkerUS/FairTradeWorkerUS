@@ -27,6 +27,7 @@ import {
   MapTrifold,
   Lightning,
   Brain,
+  Zap,
   CurrencyDollar,
   MapPin,
   Users,
@@ -119,6 +120,10 @@ import { toast } from 'sonner';
 import type { User as UserType, Referral, Analytics } from '@/lib/types';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { OfflineBanner } from '@/components/OfflineBanner';
+// LIGHTSPEED: Performance optimizations
+import { startPrewarming } from '@/lib/lightspeed/prewarm';
+import { setupPrefetchMatrix } from '@/lib/lightspeed/prefetch-matrix';
+import { getLatencyMonitor } from '@/lib/lightspeed/latency-monitor';
 import { getAvailableTerritoryCount, getStateStats } from '@/lib/territory-data';
 import { ActionCard } from '@/components/ActionCard';
 import { PushableButton } from '@/components/PushableButton';
@@ -280,6 +285,35 @@ function App() {
 
   useEffect(() => {
     initialize();
+  }, []);
+
+  // LIGHTSPEED: Initialize performance optimizations
+  useEffect(() => {
+    // Setup prefetch matrix
+    const cleanupPrefetch = setupPrefetchMatrix();
+    
+    // Start pre-warming edge functions
+    const cleanupPrewarm = startPrewarming(window.location.origin);
+    
+    // Initialize latency monitoring
+    const monitor = getLatencyMonitor();
+    const stopMeasure = monitor.start('client_hydrate');
+    
+    // Measure hydration time
+    if (document.readyState === 'complete') {
+      stopMeasure();
+      monitor.emitMetrics();
+    } else {
+      window.addEventListener('load', () => {
+        stopMeasure();
+        monitor.emitMetrics();
+      });
+    }
+    
+    return () => {
+      cleanupPrefetch();
+      cleanupPrewarm();
+    };
   }, []);
 
   // Scroll listener for sticky header
@@ -2204,7 +2238,7 @@ function App() {
             </div>
             
             <Tabs defaultValue="revenue" className="w-full">
-              <TabsList className="grid w-full max-w-4xl grid-cols-6 mb-6" style={{ backgroundColor: 'var(--card)' }}>
+              <TabsList className="grid w-full max-w-4xl grid-cols-7 mb-6" style={{ backgroundColor: 'var(--card)' }}>
                 <TabsTrigger value="revenue">
                   <CurrencyDollar className="w-4 h-4 mr-2" />
                   Revenue
@@ -2228,6 +2262,10 @@ function App() {
                 <TabsTrigger value="operations">
                   <Shield className="w-4 h-4 mr-2" />
                   Operations
+                </TabsTrigger>
+                <TabsTrigger value="performance">
+                  <Zap className="w-4 h-4 mr-2" />
+                  LIGHTSPEED
                 </TabsTrigger>
               </TabsList>
 
@@ -2260,6 +2298,9 @@ function App() {
     </TabsContent>
     <TabsContent value="approvals">
       <ApprovalDashboard />
+    </TabsContent>
+    <TabsContent value="performance">
+      <PerformanceDashboard />
     </TabsContent>
   </Tabs>
           </div>

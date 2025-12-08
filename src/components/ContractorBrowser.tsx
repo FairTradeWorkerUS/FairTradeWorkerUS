@@ -18,6 +18,8 @@ import { AdvancedSearchAndFilter } from './AdvancedSearchAndFilter';
 import { EmptyState } from './EmptyState';
 import { LoadingState, SkeletonLoader } from './EnhancedLoadingState';
 import { EnhancedExport } from './EnhancedExport';
+// LIGHTSPEED: Virtual scrolling for large lists
+import { VirtualizedList } from './VirtualizedList';
 
 const US_STATES = [
   'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',

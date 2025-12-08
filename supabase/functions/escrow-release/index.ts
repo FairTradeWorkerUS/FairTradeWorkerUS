@@ -1,9 +1,25 @@
 // Edge Function: Escrow Release
 // POST /functions/v1/escrow-release - Release escrow payment with idempotency
 // Patch v2.0.1: Added idempotency key support
+// LIGHTSPEED: Added pre-warm handler
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// LIGHTSPEED: Warm request handler
+function handleWarmRequest(req: Request): Response | null {
+  if (req.url.includes('/__warm') || req.headers.get('x-warm-request') === 'true') {
+    return new Response('warmed', {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/plain',
+        'X-Warmed': 'true',
+        'X-Response-Time': '0ms',
+      },
+    });
+  }
+  return null;
+}
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -17,6 +33,10 @@ interface EscrowReleaseRequest {
 }
 
 serve(async (req) => {
+  // LIGHTSPEED: Handle warm requests
+  const warmResponse = handleWarmRequest(req);
+  if (warmResponse) return warmResponse;
+
   try {
     // Get idempotency key from header
     const idempotencyKey = req.headers.get("Idempotency-Key");
