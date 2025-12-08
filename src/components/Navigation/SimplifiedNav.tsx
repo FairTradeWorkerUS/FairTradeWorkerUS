@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight, DotsThree, Brain, CurrencyDollar, Command, Star, ClockClockwise, X } from '@phosphor-icons/react';
+import { House, Briefcase, ChatCircle, User, Gear, Bell, MapPin, Shield, Book, ChartBar, Calculator, Images, FileText, Receipt, Money, GraduationCap, Trophy, Users, Network, Folder, Wrench, Clock, Quotes, CreditCard, Calendar, ChatCircleDots, MagnifyingGlass, Funnel, File, Package, CheckCircle, FlowArrow, BookOpen, Handshake, Gift, Lightning, MapTrifold, CaretDown, CaretRight, DotsThree, Brain, CurrencyDollar, Command, Star, X } from '@phosphor-icons/react';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuLabel } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -22,7 +22,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
   const role = currentUser?.role || 'homeowner';
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [favorites, setFavorites] = useKV<string[]>('nav-favorites', []);
-  const [recentItems, setRecentItems] = useKV<Array<{ id: string; label: string; timestamp: number }>>('nav-recent', []);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false);
   const [breadcrumbs, setBreadcrumbs] = useState<Array<{ label: string; id: string }>>([]);
 
@@ -203,22 +202,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeTab, onTabChange]);
 
-  // Recent items tracking
-  useEffect(() => {
-    if (activeTab && activeTab !== 'profile') {
-      const currentItem = navItems.find(item => item.id === activeTab);
-      if (currentItem) {
-        setRecentItems(prev => {
-          const filtered = prev.filter(item => item.id !== activeTab);
-          const updated = [
-            { id: activeTab, label: currentItem.label, timestamp: Date.now() },
-            ...filtered
-          ].slice(0, 10);
-          return updated;
-        });
-      }
-    }
-  }, [activeTab]);
 
   // Breadcrumbs generation
   useEffect(() => {
@@ -369,20 +352,12 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
         <div 
           className="flex-1 overflow-y-auto p-2"
         >
-          {/* Header with Logo and Quick Actions */}
+          {/* Header with Logo */}
           <div className="mb-4 p-2 border-b border-border">
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex items-center gap-2">
               <img src={logoImage} alt="FairTradeWorker" className="h-8 w-8" />
               <span className="font-bold text-lg">FTW</span>
             </div>
-            {onPostJob && (
-              <button
-                onClick={onPostJob}
-                className="w-full bg-primary text-primary-foreground rounded-lg px-3 py-2 text-sm font-semibold hover:bg-primary/90 transition-colors mb-2"
-              >
-                Post a Job
-              </button>
-            )}
           </div>
 
           {/* Favorites Section */}
@@ -415,49 +390,6 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
             </div>
           )}
 
-          {/* Recent Items */}
-          {recentItems && recentItems.length > 0 && (
-            <div className="mb-4">
-              <div className="flex items-center gap-2 px-2 mb-2">
-                <ClockClockwise className="w-4 h-4 text-muted-foreground" />
-                <span className="text-xs font-semibold text-muted-foreground uppercase">Recent</span>
-              </div>
-              <div className="space-y-1">
-                {recentItems.slice(0, 5).map(recent => {
-                  const recentItem = navItems.find(i => i.id === recent.id) || navItems.flatMap(i => i.children || []).find(c => c.id === recent.id);
-                  if (!recentItem) return null;
-                  const Icon = recentItem.icon;
-                  return (
-                    <button
-                      key={recent.id}
-                      onClick={() => onTabChange(recent.id)}
-                      className={cn(
-                        "w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs hover:bg-muted transition-colors group",
-                        activeTab === recent.id && "bg-primary/10 text-primary font-semibold"
-                      )}
-                    >
-                      <Icon size={14} weight={activeTab === recent.id ? "fill" : "regular"} />
-                      <span className="truncate flex-1">{recent.label}</span>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleFavorite(recent.id);
-                        }}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        <Star 
-                          className={cn(
-                            "w-3 h-3",
-                            (favorites || []).includes(recent.id) ? "fill text-accent" : "text-muted-foreground"
-                          )} 
-                        />
-                      </button>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
