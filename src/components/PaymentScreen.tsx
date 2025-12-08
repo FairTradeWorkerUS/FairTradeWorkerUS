@@ -61,6 +61,8 @@ export function PaymentScreen({
   const [cardCvv, setCardCvv] = useState('');
   const [selectedWarranty, setSelectedWarranty] = useState<'basic' | 'extended' | 'premium'>('basic');
   const [agreeToTerms, setAgreeToTerms] = useState(false);
+  const [paymentId, setPaymentId] = useState<string | null>(null);
+  const [showReceipt, setShowReceipt] = useState(false);
 
   const platformFee = 20;
   const warrantyPrices = { basic: 0, extended: 239, premium: 439 };

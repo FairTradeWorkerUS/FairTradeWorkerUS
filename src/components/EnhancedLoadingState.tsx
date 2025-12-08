@@ -12,7 +12,7 @@ interface LoadingStateProps {
   type?: 'spinner' | 'skeleton' | 'progress' | 'inline';
   message?: string;
   fullScreen?: boolean;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'small' | 'medium' | 'large';
   showMessage?: boolean;
   className?: string;
 }
@@ -21,14 +21,14 @@ export function LoadingState({
   type = 'spinner',
   message = 'Loading...',
   fullScreen = false,
-  size = 'md',
+  size = 'medium',
   showMessage = true,
   className = '',
 }: LoadingStateProps) {
   const sizeClasses = {
-    sm: 'w-4 h-4',
-    md: 'w-8 h-8',
-    lg: 'w-12 h-12',
+    small: 'w-4 h-4',
+    medium: 'w-8 h-8',
+    large: 'w-12 h-12',
   };
 
   const content = (
@@ -65,7 +65,7 @@ export function LoadingState({
       )}
       {type === 'inline' && (
         <div className="flex items-center gap-2">
-          <AnimatedLoader size="sm" />
+          <AnimatedLoader size="small" />
           <span className="text-sm text-muted-foreground">{message}</span>
         </div>
       )}
@@ -169,7 +169,7 @@ export function LoadingOverlay({ loading, message, children }: LoadingOverlayPro
             className="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm rounded-lg"
           >
             <div className="flex flex-col items-center gap-3">
-              <AnimatedLoader size="md" />
+              <AnimatedLoader size="medium" />
               {message && (
                 <p className="text-sm font-medium text-muted-foreground">{message}</p>
               )}

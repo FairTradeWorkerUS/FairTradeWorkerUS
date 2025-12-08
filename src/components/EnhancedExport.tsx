@@ -4,7 +4,7 @@
  */
 
 import { useState } from 'react';
-import { Download, FileText, FileCsv, FilePdf, FileExcel, Image, Printer, Share2, Copy, CheckCircle } from '@phosphor-icons/react';
+import { Download, FileText, FileCsv, FilePdf, FileXls, Image, Printer, Share, Copy, CheckCircle } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -36,7 +36,7 @@ const formatIcons = {
   csv: FileCsv,
   json: FileText,
   pdf: FilePdf,
-  excel: FileExcel,
+  excel: FileXls,
   png: Image,
   print: Printer,
 };

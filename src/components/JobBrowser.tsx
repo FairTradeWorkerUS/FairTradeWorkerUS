@@ -84,7 +84,7 @@ export function JobBrowser({ user, onJobSelect, onJobUpdated }: JobBrowserProps)
   if (loading) {
     return (
       <div className="min-h-screen bg-white p-6">
-        <LoadingState type="skeleton" variant="list" count={6} />
+        <SkeletonLoader variant="list" count={6} />
       </div>
     );
   }

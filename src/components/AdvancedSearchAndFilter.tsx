@@ -58,7 +58,7 @@ export interface SortOption {
 interface AdvancedSearchAndFilterProps<T> {
   data: T[];
   onFiltered: (filtered: T[]) => void;
-  searchKeys?: (keyof T)[];
+  searchKeys?: (keyof T | string)[];
   searchPlaceholder?: string;
   filters?: FilterConfig[];
   sortOptions?: SortOption[];
@@ -121,6 +121,16 @@ export function AdvancedSearchAndFilter<T extends Record<string, any>>({
         searchKeys.some(key => {
           const value = item[key];
           if (value === null || value === undefined) return false;
+          // Handle nested properties (e.g., "address.city" becomes item.address?.city)
+          if (typeof key === 'string' && key.includes('.')) {
+            const keys = key.split('.');
+            let nestedValue = item;
+            for (const k of keys) {
+              nestedValue = nestedValue?.[k];
+              if (nestedValue === null || nestedValue === undefined) return false;
+            }
+            return String(nestedValue).toLowerCase().includes(searchLower);
+          }
           return String(value).toLowerCase().includes(searchLower);
         })
       );

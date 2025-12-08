@@ -3,7 +3,7 @@
  * Generate and display payment receipts with professional formatting
  */
 
-import { Download, Printer, Mail, Copy, CheckCircle } from '@phosphor-icons/react';
+import { Download, Printer, Envelope, Copy, CheckCircle } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -240,7 +240,7 @@ ${jobId ? `Job ID: ${jobId}` : ''}
           </Button>
           {onEmail && (
             <Button variant="outline" onClick={onEmail}>
-              <Mail className="w-4 h-4 mr-2" />
+              <Envelope className="w-4 h-4 mr-2" />
               Email
             </Button>
           )}
