@@ -26,6 +26,31 @@ import ContractorBrowserScreen from '@/screens/ContractorBrowserScreen';
 import AnalyticsDashboardScreen from '@/screens/AnalyticsDashboardScreen';
 import First300Screen from '@/screens/First300Screen';
 import PartnerDashboardScreen from '@/screens/PartnerDashboardScreen';
+import ClientPortalScreen from '@/screens/ClientPortalScreen';
+import QuoteBuilderScreen from '@/screens/QuoteBuilderScreen';
+import InvoiceGeneratorScreen from '@/screens/InvoiceGeneratorScreen';
+import ProjectManagerScreen from '@/screens/ProjectManagerScreen';
+import TimeTrackerScreen from '@/screens/TimeTrackerScreen';
+import DocumentManagerScreen from '@/screens/DocumentManagerScreen';
+import ExpenseTrackerScreen from '@/screens/ExpenseTrackerScreen';
+import LeadManagementScreen from '@/screens/LeadManagementScreen';
+import EquipmentInventoryScreen from '@/screens/EquipmentInventoryScreen';
+import LiveBiddingWarRoomScreen from '@/screens/LiveBiddingWarRoomScreen';
+import CrewManagementScreen from '@/screens/CrewManagementScreen';
+import SubcontractorFinderScreen from '@/screens/SubcontractorFinderScreen';
+import SchedulingCalendarScreen from '@/screens/SchedulingCalendarScreen';
+import ComplianceTrackerScreen from '@/screens/ComplianceTrackerScreen';
+import ReviewsTestimonialsScreen from '@/screens/ReviewsTestimonialsScreen';
+import ReportingSuiteScreen from '@/screens/ReportingSuiteScreen';
+import CommunicationHubScreen from '@/screens/CommunicationHubScreen';
+import CommunityForumScreen from '@/screens/CommunityForumScreen';
+import WorkflowAutomationScreen from '@/screens/WorkflowAutomationScreen';
+import CustomerRelationshipManagerScreen from '@/screens/CustomerRelationshipManagerScreen';
+import InventoryManagementScreen from '@/screens/InventoryManagementScreen';
+import TaxHelperScreen from '@/screens/TaxHelperScreen';
+import QualityAssuranceScreen from '@/screens/QualityAssuranceScreen';
+import AILearningDashboardScreen from '@/screens/AILearningDashboardScreen';
+import EstimateAccuracyTrendScreen from '@/screens/EstimateAccuracyTrendScreen';
 
 export type RootStackParamList = {
   MainTabs: undefined;
@@ -51,6 +76,31 @@ export type RootStackParamList = {
   Analytics: undefined;
   First300: undefined;
   PartnerDashboard: undefined;
+  ClientPortal: undefined;
+  QuoteBuilder: undefined;
+  InvoiceGenerator: undefined;
+  ProjectManager: undefined;
+  TimeTracker: undefined;
+  DocumentManager: undefined;
+  ExpenseTracker: undefined;
+  LeadManagement: undefined;
+  EquipmentInventory: undefined;
+  LiveBiddingWarRoom: undefined;
+  CrewManagement: undefined;
+  SubcontractorFinder: undefined;
+  SchedulingCalendar: undefined;
+  ComplianceTracker: undefined;
+  ReviewsTestimonials: undefined;
+  ReportingSuite: undefined;
+  CommunicationHub: undefined;
+  CommunityForum: undefined;
+  WorkflowAutomation: undefined;
+  CustomerRelationshipManager: undefined;
+  InventoryManagement: undefined;
+  TaxHelper: undefined;
+  QualityAssurance: undefined;
+  AILearningDashboard: undefined;
+  EstimateAccuracyTrend: undefined;
 };
 
 export type MainTabParamList = {
@@ -252,6 +302,131 @@ function AppNavigator() {
           name="PartnerDashboard"
           component={PartnerDashboardScreen}
           options={{ headerTitle: 'Partner Dashboard' }}
+        />
+        <Stack.Screen
+          name="ClientPortal"
+          component={ClientPortalScreen}
+          options={{ headerTitle: 'Client Portal' }}
+        />
+        <Stack.Screen
+          name="QuoteBuilder"
+          component={QuoteBuilderScreen}
+          options={{ headerTitle: 'Quote Builder' }}
+        />
+        <Stack.Screen
+          name="InvoiceGenerator"
+          component={InvoiceGeneratorScreen}
+          options={{ headerTitle: 'Invoice Generator' }}
+        />
+        <Stack.Screen
+          name="ProjectManager"
+          component={ProjectManagerScreen}
+          options={{ headerTitle: 'Project Manager' }}
+        />
+        <Stack.Screen
+          name="TimeTracker"
+          component={TimeTrackerScreen}
+          options={{ headerTitle: 'Time Tracker' }}
+        />
+        <Stack.Screen
+          name="DocumentManager"
+          component={DocumentManagerScreen}
+          options={{ headerTitle: 'Document Manager' }}
+        />
+        <Stack.Screen
+          name="ExpenseTracker"
+          component={ExpenseTrackerScreen}
+          options={{ headerTitle: 'Expense Tracker' }}
+        />
+        <Stack.Screen
+          name="LeadManagement"
+          component={LeadManagementScreen}
+          options={{ headerTitle: 'Lead Management' }}
+        />
+        <Stack.Screen
+          name="EquipmentInventory"
+          component={EquipmentInventoryScreen}
+          options={{ headerTitle: 'Equipment Inventory' }}
+        />
+        <Stack.Screen
+          name="LiveBiddingWarRoom"
+          component={LiveBiddingWarRoomScreen}
+          options={{ headerTitle: 'Live Bidding War Room' }}
+        />
+        <Stack.Screen
+          name="CrewManagement"
+          component={CrewManagementScreen}
+          options={{ headerTitle: 'Crew Management' }}
+        />
+        <Stack.Screen
+          name="SubcontractorFinder"
+          component={SubcontractorFinderScreen}
+          options={{ headerTitle: 'Find Subcontractors' }}
+        />
+        <Stack.Screen
+          name="SchedulingCalendar"
+          component={SchedulingCalendarScreen}
+          options={{ headerTitle: 'Schedule' }}
+        />
+        <Stack.Screen
+          name="ComplianceTracker"
+          component={ComplianceTrackerScreen}
+          options={{ headerTitle: 'Compliance Tracker' }}
+        />
+        <Stack.Screen
+          name="ReviewsTestimonials"
+          component={ReviewsTestimonialsScreen}
+          options={{ headerTitle: 'Reviews & Testimonials' }}
+        />
+        <Stack.Screen
+          name="ReportingSuite"
+          component={ReportingSuiteScreen}
+          options={{ headerTitle: 'Reporting Suite' }}
+        />
+        <Stack.Screen
+          name="CommunicationHub"
+          component={CommunicationHubScreen}
+          options={{ headerTitle: 'Communication Hub' }}
+        />
+        <Stack.Screen
+          name="CommunityForum"
+          component={CommunityForumScreen}
+          options={{ headerTitle: 'Community Forum' }}
+        />
+        <Stack.Screen
+          name="WorkflowAutomation"
+          component={WorkflowAutomationScreen}
+          options={{ headerTitle: 'Workflow Automation' }}
+        />
+        <Stack.Screen
+          name="CustomerRelationshipManager"
+          component={CustomerRelationshipManagerScreen}
+          options={{ headerTitle: 'CRM' }}
+        />
+        <Stack.Screen
+          name="InventoryManagement"
+          component={InventoryManagementScreen}
+          options={{ headerTitle: 'Inventory Management' }}
+        />
+        <Stack.Screen
+          name="TaxHelper"
+          component={TaxHelperScreen}
+          options={{ headerTitle: 'Tax Helper' }}
+        />
+        <Stack.Screen
+          name="QualityAssurance"
+          component={QualityAssuranceScreen}
+          options={{ headerTitle: 'Quality Assurance' }}
+        />
+        <Stack.Screen
+          name="AILearningDashboard"
+          component={AILearningDashboardScreen}
+          options={{ headerTitle: 'AI Learning' }}
+        />
+        <Stack.Screen
+          name="EstimateAccuracyTrend"
+          component={EstimateAccuracyTrendScreen}
+          options={{ headerTitle: 'Estimate Accuracy' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

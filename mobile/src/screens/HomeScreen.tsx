@@ -7,7 +7,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import {
   Video, Briefcase, MapPin, TrendingUp, Shield, DollarSign, Users, Zap,
-  Plus, ArrowRight, CheckCircle, AlertCircle
+  Plus, ArrowRight, CheckCircle, AlertCircle, FileText, Clock, Folder,
+  Receipt, Wrench, House, Gavel, UserPlus, Calendar, Star, ChartBar, MessageCircle,
+  Package, Calculator, ShieldCheck, Brain
 } from 'lucide-react-native';
 import { dataStore } from '@fairtradeworker/shared';
 import type { User as UserType, Job } from '@/types';
@@ -181,6 +183,223 @@ export default function HomeScreen() {
               />
             </>
           )}
+        </View>
+
+        {/* Business Tools - Contractor */}
+        {userRole === 'contractor' && (
+          <View className="px-4 py-6">
+            <Text className={`text-lg font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>Business Tools</Text>
+            <View className="flex-row flex-wrap -m-1">
+              <StatCard
+                icon={<FileText color="#ffffff" size={20} />}
+                title="Quotes"
+                value="New"
+                subtitle="Create quotes"
+                color="#0ea5e9"
+                onPress={() => navigation.navigate('QuoteBuilder' as never)}
+              />
+              <StatCard
+                icon={<FileText color="#ffffff" size={20} />}
+                title="Invoices"
+                value="New"
+                subtitle="Generate invoices"
+                color="#22c55e"
+                onPress={() => navigation.navigate('InvoiceGenerator' as never)}
+              />
+              <StatCard
+                icon={<Clock color="#ffffff" size={20} />}
+                title="Time"
+                value="Track"
+                subtitle="Billable hours"
+                color="#f59e0b"
+                onPress={() => navigation.navigate('TimeTracker' as never)}
+              />
+              <StatCard
+                icon={<Folder color="#ffffff" size={20} />}
+                title="Projects"
+                value="Manage"
+                subtitle="Track progress"
+                color="#a855f7"
+                onPress={() => navigation.navigate('ProjectManager' as never)}
+              />
+              <StatCard
+                icon={<Receipt color="#ffffff" size={20} />}
+                title="Expenses"
+                value="Track"
+                subtitle="Tax deductions"
+                color="#ef4444"
+                onPress={() => navigation.navigate('ExpenseTracker' as never)}
+              />
+              <StatCard
+                icon={<Users color="#ffffff" size={20} />}
+                title="Leads"
+                value="Manage"
+                subtitle="Convert leads"
+                color="#06b6d4"
+                onPress={() => navigation.navigate('LeadManagement' as never)}
+              />
+              <StatCard
+                icon={<Wrench color="#ffffff" size={20} />}
+                title="Equipment"
+                value="Inventory"
+                subtitle="Track tools"
+                color="#8b5cf6"
+                onPress={() => navigation.navigate('EquipmentInventory' as never)}
+              />
+              <StatCard
+                icon={<FileText color="#ffffff" size={20} />}
+                title="Documents"
+                value="Manage"
+                subtitle="Files & folders"
+                color="#ec4899"
+                onPress={() => navigation.navigate('DocumentManager' as never)}
+              />
+              <StatCard
+                icon={<Gavel color="#ffffff" size={20} />}
+                title="Live Bidding"
+                value="War Room"
+                subtitle="Compete for jobs"
+                color="#ef4444"
+                onPress={() => navigation.navigate('LiveBiddingWarRoom' as never)}
+              />
+              <StatCard
+                icon={<Users color="#ffffff" size={20} />}
+                title="Crew"
+                value="Manage"
+                subtitle="Team & tasks"
+                color="#8b5cf6"
+                onPress={() => navigation.navigate('CrewManagement' as never)}
+              />
+              <StatCard
+                icon={<UserPlus color="#ffffff" size={20} />}
+                title="Subcontractors"
+                value="Find"
+                subtitle="Hire help"
+                color="#06b6d4"
+                onPress={() => navigation.navigate('SubcontractorFinder' as never)}
+              />
+              <StatCard
+                icon={<Calendar color="#ffffff" size={20} />}
+                title="Schedule"
+                value="Calendar"
+                subtitle="Appointments"
+                color="#8b5cf6"
+                onPress={() => navigation.navigate('SchedulingCalendar' as never)}
+              />
+              <StatCard
+                icon={<Shield color="#ffffff" size={20} />}
+                title="Compliance"
+                value="Tracker"
+                subtitle="Licenses & certs"
+                color="#f59e0b"
+                onPress={() => navigation.navigate('ComplianceTracker' as never)}
+              />
+              <StatCard
+                icon={<Star color="#ffffff" size={20} />}
+                title="Reviews"
+                value="View"
+                subtitle="Testimonials"
+                color="#f59e0b"
+                onPress={() => navigation.navigate('ReviewsTestimonials' as never)}
+              />
+              <StatCard
+                icon={<ChartBar color="#ffffff" size={20} />}
+                title="Reports"
+                value="Generate"
+                subtitle="Business reports"
+                color="#6366f1"
+                onPress={() => navigation.navigate('ReportingSuite' as never)}
+              />
+              <StatCard
+                icon={<MessageCircle color="#ffffff" size={20} />}
+                title="Messages"
+                value="Hub"
+                subtitle="Communication"
+                color="#0ea5e9"
+                onPress={() => navigation.navigate('CommunicationHub' as never)}
+              />
+              <StatCard
+                icon={<Users color="#ffffff" size={20} />}
+                title="Community"
+                value="Forum"
+                subtitle="Discussions"
+                color="#06b6d4"
+                onPress={() => navigation.navigate('CommunityForum' as never)}
+              />
+              <StatCard
+                icon={<Zap color="#ffffff" size={20} />}
+                title="Workflows"
+                value="Automate"
+                subtitle="Processes"
+                color="#f59e0b"
+                onPress={() => navigation.navigate('WorkflowAutomation' as never)}
+              />
+              <StatCard
+                icon={<Users color="#ffffff" size={20} />}
+                title="CRM"
+                value="Manage"
+                subtitle="Customers"
+                color="#8b5cf6"
+                onPress={() => navigation.navigate('CustomerRelationshipManager' as never)}
+              />
+              <StatCard
+                icon={<Package color="#ffffff" size={20} />}
+                title="Inventory"
+                value="Manage"
+                subtitle="Materials & supplies"
+                color="#06b6d4"
+                onPress={() => navigation.navigate('InventoryManagement' as never)}
+              />
+              <StatCard
+                icon={<Calculator color="#ffffff" size={20} />}
+                title="Tax Helper"
+                value="Calculate"
+                subtitle="Deductions & taxes"
+                color="#f59e0b"
+                onPress={() => navigation.navigate('TaxHelper' as never)}
+              />
+              <StatCard
+                icon={<ShieldCheck color="#ffffff" size={20} />}
+                title="Quality"
+                value="Assurance"
+                subtitle="Inspections"
+                color="#10b981"
+                onPress={() => navigation.navigate('QualityAssurance' as never)}
+              />
+              <StatCard
+                icon={<Brain color="#ffffff" size={20} />}
+                title="AI Learning"
+                value="Dashboard"
+                subtitle="Performance insights"
+                color="#8b5cf6"
+                onPress={() => navigation.navigate('AILearningDashboard' as never)}
+              />
+              <StatCard
+                icon={<Target color="#ffffff" size={20} />}
+                title="Estimate"
+                value="Accuracy"
+                subtitle="Track trends"
+                color="#3b82f6"
+                onPress={() => navigation.navigate('EstimateAccuracyTrend' as never)}
+              />
+            </View>
+          </View>
+        )}
+
+        {/* My Projects - Homeowner */}
+        {userRole === 'homeowner' && (
+          <View className="px-4 py-6">
+            <Text className={`text-lg font-bold mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>My Projects</Text>
+            <ActionCard
+              icon={House}
+              title="Client Portal"
+              description="Track your projects, communicate with contractors, and manage all your home improvement projects in one place."
+              onPress={() => navigation.navigate('ClientPortal' as never)}
+              buttonText="Open Portal"
+              iconColor="#0ea5e9"
+            />
+          </View>
+        )}
 
           {userRole === 'operator' && (
             <ActionCard
