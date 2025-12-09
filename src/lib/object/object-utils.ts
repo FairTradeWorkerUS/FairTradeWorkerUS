@@ -10,7 +10,7 @@ export class ObjectUtils {
   /**
    * Pick properties from object
    */
-  static pick<T, K extends keyof T>(obj: T, keys: K[]): Pick<T, K> {
+  static pick<T extends Record<string, any>, K extends keyof T>(obj: T, keys: K[]): Pick<T, K> {
     const result = {} as Pick<T, K>;
     for (const key of keys) {
       if (key in obj) {
@@ -35,13 +35,18 @@ export class ObjectUtils {
    * Deep merge objects
    */
   static merge<T extends Record<string, any>>(target: T, ...sources: Partial<T>[]): T {
-    const result = { ...target };
+    const result = { ...target } as T;
     for (const source of sources) {
       for (const key in source) {
-        if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
-          result[key] = this.merge(result[key] || {}, source[key]);
-        } else {
-          result[key] = source[key] as T[Extract<keyof T, string>];
+        if (source[key] !== undefined && source[key] !== null) {
+          const sourceValue = source[key];
+          const targetValue = result[key];
+          if (sourceValue && typeof sourceValue === 'object' && !Array.isArray(sourceValue) && 
+              targetValue && typeof targetValue === 'object' && !Array.isArray(targetValue)) {
+            result[key] = this.merge(targetValue as Record<string, any>, sourceValue as Record<string, any>) as T[Extract<keyof T, string>];
+          } else {
+            result[key] = sourceValue as T[Extract<keyof T, string>];
+          }
         }
       }
     }

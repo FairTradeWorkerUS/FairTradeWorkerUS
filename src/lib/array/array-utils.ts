@@ -58,9 +58,15 @@ export class ArrayUtils {
    * Flatten nested array
    */
   static flatten<T>(array: (T | T[])[]): T[] {
-    return array.reduce((acc, item) => {
-      return acc.concat(Array.isArray(item) ? this.flatten(item) : item);
-    }, [] as T[]);
+    const result: T[] = [];
+    for (const item of array) {
+      if (Array.isArray(item)) {
+        result.push(...this.flatten(item));
+      } else {
+        result.push(item);
+      }
+    }
+    return result;
   }
 
   /**

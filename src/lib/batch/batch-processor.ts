@@ -8,7 +8,7 @@ export interface BatchOptions {
   concurrency?: number;
 }
 
-export type BatchProcessor<T, R> = (items: T[]) => Promise<R[]>;
+export type BatchProcessorFn<T, R> = (items: T[]) => Promise<R[]>;
 
 /**
  * Batch Processor
@@ -20,7 +20,7 @@ export class BatchProcessor {
    */
   static async processBatches<T, R>(
     items: T[],
-    processor: BatchProcessor<T, R>,
+    processor: BatchProcessorFn<T, R>,
     options: BatchOptions = {}
   ): Promise<R[]> {
     const {
@@ -60,7 +60,7 @@ export class BatchProcessor {
    */
   static async processWithRetry<T, R>(
     items: T[],
-    processor: BatchProcessor<T, R>,
+    processor: BatchProcessorFn<T, R>,
     options: BatchOptions & { maxRetries?: number } = {}
   ): Promise<{ successes: R[]; failures: Array<{ item: T; error: any }> }> {
     const { maxRetries = 3, ...batchOptions } = options;

@@ -8,7 +8,7 @@ export interface ChunkOptions {
   onProgress?: (processed: number, total: number) => void;
 }
 
-export type ChunkProcessor<T, R> = (chunk: T[]) => Promise<R[]> | R[];
+export type ChunkProcessorFn<T, R> = (chunk: T[]) => Promise<R[]> | R[];
 
 /**
  * Chunk Processor
@@ -20,7 +20,7 @@ export class ChunkProcessor {
    */
   static async process<T, R>(
     items: T[],
-    processor: ChunkProcessor<T, R>,
+    processor: ChunkProcessorFn<T, R>,
     options: ChunkOptions
   ): Promise<R[]> {
     const { size, concurrency = 1, onProgress } = options;
@@ -59,7 +59,7 @@ export class ChunkProcessor {
    */
   static async processSequential<T, R>(
     items: T[],
-    processor: ChunkProcessor<T, R>,
+    processor: ChunkProcessorFn<T, R>,
     chunkSize: number
   ): Promise<R[]> {
     return this.process(items, processor, {
@@ -73,7 +73,7 @@ export class ChunkProcessor {
    */
   static async processParallel<T, R>(
     items: T[],
-    processor: ChunkProcessor<T, R>,
+    processor: ChunkProcessorFn<T, R>,
     chunkSize: number,
     concurrency: number = 5
   ): Promise<R[]> {

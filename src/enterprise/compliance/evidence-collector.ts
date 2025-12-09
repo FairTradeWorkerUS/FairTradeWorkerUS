@@ -86,4 +86,16 @@ export class EvidenceCollector {
 
     return data || [];
   }
+
+  /**
+   * Collect evidence (simplified method for controls)
+   */
+  async collect(controlId: string, evidenceData: any): Promise<string> {
+    return await this.collectEvidence(
+      controlId,
+      'LOG',
+      evidenceData,
+      'system'
+    );
+  }
 }

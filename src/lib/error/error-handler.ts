@@ -11,19 +11,19 @@ export interface ErrorInfo {
   stack?: string;
 }
 
-export type ErrorHandler = (error: ErrorInfo) => void | Promise<void>;
+export type ErrorHandlerFn = (error: ErrorInfo) => void | Promise<void>;
 
 /**
  * Error Handler
  * Centralized error handling with handlers
  */
 export class ErrorHandler {
-  private handlers: ErrorHandler[] = [];
+  private handlers: ErrorHandlerFn[] = [];
 
   /**
    * Register error handler
    */
-  registerHandler(handler: ErrorHandler): void {
+  registerHandler(handler: ErrorHandlerFn): void {
     this.handlers.push(handler);
   }
 

@@ -33,7 +33,7 @@ export class ConfigValidator {
     config: Record<string, any>,
     schema: ConfigSchema
   ): ValidationResult {
-    const errors: Array<{ key: string; message: string }> = {};
+    const errors: Array<{ key: string; message: string }> = [];
     const validated: Record<string, any> = {};
 
     for (const [key, rule] of Object.entries(schema)) {

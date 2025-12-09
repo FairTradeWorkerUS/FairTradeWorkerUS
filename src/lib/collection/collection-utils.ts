@@ -126,9 +126,9 @@ export class CollectionUtils {
 
     for (const item of arrays) {
       if (Array.isArray(item)) {
-        result.push(...this.flattenDeep(item));
+        result.push(...this.flattenDeep<T>(item));
       } else {
-        result.push(item);
+        result.push(item as T);
       }
     }
 
