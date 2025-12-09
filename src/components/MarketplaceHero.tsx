@@ -105,8 +105,8 @@ export function MarketplaceHero({ onBrowseServices, onPostJob }: MarketplaceHero
             color="#008bf8"
             className="w-full sm:w-auto"
           >
-            <span className="text-gray-900">Browse Services</span>
-            <ArrowRight className="ml-2 w-5 h-5 text-gray-900" weight="regular" />
+            Browse Services
+            <ArrowRight className="ml-2 w-5 h-5" weight="regular" />
           </PushableButton>
           <PushableButton 
             size="lg" 
@@ -114,7 +114,7 @@ export function MarketplaceHero({ onBrowseServices, onPostJob }: MarketplaceHero
             color="#ffffff"
             className="w-full sm:w-auto border-2 border-primary"
           >
-            <span className="text-gray-700">Post a Job</span>
+            Post a Job
           </PushableButton>
         </motion.div>
         </div>

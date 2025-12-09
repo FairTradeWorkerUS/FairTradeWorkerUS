@@ -1,7 +1,7 @@
 // 3D Pushable Button Component
 // Animated button with depth effect
 
-import { useState, useEffect, forwardRef } from 'react';
+import React, { useState, useEffect, forwardRef } from 'react';
 import { useTheme } from '@/lib/theme/theme-provider';
 
 interface PushableButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -164,8 +164,23 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
             {children}
           </span>
         ) : (
-          <div className="flex items-center justify-center w-full h-full" style={{ color: finalTextColor }}>
-            {children}
+          <div 
+            className="flex items-center justify-center w-full h-full" 
+            style={{ color: finalTextColor }}
+          >
+            {React.Children.map(children, (child) => {
+              if (React.isValidElement(child)) {
+                // Clone child and override text color styles to ensure readability
+                return React.cloneElement(child as React.ReactElement<any>, {
+                  style: {
+                    ...(child.props?.style || {}),
+                    color: finalTextColor,
+                  },
+                  className: child.props?.className?.replace(/text-(gray|black|white)-\d+/g, '') || child.props?.className,
+                });
+              }
+              return child;
+            })}
           </div>
         )}
       </div>
