@@ -8,8 +8,8 @@
 [![Production Ready](https://img.shields.io/badge/Status-Production%20Ready-success)](https://fairtradeworker.com)
 
 **Last Updated**: January 2025  
-**Total Lines of Code**: **245,872+ lines** (all code, config, docs)  
-**Production Code**: **167,437+ lines** (TypeScript, React, API, infrastructure)  
+**Total Lines of Code**: **315,315 lines** (all code, config, docs)  
+**Production Code**: **205,283 lines** (TypeScript, React, API, infrastructure)  
 **Total Files**: **1,350+ files**  
 **Status**: ✅ Production Ready  
 **Latest Release**: v2.0.0 "Enhancement Utilities Integration"
@@ -53,32 +53,30 @@ FairTradeWorker revolutionizes the home services industry by creating a fair, tr
 
 ## Complete Codebase Statistics
 
-### Total Lines of Code: 228,842 lines
+### Total Lines of Code: 315,315 lines
 
 | Category | Lines of Code | Files | Percentage | Status |
 |----------|---------------|-------|------------|--------|
-| **Web Application (src/)** | 161,645+ | 700+ | 63.7% | ✅ Complete |
-| **Mobile Application (mobile/src/)** | 15,592 | 93 | 6.1% | ✅ Complete |
-| **Backend API (api/)** | 10,475+ | 130+ | 4.1% | ✅ Complete |
-| **Supabase Functions** | 2,302 | 3 | 0.9% | ✅ Complete |
-| **Scripts & Utilities** | 3,868 | 16+ | 1.5% | ✅ Complete |
-| **Tests** | 1,555 | 8+ | 0.6% | ✅ Complete |
-| **Configuration & Data** | 64,401 | 400+ | 25.4% | ✅ Complete |
-| **Documentation** | 15,034+ | 55+ | 5.9% | ✅ Complete |
-| **Other (CSS, SQL, etc.)** | 11,500+ | 50+ | 4.5% | ✅ Complete |
-| **TOTAL** | **253,842+** | **1,400+** | **100%** | **✅ Production Ready** |
+| **Web Application (src/)** | 173,525 | 700+ | 55.0% | ✅ Complete |
+| **Mobile Application (mobile/src/)** | 14,743 | 93 | 4.7% | ✅ Complete |
+| **Backend API (api/)** | 8,147 | 130+ | 2.6% | ✅ Complete |
+| **Supabase (functions & migrations)** | 3,686 | 20+ | 1.2% | ✅ Complete |
+| **Scripts & Utilities** | 3,806 | 25+ | 1.2% | ✅ Complete |
+| **Tests** | 1,376 | 8+ | 0.4% | ✅ Complete |
+| **Configuration & Data (JSON)** | 97,581 | 400+ | 30.9% | ✅ Complete |
+| **Documentation** | 12,451 | 55+ | 3.9% | ✅ Complete |
+| **TOTAL** | **315,315** | **1,400+** | **100%** | **✅ Production Ready** |
 
-### Production Code Breakdown: 167,437 lines
+### Production Code Breakdown: 205,283 lines
 
 | Component Type | Count | Lines of Code | Status |
 |----------------|-------|---------------|--------|
-| **React Components** | 531+ | ~120,000 | ✅ Complete |
-| **Mobile Screens** | 93+ | ~12,000 | ✅ Complete |
-| **API Endpoints** | 56+ | ~7,000 | ✅ Complete |
-| **Pages** | 11+ | ~18,000 | ✅ Complete |
-| **Custom Hooks** | 6+ | ~1,000 | ✅ Complete |
-| **Service Layers** | 46+ | ~8,000 | ✅ Complete |
-| **Utility Libraries** | 50+ | ~2,000 | ✅ Complete |
+| **React Components (src/)** | 531+ | 173,525 | ✅ Complete |
+| **Mobile Screens** | 93+ | 14,743 | ✅ Complete |
+| **API Endpoints** | 104+ | 8,147 | ✅ Complete |
+| **Supabase Functions & Migrations** | 20+ | 3,686 | ✅ Complete |
+| **Scripts & Utilities** | 25+ | 3,806 | ✅ Complete |
+| **Tests** | 8+ | 1,376 | ✅ Complete |
 | **TypeScript Coverage** | 100% | - | ✅ Complete |
 
 ### Recent Major Expansion (January 2025)
@@ -420,7 +418,7 @@ npm run dev
 
 ```
 fairtradeworker/
-├── src/                      # Web application (136,645+ lines)
+├── src/                      # Web application (173,525 lines)
 │   ├── components/           # 530+ React components
 │   │   ├── ui/              # shadcn/ui components (46+ components)
 │   │   ├── AdminDashboard/  # Admin components
@@ -434,17 +432,17 @@ fairtradeworker/
 │   ├── pages/               # 11+ page components
 │   ├── lib/                 # Utilities and services (46+ modules)
 │   ├── types/               # TypeScript type definitions
-│   ├── api/                 # API client code (5,000+ lines)
+│   ├── api/                 # API client code (included in src/)
 │   ├── hooks/               # 6+ custom React hooks
 │   ├── utils/               # Utility functions
 │   └── styles/              # Global styles
-├── mobile/                   # Mobile application (15,592 lines)
+├── mobile/                   # Mobile application (14,743 lines)
 │   └── src/                  # 93+ React Native screens
 │       ├── screens/         # Screen components
 │       ├── components/      # Reusable components
 │       ├── navigation/      # Navigation setup
 │       └── utils/          # Mobile utilities
-├── api/                      # Backend API (7,475 lines)
+├── api/                      # Backend API (8,147 lines)
 │   ├── intelligence/        # 78 Intelligence API files
 │   ├── auth/                # 4 authentication endpoints
 │   ├── jobs/                # 3 job management endpoints
@@ -978,8 +976,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 **Last Updated**: January 2025  
 **Version**: 2.0.0  
 **Status**: Production Ready ✅  
-**Total LOC**: 245,872+ lines across 1,350+ files  
-**Production LOC**: 167,437+ lines across 900+ files  
+**Total LOC**: 315,315 lines across 1,350+ files  
+**Production LOC**: 205,283 lines across 900+ files  
 **Components**: 530+ React components, 93+ mobile screens  
 **Enhancement Utilities**: 5 comprehensive utilities integrated  
 **Recent Expansion**: 35+ major features (70,000+ new lines) + Enhancement utilities integration  

@@ -10,7 +10,7 @@
 ### 1. Web Application
 - **URL**: https://fairtradeworker.com
 - **Framework**: React 19.2 + TypeScript 5.7 + Vite 6.4
-- **Lines of Code**: ~145,000+ LOC
+- **Lines of Code**: 173,525 LOC (exact count)
 - **Components**: 515+ React components
 - **Features**: 150+ production features
 - **Status**: ✅ Production Ready
@@ -19,7 +19,7 @@
 ### 2. Mobile Application
 - **Platforms**: iOS & Android
 - **Framework**: React Native + Expo
-- **Lines of Code**: ~18,000+ LOC
+- **Lines of Code**: 14,743 LOC (exact count)
 - **Screens**: 93+ React Native screens
 - **Status**: ✅ Feature Parity with Web
 - **Distribution**: App Store & Google Play (planned)
@@ -27,7 +27,7 @@
 ### 3. REST API Platform
 - **Base URL**: https://fairtradeworker.com/api
 - **Framework**: Next.js API Routes + Supabase
-- **Lines of Code**: ~8,500+ LOC
+- **Lines of Code**: 8,147 LOC (exact count)
 - **Endpoints**: 104+ API route files
 - **Status**: ✅ Production Ready
 - **Documentation**: OpenAPI spec available
@@ -45,7 +45,7 @@
 ### PostgreSQL Database (Supabase)
 - **Tables**: 50+ tables
 - **Migrations**: 17+ migration files
-- **Schema LOC**: ~2,000+ LOC
+- **Schema LOC**: Included in Supabase total (3,686 LOC)
 - **Features**:
   - User authentication and profiles
   - Job management
@@ -79,7 +79,7 @@
 3. **loyalty-ledger** - Loyalty points ledger management
 4. **loyalty-expiry-email** - Daily cron for expiry warnings (CRM-Forged C10)
 
-**Total Edge Functions LOC**: ~1,500+ LOC  
+**Total Edge Functions LOC**: Included in Supabase total (3,686 LOC)  
 **Framework**: Deno + TypeScript  
 **Pre-warming**: 45s intervals (LIGHTSPEED)
 
@@ -158,9 +158,9 @@
 ## 🧪 Testing Outputs
 
 ### Test Suites
-- **Unit Tests**: 4+ test files (~1,200 LOC)
-- **Integration Tests**: 2+ test files (~500 LOC)
-- **E2E Tests**: 2+ test files (~300 LOC)
+- **Unit Tests**: 4+ test files (included in tests total)
+- **Integration Tests**: 2+ test files (included in tests total)
+- **E2E Tests**: 2+ test files (included in tests total)
 
 ### Test Coverage
 - Circuit Breaker tests
@@ -169,7 +169,7 @@
 - Idempotency tests
 - Webhook resilience tests
 
-**Total Test LOC**: ~2,000+ LOC
+**Total Test LOC**: 1,376 LOC (exact count)
 
 ---
 
@@ -177,7 +177,7 @@
 
 ### Technical Documentation
 - **Files**: 37+ markdown files
-- **Total LOC**: ~25,000+ lines
+- **Total LOC**: 12,451 lines (exact count)
 - **Categories**:
   - Architecture and design
   - API documentation

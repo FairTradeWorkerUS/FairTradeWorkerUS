@@ -30,7 +30,13 @@ export async function POST(request: NextRequest) {
 
     // Import data
     const importer = new DataImporter();
-    const entities = await importer.import(file, format as any, options);
+    // For CSV, JSON, XML formats, pass fileText (string)
+    // For EXCEL format, pass file (File object)
+    const entities = await importer.import(
+      format === 'EXCEL' ? file : fileText,
+      format as any,
+      options
+    );
 
     // Validate and insert entities
     const results = [];

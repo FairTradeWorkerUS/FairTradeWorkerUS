@@ -57,6 +57,10 @@ export async function POST(request: NextRequest) {
     });
 
     // Update webhook status
+    // Ensure count fields default to 0 if undefined/null
+    const currentSuccessCount = webhook.success_count ?? 0;
+    const currentFailureCount = webhook.failure_count ?? 0;
+
     await supabase
       .from('webhooks')
       .update({
@@ -64,8 +68,8 @@ export async function POST(request: NextRequest) {
         last_success_at: response.ok ? new Date().toISOString() : undefined,
         last_error_at: response.ok ? undefined : new Date().toISOString(),
         last_error_message: response.ok ? undefined : await response.text(),
-        success_count: response.ok ? (webhook.success_count || 0) + 1 : webhook.success_count,
-        failure_count: response.ok ? webhook.failure_count : (webhook.failure_count || 0) + 1,
+        success_count: response.ok ? currentSuccessCount + 1 : currentSuccessCount,
+        failure_count: response.ok ? currentFailureCount : currentFailureCount + 1,
       })
       .eq('id', webhookId);
 

@@ -11,28 +11,27 @@
 
 | Category | Files | LOC | Details |
 |----------|-------|-----|---------|
-| **Web Application (`src/`)** | 669+ | ~145,000+ | React components, utilities, hooks, types |
-| **Components (`src/components/`)** | 515+ | ~95,000+ | React component files (`.tsx`) |
-| **API Endpoints (`api/`)** | 104+ | ~8,500+ | REST API routes and handlers |
-| **Mobile App (`mobile/src/`)** | 93+ | ~18,000+ | React Native screens and utilities |
-| **Supabase (`supabase/`)** | 16+ | ~3,500+ | Edge functions and migrations |
-| **Libraries (`src/lib/`)** | 50+ | ~12,000+ | Utilities, services, helpers |
-| **API Client (`src/api/`)** | 80+ | ~8,000+ | Intelligence API client code |
-| **Hooks (`src/hooks/`)** | 6+ | ~1,500+ | Custom React hooks |
-| **Tests (`__tests__/`, `tests/`)** | 8+ | ~2,000+ | Unit, integration, E2E tests |
-| **Scripts** | 20+ | ~4,000+ | Setup, deployment, utilities |
+| **Web Application (`src/`)** | 669+ | 173,525 | React components, utilities, hooks, types |
+| **Components (`src/components/`)** | 515+ | Included in src/ | React component files (`.tsx`) |
+| **API Endpoints (`api/`)** | 104+ | 8,147 | REST API routes and handlers |
+| **Mobile App (`mobile/src/`)** | 93+ | 14,743 | React Native screens and utilities |
+| **Supabase (`supabase/`)** | 20+ | 3,686 | Edge functions and migrations |
+| **Libraries (`src/lib/`)** | 50+ | Included in src/ | Utilities, services, helpers |
+| **API Client (`src/api/`)** | 80+ | Included in src/ | Intelligence API client code |
+| **Hooks (`src/hooks/`)** | 6+ | Included in src/ | Custom React hooks |
+| **Tests (`__tests__/`, `tests/`)** | 8+ | 1,376 | Unit, integration, E2E tests |
+| **Scripts** | 25+ | 3,806 | Setup, deployment, utilities |
 
-### **Total Production Code: ~205,000+ LOC**
+### **Total Production Code: 205,283 LOC**
 
 ### Non-Production Code
 
 | Category | LOC | Details |
 |----------|-----|---------|
-| **Configuration Files** | ~5,000+ | JSON configs, package.json, tsconfig, etc. |
-| **Documentation** | ~25,000+ | Markdown files, READMEs, guides |
-| **Data Files** | ~50,000+ | JSON data (counties, zip codes, categories) |
+| **Configuration Files (JSON)** | 97,581 | JSON configs, package.json, tsconfig, data files |
+| **Documentation** | 12,451 | Markdown files, READMEs, guides |
 
-### **Grand Total: ~285,000+ LOC**
+### **Grand Total: 315,315 LOC**
 
 ---
 

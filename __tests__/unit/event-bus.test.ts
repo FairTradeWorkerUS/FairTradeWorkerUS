@@ -1,70 +1,49 @@
 // Tests - Unit: Event Bus
 // v2.2.0-400K-CRUISE-CONTROL
 
-import { describe, it, expect, beforeEach } from 'vitest';
-import { EventBus } from '@/lib/event-bus/event-bus';
+import { describe, it, expect, vi } from 'vitest';
+import { EventBus } from '@/lib/event/event-bus';
 
 describe('Event Bus', () => {
-  let eventBus: EventBus;
-
-  beforeEach(() => {
-    eventBus = new EventBus();
-  });
-
   it('should subscribe and publish events', async () => {
-    let receivedEvent: any = null;
+    const bus = new EventBus();
+    const handler = vi.fn();
 
-    eventBus.subscribe('test.event', (event) => {
-      receivedEvent = event;
-    });
+    bus.subscribe('test', handler);
+    await bus.publish('test', { data: 'value' });
 
-    await eventBus.publish('test.event', { data: 'test' });
-
-    expect(receivedEvent).toEqual({ data: 'test' });
+    expect(handler).toHaveBeenCalledWith({ data: 'value' });
   });
 
-  it('should handle multiple subscribers', async () => {
-    const received: any[] = [];
+  it('should unsubscribe', async () => {
+    const bus = new EventBus();
+    const handler = vi.fn();
 
-    eventBus.subscribe('test.event', (event) => {
-      received.push(event);
-    });
-
-    eventBus.subscribe('test.event', (event) => {
-      received.push(event);
-    });
-
-    await eventBus.publish('test.event', { data: 'test' });
-
-    expect(received).toHaveLength(2);
-  });
-
-  it('should unsubscribe from events', async () => {
-    let receivedCount = 0;
-
-    const subscription = eventBus.subscribe('test.event', () => {
-      receivedCount++;
-    });
-
-    await eventBus.publish('test.event', {});
-    expect(receivedCount).toBe(1);
-
+    const subscription = bus.subscribe('test', handler);
     subscription.unsubscribe();
-    await eventBus.publish('test.event', {});
 
-    expect(receivedCount).toBe(1); // Should not increment
+    await bus.publish('test', {});
+    expect(handler).not.toHaveBeenCalled();
   });
 
-  it('should handle async handlers', async () => {
-    let resolved = false;
+  it('should filter events', async () => {
+    const bus = new EventBus();
+    const handler = vi.fn();
 
-    eventBus.subscribe('test.event', async () => {
-      await new Promise(resolve => setTimeout(resolve, 10));
-      resolved = true;
-    });
+    bus.subscribe('test', handler, event => event.value > 5);
+    await bus.publish('test', { value: 10 });
+    await bus.publish('test', { value: 3 });
 
-    await eventBus.publish('test.event', {});
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
 
-    expect(resolved).toBe(true);
+  it('should handle wildcard subscribers', async () => {
+    const bus = new EventBus();
+    const handler = vi.fn();
+
+    bus.subscribe('*', handler);
+    await bus.publish('test', { data: 'value' });
+
+    expect(handler).toHaveBeenCalled();
   });
 });
