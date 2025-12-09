@@ -12,7 +12,8 @@ import {
   Briefcase,
   User,
   AddressBook,
-  FileText
+  FileText,
+  Phone
 } from '@phosphor-icons/react';
 import { ContactBook } from '@/components/ContactBook';
 import { MessageTemplates } from '@/components/MessageTemplates';
@@ -361,9 +362,31 @@ export function MessagesView({ userId }: MessagesViewProps) {
                     </p>
                   </div>
                 </div>
-                <Button variant="ghost" size="icon">
-                  <DotsThree className="w-6 h-6" weight="bold" />
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant="ghost" 
+                    size="icon"
+                    onClick={() => {
+                      toast.info('Initiating call...');
+                      // Add actual call functionality here
+                    }}
+                    title="Voice Call"
+                  >
+                    <Phone className="w-5 h-5" weight="duotone" />
+                  </Button>
+                  <VideoConsult
+                    threadId={selectedConversation?.toString() || ''}
+                    onStartCall={() => {
+                      toast.success('Starting video call...');
+                    }}
+                    onEndCall={() => {
+                      toast.info('Call ended');
+                    }}
+                  />
+                  <Button variant="ghost" size="icon">
+                    <DotsThree className="w-6 h-6" weight="bold" />
+                  </Button>
+                </div>
               </div>
 
               <ScrollArea className="flex-1 p-6">

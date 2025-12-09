@@ -160,7 +160,7 @@ export function ContractorBrowser() {
               <Users className="w-10 h-10 text-primary" weight="fill" />
               <h1 className="text-4xl md:text-5xl font-bold">Browse Contractors</h1>
             </div>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl mx-auto">
               Find and connect with verified professional contractors in your area
             </p>
           </div>

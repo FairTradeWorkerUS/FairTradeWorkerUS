@@ -164,6 +164,7 @@ export function MarketplaceBrowse({ featured = false }: MarketplaceBrowseProps) 
         transition={{ delay: 0.2 }}
       >
         <div className="glass-card p-6 rounded-2xl space-y-6">
+          <h2 className="text-xl md:text-2xl font-semibold mb-2">Search Services</h2>
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1 relative">
               <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />

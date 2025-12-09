@@ -197,14 +197,24 @@ export function TerritoryMapboxMap({ onTerritorySelect, onTerritoryClaim }: Terr
 
             <div className="grid grid-cols-2 gap-3 mb-3">
               <div>
+                <p className="text-xs text-muted-foreground">Monthly Fee</p>
+                <p className="font-semibold text-primary">
+                  {claimedTerritories && claimedTerritories.length < 300 ? 'FREE' : '$14.99-$29.99'}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Market Potential</p>
+                <p className="font-semibold text-purple-600">
+                  ${((selectedTerritory.population * selectedTerritory.medianIncome) / 1000000).toFixed(1)}M
+                </p>
+              </div>
+              <div>
                 <p className="text-xs text-muted-foreground">Population</p>
                 <p className="font-semibold">{(selectedTerritory.population / 1000).toFixed(1)}K</p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">Price</p>
-                <p className="font-semibold">
-                  {claimedTerritories && claimedTerritories.length < 300 ? 'FREE' : 'FIPS-based'}
-                </p>
+                <p className="text-xs text-muted-foreground">Median Income</p>
+                <p className="font-semibold">${(selectedTerritory.medianIncome / 1000).toFixed(0)}K</p>
               </div>
             </div>
 

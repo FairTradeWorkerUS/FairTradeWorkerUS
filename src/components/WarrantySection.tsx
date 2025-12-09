@@ -139,11 +139,17 @@ export function WarrantySection({ onFileClaimClick, currentUserId }: WarrantySec
 
     setIsSearchingJobs(true);
     try {
-      // Get all jobs for the current user
+      // Get all jobs for the current user (homeowner, contractor, or subcontractor)
       const allJobs = await dataStore.getJobs();
-      const userJobs = allJobs.filter(job => 
-        job.homeownerId === currentUserId || job.contractorId === currentUserId
-      );
+      const userJobs = allJobs.filter(job => {
+        // Check if user is homeowner, contractor, or subcontractor on this job
+        const isHomeowner = job.homeownerId === currentUserId;
+        const isContractor = job.contractorId === currentUserId;
+        // Check if user is a subcontractor (check bids or job participants)
+        const isSubcontractor = job.bids?.some(bid => bid.contractorId === currentUserId) || 
+                                (job as any).subcontractors?.includes(currentUserId);
+        return isHomeowner || isContractor || isSubcontractor;
+      });
 
       // Filter for completed or in-progress jobs that could use a warranty
       const eligibleJobs = userJobs.filter(job => 

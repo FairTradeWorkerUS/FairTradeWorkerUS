@@ -174,7 +174,11 @@ interface Pipeline {
   deals: Deal[];
 }
 
-export function CustomerRelationshipManager() {
+interface CustomerRelationshipManagerProps {
+  currentUserId?: string;
+}
+
+export function CustomerRelationshipManager({ currentUserId }: CustomerRelationshipManagerProps = {}) {
   const [view, setView] = useState<'dashboard' | 'customers' | 'deals' | 'pipeline' | 'tasks' | 'emails' | 'analytics' | 'automation'>('dashboard');
   const [customers, setCustomers] = useState<Customer[]>([
     {
@@ -455,7 +459,37 @@ export function CustomerRelationshipManager() {
                 <Download className="w-4 h-4 mr-2" />
                 Export
               </Button>
-              <PushableButton size="lg" color="#008bf8">
+              <PushableButton 
+                size="lg" 
+                color="#008bf8"
+                onClick={() => {
+                  // Create new customer
+                  const newCustomer: Customer = {
+                    id: `customer-${Date.now()}`,
+                    name: 'New Customer',
+                    email: '',
+                    phone: '',
+                    location: '',
+                    status: 'lead',
+                    totalSpent: 0,
+                    jobsCompleted: 0,
+                    averageRating: 0,
+                    lastContact: new Date().toISOString().split('T')[0],
+                    nextFollowUp: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    lifetimeValue: 0,
+                    tags: [],
+                    notes: '',
+                    owner: 'You',
+                    createdAt: new Date().toISOString().split('T')[0],
+                    lastActivity: new Date().toISOString().split('T')[0],
+                    emailOpenRate: 0,
+                    emailClickRate: 0,
+                  };
+                  setCustomers([...customers, newCustomer]);
+                  setSelectedCustomer(newCustomer);
+                  toast.success('New customer created. Please fill in the details.');
+                }}
+              >
                 <Plus className="w-4 h-4 mr-2" />
                 Add Customer
               </PushableButton>

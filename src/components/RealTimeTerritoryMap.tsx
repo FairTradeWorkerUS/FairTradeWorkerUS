@@ -630,29 +630,47 @@ export function RealTimeTerritoryMap({ currentUser, onClaimClick }: RealTimeTerr
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              {/* Enhanced Metrics Grid */}
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Pricing</p>
+                  <p className="text-xs text-muted-foreground">Monthly Fee</p>
                   {pricing ? (
                     <>
-                      <p className="text-2xl font-bold text-primary">
-                        {pricing.isFirst300 ? 'FREE' : `$${pricing.initialFee}`}
+                      <p className="text-xl font-bold text-primary">
+                        {pricing.isFirst300 ? 'FREE' : `$${pricing.monthlyFee.toFixed(2)}`}
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        {pricing.description}
-                      </p>
+                      {!pricing.isFirst300 && (
+                        <p className="text-xs text-muted-foreground">
+                          Initial: ${pricing.initialFee}
+                        </p>
+                      )}
                     </>
                   ) : (
-                    <>
-                      <p className="text-2xl font-bold text-primary">Loading...</p>
-                    </>
+                    <p className="text-xl font-bold text-primary">Loading...</p>
                   )}
                 </div>
                 
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Population</p>
-                  <p className="text-2xl font-bold text-green-600">
+                  <p className="text-xs text-muted-foreground">Market Potential</p>
+                  <p className="text-xl font-bold text-purple-600">
+                    ${((selectedTerritory.population * selectedTerritory.medianIncome) / 1000000).toFixed(1)}M
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    Est. annual revenue
+                  </p>
+                </div>
+                
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Population</p>
+                  <p className="text-xl font-bold text-green-600">
                     {(selectedTerritory.population / 1000).toFixed(1)}K
+                  </p>
+                </div>
+                
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">Median Income</p>
+                  <p className="text-xl font-bold text-blue-600">
+                    ${(selectedTerritory.medianIncome / 1000).toFixed(0)}K
                   </p>
                 </div>
               </div>

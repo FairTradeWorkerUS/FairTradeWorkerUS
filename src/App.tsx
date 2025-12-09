@@ -279,6 +279,50 @@ function App() {
     initialize();
   }, []);
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl/Cmd + K - Open search/command palette
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        // Could open a command palette here
+        toast.info('Command palette (coming soon)');
+      }
+      // Ctrl/Cmd + N - New message/job
+      if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+        e.preventDefault();
+        if (activeTab === 'messages') {
+          // Open new message dialog
+        } else if (activeTab === 'jobs') {
+          setShowJobPost(true);
+        }
+      }
+      // Ctrl/Cmd + / - Show keyboard shortcuts
+      if ((e.ctrlKey || e.metaKey) && e.key === '/') {
+        e.preventDefault();
+        toast.info('Keyboard Shortcuts:\nCtrl+K: Search\nCtrl+N: New\nCtrl+/: This help\nEsc: Close modals');
+      }
+      // Escape - Close modals
+      if (e.key === 'Escape') {
+        if (showJobPost) setShowJobPost(false);
+        if (showProfile) setShowProfile(false);
+        if (showServiceMenu) setShowServiceMenu(false);
+        if (showPaymentModal) setShowPaymentModal(false);
+      }
+      // Number keys for quick navigation (1-9)
+      if (e.key >= '1' && e.key <= '9' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const num = parseInt(e.key);
+        const tabs: MainTab[] = ['home', 'jobs', 'messages', 'territories', 'analytics', 'payments', 'referrals', 'warranty', 'crm'];
+        if (tabs[num - 1] && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+          setActiveTab(tabs[num - 1]);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeTab, showJobPost, showProfile, showServiceMenu, showPaymentModal]);
+
   // LIGHTSPEED: Initialize performance optimizations
   useEffect(() => {
     // Setup prefetch matrix
@@ -832,15 +876,15 @@ function App() {
                                   <div className="pl-4">
                                     <button
                                       onClick={() => handleNavClick('homeowner', 'profile')}
-                                      className="w-full text-left py-4 text-lg border-b"
-                                      style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
+                                      className="w-full text-left py-5 text-lg border-b"
+                                      style={{ fontSize: '20px', padding: '20px 0', borderColor: '#e5e7eb' }}
                                     >
                                       Profile
                                     </button>
                                     <button
                                       onClick={() => handleNavClick('homeowner', 'my-jobs')}
-                                      className="w-full text-left py-4 text-lg border-b"
-                                      style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
+                                      className="w-full text-left py-5 text-lg border-b"
+                                      style={{ fontSize: '20px', padding: '20px 0', borderColor: '#e5e7eb' }}
                                     >
                                       My Jobs
                                     </button>
@@ -874,42 +918,42 @@ function App() {
                                       Browse Contractors
                                     </button>
                                     <div className="pl-4">
-                                      <div className="py-2" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--card-foreground)' }}>Contractor</div>
+                                      <div className="py-3" style={{ fontSize: '22px', fontWeight: 700, color: 'var(--card-foreground)' }}>Contractor</div>
                                       <button
                                         onClick={() => handleNavClick('contractor', 'dashboard')}
-                                        className="w-full text-left py-4 text-lg border-b"
-                                        style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
+                                        className="w-full text-left py-5 text-lg border-b"
+                                        style={{ fontSize: '20px', padding: '20px 0', borderColor: '#e5e7eb' }}
                                       >
                                         Dashboard
                                       </button>
                                       <button
                                         onClick={() => handleNavClick('contractor', 'my-jobs')}
-                                        className="w-full text-left py-4 text-lg border-b"
-                                        style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
+                                        className="w-full text-left py-5 text-lg border-b"
+                                        style={{ fontSize: '20px', padding: '20px 0', borderColor: '#e5e7eb' }}
                                       >
                                         My Estimates
                                       </button>
                                       <button
                                         onClick={() => handleNavClick('contractor', 'route')}
-                                        className="w-full text-left py-4 text-lg border-b"
-                                        style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
+                                        className="w-full text-left py-5 text-lg border-b"
+                                        style={{ fontSize: '20px', padding: '20px 0', borderColor: '#e5e7eb' }}
                                       >
                                         Route Planner
                                       </button>
                                     </div>
                                     <div className="pl-4">
-                                      <div className="py-2" style={{ fontSize: '20px', fontWeight: 700, color: 'var(--card-foreground)' }}>Subcontractor</div>
+                                      <div className="py-3" style={{ fontSize: '22px', fontWeight: 700, color: 'var(--card-foreground)' }}>Subcontractor</div>
                                       <button
                                         onClick={() => handleNavClick('subcontractor', 'dashboard')}
-                                        className="w-full text-left py-4 text-lg border-b"
-                                        style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
+                                        className="w-full text-left py-5 text-lg border-b"
+                                        style={{ fontSize: '20px', padding: '20px 0', borderColor: '#e5e7eb' }}
                                       >
                                         Dashboard
                                       </button>
                                       <button
                                         onClick={() => handleNavClick('subcontractor', 'my-jobs')}
-                                        className="w-full text-left py-4 text-lg border-b"
-                                        style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
+                                        className="w-full text-left py-5 text-lg border-b"
+                                        style={{ fontSize: '20px', padding: '20px 0', borderColor: '#e5e7eb' }}
                                       >
                                         My Estimates
                                       </button>
