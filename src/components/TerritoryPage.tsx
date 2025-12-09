@@ -133,7 +133,6 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
   const [countyBoundaries, setCountyBoundaries] = useState<any>(null);
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
-  const mapRef = useRef<L.Map | null>(null);
   const [sortBy, setSortBy] = useState<'name' | 'population' | 'potential' | 'pricing'>('name');
   const [viewMode, setViewMode] = useState<'grid' | 'detailed'>('grid');
   const [comparisonMode, setComparisonMode] = useState(false);
@@ -709,7 +708,8 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
                   center={[39.8283, -98.5795]}
                   zoom={4}
                   style={{ height: '100%', width: '100%', borderRadius: '12px' }}
-                  ref={mapRef}
+                  zoomControl={true}
+                  scrollWheelZoom={true}
                 >
                   <TileLayer
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
