@@ -73,8 +73,9 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
   const edgeColor = adjustBrightness(computedColor, -20);
   const shadowColor = adjustBrightness(computedColor, -40);
 
-  // Determine text color: use provided textColor, or auto-detect based on dark mode and button color
-  // For light backgrounds (#f3f4f6, white, etc.), use black in light mode, white in dark mode
+  // Determine text color: use provided textColor, or auto-detect based on button color
+  // White buttons always use black text
+  // Light gray buttons use black in light mode, white in dark mode
   // For colored backgrounds (blue, etc.), use white text
   const getTextColor = (): string => {
     if (textColor) return textColor;
@@ -85,10 +86,15 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
       return isDark ? '#ffffff' : '#000000';
     }
     
-    // If button is a light gray/white color, use dark mode-aware text
-    const isLightBackground = color === '#f3f4f6' || color === '#ffffff' || color === '#fff' || color.toLowerCase() === 'white';
+    // White buttons always use black text
+    const isWhite = color === '#ffffff' || color === '#fff' || color.toLowerCase() === 'white';
+    if (isWhite) {
+      return '#000000';
+    }
     
-    if (isLightBackground) {
+    // Light gray buttons use dark mode-aware text
+    const isLightGray = color === '#f3f4f6';
+    if (isLightGray) {
       return isDark ? '#ffffff' : '#000000';
     }
     
