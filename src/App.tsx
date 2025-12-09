@@ -489,34 +489,50 @@ function App() {
     const demoUsers = await dataStore.getUsers();
     let demoUser: UserType | undefined;
     
+    // Initialize demo data first if needed
+    if (demoUsers.length === 0) {
+      const { initializeDemoData } = await import('@/lib/demo-data');
+      await initializeDemoData();
+    }
+    
+    const users = await dataStore.getUsers();
+    
     if (role === 'contractor') {
-      demoUser = demoUsers.find(u => u.role === 'contractor' && u.id === 'contractor-1');
+      // Find a general contractor (not subcontractor type)
+      demoUser = users.find(u => 
+        u.role === 'contractor' && 
+        u.contractorProfile?.contractorType === 'general_contractor' &&
+        u.id === 'contractor-1'
+      );
+      // Fallback to any contractor if contractor-1 doesn't exist
       if (!demoUser) {
-        // Create demo contractor if doesn't exist
-        const { initializeDemoData } = await import('@/lib/demo-data');
-        await initializeDemoData();
-        const users = await dataStore.getUsers();
-        demoUser = users.find(u => u.role === 'contractor' && u.id === 'contractor-1');
+        demoUser = users.find(u => 
+          u.role === 'contractor' && 
+          u.contractorProfile?.contractorType === 'general_contractor'
+        );
       }
     } else if (role === 'subcontractor') {
-      demoUser = demoUsers.find(u => u.role === 'subcontractor' && u.id === 'subcontractor-1');
+      // Find a contractor with subcontractor type (contractor-2)
+      demoUser = users.find(u => 
+        u.role === 'contractor' && 
+        u.contractorProfile?.contractorType === 'subcontractor' &&
+        u.id === 'contractor-2'
+      );
+      // Fallback to any subcontractor type contractor
       if (!demoUser) {
-        // Create demo subcontractor if doesn't exist
-        const { initializeDemoData } = await import('@/lib/demo-data');
-        await initializeDemoData();
-        const users = await dataStore.getUsers();
-        demoUser = users.find(u => u.role === 'subcontractor' && u.id === 'subcontractor-1');
+        demoUser = users.find(u => 
+          u.role === 'contractor' && 
+          u.contractorProfile?.contractorType === 'subcontractor'
+        );
       }
     } else if (role === 'homeowner') {
-      demoUser = demoUsers.find(u => u.role === 'homeowner' && u.id === 'homeowner-1');
+      demoUser = users.find(u => u.role === 'homeowner' && u.id === 'homeowner-1');
+      // Fallback to any homeowner
       if (!demoUser) {
-        const { initializeDemoData } = await import('@/lib/demo-data');
-        await initializeDemoData();
-        const users = await dataStore.getUsers();
-        demoUser = users.find(u => u.role === 'homeowner' && u.id === 'homeowner-1');
+        demoUser = users.find(u => u.role === 'homeowner');
       }
     } else if (role === 'admin') {
-      demoUser = demoUsers.find(u => u.role === 'admin');
+      demoUser = users.find(u => u.role === 'admin');
       if (!demoUser) {
         demoUser = {
           id: 'admin-1',
@@ -534,6 +550,8 @@ function App() {
       setCurrentUser(demoUser);
       setShowLogin(false);
       toast.success(`Logged in as ${demoUser.name} (${role})`);
+    } else {
+      toast.error(`Demo ${role} user not found. Please try again.`);
     }
   };
 

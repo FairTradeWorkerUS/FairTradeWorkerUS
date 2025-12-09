@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useKV } from '@/hooks/useKV';
-import { Plus, MapPin, Clock, CheckCircle, Users, ChatCircle, UserCircle, Package, Briefcase, Camera, X, Play, VideoCamera, ArrowRight, Heart, ChartLine, CurrencyDollar, Calendar, TrendUp, Star, Scales, FileText, Download } from '@phosphor-icons/react';
+import { Plus, MapPin, Clock, CheckCircle, Users, ChatCircle, UserCircle, Package, Briefcase, Camera, X, Play, VideoCamera, ArrowRight, Heart, ChartLine, CurrencyDollar, Calendar, TrendUp, Star, Scales, FileText, Download, Lightning, ShieldCheck, Brain } from '@phosphor-icons/react';
 import { Card } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,10 @@ import { HomeownerProfileForm } from './HomeownerProfileForm';
 import { DashboardInsightsPanel } from './DashboardInsightsPanel';
 import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
+import { ServiceCategoriesShowcase } from './ServiceCategoriesShowcase';
+import { ScrollAnimatedSection } from './ScrollAnimatedSection';
+import { ActionCard } from './ActionCard';
+import { useTheme } from '@/lib/theme/theme-provider';
 import { toast } from 'sonner';
 import type { User } from '@/lib/types';
 // Depth Pack v2.0 - Homeowner Features

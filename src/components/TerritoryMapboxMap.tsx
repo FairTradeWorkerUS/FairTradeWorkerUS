@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { PushableButton } from '@/components/PushableButton';
 import { Button } from '@/components/ui/button';
 import { territoryZips, type TerritoryZip } from '@/lib/territory-data';
-import { useKV } from '@github/spark/hooks';
+import { useKV } from '@/hooks/useKV';
 
 interface TerritoryMapboxMapProps {
   onTerritorySelect?: (territory: TerritoryZip) => void;

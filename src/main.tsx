@@ -4,6 +4,7 @@ import "@github/spark/spark"
 
 import App from './App.tsx'
 import { ErrorFallback } from './ErrorFallback.tsx'
+import { ThemeProvider } from './lib/theme/theme-provider'
 
 // SCALE: Initialize monitoring
 import './lib/monitoring';
@@ -51,6 +52,8 @@ if (redirectPath) {
 
 createRoot(document.getElementById('root')!).render(
   <ErrorBoundary FallbackComponent={ErrorFallback}>
-    <App />
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
    </ErrorBoundary>
 )

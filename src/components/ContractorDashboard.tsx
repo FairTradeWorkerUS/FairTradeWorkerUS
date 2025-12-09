@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useKV } from '@github/spark/hooks';
+import { useKV } from '@/hooks/useKV';
 import { CurrencyDollar, Clock, CheckCircle, MapPin, Star, Calendar, ChatCircle, Scales, Path, Brain, Funnel, Briefcase, Users, MapTrifold, Hammer, WarningCircle, ChartBar, Lightning, Buildings, TrendUp, Target, Trophy, ArrowUp, ArrowDown, Eye, Sparkle } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { Card, CardContent } from '@/components/ui/card';
