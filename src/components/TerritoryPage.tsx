@@ -750,11 +750,8 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
                       style={{ height: '100%', width: '100%', borderRadius: '12px' }}
                       zoomControl={true}
                       scrollWheelZoom={true}
-                      whenReady={(map) => {
-                        // Map is ready - force invalidateSize to ensure proper rendering
-                        setTimeout(() => {
-                          map.target.invalidateSize();
-                        }, 100);
+                      whenReady={() => {
+                        // Map is ready - MapZoom component will handle invalidateSize
                         console.log('Territory map ready');
                       }}
                     >
