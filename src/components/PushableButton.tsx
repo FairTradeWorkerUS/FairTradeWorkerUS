@@ -171,12 +171,13 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
             {React.Children.map(children, (child) => {
               if (React.isValidElement(child)) {
                 // Clone child and override text color styles to ensure readability
+                const childProps = child.props as { style?: React.CSSProperties; className?: string };
                 return React.cloneElement(child as React.ReactElement<any>, {
                   style: {
-                    ...(child.props?.style || {}),
+                    ...(childProps?.style || {}),
                     color: finalTextColor,
                   },
-                  className: child.props?.className?.replace(/text-(gray|black|white)-\d+/g, '') || child.props?.className,
+                  className: childProps?.className?.replace(/text-(gray|black|white)-\d+/g, '') || childProps?.className,
                 });
               }
               return child;
