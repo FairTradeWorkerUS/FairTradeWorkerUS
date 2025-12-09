@@ -362,6 +362,7 @@ export function TerritoryMapPage() {
   const [validating, setValidating] = useState(false);
   const [pricing, setPricing] = useState<{ isFirst300: boolean; initialFee: number; monthlyFee: number; priorityStatus: 'first_priority' | 'second_priority'; description: string } | null>(null);
   const [first300Count, setFirst300Count] = useState<number | null>(null);
+  const [expandedTerritory, setExpandedTerritory] = useState<string | null>(null);
 
   // Load current user and First 300 count
   useEffect(() => {
