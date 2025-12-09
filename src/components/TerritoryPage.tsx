@@ -702,15 +702,40 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
                 border: '1px solid rgba(226, 232, 240, 0.3)',
                 boxShadow: '0 4px 30px rgba(0,0,0,0.05)',
                 borderRadius: '12px',
-                height: '600px'
+                height: '600px',
+                position: 'relative',
+                overflow: 'hidden'
               }}>
-                <MapContainer
-                  center={[39.8283, -98.5795]}
-                  zoom={4}
-                  style={{ height: '100%', width: '100%', borderRadius: '12px' }}
-                  zoomControl={true}
-                  scrollWheelZoom={true}
-                >
+                <style>{`
+                  .territory-map-container .leaflet-container {
+                    height: 100% !important;
+                    width: 100% !important;
+                    min-height: 600px !important;
+                    position: relative !important;
+                  }
+                  .territory-map-container .leaflet-tile-container img {
+                    max-width: none !important;
+                  }
+                  .territory-map-container .leaflet-pane {
+                    z-index: 400 !important;
+                  }
+                  .territory-map-container .leaflet-top,
+                  .territory-map-container .leaflet-bottom {
+                    z-index: 1000 !important;
+                  }
+                `}</style>
+                <div className="territory-map-container w-full h-full" style={{ height: '600px', minHeight: '600px' }}>
+                  <MapContainer
+                    key={`territory-map-${selectedState || 'all'}`}
+                    center={[39.8283, -98.5795]}
+                    zoom={4}
+                    style={{ height: '100%', width: '100%', borderRadius: '12px' }}
+                    zoomControl={true}
+                    scrollWheelZoom={true}
+                    whenReady={() => {
+                      // Map is ready
+                    }}
+                  >
                   <TileLayer
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                     attribution='&copy; OpenStreetMap contributors'
@@ -803,7 +828,8 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
                       </CircleMarker>
                     );
                   })}
-                </MapContainer>
+                  </MapContainer>
+                </div>
               </Card>
             ) : (
               <div className="space-y-4">
