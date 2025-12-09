@@ -21,6 +21,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { SERVICE_CATEGORIES } from '@/types/service-categories';
 import { useIntersectionObserver } from '@/hooks/use-intersection-observer';
+import { useTheme } from '@/lib/theme/theme-provider';
 
 // Icon mapping with colors
 const iconMap: Record<string, { icon: React.ComponentType<any>; color: string }> = {
