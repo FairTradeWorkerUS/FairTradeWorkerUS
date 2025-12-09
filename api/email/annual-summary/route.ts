@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: 'No users found' });
     }
 
-    const summaries = [];
+    const summaries: Array<{ userId: string; data: any }> = [];
 
     for (const user of users) {
       let summaryData: any = {

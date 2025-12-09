@@ -37,8 +37,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const response = await doomsdayAPI(body, apiKeyId || user!.id);
+    const response = await doomsdayAPI(apiKeyId || user!.id);
 
     return NextResponse.json(response, {
       status: response.success ? 200 : 400,

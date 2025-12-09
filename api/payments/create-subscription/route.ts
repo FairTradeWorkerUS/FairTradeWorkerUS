@@ -117,13 +117,13 @@ export async function POST(request: NextRequest) {
       stripe_subscription_id: subscription.id,
       stripe_customer_id: customerId,
       status: subscription.status,
-      current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+      current_period_end: new Date((subscription.current_period_end as number) * 1000).toISOString(),
       territory_zip: territoryZip,
       subscription_type: 'first_priority',
     });
 
     const invoice = subscription.latest_invoice as Stripe.Invoice;
-    const paymentIntent = invoice?.payment_intent as Stripe.PaymentIntent;
+    const paymentIntent = (invoice?.payment_intent as Stripe.PaymentIntent) || null;
 
     return NextResponse.json(
       {
@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
         customerId,
         status: subscription.status,
         clientSecret: paymentIntent?.client_secret,
-        currentPeriodEnd: new Date(subscription.current_period_end * 1000).toISOString(),
+        currentPeriodEnd: new Date((subscription.current_period_end as number) * 1000).toISOString(),
       },
       { status: 200 }
     );

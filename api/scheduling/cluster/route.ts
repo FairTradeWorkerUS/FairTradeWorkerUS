@@ -52,7 +52,13 @@ export async function GET(request: NextRequest) {
     const weeklyDriveTime = jobs ? jobs.length * 20 : 0; // Estimate 20 min per job
 
     // If new job location provided, calculate distance and suggest time slots
-    let suggestion = null;
+    let suggestion: {
+      jobId: string;
+      distance: number;
+      nearestJobId: string;
+      suggestedTimeSlots: Date[];
+      weeklyDriveTimeSaved: number;
+    } | null = null;
     if (newJobLat && newJobLng && jobs && jobs.length > 0) {
       // Find nearest existing job (simplified - would use actual distance calculation)
       const nearestJob = jobs[0];

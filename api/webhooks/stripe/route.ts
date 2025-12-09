@@ -269,13 +269,13 @@ async function handleWebhook(request: NextRequest, requestId: string): Promise<R
 
       case 'customer.subscription.created':
       case 'customer.subscription.updated': {
-        const subscription = event.data.object as Stripe.Subscription;
+        const subscription = event.data.object as Stripe.Subscription & { current_period_end: number };
         
         // Update subscription in database
         await supabaseAdmin!.from('subscriptions')
           .update({
             status: subscription.status,
-            current_period_end: new Date((subscription.current_period_end as number) * 1000).toISOString(),
+            current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
           })
           .eq('stripe_subscription_id', subscription.id);
 
@@ -311,7 +311,7 @@ async function handleWebhook(request: NextRequest, requestId: string): Promise<R
       }
 
       case 'invoice.payment_succeeded': {
-        const invoice = event.data.object as Stripe.Invoice;
+        const invoice = event.data.object as Stripe.Invoice & { subscription?: string | Stripe.Subscription };
         
         if (invoice.subscription) {
           // Subscription payment succeeded
@@ -328,7 +328,7 @@ async function handleWebhook(request: NextRequest, requestId: string): Promise<R
       }
 
       case 'invoice.payment_failed': {
-        const invoice = event.data.object as Stripe.Invoice;
+        const invoice = event.data.object as Stripe.Invoice & { subscription?: string | Stripe.Subscription };
         
         if (invoice.subscription) {
           // Subscription payment failed

@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     );
 
     // Validate and insert entities
-    const results = [];
+    const results: Array<{ entity: any; error?: string; success?: boolean }> = [];
     for (const entity of entities) {
       const { data, error } = await supabase
         .from(entityType)

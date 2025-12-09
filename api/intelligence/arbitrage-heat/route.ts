@@ -37,8 +37,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const response = await arbitrageHeatAPI(body, apiKeyId || user!.id);
+    const response = await arbitrageHeatAPI(apiKeyId || user!.id);
 
     return NextResponse.json(response, {
       status: response.success ? 200 : 400,

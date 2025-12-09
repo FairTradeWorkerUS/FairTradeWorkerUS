@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
     }
 
     // If payment failed
-    if (paymentIntent.status === 'canceled' || paymentIntent.status === 'payment_failed') {
+    if (paymentIntent.status === 'canceled' || paymentIntent.status === 'requires_payment_method') {
       await supabaseAdmin!.from('payments')
         .update({ status: 'failed' })
         .eq('stripe_payment_intent_id', paymentIntentId);
