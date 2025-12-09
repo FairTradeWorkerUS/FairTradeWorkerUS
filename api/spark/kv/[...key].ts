@@ -2,7 +2,7 @@
 // Mimics window.spark.kv API but uses Supabase tables
 // Vercel serverless function format
 import { createClient } from '@supabase/supabase-js';
-import { publicApiLimiter, getClientIP, checkRateLimit, createRateLimitResponse } from '../lib/rate-limiter';
+import { publicApiLimiter, getClientIP, checkRateLimit, createRateLimitResponse } from '@/api/lib/rate-limiter';
 
 // Vercel provides env vars without VITE_ prefix in serverless functions
 const supabaseUrl = process.env.VITE_SUPABASE_URL || 

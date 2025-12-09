@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
         // Get contractor stats
         const { data: jobs } = await supabaseAdmin!
           .from('jobs')
-          .select('id, actual_cost, created_at, title')
+          .select('id, actual_cost, created_at, title, homeowner_id')
           .eq('contractor_id', user.id)
           .eq('status', 'completed')
           .gte('created_at', `${year}-01-01`)
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
         // Get homeowner stats
         const { data: jobs } = await supabaseAdmin!
           .from('jobs')
-          .select('id, actual_cost, created_at, title')
+          .select('id, actual_cost, created_at, title, contractor_id')
           .eq('homeowner_id', user.id)
           .eq('status', 'completed')
           .gte('created_at', `${year}-01-01`)
