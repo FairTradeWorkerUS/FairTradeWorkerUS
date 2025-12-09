@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
     });
 
     // Create subscription
-    const subscription = await stripe.subscriptions.create({
+    const subscriptionResponse = await stripe.subscriptions.create({
       customer: customerId,
       items: [
         {
@@ -109,7 +109,12 @@ export async function POST(request: NextRequest) {
         territoryZip,
         type: 'first_priority',
       },
-    }) as Stripe.Subscription & { current_period_end: number; latest_invoice: Stripe.Invoice & { payment_intent?: Stripe.PaymentIntent | string } };
+    });
+
+    const subscription = subscriptionResponse as unknown as Stripe.Subscription & { 
+      current_period_end: number; 
+      latest_invoice: Stripe.Invoice & { payment_intent?: Stripe.PaymentIntent | string } 
+    };
 
     // Store subscription in database
     await supabaseAdmin!.from('subscriptions').insert({
