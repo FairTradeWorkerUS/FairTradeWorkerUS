@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useKV } from '@/hooks/useKV';
+import { useTheme } from '@/lib/theme/theme-provider';
 import { 
   MapPin, 
   Clock, 
@@ -232,7 +233,8 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   const [activeTab, setActiveTab] = useState<'all' | 'by-state' | 'urgent' | 'by-size' | 'by-service' | 'recommended' | 'saved' | 'analytics' | 'map'>('all');
   const [selectedUrgency, setSelectedUrgency] = useState<'all' | 'emergency' | 'urgent' | 'normal'>('all');
   const [selectedSize, setSelectedSize] = useState<'all' | 'small' | 'medium' | 'large' | 'extra-large'>('all');
-  const [isDark, setIsDark] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
   const [budgetRange, setBudgetRange] = useState<{ min: number; max: number }>({ min: 0, max: 1000000 });
   const [dateRange, setDateRange] = useState<'all' | 'today' | 'week' | 'month' | 'custom'>('all');
   const [sortBy, setSortBy] = useState<'relevance' | 'date' | 'budget' | 'bids' | 'distance'>('relevance');
@@ -241,16 +243,6 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'map'>('grid');
   const [jobAlerts, setJobAlerts] = useState<Array<{ id: string; query: string; active: boolean }>>([]);
-
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    checkDarkMode();
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     loadJobs();

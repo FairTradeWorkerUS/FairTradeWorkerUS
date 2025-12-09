@@ -118,6 +118,7 @@ import { initializeDemoData } from '@/lib/demo-data';
 import { toast } from 'sonner';
 import type { User as UserType, Referral, Analytics } from '@/lib/types';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { useTheme } from '@/lib/theme/theme-provider';
 import { OfflineBanner } from '@/components/OfflineBanner';
 // LIGHTSPEED: Performance optimizations
 import { startPrewarming } from '@/lib/lightspeed/prewarm';
@@ -187,17 +188,8 @@ type SubTab = 'overview' | 'file-claim' | 'materials' | 'insurance' | 'my-jobs' 
 
 function App() {
   const isMobile = useIsMobile();
-  const [isDark, setIsDark] = useState(false);
-  
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    checkDarkMode();
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [homeownersExpanded, setHomeownersExpanded] = useState(false);
   const [forProsExpanded, setForProsExpanded] = useState(false);

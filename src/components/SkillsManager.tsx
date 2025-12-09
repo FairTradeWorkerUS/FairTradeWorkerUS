@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '@/lib/theme/theme-provider';
 import {
   Plus,
   X,
@@ -51,23 +52,14 @@ const EXPERIENCE_LEVELS = [
 export function SkillsManager({ user, onUpdate }: SkillsManagerProps) {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [showAddForm, setShowAddForm] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
   const [formData, setFormData] = useState({
     name: '',
     experience: '',
     level: 'intermediate' as Skill['level'],
     certifications: '',
   });
-
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    checkDarkMode();
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     loadSkills();

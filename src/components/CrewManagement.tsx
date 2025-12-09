@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '@/lib/theme/theme-provider';
 import {
   Users,
   UserPlus,
@@ -70,7 +71,8 @@ export function CrewManagement({ user, parentJob }: CrewManagementProps) {
   const [showAddMember, setShowAddMember] = useState(false);
   const [selectedMember, setSelectedMember] = useState<CrewMember | null>(null);
   const [activeTab, setActiveTab] = useState<'crew' | 'analysis' | 'tasks'>('crew');
-  const [isDark, setIsDark] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
   const [newMemberForm, setNewMemberForm] = useState({
     userId: '',
@@ -79,16 +81,6 @@ export function CrewManagement({ user, parentJob }: CrewManagementProps) {
     hourlyRate: '',
     assignedTasks: '',
   });
-
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    checkDarkMode();
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     loadCrewData();

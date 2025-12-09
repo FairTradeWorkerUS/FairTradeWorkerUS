@@ -1,6 +1,7 @@
 // Subcontractor Dashboard - Specialized interface for subcontractors
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useTheme } from '@/lib/theme/theme-provider';
 import { 
   HardHat,
   Briefcase,

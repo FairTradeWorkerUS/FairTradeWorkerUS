@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { createClient } from '@supabase/supabase-js';
+import { useTheme } from '@/lib/theme/theme-provider';
 import { 
   MapTrifold, 
   ListBullets, 
@@ -130,7 +131,8 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
   const [selectedRurality, setSelectedRurality] = useState<string>('all');
   const [geoJsonData, setGeoJsonData] = useState<any>(null);
   const [countyBoundaries, setCountyBoundaries] = useState<any>(null);
-  const [isDark, setIsDark] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
   const mapRef = useRef<L.Map | null>(null);
   const [sortBy, setSortBy] = useState<'name' | 'population' | 'potential' | 'pricing'>('name');
   const [viewMode, setViewMode] = useState<'grid' | 'detailed'>('grid');
@@ -138,22 +140,6 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
   const [selectedForComparison, setSelectedForComparison] = useState<Set<string>>(new Set());
   const [analyticsView, setAnalyticsView] = useState<'overview' | 'demographics' | 'market' | 'competition'>('overview');
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Dark mode detection
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    
-    checkDarkMode();
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
-    
-    return () => observer.disconnect();
-  }, []);
 
   // Load U.S. county boundaries GeoJSON
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '@/lib/theme/theme-provider';
 import { 
   Plus, 
   X, 
@@ -46,7 +47,8 @@ export function HireSubcontractors({ user, parentJob }: HireSubcontractorsProps)
   const [showAddForm, setShowAddForm] = useState(false);
   const [showServiceMenu, setShowServiceMenu] = useState(false);
   const [editingSubJob, setEditingSubJob] = useState<SubJob | null>(null);
-  const [isDark, setIsDark] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
   const [formData, setFormData] = useState({
     title: '',
@@ -58,16 +60,6 @@ export function HireSubcontractors({ user, parentJob }: HireSubcontractorsProps)
     urgency: 'normal' as 'normal' | 'urgent' | 'emergency',
     requiredSkills: '',
   });
-
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    checkDarkMode();
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
 
   const handleAddSubJob = () => {
     if (!formData.title.trim()) {

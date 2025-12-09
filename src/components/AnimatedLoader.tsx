@@ -2,32 +2,16 @@
 // Beautiful three-bar loading animation in black and white
 
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useTheme } from '@/lib/theme/theme-provider';
 
 interface AnimatedLoaderProps {
   size?: 'small' | 'medium' | 'large';
 }
 
 export function AnimatedLoader({ size = 'medium' }: AnimatedLoaderProps) {
-  const [isDark, setIsDark] = useState(false);
-
-  useEffect(() => {
-    // Check if dark mode is active
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-
-    checkDarkMode();
-
-    // Watch for theme changes
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-
-    return () => observer.disconnect();
-  }, []);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
   const sizeConfig = {
     small: { width: 8, height: 20, spacing: 12 },

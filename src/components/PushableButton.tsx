@@ -2,6 +2,7 @@
 // Animated button with depth effect
 
 import { useState, useEffect, forwardRef } from 'react';
+import { useTheme } from '@/lib/theme/theme-provider';
 
 interface PushableButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   children: React.ReactNode;
@@ -26,21 +27,8 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
   ...props
 }, ref) => {
   const [isPressed, setIsPressed] = useState(false);
-  const [isDark, setIsDark] = useState(false);
-
-  // Dark mode detection
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    checkDarkMode();
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
-    return () => observer.disconnect();
-  }, []);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
   // Get computed color value if CSS variable
   const getComputedColor = (colorValue: string): string => {

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { MagnifyingGlass, Users, Star, MapPin, Wrench, Funnel } from '@phosphor-icons/react';
+import { useTheme } from '@/lib/theme/theme-provider';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -38,18 +39,9 @@ export function ContractorBrowser() {
   const [showServiceMenu, setShowServiceMenu] = useState(false);
   const [sortBy, setSortBy] = useState<'rating' | 'match' | 'distance' | 'availability'>('rating');
   const [selectedState, setSelectedState] = useState<string>('all');
-  const [isDark, setIsDark] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
   const [filteredContractors, setFilteredContractors] = useState<User[]>([]);
-
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    checkDarkMode();
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     loadContractors();

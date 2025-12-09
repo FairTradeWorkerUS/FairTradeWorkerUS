@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useTheme } from '@/lib/theme/theme-provider';
 import { toast } from 'sonner';
 
 interface LoginModalProps {
@@ -26,17 +27,8 @@ export function LoginModal({ onLogin, onSignUp, onDemoLogin, onClose, initialMod
   const [selectedTrade, setSelectedTrade] = useState<string>('General Contractor');
   const [isLogin, setIsLogin] = useState(initialMode === 'login');
   const [showSplash, setShowSplash] = useState(true);
-  const [isDark, setIsDark] = useState(false);
-  
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    checkDarkMode();
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
   const trades = [
     'General Contractor', 'Roofing', 'Plumbing', 'Electrical', 'HVAC',

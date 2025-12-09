@@ -78,21 +78,12 @@ export function ServiceCategoriesShowcase({
   onSearch
 }: ServiceCategoriesShowcaseProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [isDark, setIsDark] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
   const { elementRef: categoryCardsRef, isVisible: categoryCardsVisible } = useIntersectionObserver({
     rootMargin: '50px',
     triggerOnce: true,
   });
-
-  useEffect(() => {
-    const checkDarkMode = () => {
-      setIsDark(document.documentElement.classList.contains('dark'));
-    };
-    checkDarkMode();
-    const observer = new MutationObserver(checkDarkMode);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
