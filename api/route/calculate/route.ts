@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
       throw new Error('TrueWay API error');
     }
 
-    const data = await response.json();
+    const data = await response.json() as any;
     
     // Extract duration and distance from TrueWay response
     const duration = data.routes?.[0]?.legs?.[0]?.duration?.value || 0;

@@ -23,15 +23,16 @@
     "noUncheckedSideEffectImports": true,
     "paths": {
       "@/*": [
-        "./src/*"
+        "./src/*",
+        "./api/*"
       ]
     },
   },
   "include": [
-    "src"
+    "src",
+    "api"
   ],
   "exclude": [
-    "api",
     "node_modules"
   ]
 }

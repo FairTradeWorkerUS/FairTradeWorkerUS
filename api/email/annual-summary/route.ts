@@ -21,7 +21,7 @@ export async function POST(request: NextRequest) {
     const { data: users } = await supabaseAdmin!
       .from('users')
       .select('id, role, email, name')
-      .in('role', ['contractor', 'homeowner]);
+      .in('role', ['contractor', 'homeowner']);
 
     if (!users || users.length === 0) {
       return NextResponse.json({ message: 'No users found' });

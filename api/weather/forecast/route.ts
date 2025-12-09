@@ -77,10 +77,14 @@ export async function GET(request: NextRequest) {
     const jobDateStr = jobDate.toISOString().split('T')[0];
 
     // Find forecast entry closest to job date
-    const relevantForecast = forecastData.list.find((entry: any) => {
+    const relevantForecast = (forecastData as any).list?.find((entry: any) => {
       const entryDate = new Date(entry.dt * 1000);
       return entryDate.toISOString().split('T')[0] === jobDateStr;
-    }) || forecastData.list[0];
+    }) || (forecastData as any).list?.[0];
+    
+    if (!relevantForecast) {
+      return NextResponse.json({ error: 'Forecast data not available' }, { status: 404 });
+    }
 
     // Calculate rain probability from weather condition
     const hasRain = relevantForecast.weather.some((w: any) =>

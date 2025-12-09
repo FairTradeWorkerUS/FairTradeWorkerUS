@@ -8,7 +8,7 @@ import { withRequestId, getRequestId } from '@/middleware/requestId';
 import Stripe from 'stripe';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', {
-  apiVersion: '2024-11-20.acacia',
+  apiVersion: '2025-11-17.clover',
 });
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET || '';
@@ -99,7 +99,10 @@ async function handleWebhook(request: NextRequest, requestId: string): Promise<R
     // Handle the event
     switch (event.type) {
       case 'payment_intent.succeeded': {
-        const paymentIntent = event.data.object as Stripe.PaymentIntent;
+        const paymentIntent = event.data.object as Stripe.PaymentIntent & { 
+          current_period_end?: number;
+          subscription?: string | Stripe.Subscription;
+        };
         
         // Update payment status in database
         const { data: payment } = await supabaseAdmin!.from('payments')
@@ -272,7 +275,7 @@ async function handleWebhook(request: NextRequest, requestId: string): Promise<R
         await supabaseAdmin!.from('subscriptions')
           .update({
             status: subscription.status,
-            current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+            current_period_end: new Date((subscription.current_period_end as number) * 1000).toISOString(),
           })
           .eq('stripe_subscription_id', subscription.id);
 
@@ -312,9 +315,12 @@ async function handleWebhook(request: NextRequest, requestId: string): Promise<R
         
         if (invoice.subscription) {
           // Subscription payment succeeded
+          const subscriptionId = typeof invoice.subscription === 'string' 
+            ? invoice.subscription 
+            : (invoice.subscription as any)?.id || invoice.subscription;
           await supabaseAdmin!.from('subscriptions')
             .update({ status: 'active' })
-            .eq('stripe_subscription_id', invoice.subscription as string);
+            .eq('stripe_subscription_id', subscriptionId);
         }
         
         console.log('Invoice payment succeeded:', invoice.id);
@@ -326,9 +332,12 @@ async function handleWebhook(request: NextRequest, requestId: string): Promise<R
         
         if (invoice.subscription) {
           // Subscription payment failed
+          const subscriptionId = typeof invoice.subscription === 'string' 
+            ? invoice.subscription 
+            : (invoice.subscription as any)?.id || invoice.subscription;
           await supabaseAdmin!.from('subscriptions')
             .update({ status: 'past_due' })
-            .eq('stripe_subscription_id', invoice.subscription as string);
+            .eq('stripe_subscription_id', subscriptionId);
         }
         
         console.log('Invoice payment failed:', invoice.id);

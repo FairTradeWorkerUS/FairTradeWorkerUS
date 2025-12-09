@@ -54,7 +54,7 @@ export async function GET(
       timelineEvents.push({
         id: `auto-${jobId}-quote-accepted`,
         eventType: 'quote_accepted',
-        timestamp: job.created_at || new Date().toISOString(),
+        timestamp: (job as any).created_at || new Date().toISOString(),
         isCompleted: true,
       });
     }
@@ -69,7 +69,7 @@ export async function GET(
       timelineEvents.push({
         id: `auto-${jobId}-${job.status}`,
         eventType: statusEventMap[job.status] as any,
-        timestamp: job.updated_at || new Date().toISOString(),
+        timestamp: (job as any).updated_at || new Date().toISOString(),
         isCompleted: job.status === 'completed',
       });
     }

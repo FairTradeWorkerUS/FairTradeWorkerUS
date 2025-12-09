@@ -3,7 +3,7 @@ import { territoryClaimLimiter, getClientIP, checkRateLimit, createRateLimitResp
 
 export async function POST(request: Request): Promise<Response> {
   const clientIP = getClientIP(request);
-  const body = await request.json();
+  const body = await request.json() as { userId?: string };
   const userId = body.userId || clientIP; // Use userId if authenticated, fallback to IP
   
   // SCALE: Rate limit - 5 claims per hour per user
