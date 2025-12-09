@@ -14,7 +14,11 @@ import {
   Buildings,
   Plus,
   X,
-  Warning
+  Warning,
+  Target,
+  Calculator,
+  Trophy,
+  Info
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PushableButton } from '@/components/PushableButton';
@@ -683,87 +687,142 @@ export function TerritoryMapPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4"
+            className="space-y-4"
           >
-            {filteredTerritories.map((territory, index) => (
-              <motion.div
-                key={territory.zip}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <Card className={`h-full ${
-                  territory.status === 'claimed' ? 'border-amber-500/50 bg-amber-50/50' : ''
-                }`}>
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <CardTitle className="text-xl">
-                          {territory.city}, {territory.state}
-                        </CardTitle>
-                        <CardDescription className="text-base">
-                          {territory.zip} • {territory.county} County
-                        </CardDescription>
-                      </div>
-                      <Badge variant={territory.status === 'available' ? 'default' : 'secondary'}>
-                        {territory.status === 'available' ? (
-                          <CheckCircle className="w-3 h-3 mr-1" weight="fill" />
-                        ) : (
-                          <Lock className="w-3 h-3 mr-1" weight="fill" />
-                        )}
-                        {territory.status}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <div className="flex items-center text-sm text-muted-foreground">
-                          <Users className="w-4 h-4 mr-1" />
-                          Population
-                        </div>
-                        <p className="text-2xl font-bold">{(territory.population / 1000).toFixed(1)}K</p>
-                      </div>
-                      
-                      <div className="space-y-1">
-                        <div className="flex items-center text-sm text-muted-foreground">
-                          <CurrencyDollar className="w-4 h-4 mr-1" />
-                          Median Income
-                        </div>
-                        <p className="text-2xl font-bold">
-                          ${(territory.medianIncome / 1000).toFixed(0)}K
-                        </p>
-                      </div>
-                    </div>
+            {filteredTerritories.map((territory, index) => {
+              const isAvailable = territory.status === 'available';
+              const isExpanded = expandedTerritory === territory.zip;
+              
+              return (
+                <motion.div
+                  key={territory.zip}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.02 }}
+                >
+                  <Card className={`overflow-hidden transition-all hover:shadow-lg ${
+                    territory.status === 'claimed' ? 'border-amber-500/50 bg-amber-50/50 dark:bg-amber-950/20' : ''
+                  }`}>
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between gap-4">
+                        {/* Main Info */}
+                        <div className="flex-1">
+                          <div className="flex items-start gap-4 mb-4">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-3 mb-2">
+                                <h3 className="text-2xl font-bold">{territory.city}, {territory.state}</h3>
+                                <Badge 
+                                  variant={isAvailable ? "default" : "secondary"}
+                                  className={isAvailable ? "bg-green-500" : "bg-amber-500"}
+                                >
+                                  {isAvailable ? (
+                                    <>
+                                      <CheckCircle className="w-3 h-3 mr-1" weight="fill" />
+                                      Available
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Lock className="w-3 h-3 mr-1" weight="fill" />
+                                      Claimed
+                                    </>
+                                  )}
+                                </Badge>
+                              </div>
+                              <p className="text-sm text-muted-foreground mb-4">
+                                {territory.zip} • {territory.county} County
+                              </p>
 
-                    <div className="pt-3 border-t">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-muted-foreground">Monthly Price</span>
-                        <span className="text-xl font-bold text-primary">
-                          FIPS-based
-                        </span>
+                              {/* Key Metrics Grid */}
+                              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                                <div className="flex items-center gap-2">
+                                  <Users className="w-5 h-5 text-blue-500" />
+                                  <div>
+                                    <p className="text-xs text-muted-foreground">Population</p>
+                                    <p className="text-lg font-semibold">{(territory.population / 1000).toFixed(1)}K</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <CurrencyDollar className="w-5 h-5 text-green-500" />
+                                  <div>
+                                    <p className="text-xs text-muted-foreground">Median Income</p>
+                                    <p className="text-lg font-semibold">${(territory.medianIncome / 1000).toFixed(0)}K</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <Target className="w-5 h-5 text-purple-500" />
+                                  <div>
+                                    <p className="text-xs text-muted-foreground">Market Potential</p>
+                                    <p className="text-lg font-semibold">High</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <Calculator className="w-5 h-5 text-orange-500" />
+                                  <div>
+                                    <p className="text-xs text-muted-foreground">Monthly Fee</p>
+                                    <p className="text-lg font-semibold">FIPS-based</p>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Expanded Details */}
+                              {isExpanded && (
+                                <motion.div
+                                  initial={{ opacity: 0, height: 0 }}
+                                  animate={{ opacity: 1, height: 'auto' }}
+                                  exit={{ opacity: 0, height: 0 }}
+                                  className="mt-4 pt-4 border-t space-y-3"
+                                >
+                                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                    <div>
+                                      <p className="text-xs text-muted-foreground mb-1">Housing Units</p>
+                                      <p className="font-semibold">{(territory.population * 0.4).toLocaleString()}</p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs text-muted-foreground mb-1">Growth Rate</p>
+                                      <p className="font-semibold flex items-center gap-1">
+                                        <TrendUp className="w-4 h-4 text-green-500" />
+                                        2.5%
+                                      </p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs text-muted-foreground mb-1">Competition</p>
+                                      <Badge variant="outline" className="border-amber-500 text-amber-700">
+                                        Medium
+                                      </Badge>
+                                    </div>
+                                  </div>
+                                </motion.div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex flex-col gap-2">
+                          <Button
+                            variant={isExpanded ? "outline" : "ghost"}
+                            size="sm"
+                            onClick={() => setExpandedTerritory(isExpanded ? null : territory.zip)}
+                          >
+                            <Info className="w-4 h-4 mr-2" />
+                            {isExpanded ? 'Less' : 'More'} Info
+                          </Button>
+                          {isAvailable && (
+                            <Button
+                              onClick={() => handleClaimTerritory(territory)}
+                              className="bg-primary hover:bg-primary/90"
+                            >
+                              <Trophy className="w-4 h-4 mr-2" />
+                              Claim Territory
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                      
-                      {territory.status === 'available' ? (
-                        <Button 
-                          className="w-full"
-                          onClick={() => handleClaimTerritory(territory)}
-                        >
-                          <Plus className="w-4 h-4 mr-2" />
-                          Claim First Priority
-                        </Button>
-                      ) : (
-                        <Button className="w-full" variant="secondary" disabled>
-                          <Lock className="w-4 h-4 mr-2" />
-                          First Priority Taken
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
           </motion.div>
         )}
       </AnimatePresence>
