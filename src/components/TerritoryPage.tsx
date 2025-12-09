@@ -707,11 +707,18 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
                 overflow: 'hidden'
               }}>
                 <style>{`
+                  .territory-map-container {
+                    height: 600px !important;
+                    width: 100% !important;
+                    min-height: 600px !important;
+                    position: relative !important;
+                  }
                   .territory-map-container .leaflet-container {
                     height: 100% !important;
                     width: 100% !important;
                     min-height: 600px !important;
                     position: relative !important;
+                    z-index: 1 !important;
                   }
                   .territory-map-container .leaflet-tile-container img {
                     max-width: none !important;
@@ -723,22 +730,42 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
                   .territory-map-container .leaflet-bottom {
                     z-index: 1000 !important;
                   }
+                  .territory-map-container .leaflet-control-container {
+                    z-index: 1000 !important;
+                  }
                 `}</style>
-                <div className="territory-map-container w-full h-full" style={{ height: '600px', minHeight: '600px' }}>
-                  <MapContainer
-                    key={`territory-map-${selectedState || 'all'}`}
-                    center={[39.8283, -98.5795]}
-                    zoom={4}
-                    style={{ height: '100%', width: '100%', borderRadius: '12px' }}
-                    zoomControl={true}
-                    scrollWheelZoom={true}
-                    whenReady={() => {
-                      // Map is ready
-                    }}
-                  >
+                {loading ? (
+                  <div className="flex items-center justify-center h-full">
+                    <div className="text-center">
+                      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                      <p className="text-muted-foreground">Loading map...</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="territory-map-container w-full h-full">
+                    <MapContainer
+                      key={`territory-map-${selectedState || 'all'}-${view}`}
+                      center={[39.8283, -98.5795]}
+                      zoom={4}
+                      style={{ height: '100%', width: '100%', borderRadius: '12px' }}
+                      zoomControl={true}
+                      scrollWheelZoom={true}
+                      whenReady={(map) => {
+                        // Map is ready - force invalidateSize to ensure proper rendering
+                        setTimeout(() => {
+                          map.target.invalidateSize();
+                        }, 100);
+                        console.log('Territory map ready');
+                      }}
+                    >
                   <TileLayer
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    attribution='&copy; OpenStreetMap contributors'
+                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                    maxZoom={19}
+                    maxNativeZoom={19}
+                    errorTileUrl="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Crect fill='%23f3f4f6' width='256' height='256'/%3E%3Ctext fill='%236b7280' font-family='sans-serif' font-size='14' x='50%25' y='50%25' text-anchor='middle' dy='.3em'%3EMap loading...%3C/text%3E%3C/svg%3E"
+                    tileSize={256}
+                    zoomOffset={0}
                   />
                   <MapZoom state={selectedState} />
                   {/* Render county boundaries if available */}
@@ -828,8 +855,9 @@ export function TerritoryPage({ currentUser }: TerritoryPageProps) {
                       </CircleMarker>
                     );
                   })}
-                  </MapContainer>
-                </div>
+                    </MapContainer>
+                  </div>
+                )}
               </Card>
             ) : (
               <div className="space-y-4">
