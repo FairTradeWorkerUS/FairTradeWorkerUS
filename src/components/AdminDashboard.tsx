@@ -31,6 +31,7 @@ import { dataStore } from '@/lib/store';
 import type { Job, User } from '@/lib/types';
 import { getFirst300ClaimedZips } from '@/lib/first300';
 import { AdminRevenueDashboard } from './AdminRevenueDashboard';
+import GrowthSimulator from './AdminDashboard/GrowthSimulator';
 
 type DemoScale = 'actual' | '100' | '1k' | '10k' | '50k' | '100k' | '250k' | '500k' | '1m';
 
@@ -253,6 +254,24 @@ export function AdminDashboard() {
             <AdminRevenueDashboard />
           </CardContent>
         </Card>
+      </motion.div>
+
+      {/* Growth Simulator - Full Width */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.5 }}
+        className="mt-6"
+      >
+        <GrowthSimulator
+          currentMetrics={{
+            contractors: metrics.contractors,
+            homeowners: metrics.homeowners,
+            completedJobs: metrics.completedJobs,
+            platformFees: metrics.platformRevenue,
+            territorySubscriptions: metrics.territoryRevenue,
+          }}
+        />
       </motion.div>
 
       {/* Platform Performance - Two Column */}
