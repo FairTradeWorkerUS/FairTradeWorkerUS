@@ -58,6 +58,7 @@ interface Conversation {
   unread: number;
   avatar: string;
   online: boolean;
+  phone?: string;
 }
 
 interface MessagesViewProps {
@@ -401,6 +402,9 @@ export function MessagesView({ userId }: MessagesViewProps) {
                     size="icon"
                     onClick={() => {
                       // Initiate video call
+                      const conversation = conversations.find(c => c.id === selectedConversation);
+                      const contactName = conversation?.name || 'Unknown';
+                      
                       toast.success('Starting video call...');
                       const videoWindow = window.open('', '_blank', 'width=800,height=600');
                       if (videoWindow) {
@@ -409,7 +413,7 @@ export function MessagesView({ userId }: MessagesViewProps) {
                             <head><title>Video Call</title></head>
                             <body style="font-family: Arial; padding: 20px; text-align: center; background: #000; color: #fff;">
                               <h2>Video Call</h2>
-                              <p>Calling: ${conversations.find(c => c.id === selectedConversation)?.name || 'Unknown'}</p>
+                              <p>Calling: ${contactName}</p>
                               <div style="width: 100%; height: 400px; background: #333; border-radius: 10px; margin: 20px 0; display: flex; align-items: center; justify-content: center;">
                                 <p>Video feed would appear here</p>
                               </div>

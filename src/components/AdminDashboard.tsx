@@ -43,9 +43,16 @@ export function AdminDashboard() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [claimedTerritories, setClaimedTerritories] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     loadData();
+    // Auto-refresh every 2 seconds for real-time updates
+    const interval = setInterval(() => {
+      loadData();
+      setRefreshKey((k) => k + 1);
+    }, 2000);
+    return () => clearInterval(interval);
   }, []);
 
   const loadData = async () => {
@@ -111,7 +118,7 @@ export function AdminDashboard() {
       avgJobValue: completedJobs.length > 0 ? totalJobValue / completedJobs.length : 0,
       completionRate: jobs.length > 0 ? (completedJobs.length / jobs.length) * 100 : 0,
     };
-  }, [jobs, users, claimedTerritories, refreshKey]);
+  }, [jobs, users, claimedTerritories]);
 
   const formatCurrency = (amount: number) => {
     if (amount >= 1000000) return `$${(amount / 1000000).toFixed(2)}M`;
