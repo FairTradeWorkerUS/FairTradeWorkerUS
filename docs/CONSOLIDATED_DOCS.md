@@ -1,7 +1,7 @@
 # FairTradeWorker Consolidated Documentation Index
 
-**Last Updated**: January 2025  
-**Version**: v2.1.0-CRM-Forged-200X
+**Last Updated**: December 10, 2025  
+**Version**: v2.0.1 "Comprehensive UI/UX Enhancements"
 
 This file serves as the master index for all FairTradeWorker documentation. Individual documents contain detailed specifications.
 
