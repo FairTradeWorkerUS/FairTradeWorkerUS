@@ -4,11 +4,13 @@
  * virtualized event streams, particle systems, and real-time monitoring
  */
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useReducer } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { metricsReducer, initialMetricsState, type BusinessEvent } from '@/lib/metricsReducer';
+import { calculateRealisticGrowth } from '@/lib/growthEngine';
 import {
   ChartBar,
   Cpu,
@@ -178,72 +180,185 @@ const TacticalMissionControl: React.FC = () => {
   const [memory, setMemory] = useState(1.8);
   const [tick, setTick] = useState(0);
 
-  // Optimized state with memoization
-  const [services] = useState<ServiceHealth[]>([
-    { name: 'api-gateway', cpu: 72, memory: 68, requests: 2847, errors: 23, p99: 23, status: 'healthy' },
-    { name: 'payments-service', cpu: 81, memory: 74, requests: 1247, errors: 12, p99: 45, status: 'healthy' },
-    { name: 'ml-serving', cpu: 94, memory: 89, requests: 847, errors: 0, p99: 187, status: 'warning' },
-    { name: 'web-sockets', cpu: 56, memory: 61, requests: 5847, errors: 0, p99: 12, status: 'healthy' },
-    { name: 'event-processor', cpu: 78, memory: 72, requests: 3847, errors: 3, p99: 34, status: 'healthy' },
-  ]);
+  // Event sourcing: metrics state from reducer
+  const [metricsState, dispatchMetricsEvent] = useReducer(metricsReducer, initialMetricsState);
 
   const [events, setEvents] = useState<StreamEvent[]>([]);
-  const [metrics] = useState<LiteMetric[]>(
-    Array.from({ length: 1000 }, (_, i) => ({
-      id: `metric_${i}`,
-      timestamp: Date.now() - i * 1000,
-      value: Math.sin(i * 0.1) * 100 + Math.random() * 20,
-      movingAvg: 0,
-    }))
-  );
+  const [metricsHistory, setMetricsHistory] = useState<LiteMetric[]>([]);
 
-  const [economicPulse, setEconomicPulse] = useState<EconomicPulse>({
-    price: 247.32,
-    elasticity: -1.34,
-    supplyDemandGap: 12.4,
-    arbitrageOps: 3,
-  });
+  // Dynamic service health based on metrics
+  const services = useMemo<ServiceHealth[]>(() => {
+    const baseLoad = Math.min(100, (metricsState.jobs.active / 1000) * 10);
+    const errorRate = Math.random() * 0.05; // 0-5% error rate
+    const requestMultiplier = 1 + baseLoad / 100;
 
-  // === THROTTLED REAL-TIME ENGINE (5 FPS) ===
+    return [
+      {
+        name: 'api-gateway',
+        cpu: Math.floor(50 + baseLoad * 0.3),
+        memory: Math.floor(45 + baseLoad * 0.25),
+        requests: Math.floor(2847 * requestMultiplier),
+        errors: Math.floor(2847 * requestMultiplier * errorRate),
+        p99: Math.floor(20 + baseLoad * 0.1),
+        status: errorRate > 0.03 ? 'critical' : errorRate > 0.01 ? 'warning' : 'healthy',
+      },
+      {
+        name: 'payments-service',
+        cpu: Math.floor(60 + baseLoad * 0.25),
+        memory: Math.floor(55 + baseLoad * 0.3),
+        requests: Math.floor(1247 * requestMultiplier),
+        errors: Math.floor(1247 * requestMultiplier * errorRate),
+        p99: Math.floor(35 + baseLoad * 0.15),
+        status: errorRate > 0.03 ? 'critical' : errorRate > 0.01 ? 'warning' : 'healthy',
+      },
+      {
+        name: 'ml-serving',
+        cpu: Math.floor(70 + baseLoad * 0.3),
+        memory: Math.floor(65 + baseLoad * 0.35),
+        requests: Math.floor(847 * requestMultiplier),
+        errors: Math.floor(847 * requestMultiplier * errorRate * 0.5), // ML has lower error rate
+        p99: Math.floor(150 + baseLoad * 0.5),
+        status: baseLoad > 80 ? 'warning' : 'healthy',
+      },
+      {
+        name: 'web-sockets',
+        cpu: Math.floor(40 + baseLoad * 0.2),
+        memory: Math.floor(45 + baseLoad * 0.2),
+        requests: Math.floor(5847 * requestMultiplier),
+        errors: Math.floor(5847 * requestMultiplier * errorRate * 0.3),
+        p99: Math.floor(10 + baseLoad * 0.05),
+        status: 'healthy',
+      },
+      {
+        name: 'event-processor',
+        cpu: Math.floor(55 + baseLoad * 0.3),
+        memory: Math.floor(50 + baseLoad * 0.3),
+        requests: Math.floor(3847 * requestMultiplier),
+        errors: Math.floor(3847 * requestMultiplier * errorRate),
+        p99: Math.floor(25 + baseLoad * 0.12),
+        status: errorRate > 0.02 ? 'warning' : 'healthy',
+      },
+    ];
+  }, [metricsState.jobs.active, tick]);
+
+  // Calculate growth metrics
+  const growthMetrics = useMemo(() => calculateRealisticGrowth(metricsState), [metricsState]);
+
+  // === EVENT SOURCING: Generate business events and dispatch to reducer ===
   useEffect(() => {
     const interval = setInterval(() => {
-      // Add new event (efficiently)
-      setEvents((prev) => {
-        const newEvent: StreamEvent = {
-          id: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`,
+      const eventType = Math.random();
+
+      // Generate business event based on probability
+      let businessEvent: BusinessEvent;
+      let streamEvent: StreamEvent;
+
+      if (eventType > 0.8) {
+        // 20% chance: Job completed
+        const jobValue = Math.random() * 15000 + 1000;
+        businessEvent = {
+          type: 'JOB_COMPLETED',
+          payload: {
+            jobId: `job_${Math.random().toString(36).slice(2, 11)}`,
+            value: jobValue,
+            contractorId: `ctr_${Math.floor(Math.random() * Math.max(1, metricsState.users.contractors))}`,
+          },
+        };
+        streamEvent = {
+          id: businessEvent.payload.jobId,
           timestamp: Date.now(),
-          type: (['job', 'payment', 'message', 'error'][Math.floor(Math.random() * 4)] as any),
+          type: 'job',
           size: Math.floor(Math.random() * 2048) + 256,
           latency: Math.floor(Math.random() * 150) + 10,
         };
-        const next = [newEvent, ...prev].slice(0, 10000); // Limit memory
+      } else if (eventType > 0.6) {
+        // 20% chance: Payment processed
+        businessEvent = {
+          type: 'PAYMENT_PROCESSED',
+          payload: {
+            amount: 20,
+            type: 'platform_fee',
+          },
+        };
+        streamEvent = {
+          id: `pay_${Math.random().toString(36).slice(2, 11)}`,
+          timestamp: Date.now(),
+          type: 'payment',
+          size: Math.floor(Math.random() * 512) + 128,
+          latency: Math.floor(Math.random() * 100) + 5,
+        };
+      } else if (eventType > 0.3) {
+        // 30% chance: Job posted
+        businessEvent = {
+          type: 'JOB_POSTED',
+          payload: {
+            jobId: `job_${Math.random().toString(36).slice(2, 11)}`,
+            estimatedValue: Math.random() * 15000 + 1000,
+          },
+        };
+        streamEvent = {
+          id: businessEvent.payload.jobId,
+          timestamp: Date.now(),
+          type: 'job',
+          size: Math.floor(Math.random() * 1024) + 128,
+          latency: Math.floor(Math.random() * 80) + 5,
+        };
+      } else {
+        // 30% chance: User signed up
+        const userType = Math.random() > 0.5 ? 'contractor' : 'homeowner';
+        businessEvent = {
+          type: 'USER_SIGNED_UP',
+          payload: {
+            userId: `usr_${Math.random().toString(36).slice(2, 11)}`,
+            userType,
+          },
+        };
+        streamEvent = {
+          id: businessEvent.payload.userId,
+          timestamp: Date.now(),
+          type: 'message',
+          size: Math.floor(Math.random() * 256) + 64,
+          latency: Math.floor(Math.random() * 50) + 5,
+        };
+      }
+
+      // Dispatch to reducer (updates metrics state)
+      dispatchMetricsEvent(businessEvent);
+
+      // Add to event stream for visualization
+      setEvents((prev) => {
+        const next = [streamEvent, ...prev].slice(0, 10000); // Limit memory
         return next;
       });
 
-      // Update economic pulse
-      setEconomicPulse((prev) => ({
-        price: prev.price * (1 + (Math.random() - 0.5) * 0.02),
-        elasticity: Math.max(-2.5, Math.min(-0.5, prev.elasticity + (Math.random() - 0.5) * 0.05)),
-        supplyDemandGap: Math.max(0, Math.min(100, prev.supplyDemandGap + (Math.random() - 0.5) * 2)),
-        arbitrageOps: Math.floor(Math.random() * 10),
-      }));
+      // Update metrics history for chart
+      setMetricsHistory((prev) => {
+        const newMetric: LiteMetric = {
+          id: `metric_${Date.now()}`,
+          timestamp: Date.now(),
+          value: metricsState.revenue.total,
+          movingAvg: prev.length > 0 ? (prev[prev.length - 1].movingAvg * 0.9 + metricsState.revenue.total * 0.1) : metricsState.revenue.total,
+        };
+        return [...prev, newMetric].slice(-1000); // Keep last 1000 points
+      });
 
       // Update performance metrics
       setFps(Math.floor(Math.random() * 20) + 130);
       setMemory(1.8 + Math.random() * 0.4);
       setTick((t) => t + 1);
-    }, 200); // 5 FPS = 200ms interval
+    }, 2000); // Generate event every 2 seconds
 
     return () => clearInterval(interval);
-  }, []);
+  }, [metricsState.users.contractors, metricsState.revenue.total]);
 
   // === DEBOUNCED CHART RENDERING ===
   const chartData = useMemo(() => {
-    return metrics.slice(0, 100).map((m) => ({
+    return metricsHistory.slice(-100).map((m) => ({
       time: new Date(m.timestamp).toLocaleTimeString(),
       value: m.value,
+      movingAvg: m.movingAvg,
     }));
-  }, [metrics, tick]); // Only update when tick changes
+  }, [metricsHistory, tick]); // Only update when tick changes
 
   return (
     <div className="w-full h-full bg-[#000010] text-green-400 overflow-hidden" style={{ fontFamily: 'JetBrains Mono, monospace' }}>
@@ -329,29 +444,46 @@ const TacticalMissionControl: React.FC = () => {
                   stroke="#00ff00"
                   strokeWidth={2}
                   dot={false}
-                  name="Event Velocity"
+                  name="Total Revenue"
+                />
+                <Line
+                  type="monotone"
+                  dataKey="movingAvg"
+                  stroke="#00ff88"
+                  strokeWidth={1}
+                  strokeDasharray="5 5"
+                  dot={false}
+                  name="Moving Avg"
                 />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* PANEL 5: Economic Pulse */}
+        {/* PANEL 5: Economic Pulse - Now shows real revenue metrics */}
         <div className="bg-[#0a0a0a] border border-green-900 p-2 overflow-hidden rounded">
-          <div className="text-[10px] text-green-600 mb-1 uppercase tracking-wider">Economic Pulse</div>
-          <div className="text-[28px] font-bold text-center mt-4 text-green-300">${economicPulse.price.toFixed(2)}</div>
+          <div className="text-[10px] text-green-600 mb-1 uppercase tracking-wider">Revenue Metrics</div>
+          <div className="text-[28px] font-bold text-center mt-4 text-green-300">
+            ${metricsState.revenue.total.toLocaleString()}
+          </div>
           <div className="grid grid-cols-2 gap-2 text-[10px] mt-4">
             <div>
-              Elasticity:{' '}
-              <span className={economicPulse.elasticity < -1 ? 'text-red-400' : 'text-green-400'}>
-                {economicPulse.elasticity.toFixed(2)}
-              </span>
+              Platform Fees:{' '}
+              <span className="text-green-400">${metricsState.revenue.platformFees.toLocaleString()}</span>
             </div>
             <div>
-              Gap: <span className="text-yellow-400">{economicPulse.supplyDemandGap.toFixed(1)}%</span>
+              Territories:{' '}
+              <span className="text-yellow-400">
+                ${metricsState.revenue.territorySubscriptions.toLocaleString()}
+              </span>
             </div>
           </div>
-          <div className="text-[10px] text-center mt-2 text-cyan-400">{economicPulse.arbitrageOps} arb ops detected</div>
+          <div className="text-[10px] text-center mt-2 text-cyan-400">
+            {metricsState.jobs.completed.toLocaleString()} jobs completed
+          </div>
+          <div className="text-[9px] text-center mt-1 text-slate-500">
+            Avg: ${metricsState.jobs.avgValue.toFixed(0)} | Active: {metricsState.jobs.active.toLocaleString()}
+          </div>
         </div>
 
         {/* PANEL 6: Performance Overlay */}
@@ -375,7 +507,19 @@ const TacticalMissionControl: React.FC = () => {
               <span className="text-yellow-300">{tick}</span>
             </div>
             <div className="flex justify-between mt-4 pt-2 border-t border-green-900">
-              <span>Total Services:</span>
+              <span>Contractors:</span>
+              <span className="text-green-300">{metricsState.users.contractors.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Homeowners:</span>
+              <span className="text-blue-300">{metricsState.users.homeowners.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Jobs Completed:</span>
+              <span className="text-purple-300">{metricsState.jobs.completed.toLocaleString()}</span>
+            </div>
+            <div className="flex justify-between mt-2 pt-2 border-t border-green-900">
+              <span>Services:</span>
               <span className="text-green-300">{services.length}</span>
             </div>
             <div className="flex justify-between">
