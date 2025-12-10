@@ -35,7 +35,7 @@ export function RecurringBilling({ contractorId, homeownerId }: RecurringBilling
         <p className="text-sm text-gray-600 mb-4">
           Set up automatic payments for maintenance plans and subscriptions.
         </p>
-        <Button className="w-full bg-blue-600 hover:bg-blue-700">
+        <Button className="w-full">
           Set Up Recurring Billing
         </Button>
       </CardContent>

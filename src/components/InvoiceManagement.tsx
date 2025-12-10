@@ -457,7 +457,7 @@ export function InvoiceManagement() {
                     <Download className="w-4 h-4 mr-2" />
                     Download PDF
                   </Button>
-                  <Button className="flex-1 bg-blue-600 hover:bg-blue-700">
+                  <Button className="flex-1">
                     <Send className="w-4 h-4 mr-2" />
                     Send to Client
                   </Button>

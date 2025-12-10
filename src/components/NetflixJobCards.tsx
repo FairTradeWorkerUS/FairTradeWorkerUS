@@ -384,7 +384,7 @@ function JobCard({
               animate={{ opacity: 1 }}
               className="absolute inset-0 bg-black/60 flex items-center justify-center"
             >
-              <Button size="lg" className="bg-primary hover:bg-primary/90">
+              <Button size="lg">
                 Bid on Job
               </Button>
             </motion.div>

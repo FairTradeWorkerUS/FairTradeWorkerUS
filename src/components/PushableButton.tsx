@@ -17,7 +17,7 @@ interface PushableButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
 
 export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>(({
   children,
-  color = '#008bf8',
+  color,
   textColor,
   fullWidth = false,
   disabled = false,
@@ -29,6 +29,9 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
   const [isPressed, setIsPressed] = useState(false);
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
+  
+  // Default to white in light mode, black in dark mode
+  const defaultColor = color || (isDark ? '#000000' : '#ffffff');
 
   // Get computed color value if CSS variable
   const getComputedColor = (colorValue: string): string => {
@@ -44,7 +47,7 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
     return colorValue;
   };
 
-  const computedColor = getComputedColor(color);
+  const computedColor = getComputedColor(defaultColor);
 
   // Generate darker shades for edge and shadow
   const adjustBrightness = (hexColor: string, amount: number): string => {
@@ -74,32 +77,43 @@ export const PushableButton = forwardRef<HTMLButtonElement, PushableButtonProps>
   const shadowColor = adjustBrightness(computedColor, -40);
 
   // Determine text color: use provided textColor, or auto-detect based on button color
-  // White buttons always use black text
-  // Light gray buttons use black in light mode, white in dark mode
-  // For colored backgrounds (blue, etc.), use white text
+  // White buttons use black text, black buttons use white text
   const getTextColor = (): string => {
     if (textColor) return textColor;
     
     // Handle CSS variables
-    if (color.startsWith('var(')) {
+    if (defaultColor.startsWith('var(')) {
       // For CSS variables, use the textColor prop or default based on dark mode
       return isDark ? '#ffffff' : '#000000';
     }
     
-    // White buttons always use black text
-    const isWhite = color === '#ffffff' || color === '#fff' || color.toLowerCase() === 'white';
+    // White buttons use black text
+    const isWhite = defaultColor === '#ffffff' || defaultColor === '#fff' || defaultColor.toLowerCase() === 'white';
     if (isWhite) {
       return '#000000';
     }
     
-    // Light gray buttons use dark mode-aware text
-    const isLightGray = color === '#f3f4f6';
-    if (isLightGray) {
-      return isDark ? '#ffffff' : '#000000';
+    // Black buttons use white text
+    const isBlack = defaultColor === '#000000' || defaultColor === '#000' || defaultColor.toLowerCase() === 'black';
+    if (isBlack) {
+      return '#ffffff';
     }
     
-    // For colored buttons, default to white text
-    return '#ffffff';
+    // For other colored buttons, try to determine contrast
+    // Light colors use black text, dark colors use white text
+    const hex = defaultColor.replace('#', '');
+    const num = parseInt(hex, 16);
+    if (!isNaN(num)) {
+      const r = (num >> 16);
+      const g = ((num >> 8) & 0x00ff);
+      const b = (num & 0x0000ff);
+      // Calculate luminance
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance > 0.5 ? '#000000' : '#ffffff';
+    }
+    
+    // Default based on theme
+    return isDark ? '#ffffff' : '#000000';
   };
 
   const finalTextColor = getTextColor();

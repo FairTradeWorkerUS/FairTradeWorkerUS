@@ -229,7 +229,7 @@ export function VehicleTracker() {
             <h1 className="text-3xl font-bold text-gray-900">Vehicle & Equipment Tracker</h1>
             <p className="text-gray-600 mt-1">Manage your fleet and equipment maintenance</p>
           </div>
-          <Button className="bg-blue-600 hover:bg-blue-700">
+          <Button>
             <Plus className="w-4 h-4 mr-2" />
             Add Vehicle
           </Button>

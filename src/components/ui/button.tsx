@@ -7,20 +7,20 @@ import { cn } from "@/lib/utils"
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive active:scale-[0.97] hover:scale-[1.01]",
   {
-    variants: {
-      variant: {
-        default:
-          "bg-primary text-white dark:text-white shadow-xs hover:bg-primary/90 hover:shadow-md",
-        destructive:
-          "bg-destructive text-white dark:text-white shadow-xs hover:bg-destructive/90 hover:shadow-md focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
-        outline:
-          "border bg-background text-black dark:text-white shadow-xs hover:bg-accent hover:text-black dark:hover:text-white hover:shadow-md dark:bg-black dark:border-black dark:hover:bg-black/80",
-        secondary:
-          "bg-secondary text-black dark:text-white shadow-xs hover:bg-secondary/80 hover:shadow-md",
-        ghost:
-          "text-black dark:text-white hover:bg-accent hover:text-black dark:hover:text-white dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
+      variants: {
+        variant: {
+          default:
+            "bg-white text-black dark:bg-black dark:text-white shadow-xs hover:bg-gray-100 dark:hover:bg-black/80 hover:shadow-md",
+          destructive:
+            "bg-destructive text-white dark:text-white shadow-xs hover:bg-destructive/90 hover:shadow-md focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+          outline:
+            "border bg-white text-black dark:bg-black dark:text-white dark:border-black shadow-xs hover:bg-gray-100 dark:hover:bg-black/80 hover:shadow-md",
+          secondary:
+            "bg-white text-black dark:bg-black dark:text-white shadow-xs hover:bg-gray-100 dark:hover:bg-black/80 hover:shadow-md",
+          ghost:
+            "text-black dark:text-white hover:bg-gray-100 dark:hover:bg-black/20 hover:text-black dark:hover:text-white",
+          link: "text-primary underline-offset-4 hover:underline",
+        },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
         sm: "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",

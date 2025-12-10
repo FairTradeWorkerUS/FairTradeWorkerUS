@@ -49,6 +49,7 @@ export function First300Map({ claimedZips }: First300MapProps) {
         center={[39.8283, -98.5795]}
         zoom={4}
         style={{ height: '100%', width: '100%' }}
+        scrollWheelZoom={false}
         className="z-0"
       >
         <TileLayer

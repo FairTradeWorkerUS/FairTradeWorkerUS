@@ -131,7 +131,7 @@ export function PayoutOptions({ contractorId }: PayoutOptionsProps) {
           })}
         </div>
 
-        <Button className="w-full bg-blue-600 hover:bg-blue-700">
+        <Button className="w-full">
           Save Settings
         </Button>
       </CardContent>

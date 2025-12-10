@@ -459,7 +459,7 @@ const MissionControlCenter: React.FC = () => {
               Event Rate: <span className="text-purple-400 font-semibold">{eventRate}/sec</span>
             </span>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setIsLive(!isLive)} className="bg-slate-800 border-slate-600">
+          <Button variant="outline" size="sm" onClick={() => setIsLive(!isLive)}>
             {isLive ? 'Pause' : 'Resume'}
           </Button>
           <EnhancedExport data={[]} filename="mission-control-export" formats={['csv', 'json']} />

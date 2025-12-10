@@ -176,7 +176,7 @@ export function APIPage({ userId }: APIPageProps) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button className="bg-white dark:bg-black text-black dark:text-white border-2 border-white dark:border-black hover:bg-gray-100 dark:hover:bg-gray-900 font-bold uppercase tracking-wider transition-all duration-200 active:scale-95">
+          <Button className="font-bold uppercase tracking-wider">
             <Phone className="w-5 h-5 mr-2" weight="bold" />
             Call Us
           </Button>

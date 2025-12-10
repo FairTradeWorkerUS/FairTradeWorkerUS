@@ -194,7 +194,7 @@ export function MarketplaceBrowse({ featured = false }: MarketplaceBrowseProps) 
                   onClick={() => setSelectedCategory(category.id)}
                   className={`px-4 py-2 rounded-full flex items-center gap-2 transition-all ${
                     isActive
-                      ? 'bg-primary text-primary-foreground shadow-lg'
+                      ? 'bg-white dark:bg-black text-black dark:text-white shadow-lg'
                       : 'bg-background/50 text-foreground hover:bg-background'
                   }`}
                 >

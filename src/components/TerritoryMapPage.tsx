@@ -198,7 +198,7 @@ function TerritoryLeafletMap({ territories, selectedTerritory, onTerritoryClick,
           zoom={selectedState ? 6 : 4}
           style={{ height: '100%', width: '100%' }}
           zoomControl={true}
-          scrollWheelZoom={true}
+          scrollWheelZoom={false}
           className="z-10"
         >
           <MapBoundsFitter territories={territories} selectedState={selectedState} />

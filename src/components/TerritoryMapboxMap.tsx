@@ -54,7 +54,8 @@ export function TerritoryMapboxMap({ onTerritorySelect, onTerritoryClaim }: Terr
           style: 'mapbox://styles/mapbox/streets-v12',
           center: [-98.5795, 39.8283], // Center of USA
           zoom: 4,
-          attributionControl: false
+          attributionControl: false,
+          scrollZoom: false
         });
 
         map.current.on('load', () => {

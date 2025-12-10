@@ -6,8 +6,8 @@ export const responsiveClasses = {
 }
 
 export const buttonStyles = {
-  primary: 'bg-white dark:bg-zinc-900 text-black dark:text-white border-2 border-black dark:border-zinc-700 font-bold hover:bg-gray-100 dark:hover:bg-zinc-800 active:scale-95 transition-all duration-200',
-  secondary: 'bg-tool-blue text-white border-2 border-tool-blue font-bold hover:bg-sky-600 active:scale-95 transition-all duration-200',
+  primary: 'bg-white dark:bg-black text-black dark:text-white border-2 border-black dark:border-black font-bold hover:bg-gray-100 dark:hover:bg-black/80 active:scale-95 transition-all duration-200',
+  secondary: 'bg-white dark:bg-black text-black dark:text-white border-2 border-black dark:border-black font-bold hover:bg-gray-100 dark:hover:bg-black/80 active:scale-95 transition-all duration-200',
 }
 
 export const pricing = [

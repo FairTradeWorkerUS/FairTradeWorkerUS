@@ -843,6 +843,7 @@ export function DispatchMap() {
                 zoom={mapZoom}
                 style={{ height: '100%', width: '100%', minHeight: '600px' }}
                 zoomControl={true}
+                scrollWheelZoom={false}
                 whenReady={() => {
                   // Map is ready, bounds fitter will handle the rest
                 }}
