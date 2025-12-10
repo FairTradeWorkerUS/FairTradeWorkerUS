@@ -26,6 +26,9 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from 'sonner';
 
 interface NetworkConnection {
   id: string;
@@ -494,7 +497,171 @@ export function ContractorNetwork() {
             </motion.div>
           </div>
         )}
+
+        {/* Invite Contractor Modal */}
+        <Dialog open={showInviteModal} onOpenChange={setShowInviteModal}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="text-2xl">Invite Contractor to Network</DialogTitle>
+              <DialogDescription>
+                Send an invitation to a contractor to join your network. They'll receive an email or SMS with your invitation.
+              </DialogDescription>
+            </DialogHeader>
+            <InviteContractorForm
+              onInvite={async (inviteData) => {
+                try {
+                  // Simulate sending invitation
+                  await new Promise(resolve => setTimeout(resolve, 1500));
+                  toast.success(`Invitation sent to ${inviteData.email || inviteData.phone || 'contractor'}!`);
+                  setShowInviteModal(false);
+                } catch (error) {
+                  toast.error('Failed to send invitation');
+                  console.error(error);
+                }
+              }}
+              onCancel={() => setShowInviteModal(false)}
+            />
+          </DialogContent>
+        </Dialog>
       </div>
+    </div>
+  );
+}
+
+// Invite Contractor Form Component
+function InviteContractorForm({ 
+  onInvite, 
+  onCancel 
+}: { 
+  onInvite: (data: { email?: string; phone?: string; name?: string; message?: string }) => Promise<void>; 
+  onCancel: () => void;
+}) {
+  const [inviteMethod, setInviteMethod] = useState<'email' | 'phone' | 'both'>('email');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [name, setName] = useState('');
+  const [company, setCompany] = useState('');
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+
+  const handleInvite = async () => {
+    if ((inviteMethod === 'email' || inviteMethod === 'both') && !email.trim()) {
+      toast.error('Email is required');
+      return;
+    }
+    if ((inviteMethod === 'phone' || inviteMethod === 'both') && !phone.trim()) {
+      toast.error('Phone is required');
+      return;
+    }
+    if (!name.trim()) {
+      toast.error('Contractor name is required');
+      return;
+    }
+
+    setSending(true);
+    try {
+      await onInvite({
+        email: inviteMethod === 'email' || inviteMethod === 'both' ? email : undefined,
+        phone: inviteMethod === 'phone' || inviteMethod === 'both' ? phone : undefined,
+        name,
+        message,
+      });
+      // Reset form
+      setEmail('');
+      setPhone('');
+      setName('');
+      setCompany('');
+      setMessage('');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4 py-4">
+      <div>
+        <Label>Invite Method *</Label>
+        <Select value={inviteMethod} onValueChange={(value) => setInviteMethod(value as any)}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="email">Email</SelectItem>
+            <SelectItem value="phone">Phone (SMS)</SelectItem>
+            <SelectItem value="both">Both Email & Phone</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <div>
+          <Label>Contractor Name *</Label>
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="John Doe"
+          />
+        </div>
+        <div>
+          <Label>Company (Optional)</Label>
+          <Input
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            placeholder="ABC Construction"
+          />
+        </div>
+      </div>
+
+      {(inviteMethod === 'email' || inviteMethod === 'both') && (
+        <div>
+          <Label>Email Address *</Label>
+          <Input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="contractor@example.com"
+          />
+        </div>
+      )}
+
+      {(inviteMethod === 'phone' || inviteMethod === 'both') && (
+        <div>
+          <Label>Phone Number *</Label>
+          <Input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="(555) 123-4567"
+          />
+        </div>
+      )}
+
+      <div>
+        <Label>Personal Message (Optional)</Label>
+        <Textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Add a personal message to your invitation. Tell them why you'd like to connect..."
+          rows={4}
+        />
+      </div>
+
+      <DialogFooter>
+        <Button variant="outline" onClick={onCancel} disabled={sending}>Cancel</Button>
+        <Button onClick={handleInvite} disabled={sending}>
+          {sending ? (
+            <>
+              <Clock className="w-4 h-4 mr-2 animate-spin" />
+              Sending...
+            </>
+          ) : (
+            <>
+              <UserPlus className="w-4 h-4 mr-2" />
+              Send Invitation
+            </>
+          )}
+        </Button>
+      </DialogFooter>
     </div>
   );
 }
