@@ -298,8 +298,8 @@ export function AdminRevenueDashboard() {
       }
       
       // Realistic growth curve (exponential decay - slows down over time)
-      const growthDecay = 1 / (1 + state.daysElapsed * 0.005); // Growth slows by 0.5% per day (slower decay)
-      const baseGrowthRate = 150; // Increased base contractors per day for visibility
+      const growthDecay = 1 / (1 + state.daysElapsed * 0.003); // Growth slows by 0.3% per day (even slower decay)
+      const baseGrowthRate = 200; // Higher base contractors per day for better visibility
       const currentGrowthRate = baseGrowthRate * growthDecay;
       
       // Calculate new signups with realistic variance
@@ -344,15 +344,21 @@ export function AdminRevenueDashboard() {
       const timeOfDayMultiplier = getTimeOfDayMultiplier();
       const activityMultiplier = seasonalMultiplier * dayOfWeekMultiplier * timeOfDayMultiplier;
       
-      // Realistic job posting (varies by contractor activity)
-      const avgJobsPerContractor = JOBS_PER_CONTRACTOR_PER_MONTH * activityMultiplier;
-      const jobsPerDay = (currentContractors * avgJobsPerContractor) / 30;
-      // Make updates more visible - accumulate over multiple intervals
-      const newJobsPosted = (jobsPerDay / 86400) * intervalSeconds * speedFactor;
+      // Realistic job posting - contractors complete 2 jobs per month on average
+      // Calculate jobs posted per day based on contractors
+      const avgJobsPerContractorPerMonth = JOBS_PER_CONTRACTOR_PER_MONTH * activityMultiplier;
+      const jobsPerDayFromContractors = (currentContractors * avgJobsPerContractorPerMonth) / 30;
       
-      // Add new jobs to pipeline with realistic values (batch processing for performance)
-      // Ensure at least some jobs are added if we have contractors
-      const jobsToAdd = Math.max(0, Math.floor(newJobsPosted)) || (currentContractors > 0 ? Math.floor(Math.random() * 0.1 * speedFactor) : 0);
+      // Scale by time interval and speed
+      const daysPerUpdate = (intervalSeconds * speedFactor) / 86400; // Fraction of a day per update
+      const newJobsPosted = jobsPerDayFromContractors * daysPerUpdate;
+      
+      // Store daysPerUpdate for use in territory revenue calculation
+      const daysPerUpdateForTerritory = daysPerUpdate;
+      
+      // Add new jobs to pipeline - ensure we get visible job creation
+      // Use fractional accumulation to ensure jobs are added even with small numbers
+      const jobsToAdd = Math.max(0, Math.floor(newJobsPosted)) || (currentContractors > 0 && state.daysElapsed > 0 ? Math.floor(Math.random() * 0.5 * speedFactor) + 1 : 0);
       for (let i = 0; i < jobsToAdd; i++) {
         const jobValue = getRealisticJobValue();
         const willComplete = Math.random() < JOB_COMPLETION_RATE;
@@ -365,7 +371,7 @@ export function AdminRevenueDashboard() {
         });
       }
       
-      // Process jobs in pipeline (much more realistic)
+      // Process jobs in pipeline - jobs complete after AVG_DAYS_TO_COMPLETE days
       const now = state.daysElapsed;
       let newJobsCompleted = 0;
       let newJobsActive = 0;
@@ -377,39 +383,43 @@ export function AdminRevenueDashboard() {
       state.jobsInPipeline = state.jobsInPipeline.filter(job => {
         const daysSincePosted = now - job.postedAt;
         
-        if (job.willComplete && daysSincePosted >= job.completionTime) {
+        // Job completes when it reaches completion time
+        if (job.willComplete && daysSincePosted >= job.completionTime && daysSincePosted >= AVG_DAYS_TO_COMPLETE) {
           newJobsCompleted++;
           completedJobValue += job.value;
           return false; // Remove from pipeline
-        } else if (daysSincePosted >= 1 && Math.random() < 0.80) {
+        } else if (daysSincePosted >= 1 && daysSincePosted < AVG_DAYS_TO_COMPLETE) {
+          // Job is active (accepted and in progress)
           newJobsActive++;
           activeJobValue += job.value;
-          return true; // Still active
+          return true;
         } else {
+          // Job is still pending (not yet accepted)
           newJobsPending++;
           pendingJobValue += job.value;
-          return true; // Still pending
+          return true;
         }
       });
       
-      // Calculate installment vs full payment jobs (with realistic distribution)
-      const installmentJobs = newJobsCompleted * INSTALLMENT_JOB_RATE * (1 + (Math.random() - 0.5) * 0.2);
+      // Calculate revenue from completed jobs THIS UPDATE
+      // 15% use installments ($30 fee), 85% use full payment ($20 fee)
+      const installmentJobs = Math.floor(newJobsCompleted * INSTALLMENT_JOB_RATE);
       const fullPaymentJobs = newJobsCompleted - installmentJobs;
       
-      // Platform revenue calculations (with realistic payment delays)
+      // Calculate platform fees from completed jobs
       const platformFeesFromFull = fullPaymentJobs * PLATFORM_FEE_PER_JOB;
       const platformFeesFromInstallments = installmentJobs * INSTALLMENT_FEE_TOTAL;
+      const totalPlatformFeesThisUpdate = platformFeesFromFull + platformFeesFromInstallments;
       
-      // Add to payment queue (delayed processing)
-      const totalPlatformFees = platformFeesFromFull + platformFeesFromInstallments;
-      if (totalPlatformFees > 0) {
+      // Add to payment queue (3-day processing delay)
+      if (totalPlatformFeesThisUpdate > 0) {
         state.paymentQueue.push({
-          amount: totalPlatformFees,
+          amount: totalPlatformFeesThisUpdate,
           processAt: now + PAYMENT_PROCESSING_DELAY_DAYS,
         });
       }
       
-      // Process payments from queue
+      // Process payments from queue (revenue recognized after delay)
       let processedRevenue = 0;
       state.paymentQueue = state.paymentQueue.filter(payment => {
         if (now >= payment.processAt) {
@@ -419,8 +429,10 @@ export function AdminRevenueDashboard() {
         return true;
       });
       
-      // Territory revenue (realistic monthly billing)
-      const territoryMonthlyRevenue = (currentPaidTerritories * TERRITORY_MONTHLY_FEE) / (30 * 24 * 3600); // Per second
+      // Territory revenue - monthly subscription fee
+      // Calculate daily revenue from territories, then scale by time interval
+      const territoryDailyRevenue = (currentPaidTerritories * TERRITORY_MONTHLY_FEE) / 30; // Daily revenue
+      const territoryRevenueThisUpdate = territoryDailyRevenue * daysPerUpdateForTerritory;
       
       // Escrow flow (realistic delays) - use actual active job values
       const escrowIncrease = activeJobValue * 0.90; // 90% of active jobs have escrow
@@ -465,27 +477,41 @@ export function AdminRevenueDashboard() {
         const weeklyActiveRate = 0.65; // 65% of users active weekly
         const monthlyActiveRate = 0.85; // 85% of users active monthly
         
+        // Calculate accurate revenue streams
+        const platformFeesAccumulated = prev.platformFees + (processedRevenue * multiplier);
+        const installmentFeesAccumulated = prev.installmentFees + (platformFeesFromInstallments * multiplier);
+        const territorySubscriptionsAccumulated = Math.max(0, prev.territorySubscriptions + (territoryRevenueThisUpdate * multiplier) - (territoryChurnAmount * multiplier));
+        
         const newData = {
-          platformFees: prev.platformFees + (processedRevenue * multiplier),
-          installmentFees: prev.installmentFees + (platformFeesFromInstallments * multiplier),
-          territorySubscriptions: Math.max(0, prev.territorySubscriptions + (territoryMonthlyRevenue * intervalSeconds * speedFactor * multiplier) - (territoryChurnAmount * multiplier)),
+          // Revenue streams - accumulate accurately
+          platformFees: platformFeesAccumulated,
+          installmentFees: installmentFeesAccumulated,
+          territorySubscriptions: territorySubscriptionsAccumulated,
           territoryOneTime: prev.territoryOneTime + (newTerritoryOneTime * multiplier),
+          
+          // Escrow and payouts
           escrow: Math.max(0, prev.escrow + (escrowIncrease * multiplier) - (escrowReleased * multiplier)),
-          estimatedEscrow: prev.estimatedEscrow + (newJobsPending * (completedJobValue / Math.max(1, newJobsCompleted)) * multiplier),
-          totalJobs: prev.totalJobs + (newJobsPosted * (completedJobValue / Math.max(1, newJobsCompleted)) * multiplier),
+          estimatedEscrow: prev.estimatedEscrow + (pendingJobValue * 0.90 * multiplier), // 90% of pending jobs use escrow
+          totalJobs: prev.totalJobs + Math.floor(newJobsPosted * multiplier),
           owedToContractors: prev.owedToContractors + (escrowReleased * 0.88 * multiplier), // 88% to contractors
           owedToSubcontractors: prev.owedToSubcontractors + (escrowReleased * 0.12 * multiplier), // 12% to subs
+          
+          // Job metrics
           completedJobs: totalCompletedJobs,
           activeJobs: Math.max(0, Math.floor(prev.activeJobs + newJobsActive - newJobsCompleted)),
           pendingJobs: Math.max(0, Math.floor(prev.pendingJobs + newJobsPosted - newJobsActive)),
+          
+          // User metrics
           totalUsers: Math.floor((currentContractors + currentHomeowners) * multiplier),
           contractors: Math.floor(currentContractors * multiplier),
           homeowners: Math.floor(currentHomeowners * multiplier),
           territoryOperators: Math.floor(currentOperators * multiplier),
           paidTerritories: Math.floor(currentPaidTerritories * multiplier),
+          
+          // Business metrics
           avgJobValue: avgJobValue,
           avgDaysToComplete: avgDaysToComplete,
-          jobCompletionRate: totalCompletedJobs > 0 ? (totalCompletedJobs / (totalCompletedJobs + prev.pendingJobs + prev.activeJobs)) * 100 : JOB_COMPLETION_RATE * 100,
+          jobCompletionRate: totalCompletedJobs > 0 ? (totalCompletedJobs / Math.max(1, totalCompletedJobs + prev.pendingJobs + prev.activeJobs)) * 100 : JOB_COMPLETION_RATE * 100,
           contractorChurnRate: CONTRACTOR_CHURN_RATE * 100,
           homeownerChurnRate: HOMEOWNER_CHURN_RATE * 100,
           territoryChurnRate: TERRITORY_CHURN_RATE * 100,

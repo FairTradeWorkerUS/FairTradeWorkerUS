@@ -118,7 +118,7 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="space-y-6 p-6 bg-gradient-to-br from-background via-background to-muted/20 min-h-screen">
+    <div className="space-y-6 p-6 bg-gradient-to-br from-background via-background to-muted/20 min-h-screen max-w-full mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
