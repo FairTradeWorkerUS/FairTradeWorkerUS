@@ -1999,9 +1999,28 @@ export function CustomerRelationshipManager({ currentUserId }: CustomerRelations
                 const customerToSave: CRMCustomer = {
                   ...customerData,
                   id: editingCustomer?.id || `customer-${Date.now()}`,
-                  userId: currentUserId,
+                  userId: currentUserId || 'current-user',
                   lastActivity: new Date().toISOString(),
                   createdAt: editingCustomer?.createdAt || new Date().toISOString(),
+                  // Ensure required fields
+                  name: customerData.name || 'Unknown',
+                  email: customerData.email || '',
+                  phone: customerData.phone || '',
+                  location: customerData.location || '',
+                  status: customerData.status || 'lead',
+                  source: customerData.source || 'Manual',
+                  stage: customerData.stage || 'prospecting',
+                  owner: customerData.owner || 'You',
+                  tags: customerData.tags || [],
+                  notes: customerData.notes || '',
+                  totalSpent: customerData.totalSpent || 0,
+                  jobsCompleted: customerData.jobsCompleted || 0,
+                  averageRating: customerData.averageRating || 0,
+                  lifetimeValue: customerData.lifetimeValue || 0,
+                  probability: customerData.probability || 0,
+                  estimatedValue: customerData.estimatedValue || 0,
+                  lastContact: customerData.lastContact || new Date().toISOString().split('T')[0],
+                  nextFollowUp: customerData.nextFollowUp || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
                 };
                 await crmStore.saveCustomer(customerToSave);
                 await loadCRMData();
@@ -2038,9 +2057,19 @@ export function CustomerRelationshipManager({ currentUserId }: CustomerRelations
                 const dealToSave: CRMDeal = {
                   ...dealData,
                   id: editingDeal?.id || `deal-${Date.now()}`,
-                  userId: currentUserId,
+                  userId: currentUserId || 'current-user',
                   updatedAt: new Date().toISOString(),
                   createdAt: editingDeal?.createdAt || new Date().toISOString(),
+                  // Ensure required fields
+                  customerId: dealData.customerId || '',
+                  customerName: dealData.customerName || '',
+                  title: dealData.title || 'New Deal',
+                  value: dealData.value || 0,
+                  stage: dealData.stage || 'prospecting',
+                  probability: dealData.probability || 0,
+                  expectedCloseDate: dealData.expectedCloseDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                  notes: dealData.notes || '',
+                  owner: dealData.owner || 'You',
                 };
                 await crmStore.saveDeal(dealToSave);
                 await loadCRMData();
@@ -2078,7 +2107,15 @@ export function CustomerRelationshipManager({ currentUserId }: CustomerRelations
                 const taskToSave: CRMTask = {
                   ...taskData,
                   id: editingTask?.id || `task-${Date.now()}`,
-                  userId: currentUserId,
+                  userId: currentUserId || 'current-user',
+                  // Ensure required fields
+                  title: taskData.title || 'New Task',
+                  customerId: taskData.customerId || '',
+                  dueDate: taskData.dueDate || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                  priority: taskData.priority || 'medium',
+                  status: taskData.status || 'not-started',
+                  assignedTo: taskData.assignedTo || 'You',
+                  description: taskData.description || '',
                 };
                 await crmStore.saveTask(taskToSave);
                 await loadCRMData();
@@ -2116,6 +2153,11 @@ export function CustomerRelationshipManager({ currentUserId }: CustomerRelations
                   id: `activity-${Date.now()}`,
                   userId: currentUserId || 'current-user',
                   date: new Date().toISOString(),
+                  // Ensure required fields
+                  type: activityData.type || 'note',
+                  customerId: activityData.customerId || selectedCustomer?.id || '',
+                  description: activityData.description || '',
+                  outcome: activityData.outcome || '',
                 };
                 await crmStore.saveActivity(activityToSave);
                 await loadCRMData();
@@ -3166,6 +3208,187 @@ function ActivityForm({ customerId, onSave, onCancel }: { customerId: string; on
         <Button variant="outline" onClick={onCancel}>Cancel</Button>
         <Button onClick={() => onSave(formData)} disabled={!formData.description}>
           Log Activity
+        </Button>
+      </DialogFooter>
+    </div>
+  );
+}
+
+// Import Customer Form Component
+function ImportCustomerForm({ 
+  onImport, 
+  onCancel, 
+  preview, 
+  onPreviewChange, 
+  file, 
+  onFileChange 
+}: { 
+  onImport: (customers: Partial<CRMCustomer>[]) => Promise<void>; 
+  onCancel: () => void;
+  preview: Partial<CRMCustomer>[];
+  onPreviewChange: (preview: Partial<CRMCustomer>[]) => void;
+  file: File | null;
+  onFileChange: (file: File | null) => void;
+}) {
+  const [parsing, setParsing] = useState(false);
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const uploadedFile = e.target.files?.[0];
+    if (!uploadedFile) return;
+
+    onFileChange(uploadedFile);
+    setParsing(true);
+
+    try {
+      const text = await uploadedFile.text();
+      let parsed: any[] = [];
+
+      if (uploadedFile.name.endsWith('.json')) {
+        parsed = JSON.parse(text);
+      } else if (uploadedFile.name.endsWith('.csv')) {
+        // Simple CSV parsing
+        const lines = text.split('\n').filter(line => line.trim());
+        const headers = lines[0].split(',').map(h => h.trim());
+        parsed = lines.slice(1).map(line => {
+          const values = line.split(',').map(v => v.trim());
+          const obj: any = {};
+          headers.forEach((header, i) => {
+            obj[header] = values[i] || '';
+          });
+          return obj;
+        });
+      }
+
+      // Map to CRMCustomer format
+      const mapped = parsed.map((item: any) => ({
+        name: item.name || item.Name || '',
+        email: item.email || item.Email || '',
+        phone: item.phone || item.Phone || '',
+        location: item.location || item.Location || item.city || item.City || '',
+        company: item.company || item.Company || '',
+        jobTitle: item.jobTitle || item['Job Title'] || item.job_title || '',
+        status: (item.status || item.Status || 'lead') as CRMCustomer['status'],
+        source: item.source || item.Source || 'Import',
+        notes: item.notes || item.Notes || item.description || item.Description || '',
+        tags: item.tags ? (Array.isArray(item.tags) ? item.tags : item.tags.split(',').map((t: string) => t.trim())) : [],
+        totalSpent: parseFloat(item.totalSpent || item['Total Spent'] || item.total_spent || '0') || 0,
+        jobsCompleted: parseInt(item.jobsCompleted || item['Jobs Completed'] || item.jobs_completed || '0') || 0,
+        averageRating: parseFloat(item.averageRating || item['Average Rating'] || item.average_rating || '0') || 0,
+        lifetimeValue: parseFloat(item.lifetimeValue || item['Lifetime Value'] || item.lifetime_value || '0') || 0,
+      }));
+
+      onPreviewChange(mapped);
+    } catch (error) {
+      toast.error('Failed to parse file');
+      console.error(error);
+    } finally {
+      setParsing(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <Label>Upload File (CSV or JSON)</Label>
+        <Input
+          type="file"
+          accept=".csv,.json"
+          onChange={handleFileUpload}
+          disabled={parsing}
+        />
+        {parsing && <p className="text-sm text-muted-foreground mt-2">Parsing file...</p>}
+      </div>
+
+      {preview.length > 0 && (
+        <div>
+          <Label>Preview ({preview.length} customers)</Label>
+          <ScrollArea className="h-[300px] border rounded-lg p-4">
+            <div className="space-y-2">
+              {preview.map((customer, index) => (
+                <div key={index} className="p-2 border rounded text-sm">
+                  <p className="font-semibold">{customer.name || 'Unnamed'}</p>
+                  <p className="text-muted-foreground">{customer.email || 'No email'}</p>
+                  <p className="text-muted-foreground">{customer.phone || 'No phone'}</p>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        </div>
+      )}
+
+      <DialogFooter>
+        <Button variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button 
+          onClick={() => onImport(preview)} 
+          disabled={preview.length === 0 || parsing}
+        >
+          Import {preview.length} Customer{preview.length !== 1 ? 's' : ''}
+        </Button>
+      </DialogFooter>
+    </div>
+  );
+}
+
+// Invite Contractor Form Component
+function InviteContractorForm({ 
+  onInvite, 
+  onCancel 
+}: { 
+  onInvite: (data: { email?: string; phone?: string; name?: string }) => Promise<void>; 
+  onCancel: () => void;
+}) {
+  const [formData, setFormData] = useState({ email: '', phone: '', name: '' });
+  const [sending, setSending] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!formData.email && !formData.phone) {
+      toast.error('Please provide either an email or phone number');
+      return;
+    }
+
+    setSending(true);
+    try {
+      await onInvite(formData);
+      setFormData({ email: '', phone: '', name: '' });
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <Label>Contractor Name</Label>
+        <Input
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          placeholder="John Doe"
+        />
+      </div>
+      <div>
+        <Label>Email Address</Label>
+        <Input
+          type="email"
+          value={formData.email}
+          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          placeholder="contractor@example.com"
+        />
+      </div>
+      <div>
+        <Label>Phone Number</Label>
+        <Input
+          type="tel"
+          value={formData.phone}
+          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+          placeholder="+1 (555) 123-4567"
+        />
+      </div>
+      <DialogFooter>
+        <Button variant="outline" onClick={onCancel} disabled={sending}>Cancel</Button>
+        <Button onClick={handleSubmit} disabled={sending || (!formData.email && !formData.phone)}>
+          {sending ? 'Sending...' : 'Send Invitation'}
         </Button>
       </DialogFooter>
     </div>
