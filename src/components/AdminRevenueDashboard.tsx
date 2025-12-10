@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   CurrencyDollar,
@@ -54,9 +54,10 @@ export function AdminRevenueDashboard() {
     const stored = localStorage.getItem('admin-demo-scale');
     return (stored as DemoScale) || 'actual';
   });
-  const [demoMode, setDemoMode] = useState(true);
+  const [demoMode, setDemoMode] = useState(false);
   const [demoSpeed, setDemoSpeed] = useState(5);
   const [isPaused, setIsPaused] = useState(false);
+  const [isRunning, setIsRunning] = useState(false);
   const [revenueData, setRevenueData] = useState({
     // Platform Revenue Streams
     platformFees: 0, // $20 per completed job
@@ -187,10 +188,10 @@ export function AdminRevenueDashboard() {
       };
       setBaseData(zeroData);
       setRevenueData(zeroData);
-    } else if (!demoMode) {
+    } else if (!isRunning) {
       setBaseData(null);
     }
-  }, [demoMode, baseData]);
+  }, [isRunning, baseData]);
 
   // Realistic helper functions
   const getRandomGaussian = (mean: number, stdDev: number) => {
@@ -245,20 +246,21 @@ export function AdminRevenueDashboard() {
 
   // Live demo mode - ultra realistic revenue simulation
   useEffect(() => {
-    if (!demoMode || isPaused) return;
+    if (!isRunning || isPaused) return;
     
-    const updateInterval = Math.max(500, 2000 / demoSpeed);
+    const updateInterval = Math.max(100, 1000 / demoSpeed); // Faster updates for visibility
     const multiplier = scaleMultipliers[demoScale];
     
-    // Track simulation state
+    // Track simulation state (persisted across intervals)
     const startTime = Date.now();
     let daysElapsed = 0;
     let totalContractorsEver = 0;
     let totalHomeownersEver = 0;
     let totalOperatorsEver = 0;
-    let jobsInPipeline: Array<{ value: number; postedAt: number; willComplete: boolean }> = [];
+    let jobsInPipeline: Array<{ value: number; postedAt: number; willComplete: boolean; completionTime: number }> = [];
     let escrowQueue: Array<{ amount: number; releaseAt: number }> = [];
     let paymentQueue: Array<{ amount: number; processAt: number }> = [];
+    let lastUpdateTime = Date.now();
     
     const interval = setInterval(() => {
       // Calculate days based on elapsed time (1 day = 10 seconds for demo)
@@ -316,38 +318,43 @@ export function AdminRevenueDashboard() {
       const jobsPerDay = (currentContractors * avgJobsPerContractor) / 30;
       const newJobsPosted = (jobsPerDay / 86400) * intervalSeconds * speedFactor;
       
-      // Add new jobs to pipeline with realistic values
-      for (let i = 0; i < newJobsPosted; i++) {
+      // Add new jobs to pipeline with realistic values (batch processing for performance)
+      const jobsToAdd = Math.floor(newJobsPosted);
+      for (let i = 0; i < jobsToAdd; i++) {
         const jobValue = getRealisticJobValue();
         const willComplete = Math.random() < JOB_COMPLETION_RATE;
-        const completionDelay = willComplete ? AVG_DAYS_TO_COMPLETE + getRandomGaussian(0, 3) : Infinity;
+        const completionTime = willComplete ? daysElapsed + AVG_DAYS_TO_COMPLETE + getRandomGaussian(0, 3) : Infinity;
         jobsInPipeline.push({
           value: jobValue,
           postedAt: daysElapsed,
           willComplete: willComplete,
+          completionTime: completionTime,
         });
       }
       
-      // Process jobs in pipeline
+      // Process jobs in pipeline (much more realistic)
       const now = daysElapsed;
       let newJobsCompleted = 0;
       let newJobsActive = 0;
       let newJobsPending = 0;
       let completedJobValue = 0;
+      let activeJobValue = 0;
+      let pendingJobValue = 0;
       
       jobsInPipeline = jobsInPipeline.filter(job => {
         const daysSincePosted = now - job.postedAt;
-        const completionTime = AVG_DAYS_TO_COMPLETE + getRandomGaussian(0, 3);
         
-        if (job.willComplete && daysSincePosted >= completionTime) {
+        if (job.willComplete && daysSincePosted >= job.completionTime) {
           newJobsCompleted++;
           completedJobValue += job.value;
           return false; // Remove from pipeline
-        } else if (daysSincePosted >= 2 && Math.random() < 0.85) {
+        } else if (daysSincePosted >= 1 && Math.random() < 0.80) {
           newJobsActive++;
+          activeJobValue += job.value;
           return true; // Still active
         } else {
           newJobsPending++;
+          pendingJobValue += job.value;
           return true; // Still pending
         }
       });
@@ -382,9 +389,8 @@ export function AdminRevenueDashboard() {
       // Territory revenue (realistic monthly billing)
       const territoryMonthlyRevenue = (currentPaidTerritories * TERRITORY_MONTHLY_FEE) / (30 * 24 * 3600); // Per second
       
-      // Escrow flow (realistic delays)
-      const jobsMovingToEscrow = newJobsActive * 0.85;
-      const escrowIncrease = jobsMovingToEscrow * (completedJobValue / Math.max(1, newJobsCompleted));
+      // Escrow flow (realistic delays) - use actual active job values
+      const escrowIncrease = activeJobValue * 0.90; // 90% of active jobs have escrow
       
       // Add to escrow release queue
       if (completedJobValue > 0) {
@@ -428,7 +434,7 @@ export function AdminRevenueDashboard() {
         
         const newData = {
           platformFees: prev.platformFees + (processedRevenue * multiplier),
-          installmentFees: prev.installmentFees + (platformFeesFromInstallments * 0.3 * multiplier), // Some already processed
+          installmentFees: prev.installmentFees + (platformFeesFromInstallments * multiplier),
           territorySubscriptions: Math.max(0, prev.territorySubscriptions + (territoryMonthlyRevenue * intervalSeconds * speedFactor * multiplier) - (territoryChurnAmount * multiplier)),
           territoryOneTime: prev.territoryOneTime + (newTerritoryOneTime * multiplier),
           escrow: Math.max(0, prev.escrow + (escrowIncrease * multiplier) - (escrowReleased * multiplier)),
@@ -470,7 +476,7 @@ export function AdminRevenueDashboard() {
 
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demoMode, demoSpeed, demoScale, scaleMultipliers, isPaused]);
+  }, [isRunning, demoSpeed, demoScale, scaleMultipliers, isPaused]);
 
   const loadRevenueData = async () => {
     setLoading(true);
@@ -660,29 +666,68 @@ export function AdminRevenueDashboard() {
           </div>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
-          <Button
-            variant={demoMode ? 'default' : 'outline'}
-            onClick={() => {
-              setDemoMode(!demoMode);
-              setIsPaused(false);
-            }}
-            className={`flex items-center gap-2 ${demoMode ? 'bg-green-600 hover:bg-green-700' : ''}`}
-            size="lg"
-          >
-            {demoMode ? (
-              <>
-                <Sparkle className="w-5 h-5" weight="fill" />
-                LIVE MODE
-              </>
-            ) : (
-              <>
-                <Play className="w-5 h-5" />
-                Start Simulation
-              </>
-            )}
-          </Button>
-          {demoMode && (
+          {!isRunning ? (
+            <Button
+              variant="default"
+              onClick={() => {
+                setDemoMode(true);
+                setIsRunning(true);
+                setIsPaused(false);
+                // Reset data when starting
+                const zeroData = {
+                  platformFees: 0,
+                  installmentFees: 0,
+                  territorySubscriptions: 0,
+                  territoryOneTime: 0,
+                  escrow: 0,
+                  estimatedEscrow: 0,
+                  totalJobs: 0,
+                  owedToContractors: 0,
+                  owedToSubcontractors: 0,
+                  completedJobs: 0,
+                  activeJobs: 0,
+                  pendingJobs: 0,
+                  totalUsers: 0,
+                  contractors: 0,
+                  homeowners: 0,
+                  territoryOperators: 0,
+                  paidTerritories: 0,
+                  avgJobValue: AVG_JOB_VALUE,
+                  avgDaysToComplete: AVG_DAYS_TO_COMPLETE,
+                  jobCompletionRate: JOB_COMPLETION_RATE * 100,
+                  contractorChurnRate: CONTRACTOR_CHURN_RATE * 100,
+                  homeownerChurnRate: HOMEOWNER_CHURN_RATE * 100,
+                  territoryChurnRate: TERRITORY_CHURN_RATE * 100,
+                  seasonalMultiplier: 1.0,
+                  dailyActiveUsers: 0,
+                  weeklyActiveUsers: 0,
+                  monthlyActiveUsers: 0,
+                };
+                setRevenueData(zeroData);
+                setBaseData(zeroData);
+                setRevenueHistory([]);
+              }}
+              className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
+              size="lg"
+            >
+              <Play className="w-5 h-5" />
+              Start Simulation
+            </Button>
+          ) : (
             <>
+              <Button
+                variant="default"
+                onClick={() => {
+                  setIsRunning(false);
+                  setIsPaused(false);
+                  setDemoMode(false);
+                }}
+                className="flex items-center gap-2 bg-red-600 hover:bg-red-700"
+                size="lg"
+              >
+                <XCircle className="w-5 h-5" />
+                Stop
+              </Button>
               <Button
                 variant="outline"
                 onClick={() => setIsPaused(!isPaused)}
@@ -749,7 +794,7 @@ export function AdminRevenueDashboard() {
 
       {/* Status Banner */}
       <AnimatePresence>
-        {demoMode && (
+        {isRunning && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
