@@ -260,9 +260,9 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                           >
                             <div className="flex flex-col gap-5 h-full">
                               <div className="flex items-start gap-5">
-                                <div className="p-5 rounded-2xl bg-primary/15 group-hover:bg-primary/25 transition-all duration-300 flex-shrink-0">
+                                <div className="p-6 rounded-2xl bg-primary/15 group-hover:bg-primary/25 transition-all duration-300 flex-shrink-0">
                                   <Icon 
-                                    size={48} 
+                                    size={56} 
                                     className="text-primary" 
                                     weight="duotone"
                                   />
@@ -311,8 +311,8 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                 >
                   <div className="flex items-center gap-4 mb-8 p-5 rounded-xl border" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)' }}>
                     {IconComponent && (
-                      <div className="p-4 rounded-xl" style={{ backgroundColor: 'var(--muted)' }}>
-                        <IconComponent className="w-8 h-8" style={{ color: 'var(--primary)' }} weight="duotone" />
+                      <div className="p-5 rounded-xl" style={{ backgroundColor: 'var(--muted)' }}>
+                        <IconComponent className="w-12 h-12" style={{ color: 'var(--primary)' }} weight="duotone" />
                       </div>
                     )}
                     <div className="flex-1">
@@ -394,8 +394,8 @@ export function ServiceCategoryMegaMenu({ open, onClose, onSelect, title = 'Sele
                   <div className="mb-8 p-5 rounded-xl bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20">
                     <div className="flex items-center gap-4 mb-4">
                       {IconComponent && (
-                        <div className="p-3 rounded-xl bg-primary/20">
-                          <IconComponent className="w-7 h-7 text-primary" weight="duotone" />
+                        <div className="p-4 rounded-xl bg-primary/20">
+                          <IconComponent className="w-10 h-10 text-primary" weight="duotone" />
                         </div>
                       )}
                       <div className="flex-1">

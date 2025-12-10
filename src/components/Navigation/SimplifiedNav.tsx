@@ -568,8 +568,8 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                     onClick={() => onTabChange(page.id)}
                     className="flex flex-col items-center gap-3 p-4 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
                   >
-                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    <div className="p-3 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={32} weight="duotone" className="text-primary" />
                     </div>
                     <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
                   </DropdownMenuItem>
@@ -648,7 +648,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                     className="flex flex-col items-center gap-3 p-4 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
                   >
                     <div className="p-2.5 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={24} weight="regular" className="text-primary" />
+                      <PageIcon size={32} weight="duotone" className="text-primary" />
                     </div>
                     <span className="text-xs text-center font-medium leading-tight px-1">{page.label}</span>
                   </DropdownMenuItem>
@@ -684,8 +684,8 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                     onClick={() => onTabChange(page.id)}
                     className="flex flex-col items-center gap-3 p-4 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
                   >
-                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    <div className="p-3 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={32} weight="duotone" className="text-primary" />
                     </div>
                     <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
                   </DropdownMenuItem>
@@ -721,8 +721,8 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                     onClick={() => onTabChange(page.id)}
                     className="flex flex-col items-center gap-3 p-4 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
                   >
-                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    <div className="p-3 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={32} weight="duotone" className="text-primary" />
                     </div>
                     <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
                   </DropdownMenuItem>
@@ -758,8 +758,8 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                     onClick={() => onTabChange(page.id)}
                     className="flex flex-col items-center gap-3 p-4 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
                   >
-                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    <div className="p-3 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={32} weight="duotone" className="text-primary" />
                     </div>
                     <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
                   </DropdownMenuItem>
@@ -795,8 +795,8 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                     onClick={() => onTabChange(page.id)}
                     className="flex flex-col items-center gap-3 p-4 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
                   >
-                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    <div className="p-3 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={32} weight="duotone" className="text-primary" />
                     </div>
                     <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
                   </DropdownMenuItem>
@@ -832,8 +832,8 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                     onClick={() => onTabChange(page.id)}
                     className="flex flex-col items-center gap-3 p-4 cursor-pointer rounded-lg hover:bg-muted border border-transparent hover:border-border transition-all hover:scale-105 group"
                   >
-                    <div className="p-2 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
-                      <PageIcon size={22} weight="regular" className="text-primary" />
+                    <div className="p-3 rounded-lg bg-primary/5 group-hover:bg-primary/10 transition-colors">
+                      <PageIcon size={32} weight="duotone" className="text-primary" />
                     </div>
                     <span className="text-xs text-center font-medium leading-tight">{page.label}</span>
                   </DropdownMenuItem>
