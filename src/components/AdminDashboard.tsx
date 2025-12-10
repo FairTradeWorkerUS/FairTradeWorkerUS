@@ -277,6 +277,29 @@ export function AdminDashboard() {
         />
       </motion.div>
 
+      {/* Mission Control Center - Full Width */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.6 }}
+        className="mt-6"
+      >
+        <Card className="border-2 shadow-xl overflow-hidden">
+          <CardHeader className="pb-6">
+            <CardTitle className="text-2xl flex items-center gap-3">
+              <Server className="w-6 h-6 text-primary" weight="duotone" />
+              Mission Control Center
+            </CardTitle>
+            <CardDescription className="text-base mt-2">
+              Enterprise operations dashboard with real-time monitoring, ML model serving, and system health
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-0 p-0">
+            <MissionControlCenter />
+          </CardContent>
+        </Card>
+      </motion.div>
+
       {/* Platform Performance - Two Column */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
         <motion.div
