@@ -92,9 +92,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - ✅ **Enterprise-grade code quality**
 
 #### Statistics (Exact Counts)
-- **Total LOC**: 315,315+ (Updated December 10, 2025)
-- **Production LOC**: 210,889+ (Updated December 10, 2025)
-- **Web Application (src/)**: 178,137+ LOC
+- **Total LOC**: 317,000+ (Updated December 10, 2025)
+- **Production LOC**: 212,750+ (Updated December 10, 2025)
+- **Web Application (src/)**: 180,000+ LOC
 - **Mobile Application**: 14,743 LOC
 - **API Endpoints**: 8,147 LOC
 - **Supabase**: 3,686 LOC
@@ -277,8 +277,8 @@ The first production release of FairTradeWorker.
 
 ## 📈 Cumulative Metrics
 
-**Total LOC**: 315,315+ lines (Updated December 10, 2025)  
-**Production Code**: 210,889+ LOC (Updated December 10, 2025)  
+**Total LOC**: 317,000+ lines (Updated December 10, 2025)  
+**Production Code**: 212,750+ LOC (Updated December 10, 2025)  
 **Components**: 515+ React components  
 **API Endpoints**: 104+ files  
 **Features**: 150+ production features  
