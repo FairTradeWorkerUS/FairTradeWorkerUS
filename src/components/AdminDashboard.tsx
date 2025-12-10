@@ -23,6 +23,7 @@ import {
   Trophy,
   Calendar,
   Server,
+  Zap,
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
