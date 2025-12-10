@@ -2278,10 +2278,8 @@ function App() {
           transition={{ duration: 0.15, ease: [0.4, 0, 0.2, 1] }}
           className="border-t-2 border-primary/20 bg-muted/20"
         >
-          <div className="max-w-7xl mx-auto px-4 py-8">
-            <div className="mb-6">
-              <AdminDashboard />
-            </div>
+          <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
+            <AdminDashboard />
           </div>
         </motion.div>
       )}

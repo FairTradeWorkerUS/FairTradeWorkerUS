@@ -81,8 +81,13 @@ export function AdminDashboard() {
       return sum + cost;
     }, 0);
 
-    const platformRevenue = completedJobs.length * 20; // $20 per completed job
-    const territoryRevenue = Math.max(0, claimedTerritories - 300) * 7.99; // $7.99/month after first 300
+    // All revenue streams
+    const platformFees = completedJobs.length * 20; // $20 per completed job
+    const installmentFees = Math.floor(completedJobs.length * 0.15) * 30; // 15% use installments, $30 each
+    const territorySubscriptions = Math.max(0, claimedTerritories - 300) * 7.99; // $7.99/month after first 300
+    const territoryOneTime = Math.max(0, claimedTerritories - 300) * 79; // $79 one-time fee per paid territory
+    const platformRevenue = platformFees + installmentFees;
+    const territoryRevenue = territorySubscriptions + territoryOneTime;
     const totalRevenue = platformRevenue + territoryRevenue;
 
     return {
@@ -96,13 +101,17 @@ export function AdminDashboard() {
       activeJobs: activeJobs.length,
       pendingJobs: pendingJobs.length,
       totalJobValue,
+      platformFees,
+      installmentFees,
       platformRevenue,
+      territorySubscriptions,
+      territoryOneTime,
       territoryRevenue,
       totalRevenue,
       avgJobValue: completedJobs.length > 0 ? totalJobValue / completedJobs.length : 0,
       completionRate: jobs.length > 0 ? (completedJobs.length / jobs.length) * 100 : 0,
     };
-  }, [jobs, users, claimedTerritories]);
+  }, [jobs, users, claimedTerritories, refreshKey]);
 
   const formatCurrency = (amount: number) => {
     if (amount >= 1000000) return `$${(amount / 1000000).toFixed(2)}M`;
@@ -122,7 +131,7 @@ export function AdminDashboard() {
   }
 
   return (
-    <div className="space-y-6 p-6 bg-gradient-to-br from-background via-background to-muted/20 min-h-screen max-w-full mx-auto">
+    <div className="space-y-6 bg-gradient-to-br from-background via-background to-muted/20 min-h-screen">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -158,19 +167,30 @@ export function AdminDashboard() {
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground mb-1 font-medium">Total Revenue</p>
-              <p className="text-3xl font-bold mb-2">{formatCurrency(metrics.totalRevenue)}</p>
-              <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                <span>Platform: {formatCurrency(metrics.platformRevenue)}</span>
-                <span>Territories: {formatCurrency(metrics.territoryRevenue)}</span>
+              <motion.p
+                key={`revenue-value-${metrics.totalRevenue}`}
+                initial={{ scale: 1.1, opacity: 0.7 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                className="text-3xl font-bold mb-2"
+              >
+                {formatCurrency(metrics.totalRevenue)}
+              </motion.p>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                <span>Platform Fees: {formatCurrency(metrics.platformFees)}</span>
+                <span>Installments: {formatCurrency(metrics.installmentFees)}</span>
+                <span>Territory Sub: {formatCurrency(metrics.territorySubscriptions)}</span>
+                <span>Territory One-Time: {formatCurrency(metrics.territoryOneTime)}</span>
               </div>
             </CardContent>
           </Card>
         </motion.div>
 
         <motion.div
+          key={`users-${refreshKey}`}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
+          transition={{ duration: 0.4, delay: 0.1, ease: [0.4, 0, 0.2, 1] }}
         >
           <Card className="border-2 border-blue-500/30 bg-gradient-to-br from-blue-500/5 to-blue-500/10 shadow-lg hover:shadow-xl transition-all">
             <CardContent className="p-6">
@@ -181,7 +201,15 @@ export function AdminDashboard() {
                 <Badge className="bg-blue-500 text-white">{metrics.totalUsers}</Badge>
               </div>
               <p className="text-sm text-muted-foreground mb-1 font-medium">Total Users</p>
-              <p className="text-3xl font-bold mb-2">{metrics.totalUsers.toLocaleString()}</p>
+              <motion.p
+                key={`users-value-${metrics.totalUsers}`}
+                initial={{ scale: 1.1, opacity: 0.7 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                className="text-3xl font-bold mb-2"
+              >
+                {metrics.totalUsers.toLocaleString()}
+              </motion.p>
               <div className="flex items-center gap-4 text-xs text-muted-foreground">
                 <span>{metrics.contractors} contractors</span>
                 <span>{metrics.homeowners} homeowners</span>
@@ -191,9 +219,10 @@ export function AdminDashboard() {
         </motion.div>
 
         <motion.div
+          key={`jobs-${refreshKey}`}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
+          transition={{ duration: 0.4, delay: 0.2, ease: [0.4, 0, 0.2, 1] }}
         >
           <Card className="border-2 border-green-500/30 bg-gradient-to-br from-green-500/5 to-green-500/10 shadow-lg hover:shadow-xl transition-all">
             <CardContent className="p-6">
@@ -204,7 +233,15 @@ export function AdminDashboard() {
                 <Badge className="bg-green-500 text-white">{metrics.totalJobs}</Badge>
               </div>
               <p className="text-sm text-muted-foreground mb-1 font-medium">Total Jobs</p>
-              <p className="text-3xl font-bold mb-2">{metrics.totalJobs.toLocaleString()}</p>
+              <motion.p
+                key={`jobs-value-${metrics.totalJobs}`}
+                initial={{ scale: 1.1, opacity: 0.7 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                className="text-3xl font-bold mb-2"
+              >
+                {metrics.totalJobs.toLocaleString()}
+              </motion.p>
               <div className="flex items-center gap-4 text-xs text-muted-foreground">
                 <span className="text-green-600">{metrics.completedJobs} completed</span>
                 <span className="text-blue-600">{metrics.activeJobs} active</span>
@@ -214,9 +251,10 @@ export function AdminDashboard() {
         </motion.div>
 
         <motion.div
+          key={`territories-${refreshKey}`}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.3 }}
+          transition={{ duration: 0.4, delay: 0.3, ease: [0.4, 0, 0.2, 1] }}
         >
           <Card className="border-2 border-purple-500/30 bg-gradient-to-br from-purple-500/5 to-purple-500/10 shadow-lg hover:shadow-xl transition-all">
             <CardContent className="p-6">
@@ -227,7 +265,15 @@ export function AdminDashboard() {
                 <Badge className="bg-purple-500 text-white">{claimedTerritories}</Badge>
               </div>
               <p className="text-sm text-muted-foreground mb-1 font-medium">Territories</p>
-              <p className="text-3xl font-bold mb-2">{claimedTerritories.toLocaleString()}</p>
+              <motion.p
+                key={`territories-value-${claimedTerritories}`}
+                initial={{ scale: 1.1, opacity: 0.7 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                className="text-3xl font-bold mb-2"
+              >
+                {claimedTerritories.toLocaleString()}
+              </motion.p>
               <div className="flex items-center gap-4 text-xs text-muted-foreground">
                 <span>{Math.max(0, claimedTerritories - 300)} paid</span>
                 <span>{Math.min(300, claimedTerritories)} free</span>
@@ -263,7 +309,7 @@ export function AdminDashboard() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.5 }}
+        transition={{ duration: 0.5, delay: 0.5, ease: [0.4, 0, 0.2, 1] }}
         className="mt-6"
       >
         <GrowthSimulator
@@ -281,7 +327,7 @@ export function AdminDashboard() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.6 }}
+        transition={{ duration: 0.5, delay: 0.6, ease: [0.4, 0, 0.2, 1] }}
         className="mt-6"
       >
         <Card className="border-2 shadow-xl overflow-hidden">
@@ -304,7 +350,7 @@ export function AdminDashboard() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, delay: 0.7 }}
+        transition={{ duration: 0.5, delay: 0.7, ease: [0.4, 0, 0.2, 1] }}
         className="mt-6"
       >
         <Card className="border-2 shadow-xl overflow-hidden">
