@@ -34,6 +34,7 @@ import { getFirst300ClaimedZips } from '@/lib/first300';
 import { AdminRevenueDashboard } from './AdminRevenueDashboard';
 import GrowthSimulator from './AdminDashboard/GrowthSimulator';
 import MissionControlCenter from './AdminDashboard/MissionControlCenter';
+import TacticalMissionControl from './AdminDashboard/TacticalMissionControl';
 import MissionControlCenter from './AdminDashboard/MissionControlCenter';
 
 type DemoScale = 'actual' | '100' | '1k' | '10k' | '50k' | '100k' | '250k' | '500k' | '1m';
