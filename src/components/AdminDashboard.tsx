@@ -319,6 +319,7 @@ export function AdminDashboard() {
             completedJobs: metrics.completedJobs,
             platformFees: metrics.platformRevenue,
             territorySubscriptions: metrics.territoryRevenue,
+            // Note: GrowthSimulator receives aggregated values
           }}
         />
       </motion.div>
@@ -496,9 +497,11 @@ export function AdminDashboard() {
                     <p className="text-3xl font-bold">{formatCurrency(metrics.platformRevenue)}</p>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  ${20} per completed job × {metrics.completedJobs} jobs
-                </p>
+                <div className="text-xs text-muted-foreground space-y-1">
+                  <p>Platform Fees: {formatCurrency(metrics.platformFees)}</p>
+                  <p>Installment Fees: {formatCurrency(metrics.installmentFees)}</p>
+                  <p>${20} per job × {metrics.completedJobs} completed</p>
+                </div>
               </div>
 
               <div className="p-6 rounded-xl border-2 border-purple-500/20 bg-gradient-to-br from-purple-500/5 to-purple-500/10">
@@ -511,9 +514,11 @@ export function AdminDashboard() {
                     <p className="text-3xl font-bold">{formatCurrency(metrics.territoryRevenue)}</p>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  ${7.99}/month × {Math.max(0, claimedTerritories - 300)} paid territories
-                </p>
+                <div className="text-xs text-muted-foreground space-y-1">
+                  <p>Subscriptions: {formatCurrency(metrics.territorySubscriptions)}</p>
+                  <p>One-Time Fees: {formatCurrency(metrics.territoryOneTime)}</p>
+                  <p>{Math.max(0, claimedTerritories - 300)} paid territories</p>
+                </div>
               </div>
 
               <div className="p-6 rounded-xl border-2 border-green-500/20 bg-gradient-to-br from-green-500/5 to-green-500/10">
