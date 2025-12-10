@@ -92,7 +92,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - ✅ **Enterprise-grade code quality**
 
 #### Statistics (Exact Counts)
-- **Total LOC**: 315,315 (exact count)
+- **Total LOC**: 315,315+ (Updated December 10, 2025)
 - **Production LOC**: 210,889+ (Updated December 10, 2025)
 - **Web Application (src/)**: 178,137+ LOC
 - **Mobile Application**: 14,743 LOC
