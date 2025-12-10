@@ -1983,7 +1983,7 @@ export function CustomerRelationshipManager({ currentUserId }: CustomerRelations
 
       {/* Customer Form Dialog */}
       <Dialog open={showCustomerForm} onOpenChange={setShowCustomerForm}>
-        <DialogContent className="max-w-5xl max-h-[95vh] overflow-hidden flex flex-col">
+        <DialogContent className="max-w-[98vw] w-[98vw] max-h-[98vh] h-[98vh] overflow-hidden flex flex-col p-8">
           <DialogHeader className="flex-shrink-0 pb-4">
             <DialogTitle className="text-2xl">
               {editingCustomer ? 'Edit Customer' : 'Add New Customer'}
@@ -2302,22 +2302,22 @@ function CustomerForm({ customer, onSave, onCancel }: { customer: Customer | nul
   });
 
   return (
-    <div className="space-y-6 py-4 max-h-[85vh] overflow-y-auto">
+    <div className="space-y-6 py-6 max-h-[calc(98vh-200px)] overflow-y-auto px-4">
       {/* Tab Navigation */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
-        <TabsList className="grid w-full grid-cols-5">
-          <TabsTrigger value="basic">Basic Info</TabsTrigger>
-          <TabsTrigger value="contact">Contact</TabsTrigger>
-          <TabsTrigger value="meeting">First Meeting</TabsTrigger>
-          <TabsTrigger value="notes">Notes</TabsTrigger>
-          <TabsTrigger value="business">Business</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-5 h-12">
+          <TabsTrigger value="basic" className="text-base">Basic Info</TabsTrigger>
+          <TabsTrigger value="contact" className="text-base">Contact</TabsTrigger>
+          <TabsTrigger value="meeting" className="text-base">First Meeting</TabsTrigger>
+          <TabsTrigger value="notes" className="text-base">Notes</TabsTrigger>
+          <TabsTrigger value="business" className="text-base">Business</TabsTrigger>
         </TabsList>
 
         {/* Basic Information Tab */}
-        <TabsContent value="basic" className="space-y-4 mt-4">
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <Label className="text-base font-semibold">Personal Information</Label>
+        <TabsContent value="basic" className="space-y-6 mt-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="md:col-span-2 lg:col-span-3">
+              <Label className="text-lg font-semibold">Personal Information</Label>
             </div>
             <div>
               <Label>Full Name *</Label>
@@ -2510,10 +2510,10 @@ function CustomerForm({ customer, onSave, onCancel }: { customer: Customer | nul
         </TabsContent>
 
         {/* Contact Information Tab */}
-        <TabsContent value="contact" className="space-y-4 mt-4">
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <Label className="text-base font-semibold">Address Information</Label>
+        <TabsContent value="contact" className="space-y-6 mt-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="md:col-span-2 lg:col-span-3">
+              <Label className="text-lg font-semibold">Address Information</Label>
             </div>
             <div className="md:col-span-2">
               <Label>Street Address</Label>
@@ -2672,10 +2672,10 @@ function CustomerForm({ customer, onSave, onCancel }: { customer: Customer | nul
         </TabsContent>
 
         {/* First Meeting Tab */}
-        <TabsContent value="meeting" className="space-y-4 mt-4">
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <Label className="text-base font-semibold">First Contact & Meeting Information</Label>
+        <TabsContent value="meeting" className="space-y-6 mt-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="md:col-span-2 lg:col-span-3">
+              <Label className="text-lg font-semibold">First Contact & Meeting Information</Label>
               <p className="text-sm text-muted-foreground mt-1">
                 Capture details about where and when you first met this customer
               </p>
@@ -2749,10 +2749,10 @@ function CustomerForm({ customer, onSave, onCancel }: { customer: Customer | nul
         </TabsContent>
 
         {/* Notes Tab */}
-        <TabsContent value="notes" className="space-y-4 mt-4">
-          <div className="space-y-4">
+        <TabsContent value="notes" className="space-y-6 mt-6">
+          <div className="space-y-6">
             <div>
-              <Label className="text-base font-semibold mb-2 block">General Notes</Label>
+              <Label className="text-lg font-semibold mb-2 block">General Notes</Label>
               <Textarea
                 value={formData.notes || ''}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
@@ -2807,10 +2807,10 @@ function CustomerForm({ customer, onSave, onCancel }: { customer: Customer | nul
         </TabsContent>
 
         {/* Business Tab */}
-        <TabsContent value="business" className="space-y-4 mt-4">
-          <div className="grid md:grid-cols-2 gap-4">
-            <div className="md:col-span-2">
-              <Label className="text-base font-semibold">Business Metrics & Forecasting</Label>
+        <TabsContent value="business" className="space-y-6 mt-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="md:col-span-2 lg:col-span-3">
+              <Label className="text-lg font-semibold">Business Metrics & Forecasting</Label>
             </div>
             <div>
               <Label>Probability (%)</Label>
