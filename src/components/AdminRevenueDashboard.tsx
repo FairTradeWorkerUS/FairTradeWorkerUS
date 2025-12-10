@@ -244,36 +244,62 @@ export function AdminRevenueDashboard() {
     return 2.5; // 10% are very active
   };
 
+  // Use refs to persist simulation state across renders
+  const simulationState = useRef<{
+    startTime: number;
+    daysElapsed: number;
+    totalContractorsEver: number;
+    totalHomeownersEver: number;
+    totalOperatorsEver: number;
+    jobsInPipeline: Array<{ value: number; postedAt: number; willComplete: boolean; completionTime: number }>;
+    escrowQueue: Array<{ amount: number; releaseAt: number }>;
+    paymentQueue: Array<{ amount: number; processAt: number }>;
+  } | null>(null);
+
   // Live demo mode - ultra realistic revenue simulation
   useEffect(() => {
-    if (!isRunning || isPaused) return;
+    if (!isRunning || isPaused) {
+      // Reset when stopped
+      if (!isRunning) {
+        simulationState.current = null;
+      }
+      return;
+    }
     
-    const updateInterval = Math.max(100, 1000 / demoSpeed); // Faster updates for visibility
+    const updateInterval = Math.max(50, 500 / demoSpeed); // Much faster updates for visibility
     const multiplier = scaleMultipliers[demoScale];
     
-    // Track simulation state (persisted across intervals)
-    const startTime = Date.now();
-    let daysElapsed = 0;
-    let totalContractorsEver = 0;
-    let totalHomeownersEver = 0;
-    let totalOperatorsEver = 0;
-    let jobsInPipeline: Array<{ value: number; postedAt: number; willComplete: boolean; completionTime: number }> = [];
-    let escrowQueue: Array<{ amount: number; releaseAt: number }> = [];
-    let paymentQueue: Array<{ amount: number; processAt: number }> = [];
-    let lastUpdateTime = Date.now();
+    // Initialize simulation state if starting fresh
+    if (!simulationState.current) {
+      simulationState.current = {
+        startTime: Date.now(),
+        daysElapsed: 0,
+        totalContractorsEver: 0,
+        totalHomeownersEver: 0,
+        totalOperatorsEver: 0,
+        jobsInPipeline: [],
+        escrowQueue: [],
+        paymentQueue: [],
+      };
+    }
+    
+    const state = simulationState.current;
+    
+    // Safety check
+    if (!state) return;
     
     const interval = setInterval(() => {
       // Calculate days based on elapsed time (1 day = 10 seconds for demo)
-      const elapsedSeconds = (Date.now() - startTime) / 1000;
+      const elapsedSeconds = (Date.now() - state.startTime) / 1000;
       const newDaysElapsed = Math.floor(elapsedSeconds / 10);
       
-      if (newDaysElapsed > daysElapsed) {
-        daysElapsed = newDaysElapsed;
+      if (newDaysElapsed > state.daysElapsed) {
+        state.daysElapsed = newDaysElapsed;
       }
       
       // Realistic growth curve (exponential decay - slows down over time)
-      const growthDecay = 1 / (1 + daysElapsed * 0.01); // Growth slows by 1% per day
-      const baseGrowthRate = 100; // Base contractors per day
+      const growthDecay = 1 / (1 + state.daysElapsed * 0.005); // Growth slows by 0.5% per day (slower decay)
+      const baseGrowthRate = 150; // Increased base contractors per day for visibility
       const currentGrowthRate = baseGrowthRate * growthDecay;
       
       // Calculate new signups with realistic variance
@@ -281,33 +307,38 @@ export function AdminRevenueDashboard() {
       const speedFactor = demoSpeed / 10;
       const daysInInterval = intervalSeconds / 86400; // Fraction of a day
       
-      // New user signups (with churn applied)
-      const newContractors = Math.max(0, (currentGrowthRate * daysInInterval * speedFactor) * (1 + (Math.random() - 0.5) * 0.3));
+      // New user signups (with churn applied) - ensure we get visible updates
+      const baseNewContractors = currentGrowthRate * daysInInterval * speedFactor;
+      const newContractors = Math.max(0, baseNewContractors * (1 + (Math.random() - 0.5) * 0.3));
       const newHomeowners = Math.max(0, (newContractors * 1.5 * (1 + (Math.random() - 0.5) * 0.2))); // 1.5x with variance
       
+      // Ensure minimum growth for visibility (at least 0.1 contractors per update if running)
+      const minContractors = state.daysElapsed > 0 ? 0.1 * speedFactor : 0;
+      const actualNewContractors = Math.max(newContractors, minContractors);
+      
       // Apply churn (users leaving)
-      const contractorChurn = totalContractorsEver * (CONTRACTOR_CHURN_RATE / 30) * daysInInterval * speedFactor;
-      const homeownerChurn = totalHomeownersEver * (HOMEOWNER_CHURN_RATE / 30) * daysInInterval * speedFactor;
+      const contractorChurn = state.totalContractorsEver * (CONTRACTOR_CHURN_RATE / 30) * daysInInterval * speedFactor;
+      const homeownerChurn = state.totalHomeownersEver * (HOMEOWNER_CHURN_RATE / 30) * daysInInterval * speedFactor;
       
-      totalContractorsEver += newContractors;
-      totalHomeownersEver += newHomeowners;
+      state.totalContractorsEver += actualNewContractors;
+      state.totalHomeownersEver += newHomeowners;
       
-      const currentContractors = Math.max(0, totalContractorsEver - contractorChurn);
-      const currentHomeowners = Math.max(0, totalHomeownersEver - homeownerChurn);
+      const currentContractors = Math.max(0, state.totalContractorsEver - contractorChurn);
+      const currentHomeowners = Math.max(0, state.totalHomeownersEver - homeownerChurn);
       
       // Territory operators (realistic conversion with delay)
-      const operatorConversionRate = CONTRACTOR_TO_OPERATOR_RATE * (1 - Math.exp(-daysElapsed / 90)); // Ramp up over 90 days
-      const newOperators = Math.floor(newContractors * operatorConversionRate);
-      totalOperatorsEver += newOperators;
+      const operatorConversionRate = CONTRACTOR_TO_OPERATOR_RATE * (1 - Math.exp(-state.daysElapsed / 90)); // Ramp up over 90 days
+      const newOperators = Math.floor(actualNewContractors * operatorConversionRate);
+      state.totalOperatorsEver += newOperators;
       
       // Territory churn
-      const operatorChurn = totalOperatorsEver * (TERRITORY_CHURN_RATE / 30) * daysInInterval * speedFactor;
-      const currentOperators = Math.max(0, totalOperatorsEver - operatorChurn);
+      const operatorChurn = state.totalOperatorsEver * (TERRITORY_CHURN_RATE / 30) * daysInInterval * speedFactor;
+      const currentOperators = Math.max(0, state.totalOperatorsEver - operatorChurn);
       const currentPaidTerritories = Math.max(0, currentOperators - FIRST_300_FREE);
       
       // Seasonal and time-based multipliers
-      const dayOfYear = daysElapsed % 365;
-      const dayOfWeek = daysElapsed % 7;
+      const dayOfYear = state.daysElapsed % 365;
+      const dayOfWeek = state.daysElapsed % 7;
       const seasonalMultiplier = getSeasonalMultiplier(dayOfYear);
       const dayOfWeekMultiplier = getDayOfWeekMultiplier(dayOfWeek);
       const timeOfDayMultiplier = getTimeOfDayMultiplier();
@@ -316,24 +347,26 @@ export function AdminRevenueDashboard() {
       // Realistic job posting (varies by contractor activity)
       const avgJobsPerContractor = JOBS_PER_CONTRACTOR_PER_MONTH * activityMultiplier;
       const jobsPerDay = (currentContractors * avgJobsPerContractor) / 30;
+      // Make updates more visible - accumulate over multiple intervals
       const newJobsPosted = (jobsPerDay / 86400) * intervalSeconds * speedFactor;
       
       // Add new jobs to pipeline with realistic values (batch processing for performance)
-      const jobsToAdd = Math.floor(newJobsPosted);
+      // Ensure at least some jobs are added if we have contractors
+      const jobsToAdd = Math.max(0, Math.floor(newJobsPosted)) || (currentContractors > 0 ? Math.floor(Math.random() * 0.1 * speedFactor) : 0);
       for (let i = 0; i < jobsToAdd; i++) {
         const jobValue = getRealisticJobValue();
         const willComplete = Math.random() < JOB_COMPLETION_RATE;
-        const completionTime = willComplete ? daysElapsed + AVG_DAYS_TO_COMPLETE + getRandomGaussian(0, 3) : Infinity;
-        jobsInPipeline.push({
+        const completionTime = willComplete ? state.daysElapsed + AVG_DAYS_TO_COMPLETE + getRandomGaussian(0, 3) : Infinity;
+        state.jobsInPipeline.push({
           value: jobValue,
-          postedAt: daysElapsed,
+          postedAt: state.daysElapsed,
           willComplete: willComplete,
           completionTime: completionTime,
         });
       }
       
       // Process jobs in pipeline (much more realistic)
-      const now = daysElapsed;
+      const now = state.daysElapsed;
       let newJobsCompleted = 0;
       let newJobsActive = 0;
       let newJobsPending = 0;
@@ -341,7 +374,7 @@ export function AdminRevenueDashboard() {
       let activeJobValue = 0;
       let pendingJobValue = 0;
       
-      jobsInPipeline = jobsInPipeline.filter(job => {
+      state.jobsInPipeline = state.jobsInPipeline.filter(job => {
         const daysSincePosted = now - job.postedAt;
         
         if (job.willComplete && daysSincePosted >= job.completionTime) {
@@ -370,7 +403,7 @@ export function AdminRevenueDashboard() {
       // Add to payment queue (delayed processing)
       const totalPlatformFees = platformFeesFromFull + platformFeesFromInstallments;
       if (totalPlatformFees > 0) {
-        paymentQueue.push({
+        state.paymentQueue.push({
           amount: totalPlatformFees,
           processAt: now + PAYMENT_PROCESSING_DELAY_DAYS,
         });
@@ -378,7 +411,7 @@ export function AdminRevenueDashboard() {
       
       // Process payments from queue
       let processedRevenue = 0;
-      paymentQueue = paymentQueue.filter(payment => {
+      state.paymentQueue = state.paymentQueue.filter(payment => {
         if (now >= payment.processAt) {
           processedRevenue += payment.amount;
           return false;
@@ -394,7 +427,7 @@ export function AdminRevenueDashboard() {
       
       // Add to escrow release queue
       if (completedJobValue > 0) {
-        escrowQueue.push({
+        state.escrowQueue.push({
           amount: completedJobValue * 0.92, // 92% goes to contractors/subs
           releaseAt: now + ESCROW_RELEASE_DELAY_DAYS,
         });
@@ -402,7 +435,7 @@ export function AdminRevenueDashboard() {
       
       // Process escrow releases
       let escrowReleased = 0;
-      escrowQueue = escrowQueue.filter(escrow => {
+      state.escrowQueue = state.escrowQueue.filter(escrow => {
         if (now >= escrow.releaseAt) {
           escrowReleased += escrow.amount;
           return false;
@@ -670,9 +703,8 @@ export function AdminRevenueDashboard() {
             <Button
               variant="default"
               onClick={() => {
-                setDemoMode(true);
-                setIsRunning(true);
-                setIsPaused(false);
+                // Reset simulation state first
+                simulationState.current = null;
                 // Reset data when starting
                 const zeroData = {
                   platformFees: 0,
@@ -706,6 +738,10 @@ export function AdminRevenueDashboard() {
                 setRevenueData(zeroData);
                 setBaseData(zeroData);
                 setRevenueHistory([]);
+                setDemoMode(true);
+                setIsPaused(false);
+                // Start simulation immediately
+                setIsRunning(true);
               }}
               className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
               size="lg"

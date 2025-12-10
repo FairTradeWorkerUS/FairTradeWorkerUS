@@ -120,7 +120,7 @@ export function AdminDashboard() {
   return (
     <div className="space-y-6 p-6 bg-gradient-to-br from-background via-background to-muted/20 min-h-screen">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent mb-2">
             Admin Dashboard
@@ -136,7 +136,7 @@ export function AdminDashboard() {
       </div>
 
       {/* Key Metrics - Top Row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -240,23 +240,23 @@ export function AdminDashboard() {
         transition={{ duration: 0.3, delay: 0.4 }}
       >
         <Card className="border-2 shadow-xl">
-          <CardHeader>
+          <CardHeader className="pb-6">
             <CardTitle className="text-2xl flex items-center gap-3">
               <Rocket className="w-6 h-6 text-primary" weight="duotone" />
               Real-Time Revenue Simulator
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-base mt-2">
               Live platform revenue tracking with realistic business modeling
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-0">
             <AdminRevenueDashboard />
           </CardContent>
         </Card>
       </motion.div>
 
       {/* Platform Performance - Two Column */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -269,22 +269,22 @@ export function AdminDashboard() {
                 Platform Performance
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-muted-foreground">Job Completion Rate</span>
-                  <span className="text-lg font-bold">{metrics.completionRate.toFixed(1)}%</span>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium text-muted-foreground">Job Completion Rate</span>
+                  <span className="text-xl font-bold">{metrics.completionRate.toFixed(1)}%</span>
                 </div>
-                <Progress value={metrics.completionRate} className="h-2" />
+                <Progress value={metrics.completionRate} className="h-3" />
               </div>
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-muted-foreground">Average Job Value</span>
-                  <span className="text-lg font-bold">{formatCurrency(metrics.avgJobValue)}</span>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium text-muted-foreground">Average Job Value</span>
+                  <span className="text-xl font-bold">{formatCurrency(metrics.avgJobValue)}</span>
                 </div>
-                <Progress value={Math.min(100, (metrics.avgJobValue / 10000) * 100)} className="h-2" />
+                <Progress value={Math.min(100, (metrics.avgJobValue / 10000) * 100)} className="h-3" />
               </div>
-              <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+              <div className="grid grid-cols-2 gap-6 pt-6 border-t">
                 <div>
                   <p className="text-xs text-muted-foreground mb-1">Active Jobs</p>
                   <p className="text-2xl font-bold text-blue-600">{metrics.activeJobs}</p>
@@ -310,43 +310,43 @@ export function AdminDashboard() {
                 User Breakdown
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between p-3 rounded-lg bg-primary/5">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-primary/20">
-                      <Briefcase className="w-4 h-4 text-primary" />
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between p-4 rounded-lg bg-primary/5 border border-primary/20">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-lg bg-primary/20">
+                      <Briefcase className="w-5 h-5 text-primary" weight="duotone" />
                     </div>
-                    <span className="font-medium">Contractors</span>
+                    <span className="font-semibold text-base">Contractors</span>
                   </div>
-                  <span className="text-xl font-bold">{metrics.contractors}</span>
+                  <span className="text-2xl font-bold">{metrics.contractors}</span>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-lg bg-blue-500/5">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-blue-500/20">
-                      <Users className="w-4 h-4 text-blue-600" />
+                <div className="flex items-center justify-between p-4 rounded-lg bg-blue-500/5 border border-blue-500/20">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-lg bg-blue-500/20">
+                      <Users className="w-5 h-5 text-blue-600" weight="duotone" />
                     </div>
-                    <span className="font-medium">Homeowners</span>
+                    <span className="font-semibold text-base">Homeowners</span>
                   </div>
-                  <span className="text-xl font-bold">{metrics.homeowners}</span>
+                  <span className="text-2xl font-bold">{metrics.homeowners}</span>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-lg bg-green-500/5">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-green-500/20">
-                      <Briefcase className="w-4 h-4 text-green-600" />
+                <div className="flex items-center justify-between p-4 rounded-lg bg-green-500/5 border border-green-500/20">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-lg bg-green-500/20">
+                      <Briefcase className="w-5 h-5 text-green-600" weight="duotone" />
                     </div>
-                    <span className="font-medium">Subcontractors</span>
+                    <span className="font-semibold text-base">Subcontractors</span>
                   </div>
-                  <span className="text-xl font-bold">{metrics.subcontractors}</span>
+                  <span className="text-2xl font-bold">{metrics.subcontractors}</span>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-lg bg-purple-500/5">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-purple-500/20">
-                      <Globe className="w-4 h-4 text-purple-600" />
+                <div className="flex items-center justify-between p-4 rounded-lg bg-purple-500/5 border border-purple-500/20">
+                  <div className="flex items-center gap-4">
+                    <div className="p-3 rounded-lg bg-purple-500/20">
+                      <Globe className="w-5 h-5 text-purple-600" weight="duotone" />
                     </div>
-                    <span className="font-medium">Territory Operators</span>
+                    <span className="font-semibold text-base">Territory Operators</span>
                   </div>
-                  <span className="text-xl font-bold">{metrics.operators}</span>
+                  <span className="text-2xl font-bold">{metrics.operators}</span>
                 </div>
               </div>
             </CardContent>
