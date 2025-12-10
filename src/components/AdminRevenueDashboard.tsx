@@ -254,6 +254,7 @@ export function AdminRevenueDashboard() {
     jobsInPipeline: Array<{ value: number; postedAt: number; willComplete: boolean; completionTime: number }>;
     escrowQueue: Array<{ amount: number; releaseAt: number }>;
     paymentQueue: Array<{ amount: number; processAt: number }>;
+    jobAccumulator: number; // For fractional job accumulation
   } | null>(null);
 
   // Live demo mode - ultra realistic revenue simulation
@@ -266,21 +267,41 @@ export function AdminRevenueDashboard() {
       return;
     }
     
-    const updateInterval = Math.max(50, 500 / demoSpeed); // Much faster updates for visibility
+    const updateInterval = Math.max(100, 1000 / demoSpeed); // Fast enough for smooth updates
     const multiplier = scaleMultipliers[demoScale];
     
     // Initialize simulation state if starting fresh
     if (!simulationState.current) {
+      // Start with some initial users and jobs to show immediate growth
+      const initialContractors = 10;
+      const initialHomeowners = 15;
+      
       simulationState.current = {
         startTime: Date.now(),
         daysElapsed: 0,
-        totalContractorsEver: 0,
-        totalHomeownersEver: 0,
+        totalContractorsEver: initialContractors,
+        totalHomeownersEver: initialHomeowners,
         totalOperatorsEver: 0,
         jobsInPipeline: [],
         escrowQueue: [],
         paymentQueue: [],
+        jobAccumulator: 0,
       };
+      
+      // Pre-populate pipeline with some jobs in various stages
+      // This ensures revenue starts showing immediately
+      for (let i = 0; i < 5; i++) {
+        const jobValue = getRealisticJobValue();
+        const willComplete = Math.random() < JOB_COMPLETION_RATE;
+        const daysAgo = Math.floor(Math.random() * 10); // Jobs started 0-10 days ago
+        const completionTime = willComplete ? daysAgo + AVG_DAYS_TO_COMPLETE + getRandomGaussian(0, 3) : Infinity;
+        simulationState.current.jobsInPipeline.push({
+          value: jobValue,
+          postedAt: -daysAgo, // Negative means started in the past
+          willComplete: willComplete,
+          completionTime: completionTime,
+        });
+      }
     }
     
     const state = simulationState.current;
@@ -297,10 +318,16 @@ export function AdminRevenueDashboard() {
         state.daysElapsed = newDaysElapsed;
       }
       
-      // Realistic growth curve (exponential decay - slows down over time)
-      const growthDecay = 1 / (1 + state.daysElapsed * 0.003); // Growth slows by 0.3% per day (even slower decay)
-      const baseGrowthRate = 200; // Higher base contractors per day for better visibility
-      const currentGrowthRate = baseGrowthRate * growthDecay;
+      // Realistic growth curve - exponential growth that scales to 1M users
+      // Growth rate starts high and gradually decreases as we approach market saturation
+      const targetUsers = 1000000; // Target: 1M users
+      const currentTotalUsers = state.totalContractorsEver + state.totalHomeownersEver;
+      const growthProgress = Math.min(1, currentTotalUsers / targetUsers);
+      
+      // Growth rate decreases as we approach target (logistic curve)
+      const growthDecay = 1 - (growthProgress * 0.7); // Slow down by 70% at target
+      const baseGrowthRate = 500; // Higher base for faster initial growth
+      const currentGrowthRate = baseGrowthRate * growthDecay * (1 + Math.random() * 0.2 - 0.1); // Add variance
       
       // Calculate new signups with realistic variance
       const intervalSeconds = updateInterval / 1000;
@@ -356,9 +383,21 @@ export function AdminRevenueDashboard() {
       // Store daysPerUpdate for use in territory revenue calculation
       const daysPerUpdateForTerritory = daysPerUpdate;
       
-      // Add new jobs to pipeline - ensure we get visible job creation
-      // Use fractional accumulation to ensure jobs are added even with small numbers
-      const jobsToAdd = Math.max(0, Math.floor(newJobsPosted)) || (currentContractors > 0 && state.daysElapsed > 0 ? Math.floor(Math.random() * 0.5 * speedFactor) + 1 : 0);
+      // Add new jobs to pipeline - ensure visible job creation
+      // Accumulate fractional jobs to ensure continuous creation
+      let jobsToAdd = Math.floor(newJobsPosted);
+      // Add fractional remainder to accumulator for next update
+      if (!state.jobAccumulator) state.jobAccumulator = 0;
+      state.jobAccumulator += newJobsPosted - jobsToAdd;
+      if (state.jobAccumulator >= 1) {
+        jobsToAdd += Math.floor(state.jobAccumulator);
+        state.jobAccumulator -= Math.floor(state.jobAccumulator);
+      }
+      
+      // Ensure at least some jobs if we have contractors
+      if (jobsToAdd === 0 && currentContractors > 0 && state.daysElapsed > 0) {
+        jobsToAdd = 1; // At least 1 job per update if we have contractors
+      }
       for (let i = 0; i < jobsToAdd; i++) {
         const jobValue = getRealisticJobValue();
         const willComplete = Math.random() < JOB_COMPLETION_RATE;
@@ -384,11 +423,12 @@ export function AdminRevenueDashboard() {
         const daysSincePosted = now - job.postedAt;
         
         // Job completes when it reaches completion time
-        if (job.willComplete && daysSincePosted >= job.completionTime && daysSincePosted >= AVG_DAYS_TO_COMPLETE) {
+        // Use completionTime for accuracy, but also check minimum days
+        if (job.willComplete && daysSincePosted >= job.completionTime && daysSincePosted >= AVG_DAYS_TO_COMPLETE - 1) {
           newJobsCompleted++;
           completedJobValue += job.value;
           return false; // Remove from pipeline
-        } else if (daysSincePosted >= 1 && daysSincePosted < AVG_DAYS_TO_COMPLETE) {
+        } else if (daysSincePosted >= 1 && daysSincePosted < job.completionTime) {
           // Job is active (accepted and in progress)
           newJobsActive++;
           activeJobValue += job.value;
@@ -406,12 +446,16 @@ export function AdminRevenueDashboard() {
       const installmentJobs = Math.floor(newJobsCompleted * INSTALLMENT_JOB_RATE);
       const fullPaymentJobs = newJobsCompleted - installmentJobs;
       
-      // Calculate platform fees from completed jobs
+      // Calculate platform fees from completed jobs - recognize revenue immediately
       const platformFeesFromFull = fullPaymentJobs * PLATFORM_FEE_PER_JOB;
       const platformFeesFromInstallments = installmentJobs * INSTALLMENT_FEE_TOTAL;
       const totalPlatformFeesThisUpdate = platformFeesFromFull + platformFeesFromInstallments;
       
-      // Add to payment queue (3-day processing delay)
+      // Revenue is recognized immediately when jobs complete (accrual accounting)
+      // Payment processing delay affects cash flow, not revenue recognition
+      const recognizedRevenue = totalPlatformFeesThisUpdate;
+      
+      // Also track in payment queue for cash flow (optional, for future cash tracking)
       if (totalPlatformFeesThisUpdate > 0) {
         state.paymentQueue.push({
           amount: totalPlatformFeesThisUpdate,
@@ -419,7 +463,7 @@ export function AdminRevenueDashboard() {
         });
       }
       
-      // Process payments from queue (revenue recognized after delay)
+      // Process payments from queue (for cash flow tracking)
       let processedRevenue = 0;
       state.paymentQueue = state.paymentQueue.filter(payment => {
         if (now >= payment.processAt) {
@@ -477,8 +521,9 @@ export function AdminRevenueDashboard() {
         const weeklyActiveRate = 0.65; // 65% of users active weekly
         const monthlyActiveRate = 0.85; // 85% of users active monthly
         
-        // Calculate accurate revenue streams
-        const platformFeesAccumulated = prev.platformFees + (processedRevenue * multiplier);
+        // Calculate accurate revenue streams - recognize revenue immediately
+        // Use recognizedRevenue (immediate) instead of processedRevenue (delayed)
+        const platformFeesAccumulated = prev.platformFees + (recognizedRevenue * multiplier);
         const installmentFeesAccumulated = prev.installmentFees + (platformFeesFromInstallments * multiplier);
         const territorySubscriptionsAccumulated = Math.max(0, prev.territorySubscriptions + (territoryRevenueThisUpdate * multiplier) - (territoryChurnAmount * multiplier));
         
