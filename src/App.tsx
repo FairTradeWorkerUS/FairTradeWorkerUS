@@ -81,9 +81,7 @@ import { JobBrowser } from '@/components/JobBrowser';
 import { JobsTab } from '@/components/JobsTab';
 import { ContractorDashboard } from '@/components/ContractorDashboard';
 import { ContractorBrowser } from '@/components/ContractorBrowser';
-import { AdminLearningDashboard } from '@/components/AdminDashboard/AdminLearningDashboard';
-import { AdminRevenueDashboard } from '@/components/AdminRevenueDashboard';
-import { AdminAnalyticsExpanded } from '@/components/AdminAnalyticsExpanded';
+import { AdminDashboard } from '@/components/AdminDashboard';
 // Depth Pack v2.0 - Admin Features
 import { DashboardPro as AdminDashboardPro } from '@/components/Admin/DashboardPro';
 import { FraudDetection } from '@/components/Admin/FraudDetection';
@@ -2282,81 +2280,7 @@ function App() {
         >
           <div className="max-w-7xl mx-auto px-4 py-8">
             <div className="mb-6">
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-2 rounded-lg bg-primary">
-                  <ChartBar className="w-6 h-6 text-white" weight="fill" />
-                </div>
-                <h2 className="text-2xl font-bold">Admin Dashboard - Platform Analytics</h2>
-              </div>
-              <p className="text-muted-foreground">Platform analytics, learning metrics, and performance</p>
-            </div>
-            
-            <Tabs defaultValue="revenue" className="w-full">
-              <TabsList className="grid w-full max-w-4xl grid-cols-7 mb-6" style={{ backgroundColor: 'var(--card)' }}>
-                <TabsTrigger value="revenue">
-                  <CurrencyDollar className="w-4 h-4 mr-2" />
-                  Revenue
-                </TabsTrigger>
-                <TabsTrigger value="learning">
-                  <Brain className="w-4 h-4 mr-2" />
-                  Learning
-                </TabsTrigger>
-                <TabsTrigger value="analytics">
-                  <ChartBar className="w-4 h-4 mr-2" />
-                  Analytics
-                </TabsTrigger>
-                <TabsTrigger value="api-docs">
-                  <Lightning className="w-4 h-4 mr-2" />
-                  API Docs
-                </TabsTrigger>
-                <TabsTrigger value="approvals">
-                  <CheckCircle className="w-4 h-4 mr-2" />
-                  Approvals
-                </TabsTrigger>
-                <TabsTrigger value="operations">
-                  <Shield className="w-4 h-4 mr-2" />
-                  Operations
-                </TabsTrigger>
-                <TabsTrigger value="performance">
-                  <Lightning className="w-4 h-4 mr-2" />
-                  LIGHTSPEED
-                </TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="revenue">
-                <AdminDashboardPro isAdmin={true} />
-                <AdminRevenueDashboard />
-              </TabsContent>
-
-              <TabsContent value="learning">
-                <AdminLearningDashboard />
-              </TabsContent>
-
-              <TabsContent value="analytics">
-                <AdminAnalyticsExpanded />
-              </TabsContent>
-
-              <TabsContent value="operations" className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <FraudDetection isAdmin={true} />
-                  <SupportTickets isAdmin={true} />
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <ContentModeration isAdmin={true} />
-                  <SystemHealth isAdmin={true} />
-                </div>
-              </TabsContent>
-
-    <TabsContent value="api-docs">
-      <APIDocumentationScreen />
-    </TabsContent>
-    <TabsContent value="approvals">
-      <ApprovalDashboard />
-    </TabsContent>
-    <TabsContent value="performance">
-      <PerformanceDashboard />
-    </TabsContent>
-  </Tabs>
+              <AdminDashboard />
           </div>
         </motion.div>
       )}
