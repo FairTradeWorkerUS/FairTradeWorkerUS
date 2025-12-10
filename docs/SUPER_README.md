@@ -57,7 +57,7 @@ FairTradeWorker revolutionizes the home services industry by creating a fair, tr
 
 | Category | Lines of Code | Files | Percentage | Status |
 |----------|---------------|-------|------------|--------|
-| **Web Application (src/)** | 173,525 | 700+ | 55.0% | ✅ Complete |
+| **Web Application (src/)** | 178,137+ | 700+ | 56.5% | ✅ Complete |
 | **Mobile Application (mobile/src/)** | 14,743 | 93 | 4.7% | ✅ Complete |
 | **Backend API (api/)** | 8,147 | 130+ | 2.6% | ✅ Complete |
 | **Supabase (functions & migrations)** | 3,686 | 20+ | 1.2% | ✅ Complete |
