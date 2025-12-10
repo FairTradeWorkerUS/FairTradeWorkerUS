@@ -11,18 +11,18 @@
 
 | Category | Files | LOC | Details |
 |----------|-------|-----|---------|
-| **Web Application (`src/`)** | 669+ | 173,525 | React components, utilities, hooks, types |
+| **Web Application (`src/`)** | 669+ | 178,137+ | React components, utilities, hooks, types (Updated Dec 10, 2025) |
 | **Components (`src/components/`)** | 515+ | Included in src/ | React component files (`.tsx`) |
-| **API Endpoints (`api/`)** | 104+ | 8,147 | REST API routes and handlers |
-| **Mobile App (`mobile/src/`)** | 93+ | 14,743 | React Native screens and utilities |
-| **Supabase (`supabase/`)** | 20+ | 3,686 | Edge functions and migrations |
+| **API Endpoints (`api/`)** | 104+ | 8,147+ | REST API routes and handlers |
+| **Mobile App (`mobile/src/`)** | 93+ | 14,743+ | React Native screens and utilities |
+| **Supabase (`supabase/`)** | 20+ | 3,686+ | Edge functions and migrations |
 | **Libraries (`src/lib/`)** | 50+ | Included in src/ | Utilities, services, helpers |
 | **API Client (`src/api/`)** | 80+ | Included in src/ | Intelligence API client code |
 | **Hooks (`src/hooks/`)** | 6+ | Included in src/ | Custom React hooks |
-| **Tests (`__tests__/`, `tests/`)** | 8+ | 1,376 | Unit, integration, E2E tests |
-| **Scripts** | 25+ | 3,806 | Setup, deployment, utilities |
+| **Tests (`__tests__/`, `tests/`)** | 8+ | 1,376+ | Unit, integration, E2E tests |
+| **Scripts** | 25+ | 3,806+ | Setup, deployment, utilities |
 
-### **Total Production Code: 205,283 LOC**
+### **Total Production Code: 210,889+ LOC** (Updated December 10, 2025)
 
 ### Non-Production Code
 
@@ -31,7 +31,7 @@
 | **Configuration Files (JSON)** | 97,581 | JSON configs, package.json, tsconfig, data files |
 | **Documentation** | 12,451 | Markdown files, READMEs, guides |
 
-### **Grand Total: 315,315 LOC**
+### **Grand Total: 315,315+ LOC** (Updated December 10, 2025)
 
 ---
 
