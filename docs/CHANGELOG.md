@@ -38,7 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### 🎯 Mission: 400K LOC Expansion - **ACCOMPLISHED**
 
-**Total codebase: 315,315 LOC** (exact count as of January 2025), **Production code: 205,283 LOC**
+**Total codebase: 315,315+ LOC** (Updated December 10, 2025), **Production code: 210,889+ LOC** (Updated December 10, 2025)
 
 #### Added - Massive Codebase Expansion
 
@@ -94,7 +94,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 #### Statistics (Exact Counts)
 - **Total LOC**: 315,315 (exact count)
 - **Production LOC**: 205,283 (exact count)
-- **Web Application (src/)**: 173,525 LOC
+- **Web Application (src/)**: 178,137+ LOC
 - **Mobile Application**: 14,743 LOC
 - **API Endpoints**: 8,147 LOC
 - **Supabase**: 3,686 LOC
