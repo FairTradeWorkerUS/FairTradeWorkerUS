@@ -36,6 +36,7 @@ import { AdminRevenueDashboard } from './AdminRevenueDashboard';
 import GrowthSimulator from './AdminDashboard/GrowthSimulator';
 import MissionControlCenter from './AdminDashboard/MissionControlCenter';
 import TacticalMissionControl from './AdminDashboard/TacticalMissionControl';
+import TacticalMissionControl from './AdminDashboard/TacticalMissionControl';
 import MissionControlCenter from './AdminDashboard/MissionControlCenter';
 
 type DemoScale = 'actual' | '100' | '1k' | '10k' | '50k' | '100k' | '250k' | '500k' | '1m';
@@ -298,6 +299,31 @@ export function AdminDashboard() {
           </CardHeader>
           <CardContent className="pt-0 p-0">
             <MissionControlCenter />
+          </CardContent>
+        </Card>
+      </motion.div>
+
+      {/* Tactical Mission Control - Full Width */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.7 }}
+        className="mt-6"
+      >
+        <Card className="border-2 shadow-xl overflow-hidden">
+          <CardHeader className="pb-6">
+            <CardTitle className="text-2xl flex items-center gap-3">
+              <Zap className="w-6 h-6 text-primary" weight="duotone" />
+              Tactical Mission Control
+            </CardTitle>
+            <CardDescription className="text-base mt-2">
+              High-performance operations dashboard with optimized rendering, virtualized streams, and real-time monitoring
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-0 p-0">
+            <div className="h-[600px]">
+              <TacticalMissionControl />
+            </div>
           </CardContent>
         </Card>
       </motion.div>
