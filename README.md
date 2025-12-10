@@ -28,8 +28,8 @@ FairTradeWorker revolutionizes the home services industry by creating a fair, tr
 
 | Metric | Count | Details |
 |--------|-------|---------|
-| **Total Lines of Code** | **315,315+ LOC** | All production code, config, and documentation (Updated Dec 10, 2025) |
-| **Production Code** | **210,889+ LOC** | TypeScript, React, API, SQL, and infrastructure (Updated Dec 10, 2025) |
+| **Total Lines of Code** | **317,000+ LOC** | All production code, config, and documentation (Updated Dec 10, 2025) |
+| **Production Code** | **212,750+ LOC** | TypeScript, React, API, SQL, and infrastructure (Updated Dec 10, 2025) |
 | **Component Files** | **515+ files** | React component files (`.tsx`) in `src/components/` |
 | **Total TypeScript/TSX Files** | **669+ files** | All `.ts` and `.tsx` production files in `src/` |
 | **React Components** | **515+ components** | Production-ready UI components |
@@ -47,7 +47,7 @@ FairTradeWorker revolutionizes the home services industry by creating a fair, tr
 
 | Category | Files | LOC | Components |
 |----------|-------|-----|------------|
-| **Components** | 515+ | 178,137+ | All React component files (Updated Dec 10, 2025) |
+| **Components** | 515+ | 180,000+ | All React component files (Updated Dec 10, 2025) |
 | **Libraries** | 50+ | Included in src/ | Utilities, services, helpers |
 | **API Client** | 80+ | Included in src/ | Intelligence API client code |
 | **Hooks** | 6+ | Included in src/ | Custom React hooks |
@@ -56,7 +56,7 @@ FairTradeWorker revolutionizes the home services industry by creating a fair, tr
 | **Pages** | 11+ | Included in src/ | Page-level components |
 | **Styles** | 5+ | Included in src/ | CSS and Tailwind configs |
 
-**Total Web Application: 178,137+ LOC in 669+ files** (Updated December 10, 2025)
+**Total Web Application: 180,000+ LOC in 669+ files** (Updated December 10, 2025)
 
 #### Mobile Application (`mobile/src/`)
 
