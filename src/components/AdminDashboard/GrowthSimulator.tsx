@@ -30,8 +30,8 @@ import {
 } from 'recharts';
 import {
   Rocket,
-  TrendingUp,
-  TrendingDown,
+  TrendUp,
+  TrendDown,
   Users,
   Briefcase,
   CurrencyDollar,
@@ -39,16 +39,15 @@ import {
   Calendar,
   ChartLine,
   Target,
-  Zap,
+  Lightning,
   Sparkle,
   Warning,
   CheckCircle,
-  AlertCircle,
+  WarningCircle,
   ArrowUpRight,
   ArrowDownRight,
-  Activity,
-  BarChart as BarChartIcon,
-  PieChart as PieChartIcon,
+  ChartBar,
+  Rocket,
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -57,7 +56,6 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { LoadingState as EnhancedLoadingState } from '@/components/EnhancedLoadingState';
 import { EnhancedExport } from '@/components/EnhancedExport';
-import { AdvancedSearchAndFilter } from '@/components/AdvancedSearchAndFilter';
 
 interface GrowthMetrics {
   date: string;
@@ -413,7 +411,7 @@ const GrowthSimulator: React.FC<GrowthSimulatorProps> = ({ currentMetrics }) => 
   const TERRITORY_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
 
   if (isLoading) {
-    return <EnhancedLoadingState type="dashboard" message="Loading enhanced growth metrics..." />;
+    return <EnhancedLoadingState type="spinner" message="Loading enhanced growth metrics..." />;
   }
 
   return (
@@ -432,7 +430,7 @@ const GrowthSimulator: React.FC<GrowthSimulatorProps> = ({ currentMetrics }) => 
             </h1>
             {realTimeUpdates && (
               <Badge className="bg-green-500 text-white animate-pulse">
-                <Activity className="w-3 h-3 mr-1" /> LIVE
+                <ChartBar className="w-3 h-3 mr-1" /> LIVE
               </Badge>
             )}
           </div>
@@ -444,7 +442,7 @@ const GrowthSimulator: React.FC<GrowthSimulatorProps> = ({ currentMetrics }) => 
             onClick={() => setRealTimeUpdates(!realTimeUpdates)}
             className="flex items-center gap-2"
           >
-            <Activity className="w-4 h-4" />
+            <ChartBar className="w-4 h-4" />
             {realTimeUpdates ? 'Live Updates ON' : 'Live Updates OFF'}
           </Button>
           <EnhancedExport data={filtered} formats={['csv', 'json', 'pdf']} filename="fairtrade-growth-metrics" />
@@ -777,7 +775,6 @@ const GrowthSimulator: React.FC<GrowthSimulatorProps> = ({ currentMetrics }) => 
           <Card className="shadow-xl">
             <CardHeader className="flex flex-row justify-between items-center">
               <CardTitle className="text-xl">Monthly Metrics Detail</CardTitle>
-              <AdvancedSearchAndFilter placeholder="Search metrics..." onSearch={(value) => console.log('Searching:', value)} />
             </CardHeader>
             <CardContent>
               <div className="overflow-x-auto">
@@ -1333,7 +1330,7 @@ const GrowthSimulator: React.FC<GrowthSimulatorProps> = ({ currentMetrics }) => 
             </div>
             <div className="bg-white p-6 rounded-xl shadow-md border border-slate-200">
               <div className="flex items-start gap-3">
-                <Zap className="w-6 h-6 text-yellow-500 flex-shrink-0 mt-1" weight="duotone" />
+                <Lightning className="w-6 h-6 text-yellow-500 flex-shrink-0 mt-1" weight="duotone" />
                 <div className="flex-1">
                   <div className="font-semibold text-slate-900 mb-2">Key Strategic Insight</div>
                   <p className="text-slate-700 text-sm leading-relaxed">

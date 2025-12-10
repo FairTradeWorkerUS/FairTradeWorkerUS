@@ -10,14 +10,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import {
-  Activity,
+  ChartBar,
   Cpu,
   HardDrive,
   Network,
-  Zap,
-  TrendingUp,
-  TrendingDown,
-  AlertTriangle,
+  Lightning,
+  TrendUp,
+  TrendDown,
+  Warning,
 } from '@phosphor-icons/react';
 
 // === PERFORMANCE-OPTIMIZED MODELS ===

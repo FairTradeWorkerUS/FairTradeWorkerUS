@@ -4,7 +4,7 @@
  * incident management, data quality tracking, and comprehensive system health
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { LineChart, Line, BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -17,23 +17,23 @@ import { AdvancedSearchAndFilter } from '@/components/AdvancedSearchAndFilter';
 import { cn } from '@/lib/utils';
 import { format, subDays, subHours, subMinutes } from 'date-fns';
 import {
-  Activity,
-  AlertTriangle,
+  ChartBar,
+  Warning,
   CheckCircle,
   XCircle,
-  Zap,
+  Lightning,
   Database,
   Cpu,
   HardDrive,
   Network,
   Shield,
-  DollarSign,
-  TrendingUp,
-  TrendingDown,
+  CurrencyDollar,
+  TrendUp,
+  TrendDown,
   Clock,
-  Server,
+  Database as ServerIcon,
   Code,
-  BarChart as BarChartIcon,
+  ChartBar as BarChartIcon,
 } from '@phosphor-icons/react';
 
 // === ENTERPRISE DATA MODELS ===
@@ -434,7 +434,7 @@ const MissionControlCenter: React.FC = () => {
           </div>
           {activeIncidents > 0 && (
             <div className="flex items-center gap-2 text-yellow-400">
-              <AlertTriangle className="w-4 h-4" weight="fill" />
+              <Warning className="w-4 h-4" weight="fill" />
               <span>{activeIncidents} ACTIVE INCIDENTS</span>
             </div>
           )}
@@ -454,7 +454,7 @@ const MissionControlCenter: React.FC = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-blue-400" />
+            <ChartBar className="w-4 h-4 text-blue-400" />
             <span>
               Event Rate: <span className="text-purple-400 font-semibold">{eventRate}/sec</span>
             </span>
@@ -472,7 +472,7 @@ const MissionControlCenter: React.FC = () => {
         <Card className="bg-slate-800/50 border-slate-700 shadow-xl">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Activity className="w-4 h-4 text-cyan-400" weight="duotone" />
+              <ChartBar className="w-4 h-4 text-cyan-400" weight="duotone" />
               Event Stream (Kafka)
             </CardTitle>
           </CardHeader>
@@ -497,7 +497,7 @@ const MissionControlCenter: React.FC = () => {
         <Card className="bg-slate-800/50 border-slate-700 shadow-xl">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Server className="w-4 h-4 text-blue-400" weight="duotone" />
+              <ServerIcon className="w-4 h-4 text-blue-400" weight="duotone" />
               Infrastructure (ECS/K8s)
             </CardTitle>
           </CardHeader>
@@ -543,7 +543,7 @@ const MissionControlCenter: React.FC = () => {
         <Card className="bg-slate-800/50 border-slate-700 shadow-xl">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-400" weight="duotone" />
+              <Warning className="w-4 h-4 text-red-400" weight="duotone" />
               Incidents (PagerDuty)
             </CardTitle>
           </CardHeader>
@@ -613,7 +613,7 @@ const MissionControlCenter: React.FC = () => {
         <Card className="bg-slate-800/50 border-slate-700 shadow-xl">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Zap className="w-4 h-4 text-yellow-400" weight="duotone" />
+              <Lightning className="w-4 h-4 text-yellow-400" weight="duotone" />
               ML Serving (SageMaker)
             </CardTitle>
           </CardHeader>
@@ -717,7 +717,7 @@ const MissionControlCenter: React.FC = () => {
         <Card className="bg-slate-800/50 border-slate-700 shadow-xl">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-green-400" weight="duotone" />
+              <CurrencyDollar className="w-4 h-4 text-green-400" weight="duotone" />
               Cost (FinOps)
             </CardTitle>
           </CardHeader>
@@ -748,7 +748,7 @@ const MissionControlCenter: React.FC = () => {
         <Card className="bg-slate-800/50 border-slate-700 shadow-xl lg:col-span-2">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-blue-400" weight="duotone" />
+              <TrendUp className="w-4 h-4 text-blue-400" weight="duotone" />
               Monte Carlo Forecast (90 days)
             </CardTitle>
             <CardDescription className="text-slate-400">Probabilistic revenue projections</CardDescription>
@@ -890,7 +890,7 @@ const MissionControlCenter: React.FC = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-yellow-400" weight="fill" />
+            <Lightning className="w-4 h-4 text-yellow-400" weight="fill" />
             <span>
               Models: <span className="text-green-400 font-semibold">SERVING</span>
             </span>
@@ -904,7 +904,7 @@ const MissionControlCenter: React.FC = () => {
         </div>
         <div className="flex gap-6">
           <div className="flex items-center gap-2">
-            <DollarSign className="w-4 h-4 text-green-400" />
+            <CurrencyDollar className="w-4 h-4 text-green-400" />
             <span>
               Total Cost: <span className="text-green-400 font-semibold">
                 ${(vendorCosts.reduce((sum, v) => sum + v.monthlyCost, 0) / 1000).toFixed(0)}K/mo
@@ -912,7 +912,7 @@ const MissionControlCenter: React.FC = () => {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-purple-400" />
+            <ChartBar className="w-4 h-4 text-purple-400" />
             <span>
               Events: <span className="text-purple-400 font-semibold">{eventRate}/s</span>
             </span>

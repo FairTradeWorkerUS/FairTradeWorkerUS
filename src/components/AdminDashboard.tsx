@@ -22,8 +22,8 @@ import {
   Lightning,
   Trophy,
   Calendar,
-  Server,
-  Zap,
+  Database,
+  Lightning,
 } from '@phosphor-icons/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -36,8 +36,6 @@ import { AdminRevenueDashboard } from './AdminRevenueDashboard';
 import GrowthSimulator from './AdminDashboard/GrowthSimulator';
 import MissionControlCenter from './AdminDashboard/MissionControlCenter';
 import TacticalMissionControl from './AdminDashboard/TacticalMissionControl';
-import TacticalMissionControl from './AdminDashboard/TacticalMissionControl';
-import MissionControlCenter from './AdminDashboard/MissionControlCenter';
 
 type DemoScale = 'actual' | '100' | '1k' | '10k' | '50k' | '100k' | '250k' | '500k' | '1m';
 
@@ -290,7 +288,7 @@ export function AdminDashboard() {
         <Card className="border-2 shadow-xl overflow-hidden">
           <CardHeader className="pb-6">
             <CardTitle className="text-2xl flex items-center gap-3">
-              <Server className="w-6 h-6 text-primary" weight="duotone" />
+              <Database className="w-6 h-6 text-primary" weight="duotone" />
               Mission Control Center
             </CardTitle>
             <CardDescription className="text-base mt-2">
@@ -313,7 +311,7 @@ export function AdminDashboard() {
         <Card className="border-2 shadow-xl overflow-hidden">
           <CardHeader className="pb-6">
             <CardTitle className="text-2xl flex items-center gap-3">
-              <Zap className="w-6 h-6 text-primary" weight="duotone" />
+              <Lightning className="w-6 h-6 text-primary" weight="duotone" />
               Tactical Mission Control
             </CardTitle>
             <CardDescription className="text-base mt-2">
