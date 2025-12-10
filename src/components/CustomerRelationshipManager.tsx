@@ -1,7 +1,7 @@
 // Enterprise-Grade CRM - Rivals Salesforce, HubSpot, Pipedrive
 // FREE on signup - This will put competitors to shame
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Users,
@@ -390,6 +390,13 @@ export function CustomerRelationshipManager({ currentUserId }: CustomerRelations
               </p>
             </div>
             <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowImportDialog(true)}
+              >
+                <Upload className="w-4 h-4 mr-2" />
+                Import Customers
+              </Button>
               <Button variant="outline" onClick={async () => {
                 try {
                   const data = {
@@ -426,170 +433,6 @@ export function CustomerRelationshipManager({ currentUserId }: CustomerRelations
               </PushableButton>
             </div>
           </div>
-      dueDate: '2025-01-20',
-      priority: 'high',
-      status: 'in-progress',
-      assignedTo: 'You',
-      description: 'Check in on kitchen remodel progress',
-      reminder: '2025-01-20T09:00:00',
-    },
-    {
-      id: '2',
-      title: 'Send proposal to Michael Chen',
-      customerId: '2',
-      dueDate: '2025-01-19',
-      priority: 'urgent',
-      status: 'not-started',
-      assignedTo: 'You',
-      description: 'Finalize bathroom renovation proposal',
-    },
-    {
-      id: '3',
-      title: 'Call David Wilson',
-      customerId: '3',
-      dueDate: '2025-01-18',
-      priority: 'medium',
-      status: 'completed',
-      assignedTo: 'You',
-      description: 'Discuss deck construction details',
-    },
-  ]);
-
-  // Activities are loaded from store in loadCRMData via selectedActivities
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'vip':
-      case 'won':
-        return 'bg-purple-500';
-      case 'qualified':
-      case 'proposal':
-        return 'bg-blue-500';
-      case 'active':
-      case 'negotiation':
-        return 'bg-yellow-500';
-      case 'lead':
-        return 'bg-gray-500';
-      case 'at-risk':
-      case 'lost':
-        return 'bg-red-500';
-      default:
-        return 'bg-gray-500';
-    }
-  };
-
-  const filteredCustomers = customers.filter(customer => {
-    const matchesStatus = filterStatus === 'all' || customer.status === filterStatus;
-    const matchesSearch = searchQuery === '' || 
-      customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.company?.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesStatus && matchesSearch;
-  });
-
-  const totalCustomers = customers.length;
-  const totalRevenue = customers.reduce((sum, c) => sum + c.totalSpent, 0);
-  const averageLTV = customers.reduce((sum, c) => sum + c.lifetimeValue, 0) / customers.length;
-  const vipCustomers = customers.filter(c => c.status === 'vip').length;
-  const activeDeals = deals.filter(d => d.stage !== 'closed-won' && d.stage !== 'closed-lost');
-  const totalDealValue = deals.reduce((sum, d) => sum + d.value, 0);
-  const wonDeals = deals.filter(d => d.stage === 'closed-won');
-  const wonDealValue = wonDeals.reduce((sum, d) => sum + d.value, 0);
-  const conversionRate = deals.length > 0 ? (wonDeals.length / deals.length) * 100 : 0;
-  const avgDealSize = deals.length > 0 ? totalDealValue / deals.length : 0;
-
-  return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="max-w-[1800px] mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="mb-4">
-            <FeatureExplanation
-              title="Enterprise CRM - Free Forever"
-              description="A complete customer relationship management system that rivals Salesforce and HubSpot. Track deals, manage pipelines, automate workflows, and grow your business - all included free with your account."
-              features={[
-                "Complete pipeline management with visual kanban boards",
-                "Advanced deal tracking and forecasting",
-                "Email integration with open/click tracking",
-                "Task management with reminders and automation",
-                "Activity timeline for every customer",
-                "Sales analytics and reporting",
-                "Workflow automation and triggers",
-                "Contact segmentation and tagging",
-                "Document management and sharing",
-                "Team collaboration and assignment"
-              ]}
-              linkTo="#help"
-              linkText="Learn about CRM features"
-              variant="info"
-              defaultOpen={false}
-            />
-          </div>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <Users className="w-10 h-10 text-primary" weight="duotone" />
-                <h1 className="text-4xl font-bold">Customer Relationship Manager</h1>
-                <Badge className="bg-green-500 text-white">FREE</Badge>
-              </div>
-              <p className="text-muted-foreground">
-                Enterprise-grade CRM included free with your account
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline">
-                <Download className="w-4 h-4 mr-2" />
-                Export
-              </Button>
-              <PushableButton 
-                size="lg" 
-                color="#008bf8"
-                onClick={() => {
-                  setEditingCustomer(null);
-                  setShowCustomerForm(true);
-                }}
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add Customer
-              </PushableButton>
-            </div>
-          </div>
-
-          {/* Stats Dashboard */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <Card className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-muted-foreground">Total Customers</span>
-                <Users className="w-5 h-5 text-primary" />
-              </div>
-              <p className="text-3xl font-bold">{totalCustomers}</p>
-              <p className="text-xs text-muted-foreground mt-1">+12% this month</p>
-            </Card>
-            <Card className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-muted-foreground">Total Revenue</span>
-                <CurrencyDollar className="w-5 h-5 text-green-500" />
-              </div>
-              <p className="text-3xl font-bold">${totalRevenue.toLocaleString()}</p>
-              <p className="text-xs text-muted-foreground mt-1">+18% this month</p>
-            </Card>
-            <Card className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-muted-foreground">Active Deals</span>
-                <Briefcase className="w-5 h-5 text-blue-500" />
-              </div>
-              <p className="text-3xl font-bold">{activeDeals.length}</p>
-              <p className="text-xs text-muted-foreground mt-1">${totalDealValue.toLocaleString()} pipeline</p>
-            </Card>
-            <Card className="p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-muted-foreground">Conversion Rate</span>
-                      <Target className="w-5 h-5 text-purple-500" />
-                    </div>
-              <p className="text-3xl font-bold">{conversionRate.toFixed(1)}%</p>
-              <p className="text-xs text-muted-foreground mt-1">${avgDealSize.toLocaleString()} avg deal</p>
-            </Card>
-          </div>
         </div>
 
         {/* Main Navigation Tabs */}
@@ -607,7 +450,8 @@ export function CustomerRelationshipManager({ currentUserId }: CustomerRelations
 
           {/* Dashboard View */}
           <TabsContent value="dashboard" className="space-y-6">
-            <div className="grid lg:grid-cols-3 gap-6">
+            {/* Stats Dashboard */}
+            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
               {/* Recent Activity */}
               <Card className="lg:col-span-2">
                 <CardHeader>
@@ -617,7 +461,7 @@ export function CustomerRelationshipManager({ currentUserId }: CustomerRelations
                 <CardContent>
                   <ScrollArea className="h-[400px]">
                     <div className="space-y-4">
-                      {activities.map((activity) => {
+                      {selectedActivities.slice(0, 10).map((activity) => {
                         const customer = customers.find(c => c.id === activity.customerId);
                         const getActivityIcon = () => {
                           switch (activity.type) {
@@ -1743,6 +1587,7 @@ export function CustomerRelationshipManager({ currentUserId }: CustomerRelations
                     );
                   })}
                 </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
