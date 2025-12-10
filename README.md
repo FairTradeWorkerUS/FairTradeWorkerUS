@@ -18,7 +18,7 @@ FairTradeWorker revolutionizes the home services industry by creating a fair, tr
 - **Homeowners get quality work** - Verified contractors, secure payments, AI-powered matching
 - **Everyone wins** - Fair pricing, transparent processes, quality service, zero hidden fees
 
-**Version 2.1.0-CRM-Forged**: All 10 critical CRM flaws fixed. Flawless business tools. 200× speed optimizations in progress.
+**Version 2.0.1 - Comprehensive UI/UX Enhancements**: Dark mode improvements, working call features, enhanced navigation. All buttons properly styled for dark mode. Production ready.
 
 ---
 

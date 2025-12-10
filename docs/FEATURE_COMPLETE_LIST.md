@@ -1,7 +1,7 @@
 # FairTradeWorker Complete Feature List
 
-**Last Updated**: January 2025  
-**Version**: v2.1.0-CRM-Forged-200X
+**Last Updated**: December 10, 2025  
+**Version**: v2.0.1 "Comprehensive UI/UX Enhancements"
 
 ---
 
@@ -77,10 +77,11 @@
 - Scope Creep Documentation
 - Job Workflow Engine
 
-### 5. Communication & Messaging (18 features)
+### 5. Communication & Messaging (20 features)
 - Real-Time Messaging
 - Messaging Hub
-- Video Calls
+- Voice Calls (✅ NEW - Working call buttons with tel: support)
+- Video Calls (✅ NEW - Working video call interface)
 - File Sharing
 - Message Templates
 - Smart Reply
@@ -96,6 +97,7 @@
 - Message Compliance Checker
 - Message Encryption System
 - Message Integration Hub
+- Call Interface (✅ NEW - Functional call UI)
 
 ### 6. Analytics & Reporting (22 features)
 - Analytics Dashboard

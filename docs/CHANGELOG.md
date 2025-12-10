@@ -6,6 +6,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [2.0.1] - December 10, 2025 ✅ **COMPLETE**
+
+### 🎯 Mission: Comprehensive UI/UX Enhancements
+
+**All Dark Mode & Communication Features Fixed** ✅
+
+#### Added - UI/UX Improvements
+- **Dark Mode Button Styling** - All buttons (Sign In/Sign Up, filters, selects) now properly styled with black backgrounds in dark mode
+- **Service Category Hover States** - Fixed hover states in dark mode to use black backgrounds for white text readability
+- **Navigation Icon Sizes** - Increased icon sizes in dropdown menus (20→24px, 18→22px) for better visibility
+- **Call & Video Call Features** - Working Call and Video Call buttons added to Communications hub/Messages
+  - Voice Call button with `tel:` link support and call interface
+  - Video Call button with video call interface window
+
+#### Fixed
+- Sign In/Sign Up buttons now display correctly in dark mode with black backgrounds
+- Service category buttons hover states fixed for dark mode readability
+- Filter buttons (Urgency, State, Size, Advanced Filters, Relevance, Map View, Export) now black in dark mode
+- SelectTrigger buttons properly styled for dark mode
+- Outline button variant updated for dark mode consistency
+- Navigation dropdown icon sizes increased for better visibility
+
+#### Changed
+- Updated all core project documentation to reflect current platform status (December 10, 2025)
+- Enhanced Messages/Communications hub with functional call features
+
+---
+
 ## [2.2.0-400K-CRUISE-CONTROL] - January 2025 ✅ **COMPLETE**
 
 ### 🎯 Mission: 400K LOC Expansion - **ACCOMPLISHED**
