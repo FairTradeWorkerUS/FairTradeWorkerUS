@@ -1014,7 +1014,7 @@ function App() {
                                     setShowLogin(true);
                                     setMobileMenuOpen(false);
                                   }}
-                                  className="w-full text-left py-4 text-lg border-b text-blue-600"
+                                  className="w-full text-left py-4 text-lg border-b text-blue-600 dark:text-white dark:bg-black dark:hover:bg-black/80"
                                   style={{ fontSize: '18px', padding: '16px 0', borderColor: '#e5e7eb' }}
                                 >
                                   Sign In
@@ -1031,8 +1031,9 @@ function App() {
                                   }}
                                   fullWidth
                                   size="md"
-                                  color="#2563eb"
-                                  className="mt-4 mb-4 text-white"
+                                  color={isDark ? '#000000' : '#2563eb'}
+                                  textColor={isDark ? '#ffffff' : '#ffffff'}
+                                  className="mt-4 mb-4"
                                 >
                                   Sign Up
                                 </PushableButton>
@@ -1187,8 +1188,8 @@ function App() {
                       setLoginModalMode('login');
                       setShowLogin(true);
                     }}
-                    color="#ffffff"
-                    textColor={isDark ? '#000000' : '#000000'}
+                    color={isDark ? '#000000' : '#ffffff'}
+                    textColor={isDark ? '#ffffff' : '#000000'}
                     className="button-interactive min-w-[100px]"
                   >
                     <span className="font-bold" style={{ fontSize: '0.85rem' }}>Sign In</span>
@@ -1199,8 +1200,8 @@ function App() {
                       setLoginModalMode('signup');
                       setShowLogin(true);
                     }}
-                    color="#ffffff"
-                    textColor={isDark ? '#000000' : '#000000'}
+                    color={isDark ? '#000000' : '#ffffff'}
+                    textColor={isDark ? '#ffffff' : '#000000'}
                     className="button-interactive min-w-[100px]"
                   >
                     <span className="font-bold" style={{ fontSize: '0.85rem' }}>Sign Up</span>
