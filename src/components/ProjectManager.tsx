@@ -30,6 +30,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { HelpIcon } from './HelpIcon';
 import { FeatureExplanation } from './FeatureExplanation';
 import { toast } from 'sonner';
@@ -735,7 +736,293 @@ export function ProjectManager() {
             </Tabs>
           </div>
         )}
+
+        {/* New Project Dialog */}
+        <Dialog open={showNewProject} onOpenChange={setShowNewProject}>
+          <DialogContent className="max-w-[98vw] w-[98vw] max-h-[98vh] h-[98vh] overflow-hidden flex flex-col p-8">
+            <DialogHeader className="flex-shrink-0 pb-4">
+              <DialogTitle className="text-2xl">
+                Add New Project
+              </DialogTitle>
+              <DialogDescription className="text-base">
+                Create a new project with complete details. Track budget, timeline, team, and tasks all in one place.
+              </DialogDescription>
+            </DialogHeader>
+            <ProjectForm
+              onSave={async (projectData) => {
+                try {
+                  const newProject: Project = {
+                    id: `project-${Date.now()}`,
+                    ...projectData,
+                    spent: 0,
+                    progress: 0,
+                    tasks: [],
+                    team: projectData.team || [],
+                  } as Project;
+                  setProjects([...projects, newProject]);
+                  setShowNewProject(false);
+                  toast.success('Project created successfully');
+                } catch (error) {
+                  toast.error('Failed to create project');
+                  console.error(error);
+                }
+              }}
+              onCancel={() => setShowNewProject(false)}
+            />
+          </DialogContent>
+        </Dialog>
       </div>
+    </div>
+  );
+}
+
+// Project Form Component
+function ProjectForm({ onSave, onCancel }: { onSave: (data: Partial<Project>) => Promise<void>; onCancel: () => void }) {
+  const [activeTab, setActiveTab] = useState<'basic' | 'timeline' | 'budget' | 'team' | 'notes'>('basic');
+  const [formData, setFormData] = useState<Partial<Project>>({
+    name: '',
+    client: '',
+    status: 'planning',
+    priority: 'medium',
+    startDate: new Date().toISOString().split('T')[0],
+    endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    budget: 0,
+    category: '',
+    notes: '',
+    team: [],
+  });
+  const [teamMember, setTeamMember] = useState('');
+
+  const addTeamMember = () => {
+    if (teamMember.trim() && !formData.team?.includes(teamMember.trim())) {
+      setFormData({
+        ...formData,
+        team: [...(formData.team || []), teamMember.trim()],
+      });
+      setTeamMember('');
+    }
+  };
+
+  const removeTeamMember = (member: string) => {
+    setFormData({
+      ...formData,
+      team: formData.team?.filter(m => m !== member) || [],
+    });
+  };
+
+  return (
+    <div className="space-y-6 py-6 max-h-[calc(98vh-200px)] overflow-y-auto px-4">
+      {/* Tab Navigation */}
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">
+        <TabsList className="grid w-full grid-cols-5 h-12">
+          <TabsTrigger value="basic" className="text-base">Basic Info</TabsTrigger>
+          <TabsTrigger value="timeline" className="text-base">Timeline</TabsTrigger>
+          <TabsTrigger value="budget" className="text-base">Budget</TabsTrigger>
+          <TabsTrigger value="team" className="text-base">Team</TabsTrigger>
+          <TabsTrigger value="notes" className="text-base">Notes</TabsTrigger>
+        </TabsList>
+
+        {/* Basic Information Tab */}
+        <TabsContent value="basic" className="space-y-6 mt-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="md:col-span-2 lg:col-span-3">
+              <Label className="text-lg font-semibold">Project Information</Label>
+            </div>
+            <div className="md:col-span-2">
+              <Label>Project Name *</Label>
+              <Input
+                value={formData.name || ''}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Kitchen Remodel - Johnson Residence"
+                className="h-11"
+              />
+            </div>
+            <div>
+              <Label>Category</Label>
+              <Input
+                value={formData.category || ''}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                placeholder="Kitchen Remodel"
+                className="h-11"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <Label>Client Name *</Label>
+              <Input
+                value={formData.client || ''}
+                onChange={(e) => setFormData({ ...formData, client: e.target.value })}
+                placeholder="Sarah Johnson"
+                className="h-11"
+              />
+            </div>
+            <div>
+              <Label>Status</Label>
+              <Select value={formData.status || 'planning'} onValueChange={(v) => setFormData({ ...formData, status: v as Project['status'] })}>
+                <SelectTrigger className="h-11">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="planning">Planning</SelectItem>
+                  <SelectItem value="in-progress">In Progress</SelectItem>
+                  <SelectItem value="on-hold">On Hold</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                  <SelectItem value="cancelled">Cancelled</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Priority</Label>
+              <Select value={formData.priority || 'medium'} onValueChange={(v) => setFormData({ ...formData, priority: v as Project['priority'] })}>
+                <SelectTrigger className="h-11">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="low">Low</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                  <SelectItem value="urgent">Urgent</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* Timeline Tab */}
+        <TabsContent value="timeline" className="space-y-6 mt-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="md:col-span-2 lg:col-span-3">
+              <Label className="text-lg font-semibold">Project Timeline</Label>
+            </div>
+            <div>
+              <Label>Start Date *</Label>
+              <Input
+                type="date"
+                value={formData.startDate || ''}
+                onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                className="h-11"
+              />
+            </div>
+            <div>
+              <Label>End Date *</Label>
+              <Input
+                type="date"
+                value={formData.endDate || ''}
+                onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+                className="h-11"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <Label className="text-sm text-muted-foreground">
+                {formData.startDate && formData.endDate && (
+                  <>
+                    Duration: {Math.ceil((new Date(formData.endDate).getTime() - new Date(formData.startDate).getTime()) / (1000 * 60 * 60 * 24))} days
+                  </>
+                )}
+              </Label>
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* Budget Tab */}
+        <TabsContent value="budget" className="space-y-6 mt-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="md:col-span-2 lg:col-span-3">
+              <Label className="text-lg font-semibold">Budget Information</Label>
+            </div>
+            <div className="md:col-span-2">
+              <Label>Total Budget *</Label>
+              <Input
+                type="number"
+                value={formData.budget || ''}
+                onChange={(e) => setFormData({ ...formData, budget: parseFloat(e.target.value) || 0 })}
+                placeholder="45000"
+                className="h-11"
+              />
+              <p className="text-sm text-muted-foreground mt-1">
+                {formData.budget ? `$${formData.budget.toLocaleString()}` : 'Enter project budget'}
+              </p>
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* Team Tab */}
+        <TabsContent value="team" className="space-y-6 mt-6">
+          <div className="space-y-6">
+            <div>
+              <Label className="text-lg font-semibold mb-2 block">Team Members</Label>
+              <p className="text-sm text-muted-foreground mb-4">
+                Add team members who will be working on this project
+              </p>
+              <div className="flex gap-2 mb-4">
+                <Input
+                  value={teamMember}
+                  onChange={(e) => setTeamMember(e.target.value)}
+                  placeholder="Enter team member name"
+                  className="h-11"
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addTeamMember();
+                    }
+                  }}
+                />
+                <Button onClick={addTeamMember} className="h-11">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add
+                </Button>
+              </div>
+              {formData.team && formData.team.length > 0 && (
+                <div className="space-y-2">
+                  {formData.team.map((member, index) => (
+                    <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div className="flex items-center gap-2">
+                        <Users className="w-4 h-4 text-muted-foreground" />
+                        <span className="font-medium">{member}</span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeTeamMember(member)}
+                      >
+                        <Trash className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* Notes Tab */}
+        <TabsContent value="notes" className="space-y-6 mt-6">
+          <div className="space-y-6">
+            <div>
+              <Label className="text-lg font-semibold mb-2 block">Project Notes</Label>
+              <Textarea
+                value={formData.notes || ''}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                placeholder="Add important notes about this project. Include client preferences, special requirements, deadlines, and any other relevant information..."
+                rows={8}
+                className="resize-none"
+              />
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      <DialogFooter className="flex-shrink-0 pt-6 border-t">
+        <Button variant="outline" onClick={onCancel} className="h-11 px-6">
+          Cancel
+        </Button>
+        <Button
+          onClick={() => onSave(formData)}
+          disabled={!formData.name || !formData.client || !formData.startDate || !formData.endDate}
+          className="h-11 px-6"
+        >
+          Create Project
+        </Button>
+      </DialogFooter>
     </div>
   );
 }
