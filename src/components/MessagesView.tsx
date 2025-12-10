@@ -13,7 +13,8 @@ import {
   User,
   AddressBook,
   FileText,
-  Phone
+  Phone,
+  VideoCamera
 } from '@phosphor-icons/react';
 import { ContactBook } from '@/components/ContactBook';
 import { MessageTemplates } from '@/components/MessageTemplates';
@@ -367,22 +368,62 @@ export function MessagesView({ userId }: MessagesViewProps) {
                     variant="ghost" 
                     size="icon"
                     onClick={() => {
-                      toast.info('Initiating call...');
-                      // Add actual call functionality here
+                      // Initiate voice call
+                      const phoneNumber = conversations.find(c => c.id === selectedConversation)?.phone || '';
+                      if (phoneNumber) {
+                        window.location.href = `tel:${phoneNumber}`;
+                        toast.success('Initiating call...');
+                      } else {
+                        toast.info('Phone number not available. Opening call interface...');
+                        // Simulate call interface
+                        const callWindow = window.open('', '_blank', 'width=400,height=600');
+                        if (callWindow) {
+                          callWindow.document.write(`
+                            <html>
+                              <head><title>Voice Call</title></head>
+                              <body style="font-family: Arial; padding: 20px; text-align: center;">
+                                <h2>Voice Call</h2>
+                                <p>Calling: ${conversations.find(c => c.id === selectedConversation)?.name || 'Unknown'}</p>
+                                <button onclick="window.close()" style="padding: 10px 20px; margin: 10px; background: #ef4444; color: white; border: none; border-radius: 5px; cursor: pointer;">End Call</button>
+                              </body>
+                            </html>
+                          `);
+                        }
+                      }
                     }}
                     title="Voice Call"
+                    className="hover:bg-primary/10"
                   >
                     <Phone className="w-5 h-5" weight="duotone" />
                   </Button>
-                  <VideoConsult
-                    threadId={selectedConversation?.toString() || ''}
-                    onStartCall={() => {
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      // Initiate video call
                       toast.success('Starting video call...');
+                      const videoWindow = window.open('', '_blank', 'width=800,height=600');
+                      if (videoWindow) {
+                        videoWindow.document.write(`
+                          <html>
+                            <head><title>Video Call</title></head>
+                            <body style="font-family: Arial; padding: 20px; text-align: center; background: #000; color: #fff;">
+                              <h2>Video Call</h2>
+                              <p>Calling: ${conversations.find(c => c.id === selectedConversation)?.name || 'Unknown'}</p>
+                              <div style="width: 100%; height: 400px; background: #333; border-radius: 10px; margin: 20px 0; display: flex; align-items: center; justify-content: center;">
+                                <p>Video feed would appear here</p>
+                              </div>
+                              <button onclick="window.close()" style="padding: 10px 20px; margin: 10px; background: #ef4444; color: white; border: none; border-radius: 5px; cursor: pointer;">End Call</button>
+                            </body>
+                          </html>
+                        `);
+                      }
                     }}
-                    onEndCall={() => {
-                      toast.info('Call ended');
-                    }}
-                  />
+                    title="Video Call"
+                    className="hover:bg-primary/10"
+                  >
+                    <VideoCamera className="w-5 h-5" weight="duotone" />
+                  </Button>
                   <Button variant="ghost" size="icon">
                     <DotsThree className="w-6 h-6" weight="bold" />
                   </Button>

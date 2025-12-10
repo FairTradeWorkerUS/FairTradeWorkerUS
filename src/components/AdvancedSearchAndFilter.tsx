@@ -256,7 +256,7 @@ export function AdvancedSearchAndFilter<T extends Record<string, any>>({
         {sortOptions.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline">
+              <Button variant="outline" className="dark:bg-black dark:text-white dark:border-black dark:hover:bg-black/80">
                 {sortDirection === 'asc' ? (
                   <SortAscending className="w-4 h-4 mr-2" />
                 ) : (
@@ -298,6 +298,7 @@ export function AdvancedSearchAndFilter<T extends Record<string, any>>({
           <Button
             variant={showFilters || activeFiltersCount > 0 ? 'default' : 'outline'}
             onClick={() => setShowFilters(!showFilters)}
+            className="dark:bg-black dark:text-white dark:border-black dark:hover:bg-black/80"
           >
             <Funnel className="w-4 h-4 mr-2" />
             Filters

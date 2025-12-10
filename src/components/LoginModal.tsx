@@ -197,8 +197,8 @@ export function LoginModal({ onLogin, onSignUp, onDemoLogin, onClose, initialMod
           >
             <Tabs defaultValue={isLogin ? 'login' : 'signup'} onValueChange={(v) => setIsLogin(v === 'login')} className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-8 bg-white/10">
-                <TabsTrigger value="login" className="data-[state=active]:bg-white data-[state=active]:text-primary">Sign In</TabsTrigger>
-                <TabsTrigger value="signup" className="data-[state=active]:bg-white data-[state=active]:text-primary">Sign Up</TabsTrigger>
+                <TabsTrigger value="login" className="data-[state=active]:bg-white dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-white">Sign In</TabsTrigger>
+                <TabsTrigger value="signup" className="data-[state=active]:bg-white dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-white">Sign Up</TabsTrigger>
               </TabsList>
             </Tabs>
 

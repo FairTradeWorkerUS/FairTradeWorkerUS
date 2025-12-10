@@ -198,7 +198,7 @@ export function ServiceCategoriesShowcase({
                 }}
                 onClick={() => onCategoryClick?.(category.id)}
                 onMouseEnter={(e) => {
-                  const hoverBgColor = categoryHoverColors[category.id] || '#f9fafb';
+                  const hoverBgColor = isDark ? '#000000' : (categoryHoverColors[category.id] || '#f9fafb');
                   e.currentTarget.style.backgroundColor = hoverBgColor;
                   e.currentTarget.style.boxShadow = `0 4px 16px ${hexToRgba(iconColor, 25)}, 0 2px 8px rgba(0, 0, 0, 0.15)`;
                   e.currentTarget.style.transform = 'translateY(-0.25px)';

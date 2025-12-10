@@ -447,7 +447,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                   )}
                 >
                   <div className="relative">
-                    <Icon size={20} weight="regular" />
+                    <Icon size={24} weight="regular" />
                   </div>
                   <span className="font-medium flex-1 text-left whitespace-nowrap truncate">{item.label}</span>
                   {isExpanded ? (
@@ -478,7 +478,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
                               "relative p-1.5 rounded-md",
                               isChildActive ? "bg-primary-foreground/20" : "bg-muted/50"
                             )}>
-                              <ChildIcon size={18} weight={isChildActive ? "fill" : "regular"} />
+                              <ChildIcon size={22} weight={isChildActive ? "fill" : "regular"} />
                               {child.badge && (
                                 <Badge className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
                                   {child.badge > 9 ? '9+' : child.badge}
@@ -509,7 +509,7 @@ export function SimplifiedNav({ currentUser, activeTab, onTabChange, onPostJob, 
               )}
             >
               <div className="relative">
-                <Icon size={20} weight={isActive ? "fill" : "regular"} />
+                <Icon size={24} weight={isActive ? "fill" : "regular"} />
                 {item.badge && (
                   <Badge className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs">
                     {item.badge > 9 ? '9+' : item.badge}
