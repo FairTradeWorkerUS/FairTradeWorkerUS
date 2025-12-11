@@ -1300,11 +1300,42 @@ function App() {
                   )}
                   {activeTab === 'loyalty' && <LoyaltyProgram />}
                   {legalPage === 'terms' && <TermsOfService />}
-                                <p className="text-base md:text-lg text-muted-foreground">
-                                  Get estimates from qualified contractors in your area
-                                </p>
-                              </div>
-                            </div>
+                  {legalPage === 'privacy' && <PrivacyPolicy />}
+                  {legalPage === 'cookies' && <CookiePolicy />}
+                  {legalPage === 'about' && <AboutUs />}
+                  {legalPage === 'how-it-works' && <HowItWorks />}
+                  {activeTab === 'learning' && (
+                    <div className="min-h-screen bg-background -m-8 p-8">
+                      <div className="container max-w-6xl mx-auto px-4 py-12">
+                        <div className="text-center mb-12">
+                          <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
+                            The AI Learns From Every Job
+                          </h1>
+                          <p className="text-xl text-muted-foreground mt-4 max-w-2xl mx-auto">
+                            Every completed job — whether you upload an invoice or give feedback — makes every future estimate more accurate.
+                          </p>
+                        </div>
+
+                        <LearningBrain />
+
+                        <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+                          <Card className="p-6 text-center">
+                            <div className="text-2xl font-semibold">Real Jobs Only</div>
+                            <p className="text-muted-foreground mt-2">No synthetic data. Only real outcomes from your jobs.</p>
+                          </Card>
+                          <Card className="p-6 text-center">
+                            <div className="text-2xl font-semibold">Zero Click Learning</div>
+                            <p className="text-muted-foreground mt-2">Just upload invoice photos — AI reads and learns automatically.</p>
+                          </Card>
+                          <Card className="p-6 text-center">
+                            <div className="text-2xl font-semibold">Exponential Growth</div>
+                            <p className="text-muted-foreground mt-2">Accuracy compounds. 10 jobs → smarter. 100 jobs → unbeatable.</p>
+                          </Card>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {activeTab === 'first300' && <First300Page />}
                             <div className="flex flex-col items-center gap-2 w-full">
                               <PushableButton
                                 onClick={() => handleCreateJob()}
