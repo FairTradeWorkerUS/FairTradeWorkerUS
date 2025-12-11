@@ -1290,7 +1290,7 @@ function App() {
                         setPreselectedCategoryId(null);
                       }}
                       onBrowseServices={() => {
-                        setActiveTab('browse');
+                        setActiveTab('browse-contractors');
                       }}
                       onSearch={(query) => {
                         setJobsSearchQuery(query);
@@ -1298,33 +1298,8 @@ function App() {
                       }}
                     />
                   )}
-                  {activeTab === 'home-legacy' && (
-                    <div className="space-y-8 text-base">
-                      {/* Service Categories at top - Same for all users */}
-                      <ServiceCategoriesShowcase
-                        onCategoryClick={(categoryId) => {
-                          // Open service selector focused on this category,
-                          // then launch Post a Job with the chosen service.
-                          setPreselectedCategoryId(categoryId);
-                          setShowServiceMenu(true);
-                        }}
-                        onServiceSelect={() => {
-                          setPreselectedCategoryId(null);
-                          setShowServiceMenu(true);
-                        }}
-                        onSearch={handleSearch}
-                      />
-
-                      {/* Card 1: Post a New Job - Smaller, wider, no hover effects */}
-                      <div className="flex justify-center mb-8">
-                        <Card 
-                          className="glass-card p-5 md:p-6 border-0 bg-transparent cursor-pointer max-w-5xl w-full"
-                          onClick={() => handleCreateJob()}
-                          style={{ backgroundColor: 'var(--card)' }}
-                        >
-                          <div className="flex flex-col gap-5 items-center text-center">
-                            <div className="flex flex-col items-center gap-3 w-full">
-                              <div className="p-3 rounded-xl bg-primary flex-shrink-0">
+                  {activeTab === 'loyalty' && <LoyaltyProgram />}
+                  {legalPage === 'terms' && <TermsOfService />}
                                 <Plus className="w-7 h-7 text-white" weight="bold" />
                               </div>
                               <div className="w-full">
