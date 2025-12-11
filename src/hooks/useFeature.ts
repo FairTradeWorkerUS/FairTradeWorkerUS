@@ -1,5 +1,8 @@
 import { TexasModeConfig, isFeatureEnabled, type FeatureName } from '@/config/texas-mode';
 
+// Re-export FeatureName for use in other files
+export type { FeatureName } from '@/config/texas-mode';
+
 /**
  * Hook to check if a feature is enabled
  * 

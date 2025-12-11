@@ -1586,6 +1586,8 @@ function JobCard({ job, onClick, index, formatBudget, getUrgencyColor, urgent, c
   const [isHovered, setIsHovered] = useState(false);
   const [imageError, setImageError] = useState(false);
   const isMobile = useIsMobile();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
   // Helper function to format time ago
   const formatTimeAgo = (date: Date) => {
