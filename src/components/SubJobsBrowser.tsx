@@ -145,37 +145,37 @@ export function SubJobsBrowser({ user, onJobSelect }: SubJobsBrowserProps) {
           <div className="flex gap-2">
             <PushableButton
               onClick={() => setSelectedUrgency('all')}
-              color={selectedUrgency === 'all' ? '#008bf8' : '#f3f4f6'}
-              textColor={selectedUrgency === 'all' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              color={selectedUrgency === 'all' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+              textColor={selectedUrgency === 'all' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
               size="sm"
-              className="button-interactive"
+              className={`button-interactive ${selectedUrgency === 'all' ? 'ring-2 ring-offset-2' : ''}`}
             >
               All
             </PushableButton>
             <PushableButton
               onClick={() => setSelectedUrgency('emergency')}
-              color={selectedUrgency === 'emergency' ? '#ef4444' : '#f3f4f6'}
-              textColor={selectedUrgency === 'emergency' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              color={selectedUrgency === 'emergency' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+              textColor={selectedUrgency === 'emergency' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
               size="sm"
-              className="button-interactive"
+              className={`button-interactive ${selectedUrgency === 'emergency' ? 'ring-2 ring-offset-2' : ''}`}
             >
               Emergency
             </PushableButton>
             <PushableButton
               onClick={() => setSelectedUrgency('urgent')}
-              color={selectedUrgency === 'urgent' ? '#f59e0b' : '#f3f4f6'}
-              textColor={selectedUrgency === 'urgent' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              color={selectedUrgency === 'urgent' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+              textColor={selectedUrgency === 'urgent' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
               size="sm"
-              className="button-interactive"
+              className={`button-interactive ${selectedUrgency === 'urgent' ? 'ring-2 ring-offset-2' : ''}`}
             >
               Urgent
             </PushableButton>
             <PushableButton
               onClick={() => setSelectedUrgency('normal')}
-              color={selectedUrgency === 'normal' ? '#10b981' : '#f3f4f6'}
-              textColor={selectedUrgency === 'normal' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+              color={selectedUrgency === 'normal' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+              textColor={selectedUrgency === 'normal' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
               size="sm"
-              className="button-interactive"
+              className={`button-interactive ${selectedUrgency === 'normal' ? 'ring-2 ring-offset-2' : ''}`}
             >
               Normal
             </PushableButton>

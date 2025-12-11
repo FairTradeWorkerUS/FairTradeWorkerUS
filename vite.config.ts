@@ -4,7 +4,8 @@ import { defineConfig, PluginOption } from "vite";
 
 import sparkPlugin from "@github/spark/spark-vite-plugin";
 import createIconImportProxy from "@github/spark/vitePhosphorIconProxyPlugin";
-import { resolve } from 'path'
+import { resolve } from 'path';
+import { TexasModeConfig } from './src/config/texas-mode';
 
 const projectRoot = process.env.PROJECT_ROOT || import.meta.dirname
 
@@ -103,5 +104,19 @@ export default defineConfig({
     minifyIdentifiers: true,
     minifySyntax: true,
     minifyWhitespace: true,
+  },
+  // Texas Mode Configuration
+  define: {
+    __TEXAS_MODE__: JSON.stringify(true),
+    __DISABLED_FEATURES__: JSON.stringify(
+      Object.entries(TexasModeConfig.features)
+        .filter(([, v]) => v === false)
+        .map(([k]) => k)
+    ),
+    __ENABLED_FEATURES__: JSON.stringify(
+      Object.entries(TexasModeConfig.features)
+        .filter(([, v]) => v === true)
+        .map(([k]) => k)
+    ),
   },
 });

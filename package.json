@@ -19,6 +19,7 @@
         "preview": "vite preview",
         "deploy:gh-pages": "npm run build && gh-pages -d dist",
         "setup": "bash scripts/setup.sh",
+        "setup:texas": "node scripts/setup-texas-mode.js",
         "split-geojson": "node scripts/split-geojson-by-state.js",
         "count-loc": "node scripts/count-loc.js"
     },

@@ -701,37 +701,37 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             <div className="flex flex-wrap gap-2 w-full md:w-auto">
               <PushableButton
                 onClick={() => setSelectedUrgency('all')}
-                color={selectedUrgency === 'all' ? '#008bf8' : '#f3f4f6'}
-                textColor={selectedUrgency === 'all' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                color={selectedUrgency === 'all' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+                textColor={selectedUrgency === 'all' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
-                className="button-interactive"
+                className={`button-interactive ${selectedUrgency === 'all' ? 'ring-2 ring-offset-2' : ''}`}
               >
                 All
               </PushableButton>
               <PushableButton
                 onClick={() => setSelectedUrgency('emergency')}
-                color={selectedUrgency === 'emergency' ? '#008bf8' : '#f3f4f6'}
-                textColor={selectedUrgency === 'emergency' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                color={selectedUrgency === 'emergency' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+                textColor={selectedUrgency === 'emergency' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
-                className="button-interactive"
+                className={`button-interactive ${selectedUrgency === 'emergency' ? 'ring-2 ring-offset-2' : ''}`}
               >
                 Emergency
               </PushableButton>
               <PushableButton
                 onClick={() => setSelectedUrgency('urgent')}
-                color={selectedUrgency === 'urgent' ? '#008bf8' : '#f3f4f6'}
-                textColor={selectedUrgency === 'urgent' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                color={selectedUrgency === 'urgent' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+                textColor={selectedUrgency === 'urgent' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
-                className="button-interactive"
+                className={`button-interactive ${selectedUrgency === 'urgent' ? 'ring-2 ring-offset-2' : ''}`}
               >
                 Urgent
               </PushableButton>
               <PushableButton
                 onClick={() => setSelectedUrgency('normal')}
-                color={selectedUrgency === 'normal' ? '#008bf8' : '#f3f4f6'}
-                textColor={selectedUrgency === 'normal' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                color={selectedUrgency === 'normal' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+                textColor={selectedUrgency === 'normal' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
-                className="button-interactive"
+                className={`button-interactive ${selectedUrgency === 'normal' ? 'ring-2 ring-offset-2' : ''}`}
               >
                 Normal
               </PushableButton>
@@ -763,46 +763,46 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
             <div className="flex flex-wrap gap-2 w-full md:w-auto">
               <PushableButton
                 onClick={() => setSelectedSize('all')}
-                color={selectedSize === 'all' ? '#008bf8' : '#f3f4f6'}
-                textColor={selectedSize === 'all' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                color={selectedSize === 'all' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+                textColor={selectedSize === 'all' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
-                className="button-interactive"
+                className={`button-interactive ${selectedSize === 'all' ? 'ring-2 ring-offset-2' : ''}`}
               >
                 All
               </PushableButton>
               <PushableButton
                 onClick={() => setSelectedSize('small')}
-                color={selectedSize === 'small' ? '#008bf8' : '#f3f4f6'}
-                textColor={selectedSize === 'small' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                color={selectedSize === 'small' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+                textColor={selectedSize === 'small' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
-                className="button-interactive"
+                className={`button-interactive ${selectedSize === 'small' ? 'ring-2 ring-offset-2' : ''}`}
               >
                 Small
               </PushableButton>
               <PushableButton
                 onClick={() => setSelectedSize('medium')}
-                color={selectedSize === 'medium' ? '#008bf8' : '#f3f4f6'}
-                textColor={selectedSize === 'medium' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                color={selectedSize === 'medium' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+                textColor={selectedSize === 'medium' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
-                className="button-interactive"
+                className={`button-interactive ${selectedSize === 'medium' ? 'ring-2 ring-offset-2' : ''}`}
               >
                 Medium
               </PushableButton>
               <PushableButton
                 onClick={() => setSelectedSize('large')}
-                color={selectedSize === 'large' ? '#008bf8' : '#f3f4f6'}
-                textColor={selectedSize === 'large' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                color={selectedSize === 'large' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+                textColor={selectedSize === 'large' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
-                className="button-interactive"
+                className={`button-interactive ${selectedSize === 'large' ? 'ring-2 ring-offset-2' : ''}`}
               >
                 Large
               </PushableButton>
               <PushableButton
                 onClick={() => setSelectedSize('extra-large')}
-                color={selectedSize === 'extra-large' ? '#008bf8' : '#f3f4f6'}
-                textColor={selectedSize === 'extra-large' ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+                color={selectedSize === 'extra-large' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+                textColor={selectedSize === 'extra-large' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
                 size="sm"
-                className="button-interactive"
+                className={`button-interactive ${selectedSize === 'extra-large' ? 'ring-2 ring-offset-2' : ''}`}
               >
                 Extra Large
               </PushableButton>
@@ -814,10 +814,10 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
         <div className="flex flex-col md:flex-row flex-wrap items-stretch md:items-center justify-center gap-3 md:gap-4 mb-6 p-4 md:p-4 rounded-lg" style={{ backgroundColor: 'var(--card)' }}>
           <PushableButton
             onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-            color={showAdvancedFilters ? '#008bf8' : '#f3f4f6'}
-            textColor={showAdvancedFilters ? '#ffffff' : (isDark ? '#ffffff' : '#000000')}
+            color={showAdvancedFilters ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+            textColor={showAdvancedFilters ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
             size="sm"
-            className="button-interactive"
+            className={`button-interactive ${showAdvancedFilters ? 'ring-2 ring-offset-2' : ''}`}
           >
             <SlidersHorizontal className="w-4 h-4 mr-2" />
             Advanced Filters
@@ -839,25 +839,28 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
           <div className="flex items-center gap-2">
             <PushableButton
               onClick={() => { setViewMode('grid'); if (activeTab === 'map') setActiveTab('all'); }}
-              color={viewMode === 'grid' && activeTab !== 'map' ? '#008bf8' : '#f3f4f6'}
+              color={viewMode === 'grid' && activeTab !== 'map' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+              textColor={viewMode === 'grid' && activeTab !== 'map' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
               size="sm"
-              className="button-interactive"
+              className={`button-interactive ${viewMode === 'grid' && activeTab !== 'map' ? 'ring-2 ring-offset-2' : ''}`}
             >
               <GridFour className="w-4 h-4" />
             </PushableButton>
             <PushableButton
               onClick={() => { setViewMode('list'); if (activeTab === 'map') setActiveTab('all'); }}
-              color={viewMode === 'list' && activeTab !== 'map' ? '#008bf8' : '#f3f4f6'}
+              color={viewMode === 'list' && activeTab !== 'map' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+              textColor={viewMode === 'list' && activeTab !== 'map' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
               size="sm"
-              className="button-interactive"
+              className={`button-interactive ${viewMode === 'list' && activeTab !== 'map' ? 'ring-2 ring-offset-2' : ''}`}
             >
               <List className="w-4 h-4" />
             </PushableButton>
             <PushableButton
               onClick={() => { setViewMode('map'); setActiveTab('map'); }}
-              color={activeTab === 'map' ? '#008bf8' : '#f3f4f6'}
+              color={activeTab === 'map' ? (isDark ? '#000000' : '#ffffff') : (isDark ? '#1a1a1a' : '#f5f5f5')}
+              textColor={activeTab === 'map' ? (isDark ? '#ffffff' : '#000000') : (isDark ? '#ffffff' : '#000000')}
               size="sm"
-              className="button-interactive"
+              className={`button-interactive ${activeTab === 'map' ? 'ring-2 ring-offset-2' : ''}`}
             >
               <MapTrifold className="w-4 h-4" />
               Map View
@@ -875,7 +878,8 @@ export function JobsTab({ user, onPostJob, onJobSelect, initialSearchTerm }: Job
               downloadCSV(csv, 'jobs-export.csv');
               toast.success('Jobs exported successfully');
             }}
-            color="#f3f4f6"
+            color={isDark ? '#1a1a1a' : '#f5f5f5'}
+            textColor={isDark ? '#ffffff' : '#000000'}
             size="sm"
             className="button-interactive"
           >
@@ -1944,7 +1948,7 @@ function JobCard({ job, onClick, index, formatBudget, getUrgencyColor, urgent, c
                 exit={{ opacity: 0 }}
                 className="absolute inset-0 bg-black/60 flex items-center justify-center"
               >
-                <PushableButton size="lg" onClick={() => onClick()} color="#008bf8">
+                <PushableButton size="lg" onClick={() => onClick()} color={isDark ? '#000000' : '#ffffff'} textColor={isDark ? '#ffffff' : '#000000'}>
                   View Details
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </PushableButton>
