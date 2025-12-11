@@ -68,6 +68,7 @@ import { LoginModal } from '@/components/LoginModal';
 import { useIsMobile } from '@/hooks/use-mobile';
 import logoImage from '@/assets/logo.png';
 import { MarketplaceBrowse } from '@/components/MarketplaceBrowse';
+import { LandingPage } from '@/components/LandingPage';
 import { UserProfile } from '@/components/UserProfile';
 import { MessagesView } from '@/components/MessagesView';
 import { HomeownerDashboard } from '@/components/HomeownerDashboard';
@@ -1283,6 +1284,21 @@ function App() {
                   />
                   {/* Legacy routes for special pages */}
                   {activeTab === 'home' && (
+                    <LandingPage
+                      onPostJob={() => {
+                        setShowServiceMenu(true);
+                        setPreselectedCategoryId(null);
+                      }}
+                      onBrowseServices={() => {
+                        setActiveTab('browse');
+                      }}
+                      onSearch={(query) => {
+                        setJobsSearchQuery(query);
+                        setActiveTab('jobs');
+                      }}
+                    />
+                  )}
+                  {activeTab === 'home-legacy' && (
                     <div className="space-y-8 text-base">
                       {/* Service Categories at top - Same for all users */}
                       <ServiceCategoriesShowcase
