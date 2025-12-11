@@ -1300,10 +1300,6 @@ function App() {
                   )}
                   {activeTab === 'loyalty' && <LoyaltyProgram />}
                   {legalPage === 'terms' && <TermsOfService />}
-                                <Plus className="w-7 h-7 text-white" weight="bold" />
-                              </div>
-                              <div className="w-full">
-                                <h3 className="text-xl md:text-2xl font-bold mb-2" style={{ color: 'var(--card-foreground)' }}>Post a New Job</h3>
                                 <p className="text-base md:text-lg text-muted-foreground">
                                   Get estimates from qualified contractors in your area
                                 </p>
